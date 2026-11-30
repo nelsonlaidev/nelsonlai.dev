@@ -38,7 +38,7 @@
     "@repo/utils": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-devtools": "0.10.15",
-    "@tanstack/react-form": "1.33.5",
+    "@tanstack/react-form": "1.33.6",
     "@tanstack/react-query": "5.108.4",
     "@tanstack/react-query-devtools": "5.108.4",
     "@tanstack/react-router": "1.170.46",
@@ -73,7 +73,7 @@
     "@axe-core/playwright": "4.14.1",
     "@content-collections/core": "0.15.3",
     "@content-collections/vite": "0.3.1",
-    "@inlang/cli": "3.7.0",
+    "@inlang/cli": "3.7.1",
     "@inlang/paraglide-js": "3.2.2",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@paralleldrive/cuid2": "3.3.0",
@@ -89,8 +89,8 @@
     "@types/react-dom": "19.3.0",
     "@types/tinycolor2": "1.4.6",
     "@vitejs/plugin-react": "6.3.0",
-    "@vitest/coverage-v8": "5.1.1",
-    "@vitest/ui": "5.1.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/ui": "5.1.2",
     "drizzle-orm": "catalog:",
     "fast-xml-validator": "1.4.4",
     "jose": "6.2.18",
@@ -101,6 +101,6 @@
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite": "catalog:",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
