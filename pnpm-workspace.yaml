@@ -27,19 +27,4 @@ catalog:
   zod: 4.6.7
 
 minimumReleaseAgeExclude:
-  - '@nelsonlaidev/oxlint-config@1.3.0'
-  - recharts@3.11.1
-  - '@aws-sdk/client-s3@3.1176.0'
-  - '@better-auth/core@1.7.28'
-  - '@better-auth/drizzle-adapter@1.7.28'
-  - '@better-auth/kysely-adapter@1.7.28'
-  - '@better-auth/memory-adapter@1.7.28'
-  - '@better-auth/mongo-adapter@1.7.28'
-  - '@better-auth/prisma-adapter@1.7.28'
-  - '@better-auth/telemetry@1.7.28'
-  - '@upstash/ratelimit@2.2.2'
-  - '@upstash/redis@1.41.1'
-  - better-auth@1.7.28
-  - '@axe-core/playwright@4.14.1'
-  - '@inlang/cli@3.7.0'
-  - '@inlang/sdk@4.3.0'
+  - '@upstash/ratelimit@2.2.4'
