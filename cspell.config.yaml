@@ -14,17 +14,14 @@ ignoreRegExpList:
   - /#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})(?:(?![\w\\\u0080-\uFFFF-])|(?=_-?(?:\d*\.)?\d+%))/gi
 
 ignorePaths:
+  - '**/.git/**'
+  - '.cspell/*.txt'
   - pnpm-lock.yaml
-  - '**/snapshot.json'
-  - '**/routeTree.gen.ts'
+  - apps/web/src/routeTree.gen.ts
+  - 'packages/db/src/migrations/**/{migration.sql,snapshot.json}'
 
 files:
-  - '**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}'
-  - '**/*.{md,mdx}'
-  - '**/*.{json,jsonc,yaml,yml}'
-  - '**/*.css'
-  - '**/.{dockerignore,gitignore,env.schema}'
-  - '**/Dockerfile'
+  - '**/*'
 
 overrides:
   - filename:
