@@ -14,7 +14,7 @@
     "@types/react": "catalog:",
     "playwright": "1.65.1",
     "react": "catalog:",
-    "react-email": "6.11.16",
+    "react-email": "6.11.17",
     "sharp": "catalog:",
     "tsx": "4.23.15",
     "typescript": "catalog:",
