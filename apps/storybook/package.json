@@ -21,8 +21,8 @@
     "@fontsource-variable/noto-sans-sc": "5.3.1",
     "@fontsource-variable/noto-sans-tc": "5.3.1",
     "@nelsonlaidev/typescript-config": "catalog:",
-    "@storybook/addon-docs": "10.6.8",
-    "@storybook/react-vite": "10.6.8",
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
     "@tailwindcss/vite": "4.3.5",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
@@ -30,7 +30,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "oxc-transform-react": "0.158.0",
-    "storybook": "10.6.8",
+    "storybook": "10.6.9",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

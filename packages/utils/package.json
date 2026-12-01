@@ -13,6 +13,6 @@
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "typescript": "catalog:",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
