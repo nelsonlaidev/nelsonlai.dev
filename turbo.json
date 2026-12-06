@@ -18,7 +18,6 @@
         "CI",
         "GITHUB_CLIENT_ID",
         "GOOGLE_CLIENT_ID",
-        "NODE_ENV",
         "R2_BUCKET",
         "R2_ENDPOINT",
         "R2_PUBLIC_URL",
@@ -71,7 +70,6 @@
         "DATABASE_URL",
         "IP_ADDRESS_SALT",
         "JWT_SECRET",
-        "NODE_ENV",
         "RESEND_FROM_EMAIL",
         "SITE_URL",
         "UPSTASH_REDIS_REST_*"
@@ -80,31 +78,31 @@
     "db:generate": {
       "cache": false,
       "interactive": true,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:migrate": {
       "cache": false,
       "interactive": true,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:push": {
       "cache": false,
       "interactive": true,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:seed": {
       "cache": false,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:reset": {
       "cache": false,
       "interactive": true,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:studio": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["DATABASE_URL", "NODE_ENV"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
@@ -125,7 +123,6 @@
     },
     "env:generate": {
       "dependsOn": ["^env:generate"],
-      "env": ["NODE_ENV"],
       "inputs": [".env.schema", "$TURBO_ROOT$/apps/web/.env.schema"],
       "outputs": ["src/env.ts"]
     },

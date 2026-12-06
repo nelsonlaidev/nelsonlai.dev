@@ -40,7 +40,6 @@ export default defineConfig({
     timeout: 180_000,
     reuseExistingServer: false,
     env: {
-      NODE_ENV: 'production',
       BETTER_AUTH_URL: baseURL,
       DISCORD_WEBHOOK_URL: '',
       AUTHOR_EMAIL: '',

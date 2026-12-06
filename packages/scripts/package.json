@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "readme:images": "NODE_ENV=production tsx src/generate-readme-images.tsx",
+    "readme:images": "tsx src/generate-readme-images.tsx",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

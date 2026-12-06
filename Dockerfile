@@ -30,10 +30,9 @@ RUN --mount=type=bind,source=.env,target=/app/apps/web/.env \
     --mount=type=bind,from=revision,source=/revision,target=/revision \
     --mount=type=cache,id=nelsonlaidev-turbo-${TARGETARCH},target=/app/.turbo/cache \
     if [ -s /revision ]; then export VITE_COMMIT_SHA="$(cat /revision)"; fi && \
-    NODE_ENV=production pnpm exec turbo run build --filter=@repo/web
+    pnpm exec turbo run build --filter=@repo/web
 
 FROM base AS runtime
-ENV NODE_ENV=production
 COPY --from=build /app/apps/web/.output/ ./.output/
 COPY .env.schema ./
 COPY --from=build /app/apps/web/.env.schema ./apps/web/.env.schema
