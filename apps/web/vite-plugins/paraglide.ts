@@ -8,6 +8,7 @@ export const paraglidePlugin = paraglideVitePlugin({
   strategy: ['cookie', 'preferredLanguage', 'url', 'baseLocale'],
   routeStrategies: [
     { match: '/api/:path(.*)?', exclude: true },
+    { match: '/_serverFn/:path(.*)?', exclude: true },
     { match: '/robots.txt', exclude: true },
     { match: '/sitemap.xml', exclude: true },
     { match: '/rss.xml', strategy: ['baseLocale'] },
