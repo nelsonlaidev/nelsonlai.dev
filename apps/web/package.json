@@ -28,7 +28,7 @@
     "@icons-pack/react-simple-icons": "13.16.0",
     "@inlang/paraglide-js-react": "1.0.5",
     "@number-flow/react": "0.6.2",
-    "@orpc/client": "2.0.0-beta.53",
+    "@orpc/client": "2.0.0-beta.54",
     "@orpc/server": "catalog:",
     "@orpc/tanstack-query": "2.0.0-beta.53",
     "@repo/api": "workspace:*",

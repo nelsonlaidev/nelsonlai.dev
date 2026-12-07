@@ -388,8 +388,8 @@ importers:
         specifier: 0.6.2
         version: 0.6.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@orpc/client':
-        specifier: 2.0.0-beta.53
-        version: 2.0.0-beta.53
+        specifier: 2.0.0-beta.54
+        version: 2.0.0-beta.54
       '@orpc/server':
         specifier: 'catalog:'
         version: 2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))
@@ -2716,6 +2716,9 @@ packages:
   '@orpc/client@2.0.0-beta.53':
     resolution: {integrity: sha512-JFBjBL/mXJcNPhZ7kxQO3rSIHpUoYL+II5GxfuumWr+tP2MfWQ4UEe0rploz1tu0tkEVqrWFST4O7i7tpVrOsw==}
 
+  '@orpc/client@2.0.0-beta.54':
+    resolution: {integrity: sha512-SRf5jLlKWhMZZynNk8W4EDHu5g3vyjI3FcOl5ffRHHV39cpbuF63xHHQwssnS6Wcw5n297EcaFKHHIcC4EbpNQ==}
+
   '@orpc/contract@2.0.0-beta.53':
     resolution: {integrity: sha512-bmd93OBmOeHY/f8djDLMRazSC9NAKm+1BDb0itDCZz2GEzvZ4o64kAXjgsun7+jmpUNuynsCqhlJWd3Ga6LVOA==}
 
@@ -2749,6 +2752,9 @@ packages:
 
   '@orpc/shared@2.0.0-beta.53':
     resolution: {integrity: sha512-Xyb5sWQnxVA4GysW03fhjM7y3NbfdlDAkfhWnQUp033FZBDOkQA5Zz1QLjz+JCR4RgMwxt0h4UB28qpOLF6FEg==}
+
+  '@orpc/shared@2.0.0-beta.54':
+    resolution: {integrity: sha512-L8mfbWRFbWEMID8e3XfFcUkK3612VTFWmt0tCuYRsAfMRSxIaTIFiLQZW2gVAodRxnzTgflw6qysiHWM/Rk/VA==}
 
   '@orpc/tanstack-query@2.0.0-beta.53':
     resolution: {integrity: sha512-F0+HXG24l5885pDXOKZrjwCjV2ylPI3eTB1Xcq0FrK+KFoLmdMMJhdlRpDy1UzdMLg+SqxPkXbkqpwu2MTtbkA==}
@@ -11110,6 +11116,13 @@ snapshots:
       '@standard-server/fetch': 0.16.0
       '@standard-server/peer': 0.16.0
 
+  '@orpc/client@2.0.0-beta.54':
+    dependencies:
+      '@orpc/shared': 2.0.0-beta.54
+      '@standard-server/core': 0.16.0
+      '@standard-server/fetch': 0.16.0
+      '@standard-server/peer': 0.16.0
+
   '@orpc/contract@2.0.0-beta.53':
     dependencies:
       '@orpc/client': 2.0.0-beta.53
@@ -11160,6 +11173,11 @@ snapshots:
       crossws: 0.4.17(srvx@1.0.8)
 
   '@orpc/shared@2.0.0-beta.53':
+    dependencies:
+      '@standard-server/shared': 0.16.0
+      type-fest: 5.10.0
+
+  '@orpc/shared@2.0.0-beta.54':
     dependencies:
       '@standard-server/shared': 0.16.0
       type-fest: 5.10.0
