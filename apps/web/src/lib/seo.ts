@@ -1,4 +1,4 @@
-import type { MetaDescriptor } from '@tanstack/react-router'
+import type { AnyRouteMatch } from '@tanstack/react-router'
 import type { Thing, WithContext } from 'schema-dts'
 import type { Locale } from '@/paraglide/runtime'
 
@@ -64,7 +64,7 @@ export function createSeoHead(options: SeoHeadOptions) {
   const canonicalUrl = getLocalizedUrl(pathname, locale)
   const imageUrl = getOgImageUrl(pathname, locale)
 
-  const meta: MetaDescriptor[] = [
+  const meta: AnyRouteMatch['meta'] = [
     { title: pageTitle },
     { name: 'description', content: description },
     { property: 'og:type', content: options.type ?? 'website' },
@@ -91,12 +91,11 @@ export function createSeoHead(options: SeoHeadOptions) {
     }
   }
 
-  if (jsonLd) {
-    meta.push({ 'script:ld+json': jsonLd })
-  }
-
   return {
     meta,
+    scripts: jsonLd
+      ? [{ type: 'application/ld+json', children: JSON.stringify(jsonLd).replaceAll('<', '\\u003c') }]
+      : [],
     links: [
       { rel: 'canonical', href: canonicalUrl },
       { rel: 'alternate', hrefLang: 'x-default', href: getLocalizedUrl(pathname, baseLocale) },
