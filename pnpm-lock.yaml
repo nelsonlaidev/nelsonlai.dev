@@ -394,8 +394,8 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))
       '@orpc/tanstack-query':
-        specifier: 2.0.0-beta.53
-        version: 2.0.0-beta.53(@tanstack/query-core@5.108.4)(crossws@0.4.17(srvx@1.0.8))
+        specifier: 2.0.0-beta.54
+        version: 2.0.0-beta.54(@tanstack/query-core@5.108.4)(crossws@0.4.17(srvx@1.0.8))
       '@repo/api':
         specifier: workspace:*
         version: link:../../packages/api
@@ -2730,26 +2730,32 @@ packages:
     resolution: {integrity: sha512-hAX0pT/73190NLqBPPWSdBVGtbY6VOhWYK3qqHqtXQ1gK7kS2yz4+ivsN07hpJ6I3aeMtKP6J6npsEKOAzuTLA==}
     engines: {node: '>=20.0'}
 
-  '@openapi-spec/downgrader@0.8.0':
-    resolution: {integrity: sha512-QPVfSwd1LkhWrstgJbloRzoaiwyVMw6VwcCyV+ObxFBf8L3MDuPR3vvS0lfcn7r6cYrxsW9PDUh4bD6E9UFHhQ==}
+  '@openapi-spec/downgrader@0.11.0':
+    resolution: {integrity: sha512-ISqeVO+KNbZdWsSslSUygs6NHCgc0BzJsaOpKdjZpW6q2FmXmcQrxtLBVBp0kwowkXPq5TEG0P/ppLkgGoDxdA==}
 
-  '@openapi-spec/router@0.8.0':
-    resolution: {integrity: sha512-sNWnn2Nfu44Jym2nUCfRb4o/kUaoJvW/hQa2i/aPzxt7a3H2Uyy/U0GSOaKy2WFfvCWIiBYDTuqZc0i9TcdIOA==}
+  '@openapi-spec/router@0.11.0':
+    resolution: {integrity: sha512-l2QWfM3WBBxVtjUGg/no1g8qq3qLI5J8yPCYSUgPY3FNdFdVzohTB2XXALM8m+Qx8AsEX7KVSFM10P5RE1Zuqg==}
 
-  '@openapi-spec/types@0.8.0':
-    resolution: {integrity: sha512-MJGUd1VdG/Ty60uYObP20rnFwrObQOJIGKfBjvSKAgDzTmbKT0gzJabCupwuDu47LbphZWaFtGmZHFYv7B4huQ==}
+  '@openapi-spec/types@0.11.0':
+    resolution: {integrity: sha512-/NoOU7DqPO/SlzCdBQCgEKTEWdzsQ7X+5jpmLokfemTtB2qhg8GeiWj7iHSsrYGgtgc0HjkIzzLJkvM7MKqHtA==}
 
   '@orpc/client@2.0.0-beta.53':
     resolution: {integrity: sha512-JFBjBL/mXJcNPhZ7kxQO3rSIHpUoYL+II5GxfuumWr+tP2MfWQ4UEe0rploz1tu0tkEVqrWFST4O7i7tpVrOsw==}
 
+  '@orpc/client@2.0.0-beta.54':
+    resolution: {integrity: sha512-SRf5jLlKWhMZZynNk8W4EDHu5g3vyjI3FcOl5ffRHHV39cpbuF63xHHQwssnS6Wcw5n297EcaFKHHIcC4EbpNQ==}
+
   '@orpc/contract@2.0.0-beta.53':
     resolution: {integrity: sha512-bmd93OBmOeHY/f8djDLMRazSC9NAKm+1BDb0itDCZz2GEzvZ4o64kAXjgsun7+jmpUNuynsCqhlJWd3Ga6LVOA==}
 
-  '@orpc/json-schema@2.0.0-beta.53':
-    resolution: {integrity: sha512-sSTPZI9KujHECtqCQoDRTK3/LFtnQs3Lf6pH2oeGBQ4AT2ElF6QPgoO+xuvDZZdPL55p9iNMLjm4vy7nr1mKqg==}
+  '@orpc/contract@2.0.0-beta.54':
+    resolution: {integrity: sha512-PKYQZk14AcSNhBJ9jD5yHKxDdMptdKrmJV8vap1k3QywzQK+gZKdk159hDLz58IKdklUikM0H+IvprTRHb5p7A==}
 
-  '@orpc/openapi@2.0.0-beta.53':
-    resolution: {integrity: sha512-jreHQkTedxIjtz6jdT3qpyYT1WBJ3OWb8896zjpVcr9JO8frCdvGADV6ANre6vDFAv3eZbLpGBQw+8jBPn0GmA==}
+  '@orpc/json-schema@2.0.0-beta.54':
+    resolution: {integrity: sha512-3gmTblOz48gvPS+d2AXDUEENaWwWNY4asQybHHpV4Lshqo+5yFe7DsyVytJRsB+RPGkcQKnNYiXLsM3OzlLk2A==}
+
+  '@orpc/openapi@2.0.0-beta.54':
+    resolution: {integrity: sha512-lkiVqvJh6ljy8HjB72r1u9Zo4qFIyU7h1tDwXiIJUxRGp+kn4dkkhzoU9aIqvu3xub90JtthmQ0kgHyBmisYkQ==}
     peerDependencies:
       '@scalar/api-reference': '>=1.57.2'
       '@types/swagger-ui': '>=5.32.0'
@@ -2773,11 +2779,25 @@ packages:
       fastify:
         optional: true
 
+  '@orpc/server@2.0.0-beta.54':
+    resolution: {integrity: sha512-7tk+0TT4J0zgw4/BWp+9dl/eoegmDnEG77zWziaDsQriM3YeQAwMfXHhKmyZ+8dZaTTDzXPn0gmLE+dcMG/Tow==}
+    peerDependencies:
+      crossws: '>=0.3.4'
+      fastify: '>=5.6.1'
+    peerDependenciesMeta:
+      crossws:
+        optional: true
+      fastify:
+        optional: true
+
   '@orpc/shared@2.0.0-beta.53':
     resolution: {integrity: sha512-Xyb5sWQnxVA4GysW03fhjM7y3NbfdlDAkfhWnQUp033FZBDOkQA5Zz1QLjz+JCR4RgMwxt0h4UB28qpOLF6FEg==}
 
-  '@orpc/tanstack-query@2.0.0-beta.53':
-    resolution: {integrity: sha512-F0+HXG24l5885pDXOKZrjwCjV2ylPI3eTB1Xcq0FrK+KFoLmdMMJhdlRpDy1UzdMLg+SqxPkXbkqpwu2MTtbkA==}
+  '@orpc/shared@2.0.0-beta.54':
+    resolution: {integrity: sha512-L8mfbWRFbWEMID8e3XfFcUkK3612VTFWmt0tCuYRsAfMRSxIaTIFiLQZW2gVAodRxnzTgflw6qysiHWM/Rk/VA==}
+
+  '@orpc/tanstack-query@2.0.0-beta.54':
+    resolution: {integrity: sha512-bAOGOKT947i5m3TXVc2L5I6rJPrpDaP/hXY07jMAtOtST+DI2K8mWy3puK+eERJNDbXfexel2N40itJ8GCV4+g==}
     peerDependencies:
       '@tanstack/query-core': '>=5.105.0'
 
@@ -11200,17 +11220,24 @@ snapshots:
 
   '@oozcitak/util@10.0.0': {}
 
-  '@openapi-spec/downgrader@0.8.0':
+  '@openapi-spec/downgrader@0.11.0':
     dependencies:
-      '@openapi-spec/types': 0.8.0
+      '@openapi-spec/types': 0.11.0
 
-  '@openapi-spec/router@0.8.0': {}
+  '@openapi-spec/router@0.11.0': {}
 
-  '@openapi-spec/types@0.8.0': {}
+  '@openapi-spec/types@0.11.0': {}
 
   '@orpc/client@2.0.0-beta.53':
     dependencies:
       '@orpc/shared': 2.0.0-beta.53
+      '@standard-server/core': 0.16.0
+      '@standard-server/fetch': 0.16.0
+      '@standard-server/peer': 0.16.0
+
+  '@orpc/client@2.0.0-beta.54':
+    dependencies:
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-server/core': 0.16.0
       '@standard-server/fetch': 0.16.0
       '@standard-server/peer': 0.16.0
@@ -11221,28 +11248,34 @@ snapshots:
       '@orpc/shared': 2.0.0-beta.53
       '@standard-schema/spec': 1.1.0
 
-  '@orpc/json-schema@2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))':
+  '@orpc/contract@2.0.0-beta.54':
     dependencies:
-      '@openapi-spec/types': 0.8.0
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/server': 2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))
-      '@orpc/shared': 2.0.0-beta.53
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
+      '@standard-schema/spec': 1.1.0
+
+  '@orpc/json-schema@2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))':
+    dependencies:
+      '@openapi-spec/types': 0.11.0
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/server': 2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-schema/spec': 1.1.0
     transitivePeerDependencies:
       - crossws
       - fastify
 
-  '@orpc/openapi@2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))':
+  '@orpc/openapi@2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))':
     dependencies:
-      '@openapi-spec/downgrader': 0.8.0
-      '@openapi-spec/router': 0.8.0
-      '@openapi-spec/types': 0.8.0
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/json-schema': 2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))
-      '@orpc/server': 2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))
-      '@orpc/shared': 2.0.0-beta.53
+      '@openapi-spec/downgrader': 0.11.0
+      '@openapi-spec/router': 0.11.0
+      '@openapi-spec/types': 0.11.0
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/json-schema': 2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))
+      '@orpc/server': 2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))
+      '@orpc/shared': 2.0.0-beta.54
       '@standard-server/core': 0.16.0
       '@standard-server/fetch': 0.16.0
     transitivePeerDependencies:
@@ -11264,17 +11297,37 @@ snapshots:
     optionalDependencies:
       crossws: 0.4.17(srvx@1.0.8)
 
+  '@orpc/server@2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))':
+    dependencies:
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/shared': 2.0.0-beta.54
+      '@standard-server/aws-lambda': 0.16.0
+      '@standard-server/core': 0.16.0
+      '@standard-server/fastify': 0.16.0
+      '@standard-server/fetch': 0.16.0
+      '@standard-server/node': 0.16.0
+      '@standard-server/peer': 0.16.0
+      cookie: 2.0.1
+    optionalDependencies:
+      crossws: 0.4.17(srvx@1.0.8)
+
   '@orpc/shared@2.0.0-beta.53':
     dependencies:
       '@standard-server/shared': 0.16.0
       type-fest: 5.10.0
 
-  '@orpc/tanstack-query@2.0.0-beta.53(@tanstack/query-core@5.108.4)(crossws@0.4.17(srvx@1.0.8))':
+  '@orpc/shared@2.0.0-beta.54':
     dependencies:
-      '@orpc/client': 2.0.0-beta.53
-      '@orpc/contract': 2.0.0-beta.53
-      '@orpc/openapi': 2.0.0-beta.53(crossws@0.4.17(srvx@1.0.8))
-      '@orpc/shared': 2.0.0-beta.53
+      '@standard-server/shared': 0.16.0
+      type-fest: 5.10.0
+
+  '@orpc/tanstack-query@2.0.0-beta.54(@tanstack/query-core@5.108.4)(crossws@0.4.17(srvx@1.0.8))':
+    dependencies:
+      '@orpc/client': 2.0.0-beta.54
+      '@orpc/contract': 2.0.0-beta.54
+      '@orpc/openapi': 2.0.0-beta.54(crossws@0.4.17(srvx@1.0.8))
+      '@orpc/shared': 2.0.0-beta.54
       '@tanstack/query-core': 5.108.4
     transitivePeerDependencies:
       - '@scalar/api-reference'
