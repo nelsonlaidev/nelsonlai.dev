@@ -10,7 +10,7 @@ allowBuilds:
 
 catalog:
   '@nelsonlaidev/typescript-config': 3.0.0
-  '@orpc/server': 2.0.0-beta.53
+  '@orpc/server': 2.0.0-beta.54
   '@total-typescript/ts-reset': 0.6.1
   '@types/node': 26.6.11
   '@types/react': 19.3.3
