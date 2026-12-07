@@ -21,7 +21,7 @@
     "@fontsource-variable/noto-sans-sc": "5.3.1",
     "@fontsource-variable/noto-sans-tc": "5.3.1",
     "@nelsonlaidev/typescript-config": "catalog:",
-    "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-docs": "11.0.2",
     "@storybook/react-vite": "10.6.9",
     "@tailwindcss/vite": "4.3.5",
     "@total-typescript/ts-reset": "catalog:",
