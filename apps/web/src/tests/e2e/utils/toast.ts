@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { COMMON_ERROR_STATUS_MAP, ORPCError } from '@orpc/client'
+import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/client'
 
 export function toastTitle(page: Page, type: 'success' | 'error', title: string) {
   const toast = page.locator(`[data-slot="toast"][data-type="${type}"]`)
@@ -15,6 +15,6 @@ export async function rejectRpc(
   const error = new ORPCError(code)
 
   await page.route(`**/api/rpc/${procedure}`, async (route) =>
-    route.fulfill({ status: COMMON_ERROR_STATUS_MAP[code], json: { json: error.toJSON() } }),
+    route.fulfill({ status: COMMON_ERROR_STATUSES[code], json: { json: error.toJSON() } }),
   )
 }

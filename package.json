@@ -45,19 +45,19 @@
     "@nelsonlaidev/oxlint-config": "1.3.1",
     "@nelsonlaidev/typescript-config": "catalog:",
     "cspell": "10.7.0",
-    "eslint-plugin-better-tailwindcss": "4.11.0",
+    "eslint-plugin-better-tailwindcss": "4.12.0",
     "eslint-plugin-playwright": "2.12.2",
     "eslint-plugin-react-hooks": "7.1.1",
-    "knip": "6.51.0",
-    "lefthook": "2.2.4",
-    "oxfmt": "0.81.0",
-    "oxlint": "1.96.0",
+    "knip": "6.55.0",
+    "lefthook": "2.3.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "oxlint-tsgolint": "7.0.2009",
-    "turbo": "2.11.13",
+    "turbo": "2.11.14",
     "typescript": "catalog:"
   },
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.29.0"
 }

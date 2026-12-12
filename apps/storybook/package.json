@@ -16,13 +16,13 @@
     "recharts": "catalog:"
   },
   "devDependencies": {
-    "@fontsource-variable/geist": "5.3.0",
-    "@fontsource-variable/geist-mono": "5.3.0",
-    "@fontsource-variable/noto-sans-sc": "5.3.1",
-    "@fontsource-variable/noto-sans-tc": "5.3.1",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/noto-sans-sc": "5.3.2",
+    "@fontsource-variable/noto-sans-tc": "5.3.2",
     "@nelsonlaidev/typescript-config": "catalog:",
-    "@storybook/addon-docs": "10.6.9",
-    "@storybook/react-vite": "10.6.9",
+    "@storybook/addon-docs": "11.0.4",
+    "@storybook/react-vite": "11.0.4",
     "@tailwindcss/vite": "4.3.5",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
@@ -30,7 +30,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "oxc-transform-react": "0.158.0",
-    "storybook": "11.0.2",
+    "storybook": "11.0.4",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

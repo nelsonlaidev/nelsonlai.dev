@@ -15,12 +15,12 @@
   "dependencies": {
     "react": "catalog:",
     "react-dom": "19.3.1",
-    "react-email": "6.11.18",
-    "resend": "6.41.0"
+    "react-email": "6.11.20",
+    "resend": "6.43.2"
   },
   "devDependencies": {
     "@nelsonlaidev/typescript-config": "catalog:",
-    "@react-email/ui": "6.11.18",
+    "@react-email/ui": "6.11.20",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

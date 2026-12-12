@@ -12,9 +12,6 @@ export default defineMain({
   stories: ['../stories/**/*.stories.tsx'],
   addons: ['@storybook/addon-docs'],
   staticDirs: ['../stories/public'],
-  typescript: {
-    reactDocgen: false,
-  },
   features: {
     controls: false,
     actions: false,
