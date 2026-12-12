@@ -10,20 +10,20 @@ allowBuilds:
 
 catalog:
   '@nelsonlaidev/typescript-config': 3.0.0
-  '@orpc/server': 2.0.0-beta.53
+  '@orpc/server': 2.0.0-beta.55
   '@total-typescript/ts-reset': 0.6.1
-  '@types/node': 26.6.11
+  '@types/node': 26.6.12
   '@types/react': 19.3.3
   cn: 0.5.2
   drizzle-orm: 1.0.0-rc.6
-  lucide-react: 1.87.0
+  lucide-react: 1.90.0
   react: 19.3.1
   recharts: 3.11.3
   sharp: 0.35.6
   tailwindcss: 4.3.5
   typescript: 6.0.3
-  varlock: 1.25.0
-  vite: 8.4.1
+  varlock: 1.26.0
+  vite: 8.4.2
   zod: 4.6.7
 
 minimumReleaseAgeExclude:
