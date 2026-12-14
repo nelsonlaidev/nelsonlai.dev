@@ -21,7 +21,7 @@ catalog:
   recharts: 3.11.3
   sharp: 0.35.6
   tailwindcss: 4.3.5
-  typescript: 6.0.3
+  typescript: 7.0.2
   varlock: 1.26.0
   vite: 8.4.2
   zod: 4.6.7
