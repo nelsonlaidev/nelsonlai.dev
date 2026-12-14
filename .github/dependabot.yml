@@ -10,6 +10,10 @@ updates:
       time: '09:00'
       timezone: 'Asia/Hong_Kong'
 
+    ignore:
+      - dependency-name: 'typescript'
+        versions: ['7.x']
+
     groups:
       minor-and-patch:
         patterns:
