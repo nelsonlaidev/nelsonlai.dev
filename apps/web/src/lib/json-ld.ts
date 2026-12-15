@@ -15,8 +15,8 @@ import type { Locale } from '@/paraglide/runtime'
 
 import { ENV } from '@/env'
 
-import { getLocalizedUrl, getOgImageUrl } from './seo'
 import { SITE } from './site'
+import { getLocalizedUrl, getOgImageUrl } from './url'
 
 type JsonLdPersonOptions = {
   description?: string

@@ -2,7 +2,7 @@ import { allPosts } from 'content-collections'
 import { SyntaxValidator } from 'fast-xml-validator'
 import { create } from 'xmlbuilder2'
 
-import { getLocalizedUrl } from '@/lib/seo'
+import { getLocalizedUrl } from '@/lib/url'
 import { baseLocale } from '@/paraglide/runtime'
 
 import { expect, test } from '../fixtures/test'

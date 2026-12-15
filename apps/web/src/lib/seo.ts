@@ -2,12 +2,12 @@ import type { AnyRouteMatch } from '@tanstack/react-router'
 import type { Thing, WithContext } from 'schema-dts'
 import type { Locale } from '@/paraglide/runtime'
 
-import { ENV } from '@/env'
 import { m } from '@/paraglide/messages'
-import { baseLocale, locales, localizeUrl } from '@/paraglide/runtime'
+import { baseLocale, locales } from '@/paraglide/runtime'
 
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from './og'
 import { SITE } from './site'
+import { getLocalizedUrl, getOgImageUrl } from './url'
 
 type SeoHeadOptions = {
   /** Use null for the site name without a page title suffix. */
@@ -34,15 +34,6 @@ export const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   ja: 'ja_JP',
   es: 'es_ES',
   'pt-BR': 'pt_BR',
-}
-
-// Resolve site paths to absolute, localized URLs for metadata and structured data.
-export function getLocalizedUrl(pathname: `/${string}`, locale: Locale) {
-  return localizeUrl(new URL(pathname, ENV.SITE_URL), { locale }).href
-}
-
-export function getOgImageUrl(pathname: `/${string}`, locale: Locale) {
-  return getLocalizedUrl(`/og${pathname === '/' ? '' : pathname}/image.webp`, locale)
 }
 
 export function createPrivateSeoHead(options: Pick<SeoHeadOptions, 'title' | 'description' | 'pathname' | 'locale'>) {

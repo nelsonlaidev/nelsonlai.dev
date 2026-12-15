@@ -6,7 +6,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { allPages, allPosts, allProjects } from 'content-collections'
 import { EnumChangefreq, ErrorLevel, SitemapStream, streamToPromise } from 'sitemap'
 
-import { getLocalizedUrl } from '@/lib/seo'
+import { getLocalizedUrl } from '@/lib/url'
 import { locales } from '@/paraglide/runtime'
 
 export const Route = createFileRoute('/sitemap.xml')({

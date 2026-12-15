@@ -3,8 +3,8 @@ import { create } from 'xmlbuilder2'
 
 import { ENV } from '@/env'
 import { listPosts } from '@/features/posts/posts.server'
-import { getLocalizedUrl } from '@/lib/seo'
 import { SITE } from '@/lib/site'
+import { getLocalizedUrl } from '@/lib/url'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 

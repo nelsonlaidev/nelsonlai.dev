@@ -3,7 +3,7 @@ import { SyntaxValidator } from 'fast-xml-validator'
 import { create } from 'xmlbuilder2'
 
 import { ENV } from '@/env'
-import { getLocalizedUrl } from '@/lib/seo'
+import { getLocalizedUrl } from '@/lib/url'
 import { locales } from '@/paraglide/runtime'
 
 import { expect, test } from '../fixtures/test'
