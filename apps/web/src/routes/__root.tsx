@@ -48,6 +48,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   head: () => {
     const description = m.metadata_site_description()
     const fallbackImage = getOgImageUrl('/', getLocale())
+    const fallbackImageAlt = m.metadata_home_image_alt()
 
     const scripts: AnyRouteMatch['scripts'] = []
 
@@ -81,7 +82,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         { property: 'og:image:type', content: 'image/webp' },
         { property: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
         { property: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
+        { property: 'og:image:alt', content: fallbackImageAlt },
         { name: 'twitter:image', content: fallbackImage },
+        { name: 'twitter:image:alt', content: fallbackImageAlt },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:site', content: twitterHandle },
         { name: 'twitter:site:id', content: SITE.twitterUserId },

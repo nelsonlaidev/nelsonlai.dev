@@ -244,6 +244,8 @@
   "home_site_intro": "我用程式碼打造了這片小小的海。一路下潛時，有什麼吸引了你的目光嗎？我很想聽你說說。",
   "home_site_projects": "看看我的作品",
   "home_site_title": "浮出水面之前",
+  "metadata_home_image_alt": "陰雲下，「Seafold」字樣的下半部浸在海水中。",
+  "metadata_page_image_alt": "深色海浪上寫著「{title}」。{description}",
   "metadata_site_description": "Seafold 是香港全端工程師 Nelson Lai 的部落格與作品集，收錄了他的網頁開發專案與教學。",
   "nav_about": "關於",
   "nav_blog": "部落格",

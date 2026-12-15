@@ -253,6 +253,8 @@
   "home_site_intro": "Creé este pequeño océano con código. Si algo te llamó la atención al sumergirte, me encantaría que me lo contaras.",
   "home_site_projects": "Ver proyectos",
   "home_site_title": "Antes de volver a la superficie",
+  "metadata_home_image_alt": "La palabra «Seafold» medio sumergida en el mar bajo un cielo nublado.",
+  "metadata_page_image_alt": "«{title}» sobre una ola oscura. {description}",
   "metadata_site_description": "Seafold es el blog y portafolio de Nelson Lai, ingeniero full-stack en Hong Kong. Descubre sus proyectos y tutoriales de desarrollo web.",
   "nav_about": "Sobre mí",
   "nav_blog": "Blog",

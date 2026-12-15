@@ -244,6 +244,8 @@
   "home_site_intro": "この小さな海はコードで作りました。潜っていく途中で何か目に留まったものがあれば、ぜひ教えてください。",
   "home_site_projects": "作品を見る",
   "home_site_title": "水面に戻る前に",
+  "metadata_home_image_alt": "曇り空の下、海面に半分沈んだ「Seafold」の文字。",
+  "metadata_page_image_alt": "暗い海の波を背景に「{title}」の文字。{description}",
   "metadata_site_description": "Seafold は、香港を拠点に活動するフルスタックエンジニア Nelson Lai のブログ兼ポートフォリオです。Web 開発のプロジェクトやチュートリアルを紹介しています。",
   "nav_about": "プロフィール",
   "nav_blog": "ブログ",

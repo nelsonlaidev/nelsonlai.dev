@@ -3,6 +3,7 @@ import type { Thing, WithContext } from 'schema-dts'
 import type { Locale } from '@/paraglide/runtime'
 
 import { ENV } from '@/env'
+import { m } from '@/paraglide/messages'
 import { baseLocale, locales, localizeUrl } from '@/paraglide/runtime'
 
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from './og'
@@ -63,6 +64,10 @@ export function createSeoHead(options: SeoHeadOptions) {
   const pageTitle = title === null ? SITE.name : `${title} | ${SITE.name}`
   const canonicalUrl = getLocalizedUrl(pathname, locale)
   const imageUrl = getOgImageUrl(pathname, locale)
+  const imageAlt =
+    pathname === '/'
+      ? m.metadata_home_image_alt({}, { locale })
+      : m.metadata_page_image_alt({ title: title ?? SITE.name, description }, { locale })
 
   const meta: AnyRouteMatch['meta'] = [
     { title: pageTitle },
@@ -77,10 +82,12 @@ export function createSeoHead(options: SeoHeadOptions) {
     { property: 'og:image:type', content: 'image/webp' },
     { property: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
     { property: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
+    { property: 'og:image:alt', content: imageAlt },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: pageTitle },
     { name: 'twitter:description', content: description },
     { name: 'twitter:image', content: imageUrl },
+    { name: 'twitter:image:alt', content: imageAlt },
   ]
 
   if (options.type === 'article') {
