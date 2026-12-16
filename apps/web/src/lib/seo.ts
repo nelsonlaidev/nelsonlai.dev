@@ -27,7 +27,7 @@ type SeoHeadOptions = {
     }
 )
 
-export const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
+const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   en: 'en_US',
   'zh-TW': 'zh_TW',
   'zh-CN': 'zh_CN',
