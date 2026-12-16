@@ -22,10 +22,8 @@ import { MainLayout } from '@/components/main-layout'
 import { NavigationSpinner } from '@/components/navigation-spinner'
 import { NotFound } from '@/components/not-found'
 import { ENV } from '@/env'
-import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og'
-import { OPEN_GRAPH_LOCALES } from '@/lib/seo'
 import { SITE } from '@/lib/site'
-import { getLocalizedUrl, getOgImageUrl } from '@/lib/url'
+import { getLocalizedUrl } from '@/lib/url'
 
 import { m } from '../paraglide/messages'
 import { getLocale } from '../paraglide/runtime'
@@ -34,8 +32,6 @@ import appCss from '../styles/index.css?url'
 type RouterContext = {
   queryClient: QueryClient
 }
-
-const twitterHandle = `@${new URL(SITE.socials.twitter).pathname.slice(1)}`
 
 const INTL_FORMATS = {
   dateTime: {
@@ -47,10 +43,6 @@ const INTL_FORMATS = {
 export const Route = createRootRouteWithContext<RouterContext>()({
   headers: () => ({ 'Cache-Control': 'private, no-store' }),
   head: () => {
-    const description = m.metadata_site_description()
-    const fallbackImage = getOgImageUrl('/', getLocale())
-    const fallbackImageAlt = m.metadata_home_image_alt()
-
     const scripts: AnyRouteMatch['scripts'] = []
 
     if (import.meta.env.PROD && ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID) {
@@ -69,34 +61,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         { charSet: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { title: SITE.name },
-        { name: 'description', content: description },
-        { name: 'author', content: SITE.author },
-        { name: 'creator', content: SITE.author },
-        { name: 'robots', content: 'index, follow' },
-        { name: 'googlebot', content: 'index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1' },
-        { property: 'og:type', content: 'website' },
-        { property: 'og:site_name', content: SITE.name },
-        { property: 'og:locale', content: OPEN_GRAPH_LOCALES[getLocale()] },
-        { property: 'og:title', content: SITE.name },
-        { property: 'og:description', content: description },
-        { property: 'og:image', content: fallbackImage },
-        { property: 'og:image:type', content: 'image/webp' },
-        { property: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
-        { property: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
-        { property: 'og:image:alt', content: fallbackImageAlt },
-        { name: 'twitter:image', content: fallbackImage },
-        { name: 'twitter:image:alt', content: fallbackImageAlt },
-        { name: 'twitter:card', content: 'summary_large_image' },
-        { name: 'twitter:site', content: twitterHandle },
-        { name: 'twitter:site:id', content: SITE.twitterUserId },
-        { name: 'twitter:creator', content: twitterHandle },
-        { name: 'twitter:creator:id', content: SITE.twitterUserId },
-        { name: 'twitter:title', content: SITE.name },
-        { name: 'twitter:description', content: description },
       ],
       links: [
         { rel: 'stylesheet', href: appCss },
-        { rel: 'author', href: ENV.SITE_URL },
         { rel: 'icon', href: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
         { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
         { rel: 'shortcut icon', href: '/favicon.ico' },
