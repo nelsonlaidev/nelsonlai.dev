@@ -29,7 +29,7 @@
     "consola": "3.4.2",
     "drizzle-kit": "1.0.0-rc.6",
     "execa": "10.2.1",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "typescript": "catalog:",
     "varlock": "catalog:"
   }
