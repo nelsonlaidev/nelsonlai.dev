@@ -2,7 +2,7 @@ import type { PostDetail } from './types'
 
 import { hashKey, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { CalendarIcon, ClockIcon, HistoryIcon } from 'lucide-react'
+import { CalendarIcon, ClockIcon, EyeIcon, HeartIcon, HistoryIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useFormatter } from 'use-intl'
 
@@ -15,10 +15,11 @@ import { Cartridge, postEdition } from './cartridge'
 
 type BlogHeaderProps = {
   post: PostDetail
+  likes: number | undefined
 }
 
 export function BlogHeader(props: BlogHeaderProps) {
-  const { post } = props
+  const { post, likes } = props
   const { date, label, color } = postEdition(post)
   const format = useFormatter()
   const updated =
@@ -40,7 +41,9 @@ export function BlogHeader(props: BlogHeaderProps) {
     }),
   )
 
-  const { mutate } = mutation
+  const { mutate, data } = mutation
+  const totalLikes = likes ?? data?.likes
+
   useEffect(() => {
     if (lastIncrementedSlugRef.current !== post.slug) {
       lastIncrementedSlugRef.current = post.slug
@@ -79,23 +82,35 @@ export function BlogHeader(props: BlogHeaderProps) {
         >
           {post.title}
         </h1>
-        <div className='flex flex-wrap items-center gap-x-6 gap-y-3 font-mono text-sm/normal tracking-[-.04em] text-link *:flex *:items-center *:gap-[.53rem] max-[1041px]:gap-x-4 max-[1041px]:gap-y-[.65rem] max-[1041px]:text-[.84rem] max-[801px]:gap-x-[1.06rem] max-[801px]:gap-y-[.32rem] max-[801px]:text-[.8rem] max-[801px]:tracking-[-.038em] max-[801px]:*:gap-[.44rem] [&_svg]:size-4 max-[801px]:[&_svg]:size-[.94rem]'>
-          <time dateTime={post.publishedAt}>
+        <div className='grid grid-cols-[auto_auto] items-center justify-start gap-x-[1.125rem] gap-y-2 font-mono text-sm/normal tracking-[-.04em] text-link *:flex *:items-center max-[1041px]:text-[.84rem] max-[801px]:gap-y-[.32rem] max-[801px]:text-[.8rem] max-[801px]:tracking-[-.038em] max-[361px]:gap-x-2 [&_svg]:size-4 [&_svg]:shrink-0 max-[801px]:[&_svg]:size-[.94rem]'>
+          <time className='gap-[.53rem] max-[801px]:gap-[.44rem]' dateTime={post.publishedAt}>
             <CalendarIcon aria-hidden='true' />
             <span className='sr-only'>{m.blog_header_published_on()}</span>
             {date}
           </time>
-          <span>
+          <span className='gap-[.53rem] max-[801px]:gap-[.44rem]'>
             <ClockIcon aria-hidden='true' />
             {m.blog_minutes({ minutes: post.minutes })}
           </span>
           <time
-            className='max-[801px]:text-[.76rem] max-[801px]:text-muted-foreground max-[541px]:basis-full max-[801px]:[&_svg]:size-[.86rem]'
+            className='gap-[.53rem] text-muted-foreground max-[801px]:gap-[.44rem] max-[801px]:text-[.76rem] max-[801px]:[&_svg]:size-[.86rem]'
             dateTime={post.updatedAt}
           >
             <HistoryIcon aria-hidden='true' />
             {m.common_updated()} {updated}
           </time>
+          <span className='flex-wrap gap-x-4 gap-y-1 text-muted-foreground tabular-nums *:flex *:items-center *:gap-2 max-[361px]:gap-x-2 max-[361px]:*:gap-1'>
+            <span>
+              <EyeIcon aria-hidden='true' />
+              <span className='sr-only'>{m.admin_dashboard_stats_views()} </span>
+              {data ? format.number(data.views) : '—'}
+            </span>
+            <span>
+              <HeartIcon aria-hidden='true' />
+              <span className='sr-only'>{m.admin_dashboard_stats_likes()} </span>
+              {totalLikes === undefined ? '—' : format.number(totalLikes)}
+            </span>
+          </span>
         </div>
       </div>
       <div
