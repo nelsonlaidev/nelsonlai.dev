@@ -54,7 +54,7 @@ Run the command again when the grant expires, is revoked, or needs new permissio
 
 Set `UMAMI_URL` to the instance's base URL and `UMAMI_WEBSITE_ID` to the site's ID. Store the key from **Settings → API keys** as `UMAMI_API_TOKEN` in `apps/web/.env.local`. The server uses [Bearer authentication](https://docs.umami.is/docs/api/authentication) to read aggregate analytics.
 
-The production tracker needs only the public URL and website ID. Leave either unset to disable collection. The API token stays on the server. The router sends one pageview per public path, skipping account, admin and unsubscribe routes. Hash changes and preview dialogs do not create pageviews.
+The production tracker needs only the public URL and website ID. Leave either unset to disable collection. The API token stays on the server. Umami automatically records pageviews. The [analytics filter](../apps/web/src/lib/analytics.ts) excludes private routes, including account, admin and unsubscribe pages, and strips private referrers. Hash changes and preview dialogs do not create pageviews.
 
 | Event                    | Trigger                                                                                     |
 | ------------------------ | ------------------------------------------------------------------------------------------- |
@@ -63,6 +63,6 @@ The production tracker needs only the public URL and website ID. Leave either un
 | `project_open`           | Open a project preview, change the previewed project or visit a project detail page.        |
 | `design_visit`           | Enter the design page, including a direct visit.                                            |
 
-[Analytics](../apps/web/src/lib/analytics.ts) accepts only known combinations of campaign fields on entry. The landing pageview includes those four UTM fields. Events retain them in memory for the current document. Other query parameters and fragments are discarded. No account ID is attached.
+Pageviews and custom events omit query parameters and fragments. External referrers include only the origin. No account ID is attached. The tracker respects Do Not Track.
 
-To check a production build, use a test website ID and open a tagged link in a fresh browser tab. Confirm one pageview and one `github_click` after activating the source link once. Repeat with the script blocked and verify that navigation still works. A click measures interest in the code. It cannot identify who starred a repository.
+To check a production build, use a test website ID and open the homepage in a fresh browser tab. Confirm one pageview and one `github_click` after activating the source link once. Repeat with the script blocked and verify that navigation still works. A click measures interest in the code. It cannot identify who starred a repository.

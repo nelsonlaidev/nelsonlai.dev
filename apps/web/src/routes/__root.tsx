@@ -4,7 +4,6 @@ import '@fontsource-variable/noto-sans-sc/wght.css'
 import '@fontsource-variable/noto-sans-tc/wght.css'
 
 import type { QueryClient } from '@tanstack/react-query'
-import type { AnyRouteMatch } from '@tanstack/react-router'
 import type { Formats } from 'use-intl'
 
 import { Toaster } from '@detent/ui/components/toast'
@@ -25,7 +24,7 @@ import { NavigationSpinner } from '@/components/navigation-spinner'
 import { Receiver } from '@/components/receiver'
 import { ENV } from '@/env'
 import { SignOutNotice } from '@/features/auth/use-sign-out'
-import { useAnalytics } from '@/lib/analytics'
+import { analyticsFilter, useAnalytics } from '@/lib/analytics'
 import { SITE } from '@/lib/site'
 import { getLocalizedUrl } from '@/lib/url'
 
@@ -48,21 +47,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   headers: () => ({ 'Cache-Control': 'private, no-store' }),
   head: ({ matches }) => {
     const missing = matches.some((match) => match.status === 'notFound' || match._notFound)
-    const scripts: AnyRouteMatch['scripts'] = []
-
-    if (import.meta.env.PROD && ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID) {
-      const umamiScript = {
-        src: `${ENV.UMAMI_URL}/script.js`,
-        defer: true,
-        'data-website-id': ENV.UMAMI_WEBSITE_ID,
-        'data-auto-track': 'false',
-        'data-do-not-track': 'true',
-        'data-exclude-search': 'true',
-        'data-exclude-hash': 'true',
-      }
-
-      scripts.push(umamiScript)
-    }
 
     return {
       meta: [
@@ -101,7 +85,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
           crossOrigin: 'anonymous',
         },
       ],
-      scripts,
     }
   },
   notFoundComponent: RootNotFound,
@@ -152,6 +135,20 @@ function RootDocument(props: RootDocumentProps) {
           } catch {}
         `}</script>
         <HeadContent />
+        {import.meta.env.PROD && ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID ? (
+          <>
+            <script>{analyticsFilter}</script>
+            <script
+              src={`${ENV.UMAMI_URL}/script.js`}
+              defer
+              data-website-id={ENV.UMAMI_WEBSITE_ID}
+              data-before-send='umamiBeforeSend'
+              data-do-not-track='true'
+              data-exclude-search='true'
+              data-exclude-hash='true'
+            />
+          </>
+        ) : null}
       </head>
       <body>
         <UIProvider translations={translations}>

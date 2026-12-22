@@ -2,53 +2,49 @@ import { useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 
 type EventName = 'github_click' | 'instrument_interaction' | 'project_open' | 'design_visit'
-type Payload = Record<string, unknown>
-type Tracker = { track: (build: (defaults: Payload) => Payload) => Promise<unknown> }
+type Tracker = { track: (name: EventName) => Promise<unknown> }
 
-const sources = new Set(['x', 'threads', 'instagram', 'youtube', 'tiktok', 'linkedin'])
-const placements = new Set([
-  'd0_reveal',
-  'd1_projection',
-  'd2_harbour',
-  'd5_dial',
-  'd7_week_one',
-  'd9_controls',
-  'd11_cassette',
-  'd14_retrospective',
-])
+// Install the filter before the deferred tracker can send its first pageview.
+export const analyticsFilter = `
+  {
+    const excluded = /^(account|admin|unsubscribe|emails|api|og|health)$/i
+    const isPrivate = path => decodeURIComponent(path).split('/').some(segment => excluded.test(segment))
+    let lastPage
 
-function getCampaign() {
-  const query = new URLSearchParams(location.search)
-  const source = query.get('utm_source')
-  const content = query.get('utm_content')
+    window.umamiBeforeSend = function (type, payload) {
+      try {
+        const { pathname } = new URL(payload.url, location.origin)
+        if (isPrivate(pathname) || isPrivate(location.pathname)) {
+          lastPage = undefined
+          return null
+        }
 
-  if (
-    !source ||
-    !sources.has(source) ||
-    !content ||
-    !placements.has(content) ||
-    query.get('utm_medium') !== 'organic_social' ||
-    query.get('utm_campaign') !== 'nl01_launch'
-  )
-    return
+        let referrer = ''
+        if (payload.referrer) {
+          const source = new URL(payload.referrer, location.origin)
+          if (source.origin !== location.origin) referrer = source.origin
+          else if (!isPrivate(source.pathname)) referrer = source.pathname
+        }
 
-  return { utm_source: source, utm_medium: 'organic_social', utm_campaign: 'nl01_launch', utm_content: content }
-}
+        // Rapid redirects can queue multiple pageviews for the same final URL.
+        if (type === 'event' && !payload.name) {
+          if (lastPage === pathname) return null
+          lastPage = pathname
+        }
+        return { ...payload, url: pathname, referrer }
+      } catch {
+        return null
+      }
+    }
+  }
+`
 
-// Keep attribution in this document only. Never forward arbitrary search parameters or fragments.
-let campaign: ReturnType<typeof getCampaign>
-let page: { url: string; referrer: string } | undefined
-
-export function trackEvent(name?: EventName) {
-  if (!page) return
-
-  const payload = { ...page, title: document.title, ...(name && { name, data: campaign }) }
-
+export function trackEvent(name: EventName) {
   async function send() {
     const { umami } = globalThis as typeof globalThis & { umami?: Tracker }
 
     try {
-      await umami?.track((defaults) => ({ ...defaults, ...payload }))
+      await umami?.track(name)
     } catch {
       // A blocked or unavailable tracker must not interrupt navigation.
     }
@@ -71,28 +67,9 @@ export function useAnalytics() {
   const previousRef = useRef<string | undefined>(undefined)
 
   useEffect(() => {
-    if (
-      !route ||
-      (!('umami' in globalThis) && !document.querySelector('script[data-website-id]')) ||
-      previousRef.current === pathname
-    )
-      return
+    if (!route || previousRef.current === pathname) return
 
-    const last = previousRef.current
     previousRef.current = pathname
-
-    if (!route.startsWith('/_main/') || route.startsWith('/_main/account') || route === '/_main/unsubscribe') {
-      page = undefined
-      return
-    }
-
-    const landing = !last && getCampaign()
-    if (landing) campaign = landing
-
-    const referrer = last ? page?.url.split('?')[0] : document.referrer && new URL(document.referrer).origin
-    const url = landing ? `${location.pathname}?${new URLSearchParams(landing).toString()}` : location.pathname
-    page = { url, referrer: referrer ?? '' }
-    trackEvent()
 
     if (route === '/_main/design/') trackEvent('design_visit')
     if (route === '/_main/projects/$slug') trackEvent('project_open')
