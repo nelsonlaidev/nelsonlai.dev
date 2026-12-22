@@ -45,7 +45,7 @@ export function WorkbenchPanel() {
         <h1 className='text-[clamp(2.5rem,6vw,4.25rem)] leading-none font-semibold tracking-[-.065em]'>
           Detent<span className='text-signal'>.</span>
         </h1>
-        <Logo aria-label='Nelson Lai' className='w-9 dark:fill-current' />
+        <Logo aria-label='Nelson Lai' className='w-9' />
       </header>
       <div className='mt-7 grid items-center gap-7 md:grid-cols-[1.3fr_1fr] md:gap-12'>
         <section aria-label='Live meter' className='min-w-0 rounded-2xl border bg-card p-2 shadow-key'>

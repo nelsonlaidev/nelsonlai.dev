@@ -103,7 +103,7 @@ async function renderShareImage(path: string, locale: Locale, format: 'webp' | '
             backgroundImage: 'linear-gradient(90deg,rgba(9,9,11,.98),rgba(11,11,13,.93) 37%,rgba(16,16,18,0) 60%)',
           }}
         />
-        <Logo width={68} height={48} fill='white' style={{ position: 'absolute', left: 68, top: 62 }} />
+        <Logo variant='dark' width={68} height={48} style={{ position: 'absolute', left: 68, top: 62 }} />
         <div
           style={{
             display: 'flex',

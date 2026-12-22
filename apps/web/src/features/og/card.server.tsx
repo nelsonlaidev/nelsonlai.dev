@@ -123,7 +123,7 @@ export function Card(props: {
           />
         ))}
       </svg>
-      <Logo width={55} height={39} style={{ position: 'absolute', right: 60, top: 34 }} />
+      <Logo variant='light' width={55} height={39} style={{ position: 'absolute', right: 60, top: 34 }} />
       <div
         style={{
           position: 'absolute',

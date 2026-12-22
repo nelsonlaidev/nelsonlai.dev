@@ -279,7 +279,7 @@ function BrandPage() {
                   'bg-(--white) bg-[radial-gradient(var(--line)_1px,transparent_1.2px)] bg-size-[13px_13px] bg-center',
               )}
             >
-              {i === 0 && <Logo aria-hidden='true' fill='white' className='h-auto w-26.5' />}
+              {i === 0 && <Logo aria-hidden='true' variant='dark' className='h-auto w-26.5' />}
               {i === 1 &&
                 [16, 32, 64].map((size) => (
                   <span className='grid grid-rows-[64px_18px] place-items-center gap-3' key={size}>

@@ -95,7 +95,7 @@ export function VisitorPass(props: VisitorPassProps) {
         <div className='pointer-events-none absolute inset-0 rounded-[inherit] bg-[repeating-radial-gradient(ellipse_80%_119%_at_103%_86%,transparent_0_.21em,#53535312_.24em_.265em,transparent_.28em_.35em)] mask-[linear-gradient(103deg,transparent_32%,black_82%)]' />
         <div className='relative flex w-[85%] flex-col justify-between px-[1.25em] py-[1.12em]'>
           <div className='flex items-center gap-[.6em] text-[.91em] font-[600] tracking-[-.03em] [&_svg]:h-[1.2em]! [&_svg]:w-[2.2em]!'>
-            <Logo /> nelsonlai.dev{' '}
+            <Logo variant='light' /> nelsonlai.dev{' '}
             <span className='ml-auto font-mono text-[.82em]/[1.2] font-[500] tracking-normal'>{devices.nl07.code}</span>
           </div>
 

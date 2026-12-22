@@ -178,7 +178,7 @@ function brandArtwork() {
           <path d='M58 59V23 M398 59V23 M410 90H455 M410 330H455' opacity='.55' strokeWidth='1' />
         </g>
       </svg>
-      <Logo width={340} height={240} style={{ position: 'absolute', left: 58, top: 90 }} />
+      <Logo variant='light' width={340} height={240} style={{ position: 'absolute', left: 58, top: 90 }} />
       <svg width={470} height={420} viewBox='0 0 470 420' style={{ position: 'absolute', inset: 0 }}>
         {[
           [58, 330],
@@ -453,7 +453,7 @@ function fallbackArtwork() {
         transform: 'rotate(12deg)',
       }}
     >
-      <Logo width={68} height={48} style={{ position: 'absolute', left: 39, top: 53 }} />
+      <Logo variant='light' width={68} height={48} style={{ position: 'absolute', left: 39, top: 53 }} />
       <div style={{ position: 'absolute', left: 241, top: -5, width: 42, height: 102, backgroundColor: '#ff561c' }} />
       {[171, 193, 215, 237, 259, 281, 303, 325].map((top, i) => (
         <div
