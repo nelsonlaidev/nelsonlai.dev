@@ -362,7 +362,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
           header,
         )}
 
-      <BlogHeader post={post} />
+      <BlogHeader post={post} likes={likes.query.data ? likes.query.data.likes + likes.draft : undefined} />
 
       <div
         id='reader-grid'
