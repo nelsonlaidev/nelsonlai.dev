@@ -1,6 +1,7 @@
 {
-  "name": "@repo/auth",
+  "name": "@detent/auth",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -13,7 +14,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "1.7.30",
-    "@repo/db": "workspace:*",
+    "@detent/db": "workspace:*",
     "better-auth": "1.7.30",
     "react": "catalog:",
     "zod": "catalog:"

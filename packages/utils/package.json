@@ -1,6 +1,7 @@
 {
-  "name": "@repo/utils",
+  "name": "@detent/utils",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -13,6 +14,6 @@
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "typescript": "catalog:",
-    "vitest": "5.1.2"
+    "vitest": "catalog:"
   }
 }

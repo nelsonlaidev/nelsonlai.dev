@@ -1,6 +1,8 @@
-import { adminClient, lastLoginMethodClient } from 'better-auth/client/plugins'
+import type { createAuth } from './index'
+
+import { adminClient, inferAdditionalFields, lastLoginMethodClient } from 'better-auth/client/plugins'
 import { createAuthClient } from 'better-auth/react'
 
 export const authClient = createAuthClient({
-  plugins: [adminClient(), lastLoginMethodClient()],
+  plugins: [adminClient(), lastLoginMethodClient(), inferAdditionalFields<ReturnType<typeof createAuth>>()],
 })

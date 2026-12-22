@@ -1,6 +1,6 @@
-import { Button } from '@repo/ui/components/button'
-import { Input } from '@repo/ui/components/input'
-import { Label } from '@repo/ui/components/label'
+import { Button } from '@detent/ui/components/button'
+import { Input } from '@detent/ui/components/input'
+import { Label } from '@detent/ui/components/label'
 import {
   Popover,
   PopoverContent,
@@ -8,12 +8,20 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@repo/ui/components/popover'
+} from '@detent/ui/components/popover'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Popover',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Anchor short, interactive content to a control. Open near the edge of a small viewport to check placement.',
+      },
+    },
+  },
+  title: 'Overlays/Popover',
 })
 
 export const Positioned = meta.story({

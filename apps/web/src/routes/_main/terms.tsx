@@ -1,8 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { Mdx } from '@/components/mdx'
-import { OceanPage } from '@/components/ocean-page'
-import { PageHeader } from '@/components/page-header'
+import { LegalDocument } from '@/features/pages/legal-document'
 import { getPage } from '@/features/pages/pages.functions'
 import { createJsonLdWebPage } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
@@ -24,11 +22,13 @@ export const Route = createFileRoute('/_main/terms')({
     const pathname = '/terms'
 
     return createSeoHead({
+      ogVersion: page.ogVersion,
       title: page.title,
       description: page.description,
       pathname,
       locale,
       jsonLd: createJsonLdWebPage({
+        ogVersion: page.ogVersion,
         title: page.title,
         description: page.description,
         pathname,
@@ -42,14 +42,5 @@ export const Route = createFileRoute('/_main/terms')({
 function RouteComponent() {
   const { page } = Route.useLoaderData()
 
-  return (
-    <OceanPage>
-      <div className='mx-auto max-w-prose'>
-        <PageHeader title={page.title} description={page.description} />
-        <article>
-          <Mdx code={page.code} />
-        </article>
-      </div>
-    </OceanPage>
-  )
+  return <LegalDocument page={page} />
 }

@@ -3,8 +3,10 @@ antec
 asus
 bowser
 bradlc
+calleja
 cleanshot
 cobe
+dmno
 facebook
 figma
 fuma
@@ -17,7 +19,10 @@ instagram
 karabiner
 keka
 keychron
+kong
 linktree
+london
+londres
 macbook
 nelsonlai
 nelsonlaidev
@@ -29,11 +34,11 @@ planetscale
 reactquery
 ryzen
 scoutly
-seafold
 shiki
 shikijs
 spotify
 takumi
+tokyo
 tsgolint
 umami
 unifiedjs

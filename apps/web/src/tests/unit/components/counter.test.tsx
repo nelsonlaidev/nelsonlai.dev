@@ -1,28 +1,14 @@
 import { render } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
+import { getLocale } from '@/paraglide/runtime'
 import { Counter } from '@/routes/_main/-components/dashboard/counter'
 
-const fixture = vi.hoisted(() => ({
-  animate: vi.fn<
-    () => {
-      stop: () => void
-    }
-  >(() => ({ stop: () => {} })),
-}))
+test('shows the localized count exactly once and updates to zero', () => {
+  const view = render(<Counter value={12_345} />)
 
-vi.mock('motion/react', () => ({ animate: fixture.animate, useReducedMotion: () => true, useInView: () => true }))
+  expect(view.container.textContent).toBe((12_345).toLocaleString(getLocale()))
 
-describe('Dashboard counter reduced motion', () => {
-  test('renders actual localized values immediately without animation', () => {
-    const view = render(<Counter value={12_345} />)
-
-    expect(view.container.querySelector('[aria-hidden]')).toHaveTextContent('12,345')
-    expect(view.container.querySelector('.sr-only')).toHaveTextContent('12,345')
-    expect(fixture.animate).not.toHaveBeenCalled()
-
-    view.rerender(<Counter value={0} />)
-    expect(view.container.querySelector('[aria-hidden]')).toHaveTextContent('0')
-    expect(fixture.animate).not.toHaveBeenCalled()
-  })
+  view.rerender(<Counter value={0} />)
+  expect(view.container.textContent).toBe('0')
 })

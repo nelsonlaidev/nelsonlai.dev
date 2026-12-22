@@ -1,15 +1,21 @@
 import { cn } from 'cn'
-import { SkeletonBox } from 'skullet/react'
 
-type SkeletonProps = React.ComponentProps<'div'>
+type SkeletonProps = React.ComponentProps<'span'>
 
 export function Skeleton(props: SkeletonProps) {
   const { children, className, ...rest } = props
 
   return (
-    <div data-slot='skeleton' className={cn('relative rounded-md bg-skeleton', className)} {...rest}>
-      <SkeletonBox width='100%' height='100%' radius='inherit' className='pointer-events-none absolute inset-0' />
+    <span
+      data-slot='skeleton'
+      className={cn('relative isolate block overflow-hidden rounded-lg bg-skeleton', className)}
+      {...rest}
+    >
+      <span
+        aria-hidden='true'
+        className='pointer-events-none absolute inset-0 rounded-[inherit] bg-foreground/9.5 motion-safe:animate-skeleton-breathe dark:bg-foreground/7.5'
+      />
       {children}
-    </div>
+    </span>
   )
 }

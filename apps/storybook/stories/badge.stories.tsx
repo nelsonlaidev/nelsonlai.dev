@@ -1,11 +1,24 @@
-import { Badge } from '@repo/ui/components/badge'
+import { Badge } from '@detent/ui/components/badge'
 import { CheckIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Badge',
+  parameters: {
+    docs: {
+      description: { component: 'Keep status labels short. Pair a destructive state with an explicit word or icon.' },
+    },
+  },
+  title: 'Essentials/Badge',
+  component: Badge,
+  argTypes: {
+    variant: { control: 'select', options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] },
+    children: { control: 'text' },
+  },
+  args: { children: 'Published', variant: 'secondary' },
 })
+
+export const Playground = meta.story({})
 
 export const Variants = meta.story({
   render: () => (

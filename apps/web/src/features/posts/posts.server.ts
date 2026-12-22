@@ -3,36 +3,80 @@ import type { PostSummary } from './types'
 
 import { allPosts } from 'content-collections'
 
-export function findPost(slug: string, locale: Locale) {
-  const post = allPosts.find((post) => post.slug === slug && post.locale === locale)
+import { isLocale } from '@/paraglide/runtime'
 
-  if (!post) return null
+export function isPublishedPost(post: (typeof allPosts)[number]) {
+  return Date.parse(post.availableAt) <= Date.now()
+}
 
+type Post = (typeof allPosts)[number]
+
+let published: Post[] = []
+let nextRelease = 0
+
+export function publishedPosts() {
+  const now = Date.now()
+  if (!import.meta.env.DEV && now < nextRelease) return published
+
+  nextRelease = Number.POSITIVE_INFINITY
+  published = allPosts.filter((post) => {
+    const release = Date.parse(post.availableAt)
+    if (release > now) nextRelease = Math.min(nextRelease, release)
+
+    return release <= now
+  })
+
+  return published
+}
+
+function summarizePost(post: Post, editions: Post[]): PostSummary {
   return {
-    code: post.code,
-    toc: post.toc,
     slug: post.slug,
-    locale,
     title: post.title,
     description: post.description,
     publishedAt: post.publishedAt,
     updatedAt: post.updatedAt,
+    minutes: post.minutes,
+    ogVersion: post.ogVersion,
+    summary: post.summary,
+    lead: post.lead,
+    keywords: post.keywords,
+    topic: post.topic,
+    shortLabel: post.shortLabel,
+    cartridge: post.cartridge,
+    englishTitle: post.englishTitle,
+    translatedTitles: editions
+      .filter((translation) => translation.locale !== post.locale)
+      .map((translation) => translation.title),
+  }
+}
+
+export function findPost(slug: string, locale: Locale, fallbackLocale?: Locale) {
+  const editions = publishedPosts().filter((item) => item.slug === slug)
+  const post =
+    editions.find((item) => item.locale === locale) ?? editions.find((item) => item.locale === fallbackLocale)
+
+  if (!post || !isLocale(post.locale)) return null
+
+  return {
+    alternateLocales: editions.map((item) => item.locale),
+    code: post.code,
+    toc: post.toc,
+    locale: post.locale,
+    ...summarizePost(post, editions),
   }
 }
 
 export function listPosts(locale: Locale, limit: number | null = null): PostSummary[] {
-  return allPosts
+  const publishedList = publishedPosts()
+  const editions = Map.groupBy(publishedList, (post) => post.slug)
+
+  return publishedList
     .filter((post) => post.locale === locale)
     .toSorted(
       (left, right) =>
         Date.parse(right.publishedAt) - Date.parse(left.publishedAt) || left.slug.localeCompare(right.slug, 'en'),
     )
     .slice(0, limit ?? undefined)
-    .map((post) => ({
-      slug: post.slug,
-      title: post.title,
-      description: post.description,
-      publishedAt: post.publishedAt,
-      updatedAt: post.updatedAt,
-    }))
+    .map((post) => summarizePost(post, editions.get(post.slug) ?? []))
 }

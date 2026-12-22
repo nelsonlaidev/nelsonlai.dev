@@ -1,12 +1,29 @@
-import { Button } from '@repo/ui/components/button'
-import { Spinner } from '@repo/ui/components/spinner'
+import { Button } from '@detent/ui/components/button'
+import { Spinner } from '@detent/ui/components/spinner'
 import { ArrowRightIcon, PlusIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Button',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Reserve the solid key for the main action. Use an outline for its neighbor and a ghost for tools. Keep the same target while the action is pending.',
+      },
+    },
+  },
+  title: 'Essentials/Button',
+  component: Button,
+  argTypes: {
+    variant: { control: 'select', options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] },
+    size: { control: 'inline-radio', options: ['xs', 'sm', 'default', 'lg'] },
+    children: { control: 'text' },
+  },
+  args: { children: 'Save changes', variant: 'default', size: 'default', disabled: false },
 })
+
+export const Playground = meta.story({})
 
 export const Variants = meta.story({
   render: () => (
@@ -42,7 +59,7 @@ export const StatesAndComposition = meta.story({
     <div className='flex flex-wrap items-center gap-3'>
       <Button disabled>Disabled</Button>
       <Button disabled aria-busy='true'>
-        <Spinner data-icon='inline-start' />
+        <Spinner aria-hidden='true' data-icon='inline-start' />
         Saving locally
       </Button>
       <Button>

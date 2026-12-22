@@ -1,14 +1,15 @@
 import type { Locator, Page } from '@playwright/test'
 
+import { sessions, users } from '@detent/db/schema/auth'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
 import { createId } from '@paralleldrive/cuid2'
-import { sessions, users } from '@repo/db/schema/auth'
 import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 
 import { expect, test as base } from '../fixtures/test'
+import { a11y } from '../utils/a11y'
 import { createSessionCookie } from '../utils/auth'
 import { toastTitle } from '../utils/toast'
 
@@ -45,24 +46,10 @@ const test = base.extend<{
   },
 })
 
-async function expectSuccessToastBeforeReload(page: Page, button: Locator, title: string) {
-  // The reload discards the toast DOM. Read it from the outgoing document before it is replaced.
-  const key = 'e2e:success-toast-before-reload'
-  await page.evaluate((storageKey) => {
-    window.addEventListener(
-      'pagehide',
-      () => {
-        const toast = document.querySelector<HTMLElement>(
-          '[data-slot="toast"][data-type="success"] [data-slot="toast-title"]',
-        )
-        if (toast?.checkVisibility()) sessionStorage.setItem(storageKey, toast.textContent)
-      },
-      { once: true },
-    )
-  }, key)
+async function expectSuccessToastAfterReload(page: Page, button: Locator, title: string) {
   await Promise.all([page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()), button.click()])
   await page.waitForLoadState('domcontentloaded')
-  expect(await page.evaluate((storageKey) => sessionStorage.getItem(storageKey), key)).toBe(title)
+  await expect(toastTitle(page, 'success', title)).toBeVisible()
 }
 
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -75,25 +62,25 @@ test.describe('session lifecycle', () => {
     test(`renders and revokes a session with ${label} User-Agent metadata`, async ({ page, isolatedSession }) => {
       await db.update(sessions).set({ userAgent }).where(eq(sessions.token, isolatedSession.otherToken))
 
-      await page.goto('/account')
+      await page.goto('/account/sessions')
+      await expect(page.getByRole('dialog')).toBeVisible()
+      await a11y({ page })
 
       const revokeButtons = page.getByRole('button', { name: en.account_revoke_session, exact: true })
+      const sessionCards = page.locator('[data-slot="card"]').filter({ has: revokeButtons })
       await expect(revokeButtons).toHaveCount(2)
 
-      const unknownSession = page
-        .locator('[data-slot="card"]')
-        .filter({ has: page.getByRole('button', { name: en.account_revoke_session, exact: true }) })
-        .filter({ hasNot: page.getByText(en.account_this_device, { exact: true }) })
+      const unknownSession = sessionCards.filter({ hasNot: page.getByText(en.account_this_device, { exact: true }) })
 
       // Browser, operating system, and IP address are all unknown for this session.
       await expect(unknownSession.getByText(en.common_unknown, { exact: true })).toHaveCount(3)
-      await expect(page.getByText(en.account_this_device, { exact: true })).toBeVisible()
+      await expect(sessionCards.getByText(en.account_this_device, { exact: true })).toBeVisible()
 
       await unknownSession.getByRole('button', { name: en.account_revoke_session, exact: true }).click()
 
       await expect(revokeButtons).toHaveCount(1)
-      await expect(page.getByText(en.account_this_device, { exact: true })).toBeVisible()
-      await expect(page).toHaveURL('/account')
+      await expect(sessionCards.getByText(en.account_this_device, { exact: true })).toBeVisible()
+      await expect(page).toHaveURL('/account/sessions')
       expect(await db.query.sessions.findFirst({ where: { token: isolatedSession.otherToken } })).toBeUndefined()
     })
   }
@@ -112,13 +99,14 @@ test.describe('session lifecycle', () => {
 
       test('shows the sign-out error toast', async ({ page, isolatedSession }) => {
         await page.goto('/guestbook')
-        await page.getByRole('button', { name: en.common_sign_out, exact: true }).click()
+        await page.getByRole('button', { name: en.common_labels_account }).first().click()
+        await page.getByRole('menuitem', { name: en.common_sign_out, exact: true }).click()
         await expect(toastTitle(page, 'error', failure === 'network' ? en.error_sign_out_failed : denied)).toBeVisible()
         expect(await db.query.sessions.findFirst({ where: { token: isolatedSession.token } })).toBeDefined()
       })
 
       test('shows the current-session revocation error toast', async ({ page, isolatedSession }) => {
-        await page.goto('/account')
+        await page.goto('/account/sessions')
         const current = page
           .locator('[data-slot="card"]')
           .filter({ has: page.getByText(en.account_this_device, { exact: true }) })
@@ -140,13 +128,14 @@ test.describe('session lifecycle', () => {
       await page.goto(`${prefix}/guestbook`)
       await expect(page.getByRole('textbox')).toBeVisible()
 
-      await expectSuccessToastBeforeReload(
+      await page.getByRole('button', { name: messages.common_labels_account }).first().click()
+      await expectSuccessToastAfterReload(
         page,
-        page.getByRole('button', { name: messages.common_sign_out, exact: true }),
+        page.getByRole('menuitem', { name: messages.common_sign_out, exact: true }),
         messages.success_signed_out,
       )
 
-      await expect(page.getByRole('textbox')).toBeDisabled()
+      await expect(page.getByRole('textbox')).toBeEditable()
       await expect(
         page.getByRole('main').getByRole('button', { name: messages.common_sign_in, exact: true }),
       ).toBeVisible()
@@ -162,12 +151,12 @@ test.describe('session lifecycle', () => {
   }
 
   test('revokes the current session and rejects its token afterward', async ({ page, isolatedSession }) => {
-    await page.goto('/account')
+    await page.goto('/account/sessions')
 
     const currentSession = page
       .locator('[data-slot="card"]')
       .filter({ has: page.getByText(en.account_this_device, { exact: true }) })
-    await expectSuccessToastBeforeReload(
+    await expectSuccessToastAfterReload(
       page,
       currentSession.getByRole('button', { name: en.account_revoke_session, exact: true }),
       en.success_session_revoked,
@@ -177,7 +166,7 @@ test.describe('session lifecycle', () => {
     expect(await db.query.sessions.findFirst({ where: { token: isolatedSession.token } })).toBeUndefined()
 
     await page.context().addCookies([createSessionCookie(isolatedSession.token, isolatedSession.expiresAt)])
-    await page.goto('/account')
+    await page.goto('/account/sessions')
     await expect(page).toHaveURL('/')
 
     const response = await page.request.post('/api/rpc/account/listSessions', { data: { json: {} } })
@@ -204,15 +193,16 @@ test.describe('session lifecycle', () => {
       const before = await otherContext.request.get('/api/auth/get-session')
       expect(await before.json()).toMatchObject({ user: { id: isolatedSession.userId } })
 
-      await page.goto('/account')
+      await page.goto('/account/sessions')
       const revokeButtons = page.getByRole('button', { name: en.account_revoke_session, exact: true })
+      const sessionCards = page.locator('[data-slot="card"]').filter({ has: revokeButtons })
       await expect(revokeButtons).toHaveCount(2)
       await revokeButtons.nth(1).click()
       await expect(toastTitle(page, 'success', en.success_session_revoked)).toBeVisible()
 
       await expect(revokeButtons).toHaveCount(1)
-      await expect(page.getByText(en.account_this_device, { exact: true })).toBeVisible()
-      await expect(page).toHaveURL('/account')
+      await expect(sessionCards.getByText(en.account_this_device, { exact: true })).toBeVisible()
+      await expect(page).toHaveURL('/account/sessions')
 
       const current = await page.request.get('/api/auth/get-session')
       expect(await current.json()).toMatchObject({ user: { id: isolatedSession.userId } })

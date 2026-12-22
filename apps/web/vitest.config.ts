@@ -4,10 +4,12 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
 import { languageIconsPlugin } from './vite-plugins/language-icons.ts'
+import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
+import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
 
 export default defineConfig({
-  plugins: [languageIconsPlugin(), paraglidePlugin, react()],
+  plugins: [languageIconsPlugin(), ogFontsPlugin(), videoDurationsPlugin(), paraglidePlugin, react({ compiler: true })],
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,

@@ -5,13 +5,20 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from '@repo/ui/components/input-group'
+} from '@detent/ui/components/input-group'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Input group',
+  parameters: {
+    docs: {
+      description: {
+        component: 'One outline surrounds a control and its neighboring tools. Tab into each action separately.',
+      },
+    },
+  },
+  title: 'Forms/Input group',
 })
 
 export const InlineAddons = meta.story({

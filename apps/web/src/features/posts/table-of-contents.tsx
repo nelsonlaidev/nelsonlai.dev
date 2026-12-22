@@ -1,61 +1,64 @@
-import type { TOC } from '@repo/mdx'
+import type { TOC } from '@detent/mdx'
 
 import { cn } from 'cn'
-import { useEffect, useState } from 'react'
+import { ListIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'
 
 type TableOfContentsProps = {
   toc: TOC[]
-  children?: React.ReactNode
+  active?: string
+  percent: number
+  onSelect?: (heading: HTMLElement | null) => void
 }
 
 export function TableOfContents(props: TableOfContentsProps) {
-  const { toc, children } = props
-  const [activeId, setActiveId] = useState<string>()
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveId(entry.target.id)
-        }
-      },
-      { rootMargin: '-15% 0px -65% 0px' },
-    )
-
-    for (const item of toc) {
-      const element = document.querySelector(`#${CSS.escape(item.url)}`)
-      if (element) observer.observe(element)
-    }
-
-    return () => {
-      observer.disconnect()
-    }
-  }, [toc])
+  const { toc, active, percent, onSelect } = props
 
   return (
-    <aside className='mb-11 self-start overflow-y-auto border-b pb-7 lg:sticky lg:top-9 lg:mb-0 lg:max-h-[calc(100dvh-(--spacing(9)*2))] lg:border-b-0 lg:pb-0'>
-      <span className='mb-3 block text-xs text-muted-foreground'>{m.blog_on_this_page()}</span>
-      <nav aria-label={m.blog_on_this_page()} className='grid grid-cols-1 gap-y-1'>
+    <div>
+      {!onSelect && (
+        <div className='mb-[1.16rem] flex h-8 items-center gap-[.65rem] font-[570] tracking-tight'>
+          <ListIcon aria-hidden='true' className='size-[1.1rem]' />
+          {m.blog_outline()}
+          <span className='ml-auto font-mono text-sm font-normal text-muted-foreground'>{percent}%</span>
+        </div>
+      )}
+      <nav
+        aria-label={m.blog_outline()}
+        className={cn('grid grid-cols-1 border-l', onSelect ? 'max-[801px]:ml-0.75' : 'mb-[1.6rem]')}
+      >
         {toc.map((item) => (
           <a
             key={item.url}
             href={`#${encodeURIComponent(item.url)}`}
-            aria-current={activeId === item.url ? 'location' : undefined}
+            aria-current={active === item.url ? 'location' : undefined}
             className={cn(
-              'border-l py-1 pl-3 text-sm text-muted-foreground hover:text-foreground focus-visible:-outline-offset-2 aria-[current=location]:border-l-primary aria-[current=location]:text-foreground',
-              item.depth === 3 && 'pl-6',
-              item.depth === 4 && 'pl-9',
-              item.depth === 5 && 'pl-12',
-              item.depth === 6 && 'pl-16',
+              'relative py-[.51rem] pl-[1.1rem] text-[.9375rem] leading-[1.42] tracking-[-.014em] text-link hover:text-foreground focus-visible:-outline-offset-2',
+              'aria-[current=location]:text-foreground aria-[current=location]:before:absolute aria-[current=location]:before:inset-y-0.5 aria-[current=location]:before:-left-0.5 aria-[current=location]:before:w-0.75 aria-[current=location]:before:rounded-sm aria-[current=location]:before:bg-(--orange)',
+              onSelect &&
+                'py-[.7rem] text-base leading-[1.42] max-[801px]:min-h-11 max-[801px]:py-[.78rem] max-[801px]:pl-4',
+              item.depth === 3 && 'pl-[1.7rem] text-[.9em]',
+              item.depth >= 4 && 'pl-9',
             )}
+            onClick={(event) => {
+              const heading = document.querySelector<HTMLElement>(`#${CSS.escape(item.url)}`)
+              if (onSelect && heading) {
+                event.preventDefault()
+                onSelect(heading)
+                return
+              }
+
+              if (heading) {
+                heading.tabIndex = -1
+                heading.focus({ preventScroll: true })
+              }
+            }}
           >
             {item.title}
           </a>
         ))}
       </nav>
-      {children}
-    </aside>
+    </div>
   )
 }

@@ -1,7 +1,23 @@
+import type { APIResponse } from '@playwright/test'
+
 import { randomBytes } from 'node:crypto'
 
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
+
+async function reachLimit(send: () => Promise<APIResponse>) {
+  let limited = false
+
+  // Cap the burst at ten concurrent requests and stop at the first rejection.
+  for (let batch = 0; batch < 12 && !limited; batch += 1) {
+    // Each batch depends on whether the previous one reached the limit.
+    // oxlint-disable-next-line no-await-in-loop
+    const responses = await Promise.all(Array.from({ length: 10 }, send))
+    for (const response of responses) expect(response.ok() || response.status() === 429).toBe(true)
+
+    limited = responses.some((response) => response.status() === 429)
+  }
+}
 
 test.describe('request isolation', () => {
   for (const { name, path, options } of [
@@ -29,25 +45,14 @@ test.describe('request isolation', () => {
       try {
         await expect(await otherClient.fetch(path, options)).toBeOK()
 
-        // Retry saturation and both clients together if the rate-limit window changes between requests.
-        await expect(async () => {
-          const responses = await Promise.all(Array.from({ length: 110 }, async () => request.fetch(path, options)))
-          await Promise.all(
-            responses
-              .filter((response) => response.status() !== 429)
-              .map(async (response) => {
-                await expect(response).toBeOK()
-              }),
-          )
-          expect(responses.map((response) => response.status())).toContain(429)
+        await reachLimit(async () => request.fetch(path, options))
 
-          const [limitedResponse, independentResponse] = await Promise.all([
-            request.fetch(path, options),
-            otherClient.fetch(path, options),
-          ])
-          expect(limitedResponse.status()).toBe(429)
-          await expect(independentResponse).toBeOK()
-        }).toPass({ timeout: 5000, intervals: [0] })
+        const [limitedResponse, independentResponse] = await Promise.all([
+          request.fetch(path, options),
+          otherClient.fetch(path, options),
+        ])
+        expect(limitedResponse.status()).toBe(429)
+        await expect(independentResponse).toBeOK()
       } finally {
         await otherClient.dispose()
       }

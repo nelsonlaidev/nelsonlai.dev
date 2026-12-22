@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import {
   Card,
   CardAction,
@@ -7,12 +7,35 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@repo/ui/components/card'
+} from '@detent/ui/components/card'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Card',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Group one decision per card. A hairline separates it from the page without the elevation of an overlay.',
+      },
+    },
+  },
+  title: 'Essentials/Card',
+  component: Card,
+  argTypes: { size: { control: 'radio', options: ['sm', 'default'] } },
+  args: { size: 'default', className: 'max-w-sm' },
+})
+
+export const Playground = meta.story({
+  render: (args) => (
+    <Card {...args}>
+      <CardHeader>
+        <CardTitle>Reading preferences</CardTitle>
+        <CardDescription>Settings apply to this browser.</CardDescription>
+      </CardHeader>
+      <CardContent>Geist · 18 px</CardContent>
+    </Card>
+  ),
 })
 
 export const SizesAndAnatomy = meta.story({
@@ -42,9 +65,9 @@ export const SizesAndAnatomy = meta.story({
 export const WithImage = meta.story({
   render: () => (
     <Card className='max-w-sm'>
-      <img src='/reef.svg' alt='Illustrated reef' />
+      <img src='./dial.svg' alt='Illustrated dial' />
       <CardHeader>
-        <CardTitle>Reef study</CardTitle>
+        <CardTitle>Dial study</CardTitle>
         <CardDescription>A direct image child sits flush against the top edge.</CardDescription>
       </CardHeader>
     </Card>

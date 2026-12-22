@@ -1,25 +1,27 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
-import { OceanPage } from '@/components/ocean-page'
-import { PageHeader } from '@/components/page-header'
+import { getUser } from '@/features/auth/auth.functions'
 import { guestbookMessagesInfiniteOptions } from '@/features/guestbook/guestbook.queries'
-import { MessageBoard } from '@/features/guestbook/message-board'
+import { Messages } from '@/features/guestbook/messages'
 import { getPage } from '@/features/pages/pages.functions'
 import { createJsonLdWebPage } from '@/lib/json-ld'
+import { orpc } from '@/lib/orpc-client'
 import { createSeoHead } from '@/lib/seo'
-import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 export const Route = createFileRoute('/_main/guestbook')({
   loader: async ({ context }) => {
     const locale = getLocale()
-    const page = await getPage({ data: { slug: 'guestbook', locale } })
+    const [page, user] = await Promise.all([getPage({ data: { slug: 'guestbook', locale } }), getUser()])
 
     if (!page) throw notFound()
 
-    await context.queryClient.infiniteQuery(guestbookMessagesInfiniteOptions)
+    await Promise.all([
+      context.queryClient.infiniteQuery(guestbookMessagesInfiniteOptions('newest', user?.id)),
+      context.queryClient.query(orpc.guestbook.visitors.queryOptions({ input: { page: 0 } })),
+    ])
 
-    return { page, locale }
+    return { page, locale, userId: user?.id }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
@@ -44,12 +46,7 @@ export const Route = createFileRoute('/_main/guestbook')({
 })
 
 function RouteComponent() {
-  const { page } = Route.useLoaderData()
+  const { page, userId } = Route.useLoaderData()
 
-  return (
-    <OceanPage>
-      <PageHeader title={page.title} description={m.seabed_intro()} />
-      <MessageBoard />
-    </OceanPage>
-  )
+  return <Messages userId={userId} title={page.title} />
 }

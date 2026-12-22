@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 import * as z from 'zod'
 
-import { locales } from '@/paraglide/runtime'
+import { baseLocale, locales } from '@/paraglide/runtime'
 
 import { findPost, listPosts } from './posts.server'
 
@@ -12,7 +12,8 @@ export const getPost = createServerFn({ method: 'GET' })
       locale: z.enum(locales),
     }),
   )
-  .handler(({ data }) => findPost(data.slug, data.locale))
+  // Only detail views fall back. Feeds, search, and OG routes list real translations.
+  .handler(({ data }) => findPost(data.slug, data.locale, baseLocale))
 
 export const getPosts = createServerFn({ method: 'GET' })
   .validator(

@@ -1,17 +1,25 @@
-import type { Session } from '@repo/auth'
-import type { Database } from '@repo/db'
+import type { Session } from '@detent/auth'
+import type { Database } from '@detent/db'
 import type { Context } from '../context'
 
-import { users } from '@repo/db/schema/auth'
-import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@repo/db/schema/comments'
-import { CommentEmailTemplate, ReplyEmailTemplate, sendEmail } from '@repo/email'
+import { users } from '@detent/db/schema/auth'
+import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@detent/db/schema/comments'
+import {
+  CommentEmailTemplate,
+  notificationDate,
+  notificationLocale,
+  notificationSubject,
+  ReplyEmailTemplate,
+  sendEmail,
+} from '@detent/email'
 import { and, eq } from 'drizzle-orm'
 import { jwtVerify, SignJWT } from 'jose'
 import { createElement } from 'react'
 import * as z from 'zod'
 
-import settings from '../../../../apps/web/project.inlang/settings.json'
 import { ENV } from '../env'
+import { baseLocale } from '../locales'
+import { getAvatarVersion } from './avatar'
 
 const REPLY_UNSUBSCRIBE_AUDIENCE = 'comment-reply-unsubscribe'
 
@@ -34,9 +42,9 @@ export async function verifyReplyUnsubscribeToken(token: string) {
   try {
     const { payload } = await jwtVerify(token, new TextEncoder().encode(ENV.JWT_SECRET), {
       algorithms: ['HS256'],
+      issuer: ENV.SITE_URL,
+      audience: REPLY_UNSUBSCRIBE_AUDIENCE,
     })
-
-    if (payload.iss !== ENV.SITE_URL || payload.aud !== REPLY_UNSUBSCRIBE_AUDIENCE) return null
 
     const result = ReplyUnsubscribePayloadSchema.safeParse(payload)
     return result.success ? result.data : null
@@ -61,7 +69,7 @@ async function findReplyRecipient(db: Database, parentId: string, replierId: str
       commentReplyUnsubscribes,
       and(eq(commentReplyUnsubscribes.userId, users.id), eq(commentReplyUnsubscribes.commentId, comments.id)),
     )
-    .where(eq(comments.id, parentId))
+    .where(and(eq(comments.id, parentId), eq(comments.isDeleted, false)))
 
   if (!recipient?.userId || !recipient.email || recipient.userId === replierId) return null
   if (recipient.commentRepliesEnabled === false || recipient.unsubscribedCommentId) return null
@@ -72,37 +80,45 @@ async function findReplyRecipient(db: Database, parentId: string, replierId: str
 export async function notifyComment(
   comment: typeof comments.$inferSelect,
   user: Session['user'],
-  post: Context['posts'][number],
+  post: ReturnType<Context['getPosts']>[number],
   db: Database,
 ) {
-  if (!import.meta.env.PROD) return
+  if (process.env.NODE_ENV !== 'production') return
 
   try {
     const { locale, title } = post
-    const localePrefix = locale === settings.baseLocale ? '' : `/${encodeURIComponent(locale)}`
+    const localePrefix = locale === baseLocale ? '' : `/${encodeURIComponent(locale)}`
     const postUrl = new URL(`${localePrefix}/blog/${encodeURIComponent(comment.postSlug)}`, ENV.SITE_URL)
     const commentUrl = new URL(postUrl)
     commentUrl.searchParams.set('comment', comment.parentId ?? comment.id)
 
-    const sharedTemplateProps = {
-      postTitle: title,
-      postUrl: postUrl.href,
-      siteUrl: ENV.SITE_URL,
-      date: comment.createdAt.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-        timeZone: 'UTC',
-      }),
+    const avatarUrl = new URL(`/api/avatar/${encodeURIComponent(user.id)}.webp`, ENV.SITE_URL)
+    avatarUrl.searchParams.set('size', '84')
+    avatarUrl.searchParams.set('v', getAvatarVersion(user))
+
+    const notification = () => {
+      const language = notificationLocale(null, locale)
+
+      return {
+        postTitle: title,
+        postUrl: postUrl.href,
+        siteUrl: ENV.SITE_URL,
+        avatarUrl: avatarUrl.href,
+        date: notificationDate(comment.createdAt, language),
+        articleLocale: locale,
+        recipientLocale: language,
+      }
     }
 
     if (!comment.parentId) {
       const authorEmail = ENV.AUTHOR_EMAIL
       if (!authorEmail || user.role === 'admin' || user.email === authorEmail) return
 
+      const sharedTemplateProps = notification()
+
       await sendEmail({
         to: authorEmail,
-        subject: `New comment on "${title}"`,
+        subject: notificationSubject('comment', sharedTemplateProps.recipientLocale, user.name, title),
         react: createElement(CommentEmailTemplate, {
           ...sharedTemplateProps,
           comment: comment.body,
@@ -113,17 +129,20 @@ export async function notifyComment(
       return
     }
 
-    const recipient = await findReplyRecipient(db, comment.parentId, user.id)
+    const targetId = comment.replyToId ?? comment.parentId
+    const recipient = await findReplyRecipient(db, targetId, user.id)
     if (!recipient) return
 
     commentUrl.searchParams.set('reply', comment.id)
-    const token = await createReplyUnsubscribeToken(recipient.userId, comment.parentId)
+    const token = await createReplyUnsubscribeToken(recipient.userId, targetId)
     const unsubscribeUrl = new URL('/unsubscribe', ENV.SITE_URL)
     unsubscribeUrl.searchParams.set('token', token)
 
+    const sharedTemplateProps = notification()
+
     await sendEmail({
       to: recipient.email,
-      subject: `New reply to your comment on "${title}"`,
+      subject: notificationSubject('reply', sharedTemplateProps.recipientLocale, user.name, title),
       react: createElement(ReplyEmailTemplate, {
         ...sharedTemplateProps,
         comment: recipient.parentCommentBody,

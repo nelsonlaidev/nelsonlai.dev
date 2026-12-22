@@ -1,4 +1,10 @@
+import { createHash } from 'node:crypto'
+import { globSync, readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import path from 'node:path'
+
 import contentCollections from '@content-collections/vite'
+import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
@@ -8,13 +14,65 @@ import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
 import { languageIconsPlugin } from './vite-plugins/language-icons.ts'
+import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
+import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
+
+const resolveFromWeb = createRequire(import.meta.url).resolve
+const emailFontPath = '/fonts/geist-latin-wght-normal.woff2'
+const emailFontSource = resolveFromWeb('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+const ogBaseFontFiles = [
+  '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
+  '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2',
+  '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2',
+  '@fontsource-variable/geist-mono/files/geist-mono-latin-ext-wght-normal.woff2',
+]
+
+// Keep share URLs stable across unrelated deployments and refresh them when
+// published content, artwork, or the rendering templates change.
+const shareInputs = globSync(
+  [
+    'messages/*.json',
+    'src/features/og/*',
+    'src/features/posts/{cartridge.tsx,posts.server.ts,nl02.json}',
+    'src/features/projects/{project-art.tsx,model.json,projects.server.ts}',
+    'src/routes/og/*.tsx',
+    'src/features/pages/pages.server.ts',
+    'content-collections.ts',
+    'vite-plugins/og-fonts.ts',
+    'src/lib/{site,og,navigation,devices,projection,pixel-avatar}.ts',
+    'public/images/devices/**/*.webp',
+    '../../packages/ui/src/assets/nl11/*.webp',
+    'public/images/email/nl10-comment.png',
+    '../../packages/ui/src/components/control-panel/nl11.{json,ts}',
+    'src/**/nl0*.json',
+    '../../packages/ui/src/components/logo.tsx',
+  ],
+  { cwd: import.meta.dirname },
+)
+  .map((file) => file.split(path.sep).join('/'))
+  .toSorted()
+const version = createHash('sha256')
+for (const file of shareInputs) {
+  version.update(file).update(readFileSync(path.resolve(import.meta.dirname, file)))
+}
+for (const specifier of ogBaseFontFiles) {
+  version.update(specifier).update(readFileSync(resolveFromWeb(specifier)))
+}
 
 const config = defineConfig({
+  root: import.meta.dirname,
+  define: {
+    __OG_VERSION__: JSON.stringify(version.digest('hex').slice(0, 12)),
+    __SENTRY_RELEASE__: JSON.stringify(process.env.SENTRY_RELEASE ?? ''),
+  },
+  environments: {
+    client: { build: { sourcemap: 'hidden', license: { fileName: 'third-party-licenses.txt' } } },
+  },
   build: {
-    // Keep fonts on the same origin rather than data URLs blocked by font-src 'self'.
+    // The content security policy blocks data URLs for fonts and images.
     assetsInlineLimit(filePath) {
-      return /\.(?:woff2?|ttf|otf|eot)$/.test(filePath) ? false : undefined
+      return /\.(?:woff2?|ttf|otf|eot|webp)$/.test(filePath) ? false : undefined
     },
   },
   resolve: { tsconfigPaths: true },
@@ -22,7 +80,35 @@ const config = defineConfig({
     external: ['sharp'],
   },
   plugins: [
+    {
+      name: 'email-font',
+      configureServer(server) {
+        // Vite serves public assets before Nitro sees the development request.
+        server.middlewares.use((request, response, next) => {
+          if (request.url?.split('?')[0] === emailFontPath && (request.method === 'GET' || request.method === 'HEAD')) {
+            const font = readFileSync(emailFontSource)
+            response.setHeader('Content-Type', 'font/woff2')
+            response.setHeader('Content-Length', font.byteLength)
+            response.setHeader('Access-Control-Allow-Origin', '*')
+            response.end(request.method === 'HEAD' ? undefined : font)
+            return
+          }
+
+          next()
+        })
+      },
+      generateBundle() {
+        if (this.environment.name !== 'client') return
+        this.emitFile({
+          type: 'asset',
+          fileName: emailFontPath.slice(1),
+          source: readFileSync(emailFontSource),
+        })
+      },
+    },
     languageIconsPlugin(),
+    ogFontsPlugin(),
+    videoDurationsPlugin(),
     varlockVitePlugin(),
     contentCollections(),
     paraglidePlugin,
@@ -30,6 +116,10 @@ const config = defineConfig({
     nitro({
       exportConditions: ['!unwasm'],
       routeRules: {
+        // Email clients load this public font from a different origin.
+        [emailFontPath]: {
+          headers: { 'Access-Control-Allow-Origin': '*' },
+        },
         '/**': {
           headers: {
             'Referrer-Policy': 'strict-origin-when-cross-origin',
@@ -45,6 +135,14 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart(),
     viteReact({ compiler: true }),
+    sentryTanstackStart({
+      autoInstrumentMiddleware: false,
+      buildTimeInstrumentation: false,
+      telemetry: false,
+      release: { name: process.env.SENTRY_RELEASE, create: false, finalize: false },
+      // Keep maps for the deployment step; uploads must not run inside the Turbo cache.
+      sourcemaps: { upload: false, delete: false },
+    }),
   ],
 })
 

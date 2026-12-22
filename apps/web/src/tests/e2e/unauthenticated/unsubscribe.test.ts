@@ -1,7 +1,7 @@
+import { comments } from '@detent/db/schema/comments'
+import { posts } from '@detent/db/schema/posts'
 import en from '@messages/en.json' with { type: 'json' }
 import { createId } from '@paralleldrive/cuid2'
-import { comments } from '@repo/db/schema/comments'
-import { posts } from '@repo/db/schema/posts'
 import { eq } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 
@@ -10,6 +10,15 @@ import { db } from '@/lib/db'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'
+
+async function signLink(commentId: string, secret: string, expiration: string | number) {
+  return new SignJWT({ type: 'comment_reply', userId: TEST_UNIQUE_ID, commentId })
+    .setProtectedHeader({ alg: 'HS256' })
+    .setIssuer(ENV.SITE_URL)
+    .setAudience('comment-reply-unsubscribe')
+    .setExpirationTime(expiration)
+    .sign(new TextEncoder().encode(secret))
+}
 
 test.describe('unsubscribe', () => {
   let commentId: string
@@ -31,13 +40,10 @@ test.describe('unsubscribe', () => {
     await db.delete(posts).where(eq(posts.slug, `unsubscribe-${commentId}`))
   })
 
-  test('unsubscribes with a valid token and preserves the result after reloading', async ({ page }) => {
-    const token = await new SignJWT({ type: 'comment_reply', userId: TEST_UNIQUE_ID, commentId })
-      .setProtectedHeader({ alg: 'HS256' })
-      .setIssuer(ENV.SITE_URL)
-      .setAudience('comment-reply-unsubscribe')
-      .setExpirationTime('30d')
-      .sign(new TextEncoder().encode(ENV.JWT_SECRET))
+  test('unsubscribes with a valid token and preserves the result when reopening the original link', async ({
+    page,
+  }) => {
+    const token = await signLink(commentId, ENV.JWT_SECRET, '30d')
 
     await page.goto(`/unsubscribe?${new URLSearchParams({ token })}`)
 
@@ -62,7 +68,11 @@ test.describe('unsubscribe', () => {
     const records = await db.query.commentReplyUnsubscribes.findMany({ where: { commentId: commentId } })
     expect(records).toMatchObject([{ userId: TEST_UNIQUE_ID, commentId }])
 
+    await expect(page).toHaveURL('/unsubscribe')
     await page.reload()
+    await expect(page.getByText(en.unsubscribe_invalid_unsubscribe_link, { exact: true })).toBeVisible()
+
+    await page.goto(`/unsubscribe?${new URLSearchParams({ token })}`)
 
     await expect(successMessage).toBeVisible()
     await expect(successDescription).toBeVisible()
@@ -91,12 +101,7 @@ test.describe('unsubscribe', () => {
     { tokenType: 'expired', secret: ENV.JWT_SECRET, expiration: 0 },
   ]) {
     test(`shows an error when the token is ${tokenType} without unsubscribing`, async ({ page }) => {
-      const token = await new SignJWT({ type: 'comment_reply', userId: TEST_UNIQUE_ID, commentId })
-        .setProtectedHeader({ alg: 'HS256' })
-        .setIssuer(ENV.SITE_URL)
-        .setAudience('comment-reply-unsubscribe')
-        .setExpirationTime(expiration)
-        .sign(new TextEncoder().encode(secret))
+      const token = await signLink(commentId, secret, expiration)
 
       await page.goto(`/unsubscribe?${new URLSearchParams({ token })}`)
 

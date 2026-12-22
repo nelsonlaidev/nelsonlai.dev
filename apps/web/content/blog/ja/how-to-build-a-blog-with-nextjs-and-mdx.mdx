@@ -1,7 +1,8 @@
 ---
 title: Next.js と MDX でブログを構築する方法
 description: Next.js でブログを作るのはとても簡単です！
-publishedAt: '2022-08-21T19:59:02.000Z'
+lead: 'MDX ファイルから記事を作り、独自の React コンポーネントを組み込む方法。'
+summary: 'Markdown で React コンポーネントを使えるブログの作り方。'
 updatedAt: '2026-03-06T18:06:37.000Z'
 ---
 
@@ -15,13 +16,20 @@ updatedAt: '2026-03-06T18:06:37.000Z'
 
 このチュートリアルのリポジトリ：
 
-https://github.com/nelsonlaidev/nextjs-mdx-blog
+<LinkCard repository='nelsonlaidev/nextjs-mdx-blog' />
 
 ## デモ
 
 [オンラインデモ](https://nextjs-mdx-blog.nelsonlai.dev)
 
-<Video src='/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4' width={1920} height={1080} />
+<Video
+  id='video-player'
+  src='/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4'
+  title='Next.js + MDX'
+  number={1}
+  silent
+  description='無音の録画で、Next.js の記事をシステム要件から自動・手動セットアップまでスクロールします。'
+/>
 
 ## ブログの作り方
 
@@ -39,6 +47,8 @@ yarn create next-app nextjs-mdx-blog
 - `pages/blog/[slug].jsx` - 記事ページ、[動的ルーティング](https://nextjs.org/docs/pages/building-your-application/routing/dynamic-routes)を使用
 
 <TreeView
+  id='file-tree'
+  title='nextjs-mdx-blog'
   defaultExpandedValue={['components', 'data', 'data/blog', 'lib', 'pages', 'pages/blog']}
   collection={{
     id: 'ROOT',

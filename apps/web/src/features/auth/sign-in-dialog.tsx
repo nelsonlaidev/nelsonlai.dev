@@ -1,8 +1,6 @@
-import { SiGithub } from '@icons-pack/react-simple-icons'
-import { ParaglideMessage } from '@inlang/paraglide-js-react'
-import { authClient } from '@repo/auth/client'
-import { Badge } from '@repo/ui/components/badge'
-import { Button } from '@repo/ui/components/button'
+import { UpdateAvatarInputSchema } from '@detent/api/schema/account'
+import { authClient } from '@detent/auth/client'
+import { Button } from '@detent/ui/components/button'
 import {
   Dialog,
   DialogClose,
@@ -11,12 +9,18 @@ import {
   DialogHeader,
   DialogPrimitive,
   DialogTitle,
-} from '@repo/ui/components/dialog'
-import { Spinner } from '@repo/ui/components/spinner'
-import { toast } from '@repo/ui/components/toast'
+} from '@detent/ui/components/dialog'
+import { Spinner } from '@detent/ui/components/spinner'
+import { toast } from '@detent/ui/components/toast'
+import { SiGithub } from '@icons-pack/react-simple-icons'
+import { ParaglideMessage } from '@inlang/paraglide-js-react'
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { cn } from 'cn'
+import { useEffect, useRef, useState } from 'react'
+import * as z from 'zod'
 
+import { primaryStyle } from '@/components/action-styles'
+import { useAvatarMutation, VisitorPass } from '@/features/account/visitor-pass'
 import { m } from '@/paraglide/messages'
 import { getLocale, localizeUrl } from '@/paraglide/runtime'
 
@@ -26,14 +30,54 @@ const PROVIDERS = ['github', 'google'] as const
 
 type Provider = (typeof PROVIDERS)[number]
 
+const PendingAvatarSchema = z.object({
+  time: z.number().int(),
+  seed: UpdateAvatarInputSchema.shape.avatarSeed.unwrap(),
+})
+
 export function SignInDialog() {
-  const [isPending, setIsPending] = useState(false)
+  const [preview, setPreview] = useState<number | null>(null)
+  const [pendingProvider, setPendingProvider] = useState<Provider>()
+  const isPending = pendingProvider !== undefined
+  const firstProviderRef = useRef<HTMLButtonElement>(null)
   const lastMethod = authClient.getLastUsedLoginMethod()
+
+  const { data: session, isPending: checkingSession } = authClient.useSession()
+  const { mutate: saveAvatar } = useAvatarMutation()
+
+  useEffect(() => {
+    if (checkingSession) return
+
+    try {
+      const pending = sessionStorage.getItem('pending-avatar')
+      if (!pending) return
+
+      sessionStorage.removeItem('pending-avatar')
+      if (!session || session.user.role === 'admin') return
+
+      const { time, seed } = PendingAvatarSchema.parse(JSON.parse(pending))
+      const age = Date.now() - time
+
+      if (age >= 0 && age < 600_000) saveAvatar({ avatarSeed: seed })
+    } catch {
+      // The profile editor remains available if a browser drops the draft during OAuth.
+    }
+  }, [checkingSession, session, saveAvatar])
 
   async function handleSignIn(provider: Provider) {
     if (isPending) return
 
-    setIsPending(true)
+    setPendingProvider(provider)
+
+    try {
+      if (preview === null) {
+        sessionStorage.removeItem('pending-avatar')
+      } else {
+        sessionStorage.setItem('pending-avatar', JSON.stringify({ seed: preview, time: Date.now() }))
+      }
+    } catch {
+      // OAuth works even when browser storage is disabled.
+    }
 
     try {
       const { error } = await authClient.signIn.social({
@@ -42,68 +86,92 @@ export function SignInDialog() {
       })
 
       if (error) {
-        toast.add({ type: 'error', title: error.message })
+        toast.add({ type: 'error', title: m.error_sign_in_error() })
       }
     } catch {
       toast.add({ type: 'error', title: m.error_sign_in_error() })
     } finally {
-      setIsPending(false)
+      setPendingProvider(undefined)
     }
   }
 
   return (
     <Dialog handle={signInDialogHandle}>
-      <DialogContent aria-busy={isPending}>
-        <DialogHeader>
-          <DialogTitle className='text-2xl'>{m.common_sign_in()}</DialogTitle>
-          <DialogDescription>{m.auth_sign_in_description()}</DialogDescription>
-        </DialogHeader>
-        <div className='my-2 flex flex-col gap-4'>
-          {PROVIDERS.map((provider) => {
-            let icon = provider === 'github' ? <SiGithub aria-hidden='true' data-icon='inline-start' /> : <GoogleIcon />
+      <DialogContent
+        variant='panel'
+        aria-busy={isPending}
+        data-passport=''
+        initialFocus={firstProviderRef}
+        className='inset-0 m-auto block h-fit max-h-[94dvh] w-[min(93vw,27.75rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-[1.25rem] border bg-background p-0 text-center text-base ring-0'
+      >
+        <VisitorPass preview={preview} onPreview={setPreview} />
+        <div data-pass-controls='' className='px-8 pt-[.22rem] max-[801px]:px-[1.4rem] max-[801px]:pt-0'>
+          <DialogHeader className='gap-0'>
+            <DialogTitle className='text-center text-[1.85rem]/[1.22] font-[570] tracking-[-.04em] in-[:is(:lang(zh),:lang(ja))]:tracking-normal'>
+              {m.common_sign_in()}
+            </DialogTitle>
+            <DialogDescription className='mx-auto mt-2 mb-[1.45rem] min-h-[3em] w-full max-w-[34ch] text-center text-base/normal text-balance text-link'>
+              {m.account_intro()}
+            </DialogDescription>
+          </DialogHeader>
+          <div className='flex flex-col gap-[.7rem]'>
+            {PROVIDERS.map((provider) => {
+              const first = provider === PROVIDERS[0]
+              let icon = provider === 'github' ? <SiGithub aria-hidden='true' /> : <GoogleIcon />
 
-            if (isPending) {
-              icon = <Spinner data-icon='inline-start' />
-            }
+              if (pendingProvider === provider) icon = <Spinner aria-hidden='true' />
 
-            return (
-              <Button
-                key={provider}
-                className='relative w-full whitespace-normal'
-                size='lg'
-                variant={provider === 'github' ? 'default' : 'outline'}
-                disabled={isPending}
-                onClick={() => {
-                  void handleSignIn(provider)
-                }}
-              >
-                {icon}
-                {m.auth_sign_in_continue_with({ provider: provider === 'github' ? 'GitHub' : 'Google' })}
-                {lastMethod === provider && (
-                  <Badge variant='outline' className='absolute -top-2 right-2 bg-background'>
-                    {m.auth_sign_in_last_used()}
-                  </Badge>
-                )}
-              </Button>
-            )
-          })}
-        </div>
-        <div className='text-center text-sm text-muted-foreground'>
-          <ParaglideMessage
-            message={m.auth_sign_in_notice}
-            markup={{
-              terms: ({ children }) => (
-                <DialogClose nativeButton={false} render={<Link to='/terms' className='text-foreground underline' />}>
-                  {children}
-                </DialogClose>
-              ),
-              privacy: ({ children }) => (
-                <DialogClose nativeButton={false} render={<Link to='/privacy' className='text-foreground underline' />}>
-                  {children}
-                </DialogClose>
-              ),
-            }}
-          />
+              return (
+                <Button
+                  key={provider}
+                  ref={first ? firstProviderRef : undefined}
+                  className={cn(
+                    'h-auto min-h-12 w-full gap-[.68rem] rounded-lg bg-clip-border px-[1.24rem] text-base font-medium tracking-[-.02em] whitespace-normal in-[:is(:lang(zh),:lang(ja))]:tracking-normal [&_svg]:size-[1.12rem]!',
+                    'hover:border-(--edge-hover) active:not-aria-[haspopup]:translate-none motion-safe:active:transform-[translateY(1px)]',
+                    'max-[921px]:px-3.75 max-[801px]:gap-2 max-[801px]:px-[.68rem] max-[801px]:text-[.94rem] max-[561px]:min-h-[2.85rem]',
+                    'max-[371px]:flex-wrap max-[371px]:gap-x-[.42rem] max-[371px]:gap-y-1 max-[371px]:p-2',
+                    first
+                      ? primaryStyle
+                      : 'border-(--edge) bg-panel shadow-none hover:bg-[color-mix(in_srgb,var(--white)_60%,var(--wash))]',
+                  )}
+                  size='lg'
+                  variant={first ? 'default' : 'outline'}
+                  disabled={isPending}
+                  onClick={() => {
+                    void handleSignIn(provider)
+                  }}
+                >
+                  {icon}
+                  <span>{m.auth_sign_in_continue_with({ provider: provider === 'github' ? 'GitHub' : 'Google' })}</span>
+                  {lastMethod === provider && (
+                    <small className='rounded-[.29rem] bg-[color-mix(in_srgb,currentColor_11%,transparent)] px-[.35rem] py-[.12rem] text-[.72rem] max-[371px]:text-[.65rem]'>
+                      {m.auth_sign_in_last_used()}
+                    </small>
+                  )}
+                </Button>
+              )
+            })}
+          </div>
+          <div className='mt-3 min-h-[calc(1.5em+1.95rem)] pb-2 text-center text-[.83rem]/[1.4] text-balance text-muted-foreground max-[801px]:min-h-[calc(1.5em+1.75rem)]'>
+            <ParaglideMessage
+              message={m.auth_sign_in_notice}
+              markup={{
+                terms: ({ children }) => (
+                  <DialogClose nativeButton={false} render={<Link to='/terms' className='text-foreground underline' />}>
+                    {children}
+                  </DialogClose>
+                ),
+                privacy: ({ children }) => (
+                  <DialogClose
+                    nativeButton={false}
+                    render={<Link to='/privacy' className='text-foreground underline' />}
+                  >
+                    {children}
+                  </DialogClose>
+                ),
+              }}
+            />
+          </div>
         </div>
       </DialogContent>
     </Dialog>
@@ -112,13 +180,7 @@ export function SignInDialog() {
 
 function GoogleIcon() {
   return (
-    <svg
-      aria-hidden='true'
-      data-icon='inline-start'
-      version='1.1'
-      xmlns='http://www.w3.org/2000/svg'
-      viewBox='0 0 48 48'
-    >
+    <svg aria-hidden='true' version='1.1' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'>
       <path
         fill='#EA4335'
         d='M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z'

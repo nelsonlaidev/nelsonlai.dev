@@ -1,11 +1,11 @@
-import { UIProvider } from '@repo/ui/components/ui-provider'
+import { UIProvider } from '@detent/ui/components/ui-provider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { IntlProvider } from 'use-intl'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { ActiveSessions } from '@/features/account/active-sessions'
-import { useSignOut } from '@/features/auth/use-sign-out'
+import { SignOutNotice, useSignOut } from '@/features/auth/use-sign-out'
 import { m } from '@/paraglide/messages'
 
 type ToastOptions = {
@@ -35,12 +35,12 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(message: ToastOptions) => void>(),
 }))
 
-vi.mock('@repo/auth/client', () => ({
+vi.mock('@detent/auth/client', () => ({
   authClient: { signOut: fixture.signOut },
 }))
 
 vi.mock('@/hooks/use-formatted-date', () => ({ useFormattedDate: () => 'Fixture date' }))
-vi.mock('@repo/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', async () => {
   const { createTanstackQueryUtils } = await import('@orpc/tanstack-query')
@@ -83,6 +83,7 @@ function setup() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  sessionStorage.removeItem('nl.sign-out')
 
   fixture.sessions.mockResolvedValue([
     {
@@ -116,6 +117,9 @@ describe('session endings', () => {
     })
 
     expect(fixture.reload).toHaveBeenCalledOnce()
+    expect(fixture.toast).not.toHaveBeenCalled()
+    expect(result.current.isSigningOut).toBe(true)
+    render(<SignOutNotice />)
     expect(fixture.toast).toHaveBeenCalledExactlyOnceWith({ type: 'success', title: m.success_signed_out() })
 
     unmount()
@@ -180,11 +184,13 @@ describe('session endings', () => {
         expect(isCurrentSession ? fixture.signOut : fixture.revoke).toHaveBeenCalledOnce()
       })
       await waitFor(() => {
-        expect(screen.getByRole('button', { name: m.account_revoke_session() })).toBeEnabled()
+        const button = screen.getByRole('button', { name: m.account_revoke_session() })
+        expect(button.hasAttribute('disabled')).toBe(isCurrentSession)
       })
       expect(fixture.reload).toHaveBeenCalledTimes(isCurrentSession ? 1 : 0)
       expect(fixture.signOut).toHaveBeenCalledTimes(isCurrentSession ? 1 : 0)
       expect(fixture.revoke).toHaveBeenCalledTimes(isCurrentSession ? 0 : 1)
+      if (isCurrentSession) render(<SignOutNotice />)
       expect(fixture.toast).toHaveBeenCalledExactlyOnceWith({ type: 'success', title: m.success_session_revoked() })
 
       view.unmount()

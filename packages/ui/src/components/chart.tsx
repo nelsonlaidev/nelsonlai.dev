@@ -58,7 +58,7 @@ export function ChartContainer(props: ChartContainerProps) {
         data-chart={chartId}
         className={cn(
           'flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground',
-          "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50",
+          "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border",
           '[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border',
           "[&_.recharts-dot[stroke='#fff']]:stroke-transparent",
           "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted",
@@ -87,11 +87,20 @@ export function ChartStyle(props: ChartStyleProps) {
   const { id, config } = props
   const selectorId = id
     .replaceAll('\\', '\\\\')
+    .replaceAll('<', '\\3c ')
     .replaceAll('"', '\\"')
     .replaceAll('\n', '\\a ')
     .replaceAll('\r', '\\d ')
     .replaceAll('\f', '\\c ')
-  const colorConfig = Object.entries(config).filter(([, config]) => config.color)
+  const colorConfig = Object.entries(config).filter(([key, item]) => {
+    if (!item.color || !/^[\w-]+$/.test(key)) return false
+
+    // Only interpolate color literals and local design tokens in the generated stylesheet.
+    return (
+      /^(?:#[\da-f]{3,8}|[a-z]+|var\(--[\w-]+\))$/i.test(item.color) ||
+      /^(?:rgba?|hsla?|oklch)\([\d.% ,/+-]+\)$/i.test(item.color)
+    )
+  })
 
   if (colorConfig.length === 0) {
     return null
@@ -179,7 +188,7 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
   return (
     <div
       className={cn(
-        'grid min-w-32 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl',
+        'grid max-w-[min(20rem,80vw)] min-w-36 items-start gap-2 rounded-xl border border-border bg-panel px-3 py-2.5 text-xs shadow-float',
         className,
       )}
     >
@@ -202,8 +211,8 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
 
             return (
               <div
-                // Recharts payload order provides stable row positions.
-                // eslint-disable-next-line @eslint-react/no-array-index-key
+                // Recharts may repeat series names and supplies stable tooltip positions.
+                // oxlint-disable-next-line @eslint-react/no-array-index-key
                 key={index}
                 className={cn(
                   'flex w-full flex-wrap gap-2 [&>svg]:size-2.5 [&>svg]:text-muted-foreground',
@@ -212,7 +221,7 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
               >
                 {formatter && item.value !== undefined && item.name ? (
                   // Preserve the reference formatter payload from Recharts.
-                  // eslint-disable-next-line typescript/no-unsafe-argument
+                  // oxlint-disable-next-line typescript/no-unsafe-argument
                   formatter(item.value, item.name, item, index, item.payload)
                 ) : (
                   <>
@@ -243,7 +252,7 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                       </div>
                       {
                         // Preserve the null guard for runtime payloads from external chart data.
-                        // eslint-disable-next-line typescript/no-unnecessary-condition
+                        // oxlint-disable-next-line typescript/no-unnecessary-condition
                         item.value !== null && item.value !== undefined && (
                           <span className='font-mono font-medium text-foreground tabular-nums'>
                             {typeof item.value === 'number' ? item.value.toLocaleString() : String(item.value)}
@@ -289,8 +298,8 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
 
           return (
             <div
-              // Recharts payload order provides stable legend positions.
-              // eslint-disable-next-line @eslint-react/no-array-index-key
+              // Recharts may repeat series names and supplies stable legend positions.
+              // oxlint-disable-next-line @eslint-react/no-array-index-key
               key={index}
               className='flex items-center gap-1.5 [&>svg]:size-3 [&>svg]:text-muted-foreground'
             >

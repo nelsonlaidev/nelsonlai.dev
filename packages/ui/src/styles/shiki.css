@@ -5,12 +5,20 @@
   --color-diff-add-symbol: rgb(61, 214, 140);
 }
 
+code.shiki span {
+  color: light-dark(var(--shiki-light, currentColor), var(--shiki-dark, currentColor));
+}
+
 pre.shiki {
   position: relative;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-variant-ligatures: none;
+  tab-size: 2;
   width: max-content;
   min-width: 100%;
   padding: --spacing(4);
-  line-height: --spacing(5);
+  line-height: 1.65;
 }
 
 pre.shiki > code {
@@ -29,11 +37,11 @@ pre.shiki .diff {
   padding: 0 --spacing(4);
   display: inline-block;
   min-width: calc(100% + --spacing(8));
-  line-height: --spacing(5);
+  line-height: 1.65;
 }
 
 pre.shiki .highlighted {
-  background-color: color-mix(in oklab, currentColor 10%, transparent);
+  background-color: color-mix(in oklab, var(--signal) 12%, transparent);
 }
 
 .shiki code .diff.remove {
@@ -63,7 +71,7 @@ pre.shiki .highlighted {
   padding: 1px 2px;
   margin: -1px -3px;
   border: 1px solid color-mix(in oklab, currentColor 50%, transparent);
-  background-color: color-mix(in oklab, currentColor 10%, transparent);
+  background-color: color-mix(in oklab, var(--signal) 12%, transparent);
   border-radius: var(--radius-xs);
 }
 

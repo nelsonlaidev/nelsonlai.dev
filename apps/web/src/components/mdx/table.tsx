@@ -2,7 +2,7 @@
 // Array index keys are acceptable here because rows/cells are fixed
 // and not reordered, inserted, or removed dynamically.
 /* oxlint-disable @eslint-react/no-array-index-key */
-import { Table as UITable, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui/components/table'
+import { Table as UITable, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
 
 type TableProps = {
   caption?: string

@@ -1,12 +1,13 @@
-import type { createAuth, Session } from '@repo/auth'
-import type { Database } from '@repo/db'
+import type { createAuth, Session } from '@detent/auth'
+import type { Database } from '@detent/db'
 
 export type Context = {
   auth: ReturnType<typeof createAuth>
   session: Session | null
   db: Database
   headers: Headers
-  posts: ReadonlyArray<{
+  guestbookTokenHash?: string
+  getPosts: () => ReadonlyArray<{
     slug: string
     locale: string
     title: string

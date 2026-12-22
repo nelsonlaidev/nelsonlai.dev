@@ -1,6 +1,6 @@
 import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import { useEffect, useRef } from 'react'
 
 import { m } from '@/paraglide/messages'

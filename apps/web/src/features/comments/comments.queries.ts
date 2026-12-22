@@ -1,5 +1,6 @@
-import type { ListCommentsInputSchema } from '@repo/api/schema/comments'
-import type { InfiniteQueryCursorSchema } from '@repo/api/schema/pagination'
+import type { ListCommentsInputSchema } from '@detent/api/schema/comments'
+import type { InfiniteQueryCursorSchema } from '@detent/api/schema/pagination'
+import type { QueryClient } from '@tanstack/react-query'
 import type * as z from 'zod'
 
 import { orpc } from '@/lib/orpc-client'
@@ -14,4 +15,15 @@ export function commentListInfiniteOptions(
     queryKey: [...orpc.comments.list.key(), { input, userId }],
     getNextPageParam: (page) => page.nextCursor,
   })
+}
+
+export function commentListKey(slug: string) {
+  return [...orpc.comments.list.key(), { input: { slug } }]
+}
+
+export async function invalidatePostComments(client: QueryClient, slug: string) {
+  await Promise.all([
+    client.invalidateQueries({ queryKey: commentListKey(slug) }),
+    client.invalidateQueries({ queryKey: orpc.comments.counts.key({ input: { slug } }) }),
+  ])
 }

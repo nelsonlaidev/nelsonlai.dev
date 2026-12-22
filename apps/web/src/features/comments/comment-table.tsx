@@ -1,4 +1,4 @@
-import { Table } from '@repo/ui/components/table'
+import { Table } from '@detent/ui/components/table'
 
 export function CommentTable(props: React.ComponentProps<typeof Table>) {
   return (

@@ -1,21 +1,40 @@
-import { randomUUID } from 'node:crypto'
-import { isIP } from 'node:net'
+import { BlockList, isIP } from 'node:net'
 
-import { PutObjectCommand } from '@aws-sdk/client-s3'
+import { isAPIError } from '@detent/auth'
+import { UpdateNameInputSchema } from '@detent/auth/schema'
+import { users } from '@detent/db/schema/auth'
 import { ORPCError } from '@orpc/server'
-import { isAPIError } from '@repo/auth'
-import { UpdateNameInputSchema } from '@repo/auth/schema'
-import sharp from 'sharp'
+import { eq } from 'drizzle-orm'
 import * as z from 'zod'
 
 import { cache } from '../cache'
 import { ENV } from '../env'
-import { getCloudflareR2 } from '../lib/cloudflare-r2'
-import { protectedProcedure } from '../procedures'
+import { protectedProcedure, readOnly } from '../procedures'
 import { AccountSessionsSchema, RevokeSessionInputSchema, UpdateAvatarInputSchema } from '../schema/account'
 
+// These ranges are excluded from outgoing requests and never used as endpoints.
+/* oxlint-disable sonarjs/no-hardcoded-ip */
+const localNetworks = new BlockList()
+localNetworks.addSubnet('0.0.0.0', 8)
+localNetworks.addSubnet('10.0.0.0', 8)
+localNetworks.addSubnet('100.64.0.0', 10)
+localNetworks.addSubnet('127.0.0.0', 8)
+localNetworks.addSubnet('169.254.0.0', 16)
+localNetworks.addSubnet('172.16.0.0', 12)
+localNetworks.addSubnet('192.168.0.0', 16)
+localNetworks.addSubnet('224.0.0.0', 3)
+localNetworks.addAddress('::', 'ipv6')
+localNetworks.addAddress('::1', 'ipv6')
+localNetworks.addSubnet('fc00::', 7, 'ipv6')
+localNetworks.addSubnet('fe80::', 10, 'ipv6')
+localNetworks.addSubnet('ff00::', 8, 'ipv6')
+/* oxlint-enable sonarjs/no-hardcoded-ip */
+
 async function resolveSessionLocation(ip: string | null) {
-  if (!ip || !isIP(ip)) return null
+  if (!ip) return null
+
+  const family = isIP(ip)
+  if (!family || localNetworks.check(ip, family === 6 ? 'ipv6' : 'ipv4')) return null
 
   const cached = await cache.account.location.get(ip)
   if (cached !== null) return cached || null
@@ -23,9 +42,13 @@ async function resolveSessionLocation(ip: string | null) {
   try {
     const response = await fetch(`https://api.nelsonlai.dev/ip/geo?ip=${encodeURIComponent(ip)}`, {
       headers: ENV.NELSONLAI_API_KEY ? { 'x-api-key': ENV.NELSONLAI_API_KEY } : {},
+      redirect: 'error',
       signal: AbortSignal.timeout(3000),
     })
-    if (!response.ok) return null
+    if (!response.ok) {
+      await response.body?.cancel()
+      return null
+    }
 
     const parsed = z.object({ country: z.string(), region: z.string() }).safeParse(await response.json())
     if (!parsed.success) return null
@@ -51,31 +74,34 @@ const accountSessionsProcedure = protectedProcedure
     }
   })
 
-const listSessions = accountSessionsProcedure.output(AccountSessionsSchema).handler(async ({ context }) => {
-  const activeSessions = await context.auth.api.listSessions({ headers: context.headers })
+const listSessions = accountSessionsProcedure
+  .meta(readOnly)
+  .output(AccountSessionsSchema)
+  .handler(async ({ context }) => {
+    const activeSessions = await context.auth.api.listSessions({ headers: context.headers })
 
-  const locations = new Map(
-    await Promise.all(
-      [...new Set(activeSessions.map((session) => session.ipAddress))].map(
-        async (ip) => [ip, await resolveSessionLocation(ip ?? null)] as const,
+    const locations = new Map(
+      await Promise.all(
+        [...new Set(activeSessions.map((session) => session.ipAddress))].map(
+          async (ip) => [ip, await resolveSessionLocation(ip ?? null)] as const,
+        ),
       ),
-    ),
-  )
-
-  return activeSessions
-    .map((session) => ({
-      id: session.id,
-      updatedAt: session.updatedAt,
-      ipAddress: session.ipAddress === '' ? null : (session.ipAddress ?? null),
-      userAgent: session.userAgent === '' ? null : (session.userAgent ?? null),
-      isCurrentSession: session.id === context.session.session.id,
-      location: locations.get(session.ipAddress) ?? null,
-    }))
-    .toSorted(
-      (a, b) =>
-        Number(b.isCurrentSession) - Number(a.isCurrentSession) || b.updatedAt.getTime() - a.updatedAt.getTime(),
     )
-})
+
+    return activeSessions
+      .map((session) => ({
+        id: session.id,
+        updatedAt: session.updatedAt,
+        ipAddress: session.ipAddress === '' ? null : (session.ipAddress ?? null),
+        userAgent: session.userAgent === '' ? null : (session.userAgent ?? null),
+        isCurrentSession: session.id === context.session.session.id,
+        location: locations.get(session.ipAddress) ?? null,
+      }))
+      .toSorted(
+        (a, b) =>
+          Number(b.isCurrentSession) - Number(a.isCurrentSession) || b.updatedAt.getTime() - a.updatedAt.getTime(),
+      )
+  })
 
 const revokeSession = accountSessionsProcedure
   .input(RevokeSessionInputSchema)
@@ -108,31 +134,7 @@ const updateAvatar = protectedProcedure
   .input(UpdateAvatarInputSchema)
   .output(z.void())
   .handler(async ({ input, context }) => {
-    const bytes = Buffer.from(await input.arrayBuffer())
-    const image = sharp(bytes, { animated: true, limitInputPixels: 16_777_216 })
-
-    const { format } = await image.metadata().catch(() => {
-      throw new ORPCError('BAD_REQUEST', { message: 'Invalid avatar image.' })
-    })
-
-    if (`image/${format}` !== input.type) {
-      throw new ORPCError('BAD_REQUEST', { message: 'Avatar content does not match its media type.' })
-    }
-
-    // Decode the pixels as well as the header before allowing the original file into storage.
-    await image
-      .raw()
-      .toBuffer()
-      .catch(() => {
-        throw new ORPCError('BAD_REQUEST', { message: 'Invalid avatar image.' })
-      })
-
-    const { client, bucketName, publicUrl } = getCloudflareR2()
-    const extension = format === 'jpeg' ? 'jpg' : format
-    const key = `avatars/${context.session.user.id}/${randomUUID()}.${extension}`
-
-    await client.send(new PutObjectCommand({ Bucket: bucketName, Key: key, Body: bytes, ContentType: input.type }))
-    await context.auth.api.updateUser({ headers: context.headers, body: { image: `${publicUrl}/${key}` } })
+    await context.db.update(users).set({ avatarSeed: input.avatarSeed }).where(eq(users.id, context.session.user.id))
   })
 
 export const accountRouter = {

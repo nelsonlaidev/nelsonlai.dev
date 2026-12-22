@@ -1,6 +1,7 @@
 {
-  "name": "@repo/kv",
+  "name": "@detent/kv",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"

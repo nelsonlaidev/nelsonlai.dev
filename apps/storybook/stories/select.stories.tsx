@@ -1,4 +1,5 @@
 import {
+  ResponsiveSelect,
   Select,
   SelectContent,
   SelectGroup,
@@ -7,14 +8,19 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from '@repo/ui/components/select'
-import { createRange } from '@repo/utils'
+} from '@detent/ui/components/select'
+import { createRange } from '@detent/utils'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Select',
+  parameters: {
+    docs: {
+      description: { component: 'Use arrow keys or type to find an item. Check long lists in a narrow viewport.' },
+    },
+  },
+  title: 'Forms/Select',
   component: SelectExample,
 })
 
@@ -69,3 +75,37 @@ export const Disabled = meta.story({ args: { disabled: true } })
 export const Invalid = meta.story({ args: { invalid: true } })
 
 export const Scrollable = meta.story({ args: { long: true } })
+
+function SortExample(props: { mode?: 'native' | 'custom' }) {
+  const [value, setValue] = useState('newest')
+  return (
+    <ResponsiveSelect
+      mode={props.mode}
+      aria-label={props.mode ? `Sort projects (${props.mode})` : 'Sort projects'}
+      name='order'
+      value={value}
+      onValueChange={setValue}
+      options={[
+        { value: 'newest', label: 'Newest first' },
+        { value: 'oldest', label: 'Oldest first' },
+        { value: 'name', label: 'Project name' },
+      ]}
+    />
+  )
+}
+
+export const Responsive = meta.story({ render: () => <SortExample /> })
+export const InputMethods = meta.story({
+  render: () => (
+    <div className='flex flex-wrap gap-6'>
+      <div className='grid gap-2 text-sm'>
+        Native
+        <SortExample mode='native' />
+      </div>
+      <div className='grid gap-2 text-sm'>
+        Custom
+        <SortExample mode='custom' />
+      </div>
+    </div>
+  ),
+})

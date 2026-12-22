@@ -1,9 +1,14 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@repo/ui/components/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@detent/ui/components/tabs'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Tabs',
+  parameters: {
+    docs: {
+      description: { component: 'Use a compact segmented control for local views and a line for page sections.' },
+    },
+  },
+  title: 'Navigation/Tabs',
 })
 
 export const Variants = meta.story({

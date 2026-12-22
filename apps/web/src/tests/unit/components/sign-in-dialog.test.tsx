@@ -1,5 +1,6 @@
-import { DialogTrigger } from '@repo/ui/components/dialog'
-import { UIProvider } from '@repo/ui/components/ui-provider'
+import { DialogTrigger } from '@detent/ui/components/dialog'
+import { UIProvider } from '@detent/ui/components/ui-provider'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
@@ -27,31 +28,43 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(message: ToastOptions) => void>(),
 }))
 
-vi.mock('@repo/auth/client', () => ({
-  authClient: { getLastUsedLoginMethod: () => 'github', signIn: { social: fixture.signIn } },
+vi.mock('@detent/auth/client', () => ({
+  authClient: {
+    useSession: () => ({ data: null }),
+    getLastUsedLoginMethod: () => 'github',
+    signIn: { social: fixture.signIn },
+  },
 }))
 
-vi.mock('@repo/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
-vi.mock('@tanstack/react-router', () => ({
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useRouter: () => ({ invalidate: vi.fn<() => Promise<void>>() }),
   Link: (props: MockLinkProps) => <a href={props.to}>{props.children}</a>,
+}))
+
+vi.mock('@/lib/orpc-client', () => ({
+  orpc: { account: { updateAvatar: { mutationOptions: (options: object) => options } } },
 }))
 
 function setup() {
   render(
-    <UIProvider
-      translations={{
-        close: 'Close',
-        loading: 'Loading',
-        treeView: 'Tree',
-        sidebarTitle: 'Sidebar',
-        sidebarDescription: 'Navigation',
-        toggleSidebar: 'Toggle sidebar',
-      }}
-    >
-      <DialogTrigger handle={signInDialogHandle}>Open fixture sign in</DialogTrigger>
-      <SignInDialog />
-    </UIProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <UIProvider
+        translations={{
+          close: 'Close',
+          loading: 'Loading',
+          treeView: 'Tree',
+          sidebarTitle: 'Sidebar',
+          sidebarDescription: 'Navigation',
+          toggleSidebar: 'Toggle sidebar',
+        }}
+      >
+        <DialogTrigger handle={signInDialogHandle}>Open fixture sign in</DialogTrigger>
+        <SignInDialog />
+      </UIProvider>
+    </QueryClientProvider>,
   )
 
   fireEvent.click(screen.getByRole('button', { name: 'Open fixture sign in' }))

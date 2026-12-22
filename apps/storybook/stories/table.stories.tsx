@@ -1,9 +1,17 @@
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@repo/ui/components/table'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Table',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Keep wide rows inside the table scroll area. Only interactive rows highlight on hover. Use a caption and an explicit empty state.',
+      },
+    },
+  },
+  title: 'Data/Table',
 })
 
 export const AnatomyAndOverflow = meta.story({

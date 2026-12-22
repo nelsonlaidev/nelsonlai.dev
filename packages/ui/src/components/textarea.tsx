@@ -9,13 +9,13 @@ export function Textarea(props: TextareaProps) {
     <textarea
       data-slot='textarea'
       className={cn(
-        'flex field-sizing-content min-h-16 w-full rounded-md border border-input px-2.5 py-2 text-base shadow-xs transition-[color,box-shadow]',
-        'placeholder:text-muted-foreground',
-        'disabled:cursor-not-allowed disabled:bg-input/80 disabled:opacity-50',
-        'aria-invalid:ring-3',
+        'flex field-sizing-content min-h-24 w-full rounded-lg border border-input px-3 py-2.5 text-base/relaxed shadow-none detent-control hover:border-foreground/35',
+        'placeholder:text-muted-foreground read-only:text-copy',
+        'disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-50',
+        'aria-invalid:ring-2',
         'md:text-sm',
-        'bg-input/30',
-        'aria-invalid:border-destructive/50 aria-invalid:ring-destructive/40',
+        'bg-panel',
+        'aria-invalid:border-destructive aria-invalid:ring-destructive/15',
         className,
       )}
       {...rest}

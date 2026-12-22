@@ -31,46 +31,70 @@ export function DialogClose(props: DialogCloseProps) {
   return <DialogPrimitive.Close data-slot='dialog-close' {...props} />
 }
 
-type DialogOverlayProps = DialogPrimitive.Backdrop.Props
+type DialogOverlayProps = DialogPrimitive.Backdrop.Props & { panel?: boolean }
 
 export function DialogOverlay(props: DialogOverlayProps) {
-  const { className, ...rest } = props
+  const { className, panel, ...rest } = props
 
   return (
     <DialogPrimitive.Backdrop
       data-slot='dialog-overlay'
-      className={cn(
-        'fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs',
-        'data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
-        className,
-      )}
+      className={
+        panel
+          ? cn('fixed inset-0 isolate z-50 bg-[#11111560] backdrop-blur-[5px]', className)
+          : cn(
+              'fixed inset-0 isolate z-50 bg-backdrop/35 duration-(--control) ease-detent supports-backdrop-filter:backdrop-blur-xs dark:bg-backdrop/65',
+              'data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+              className,
+            )
+      }
       {...rest}
     />
   )
 }
 
 type DialogContentProps = {
+  overlayClassName?: string
+  /** Custom site panels own their dimensions and motion, including shared element transitions. */
+  variant?: 'default' | 'panel'
   showCloseButton?: boolean
   closeLabel?: string
 } & DialogPrimitive.Popup.Props
 
 export function DialogContent(props: DialogContentProps) {
-  const { className, children, showCloseButton = true, closeLabel, ...rest } = props
+  const {
+    className,
+    children,
+    overlayClassName,
+    variant = 'default',
+    showCloseButton = true,
+    closeLabel,
+    ...rest
+  } = props
   const label = useUITranslation('close', closeLabel, showCloseButton)
 
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay panel={variant === 'panel'} className={overlayClassName} />
       <DialogPrimitive.Popup
         data-slot='dialog-content'
-        className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-1/2 gap-6',
-          'rounded-xl bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none',
-          'sm:max-w-md',
-          'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95',
-          'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
-          className,
-        )}
+        data-variant={variant}
+        className={
+          variant === 'panel'
+            ? cn(
+                'fixed top-1/2 left-1/2 z-50 grid max-h-[88dvh] w-[min(92vw,33rem)] -translate-1/2 gap-6 overflow-y-auto overscroll-contain',
+                'rounded-[20px] border bg-background p-6 text-base text-foreground shadow-modal outline-none',
+                className,
+              )
+            : cn(
+                'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-1/2 gap-6',
+                'max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-popover p-5 text-sm text-popover-foreground shadow-modal ring-1 ring-border duration-(--control) ease-detent outline-none sm:p-6',
+                'sm:max-w-md',
+                'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98',
+                'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98',
+                className,
+              )
+        }
         {...rest}
       >
         {children}
@@ -93,7 +117,7 @@ type DialogHeaderProps = React.ComponentProps<'div'>
 export function DialogHeader(props: DialogHeaderProps) {
   const { className, ...rest } = props
 
-  return <div data-slot='dialog-header' className={cn('flex flex-col gap-2', className)} {...rest} />
+  return <div data-slot='dialog-header' className={cn('flex min-w-0 flex-col gap-2 pe-8', className)} {...rest} />
 }
 
 type DialogFooterProps = {
@@ -125,7 +149,7 @@ export function DialogTitle(props: DialogTitleProps) {
   return (
     <DialogPrimitive.Title
       data-slot='dialog-title'
-      className={cn('font-heading leading-none font-medium', className)}
+      className={cn('font-heading text-lg/snug font-semibold tracking-tight text-balance', className)}
       {...rest}
     />
   )

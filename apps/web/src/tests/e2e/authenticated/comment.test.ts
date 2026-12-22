@@ -1,14 +1,14 @@
-import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@repo/api/schema/comments'
+import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@detent/api/schema/comments'
 import type * as z from 'zod'
 
+import { users } from '@detent/db/schema/auth'
+import { comments } from '@detent/db/schema/comments'
+import { posts } from '@detent/db/schema/posts'
+import { createRange } from '@detent/utils'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
 import { createId } from '@paralleldrive/cuid2'
-import { users } from '@repo/db/schema/auth'
-import { comments } from '@repo/db/schema/comments'
-import { posts } from '@repo/db/schema/posts'
-import { createRange } from '@repo/utils'
-import { eq, inArray, sql } from 'drizzle-orm'
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 
@@ -34,6 +34,12 @@ test.describe('comment page', () => {
   // Comment mutations share article counts across these tests.
   test.describe.configure({ mode: 'default' })
 
+  test.afterEach(async () => {
+    const own = eq(comments.userId, TEST_UNIQUE_ID)
+    await db.delete(comments).where(and(own, isNotNull(comments.parentId)))
+    await db.delete(comments).where(own)
+  })
+
   for (const [code, commentTitle, replyTitle] of [
     ['INTERNAL_SERVER_ERROR', en.error_create_comment_failed, en.error_create_reply_failed],
     ['TOO_MANY_REQUESTS', en.error_too_many_requests, en.error_too_many_requests],
@@ -53,9 +59,12 @@ test.describe('comment page', () => {
       await page.goto(`/blog/${savedComment.postSlug}?comment=${savedComment.id}`)
       const comment = page.getByTestId(`comment-${savedComment.id}`)
       await comment.getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
-      const draft = comment.getByRole('textbox', { name: en.blog_comments_reply_to_comment })
+      const draft = page.getByRole('textbox', { name: en.blog_comments_reply_to_comment })
       await draft.fill('Keep this reply')
-      await comment.getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
+      await page
+        .locator('[data-replies] form')
+        .getByRole('button', { name: en.blog_comments_reply, exact: true })
+        .click()
       await expect(toastTitle(page, 'error', replyTitle)).toBeVisible()
       await expect(draft).toHaveValue('Keep this reply')
     })
@@ -86,9 +95,7 @@ test.describe('comment page', () => {
     await expect(page.locator('#comments').getByText(commentText)).toBeVisible()
     await expect(page.getByText(en.success_comment_posted, { exact: true })).toContainText(en.success_comment_posted)
 
-    // Comment count should be updated in the blog header and comment header
     expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount + 1)
-    expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialCommentCount + 1)
   })
 
   test('deletes a comment', async ({ page }) => {
@@ -117,9 +124,7 @@ test.describe('comment page', () => {
     await expect(commentBlock).toBeHidden()
     await expect(page.getByText(en.success_comment_deleted, { exact: true })).toContainText(en.success_comment_deleted)
 
-    // Comment count should be updated in the blog header and comment header
     expect(await getCount(page.getByTestId('comment-count'))).toBe(commentCountWithInsertedComment - 1)
-    expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(commentCountWithInsertedComment - 1)
   })
 
   test('replies to a comment', async ({ page }) => {
@@ -141,18 +146,12 @@ test.describe('comment page', () => {
     await parentCommentBlock.getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
 
     await page.getByRole('textbox', { name: en.blog_comments_reply_to_comment }).fill(replyText)
-    await page.getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
+    await page.locator('[data-replies] form').getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
     await expect(page.getByText(en.success_reply_posted, { exact: true })).toContainText(en.success_reply_posted)
-
-    const expandButton = parentCommentBlock.locator('button[aria-expanded]:not([aria-haspopup])')
-    await expect(expandButton.getByTestId('comment-reply-count')).toContainText('1')
-    await expandButton.click()
 
     await expect(page.locator('#comments').getByText(replyText)).toBeVisible()
 
-    // Reply count should be updated in the blog header and comment header
     expect(await getCount(page.getByTestId('comment-count'))).toBe(commentCountBeforeReply + 1)
-    expect(await getNumberFlow(page.getByTestId('reply-count'))).toBe('1')
   })
 
   test('deletes a reply', async ({ page }) => {
@@ -180,9 +179,6 @@ test.describe('comment page', () => {
     await expect(parentCommentBlock).toBeVisible()
     const commentCountWithInsertedReply = await getCount(page.getByTestId('comment-count'))
 
-    const expandButton = parentCommentBlock.locator('button[aria-expanded]:not([aria-haspopup])')
-    await expandButton.click()
-
     const replyCommentBlock = page.getByTestId(`comment-${replyId}`)
     await expect(replyCommentBlock).toBeVisible()
     await replyCommentBlock.getByRole('button', { name: en.blog_comments_open_menu, exact: true }).click()
@@ -196,9 +192,7 @@ test.describe('comment page', () => {
     await expect(replyCommentBlock).toBeHidden()
     await expect(page.getByText(en.success_comment_deleted, { exact: true })).toContainText(en.success_comment_deleted)
 
-    // Reply count should be updated in the comment header
     expect(await getCount(page.getByTestId('comment-count'))).toBe(commentCountWithInsertedReply - 1)
-    expect(await getNumberFlow(page.getByTestId('reply-count'))).toBe('0')
   })
 
   for (const type of ['comment', 'reply'] as const) {
@@ -227,8 +221,6 @@ test.describe('comment page', () => {
       const commentBlock = page.getByTestId(`comment-${commentId}`)
       await expect(commentBlock.getByText(commentText, { exact: true })).toBeVisible()
       const initialCommentCount = await getCount(page.getByTestId('comment-count'))
-      const initialTopLevelCount = await getCount(page.getByTestId('blog-comment-count'))
-      const initialReplyCount = await getCount(page.getByTestId('reply-count'))
 
       await commentBlock.getByRole('button', { name: en.blog_comments_open_menu, exact: true }).click()
       await page.getByRole('menuitem', { name: en.common_delete, exact: true }).click()
@@ -241,15 +233,11 @@ test.describe('comment page', () => {
       await expect(commentBlock.getByText(commentText, { exact: true })).toBeVisible()
       await expect(page.getByText(en.success_comment_deleted, { exact: true })).toBeHidden()
       expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount)
-      expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialTopLevelCount)
-      expect(await getCount(page.getByTestId('reply-count'))).toBe(initialReplyCount)
 
       await page.reload()
 
       await expect(commentBlock.getByText(commentText, { exact: true })).toBeVisible()
       expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount)
-      expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialTopLevelCount)
-      expect(await getCount(page.getByTestId('reply-count'))).toBe(initialReplyCount)
     })
   }
 
@@ -282,7 +270,6 @@ test.describe('comment page', () => {
       const commentBlock = page.getByTestId(`comment-${commentId}`)
       await expect(commentBlock.getByText(commentText, { exact: true })).toBeVisible()
       const initialCommentCount = await getCount(page.getByTestId('comment-count'))
-      const initialTopLevelCount = await getCount(page.getByTestId('blog-comment-count'))
 
       await commentBlock.getByRole('button', { name: en.blog_comments_open_menu, exact: true }).click()
       await expect(page.getByRole('menuitem', { name: en.blog_comments_copy_link })).toBeVisible()
@@ -301,7 +288,6 @@ test.describe('comment page', () => {
 
       await expect(commentBlock.getByText(commentText, { exact: true })).toBeVisible()
       expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount)
-      expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialTopLevelCount)
     } finally {
       await db.delete(comments).where(eq(comments.id, commentId))
       await db.delete(users).where(eq(users.id, otherUserId))
@@ -335,8 +321,6 @@ test.describe('comment page', () => {
     await expect(parentBlock.getByText(parentText, { exact: true })).toBeVisible()
     await expect(replyBlock.getByText(replyText, { exact: true })).toBeVisible()
     const initialCommentCount = await getCount(page.getByTestId('comment-count'))
-    const initialTopLevelCount = await getCount(page.getByTestId('blog-comment-count'))
-    const initialReplyCount = await getCount(page.getByTestId('reply-count'))
 
     await parentBlock.getByRole('button', { name: en.blog_comments_open_menu, exact: true }).click()
     await page.getByRole('menuitem', { name: en.common_delete, exact: true }).click()
@@ -346,9 +330,7 @@ test.describe('comment page', () => {
     await expect(parentBlock.getByText(en.blog_comments_this_comment_has_been_deleted, { exact: true })).toBeVisible()
     await expect(parentBlock.getByText(parentText, { exact: true })).toBeHidden()
     await expect(replyBlock.getByText(replyText, { exact: true })).toBeVisible()
-    expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount)
-    expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialTopLevelCount)
-    expect(await getCount(page.getByTestId('reply-count'))).toBe(initialReplyCount)
+    expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount - 1)
 
     await page.reload()
 
@@ -366,7 +348,7 @@ test.describe('comment page', () => {
 
     await db.insert(comments).values({
       id: parentId,
-      body: 'Deleted Parent Comment',
+      body: '',
       postSlug: COMMENT_DELETE_AND_LIKE_POST_SLUG,
       userId: TEST_UNIQUE_ID,
       isDeleted: true,
@@ -386,8 +368,6 @@ test.describe('comment page', () => {
     await expect(parentBlock.getByText(en.blog_comments_this_comment_has_been_deleted, { exact: true })).toBeVisible()
     await expect(replyBlock).toBeVisible()
     const initialCommentCount = await getCount(page.getByTestId('comment-count'))
-    const initialTopLevelCount = await getCount(page.getByTestId('blog-comment-count'))
-    const initialReplyCount = await getCount(page.getByTestId('reply-count'))
 
     await replyBlock.getByRole('button', { name: en.blog_comments_open_menu, exact: true }).click()
     await page.getByRole('menuitem', { name: en.common_delete, exact: true }).click()
@@ -396,9 +376,7 @@ test.describe('comment page', () => {
     await expect(page.getByText(en.success_comment_deleted, { exact: true })).toContainText(en.success_comment_deleted)
     await expect(parentBlock).toBeHidden()
     await expect(replyBlock).toBeHidden()
-    expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount - 2)
-    expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialTopLevelCount - 1)
-    expect(await getCount(page.getByTestId('reply-count'))).toBe(initialReplyCount - 1)
+    expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount - 1)
 
     const commentsResponse = page.waitForResponse(
       (response) => response.url().includes('/api/rpc/comments/list') && response.ok(),
@@ -409,9 +387,7 @@ test.describe('comment page', () => {
     await expect(page.locator('#comments')).toBeVisible()
     await expect(parentBlock).toBeHidden()
     await expect(replyBlock).toBeHidden()
-    expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount - 2)
-    expect(await getCount(page.getByTestId('blog-comment-count'))).toBe(initialTopLevelCount - 1)
-    expect(await getCount(page.getByTestId('reply-count'))).toBe(initialReplyCount - 1)
+    expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount - 1)
   })
 
   test.describe('voting', () => {
@@ -443,43 +419,36 @@ test.describe('comment page', () => {
     })
 
     for (const type of ['comment', 'reply'] as const) {
-      test(`persists liking, disliking, and removing a vote on a ${type}`, async ({ page }) => {
+      test(`persists adding and removing a heart on a ${type}`, async ({ page }) => {
         const id = { comment: parentId, reply: replyId }[type]
         await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}?comment=${parentId}`)
 
         const comment = page.getByTestId(`comment-${id}`)
         const like = comment.getByRole('button', { name: en.common_like, exact: true })
-        const dislike = comment.getByRole('button', { name: en.blog_comments_dislike, exact: true })
+        const rejected = await page.request.post('/api/rpc/comments/vote', { data: { json: { id, isLike: false } } })
+        expect(rejected.status()).toBe(400)
 
         // Each transition depends on the vote saved by the previous step.
         // oxlint-disable no-await-in-loop
-        for (const state of [
-          { action: like, liked: true, likes: '1', dislikes: '0' },
-          { action: dislike, liked: false, likes: '0', dislikes: '1' },
-          { action: dislike, liked: null, likes: '0', dislikes: '0' },
-        ]) {
+        for (const liked of [true, null]) {
           const saved = page.waitForResponse(
             (response) => response.url().includes('/api/rpc/comments/vote') && response.ok(),
           )
-          await state.action.click()
+          await like.click()
           await saved
 
-          await expect(like).toHaveAttribute('aria-pressed', String(state.liked === true))
-          await expect(dislike).toHaveAttribute('aria-pressed', String(state.liked === false))
-          expect(await getNumberFlow(like.locator('number-flow-react'))).toBe(state.likes)
-          expect(await getNumberFlow(dislike.locator('number-flow-react'))).toBe(state.dislikes)
+          await expect(like).toHaveAttribute('aria-pressed', String(liked === true))
+          await expect(like.locator('number-flow-react')).toHaveCount(Number(liked))
 
           const vote = await db.query.commentVotes.findFirst({
             where: { commentId: id, userId: TEST_UNIQUE_ID },
           })
-          expect(vote?.isLike ?? null).toBe(state.liked)
+          expect(vote?.isLike ?? null).toBe(liked)
 
           await page.reload()
 
-          await expect(like).toHaveAttribute('aria-pressed', String(state.liked === true))
-          await expect(dislike).toHaveAttribute('aria-pressed', String(state.liked === false))
-          expect(await getNumberFlow(like.locator('number-flow-react'))).toBe(state.likes)
-          expect(await getNumberFlow(dislike.locator('number-flow-react'))).toBe(state.dislikes)
+          await expect(like).toHaveAttribute('aria-pressed', String(liked === true))
+          await expect(like.locator('number-flow-react')).toHaveCount(Number(liked))
         }
         // oxlint-enable no-await-in-loop
       })
@@ -504,7 +473,7 @@ test.describe('comment page', () => {
         try {
           await like.click()
           await expect(like).toHaveAttribute('aria-pressed', 'true')
-          expect(await getNumberFlow(like.locator('number-flow-react'))).toBe('1')
+          await expect(like).toHaveAccessibleDescription(`${en.admin_dashboard_stats_likes} 1`)
         } finally {
           pending.resolve(true)
         }
@@ -512,14 +481,14 @@ test.describe('comment page', () => {
         await failed
         await expect(toastTitle(page, 'error', en.error_something_went_wrong)).toBeVisible()
         await expect(like).toHaveAttribute('aria-pressed', 'false')
-        expect(await getNumberFlow(like.locator('number-flow-react'))).toBe('0')
+        await expect(like.locator('number-flow-react')).toHaveCount(0)
         expect(
           await db.query.commentVotes.findFirst({ where: { commentId: id, userId: TEST_UNIQUE_ID } }),
         ).toBeUndefined()
 
         await page.reload()
         await expect(like).toHaveAttribute('aria-pressed', 'false')
-        expect(await getNumberFlow(like.locator('number-flow-react'))).toBe('0')
+        await expect(like.locator('number-flow-react')).toHaveCount(0)
       })
     }
   })
@@ -532,6 +501,7 @@ test.describe('comment page', () => {
         { count: 10, highlighted: false, limit: 10 },
         { count: 11, highlighted: false, limit: 10 },
         { count: 0, highlighted: true, limit: 1 },
+        { count: 2, highlighted: true, limit: 1 },
         { count: 9, highlighted: true, limit: 10 },
         { count: 10, highlighted: true, limit: 10 },
         { count: 11, highlighted: true, limit: 10 },
@@ -567,20 +537,21 @@ test.describe('comment page', () => {
             const records = highlightedComment ? [...ordinary, highlightedComment] : ordinary
 
             const ordered = sort === 'newest' ? ordinary.toReversed() : ordinary
-            const visible = ordered.slice(0, limit)
-            const lastVisible = visible.at(-1)
-            const expected = highlightedComment ? [highlightedComment, ...visible] : visible
+            const expected = highlightedComment ? [highlightedComment, ...ordered] : ordered
 
             input = { slug, sort, limit, highlightedCommentId: highlightedComment?.id }
-            expectedPages = [
-              {
-                ids: expected.map(({ id }) => id),
+            expectedPages = []
+
+            for (let offset = 0; offset < Math.max(1, expected.length); offset += limit) {
+              const visible = expected.slice(offset, offset + limit)
+              const last = visible.at(-1)
+              expectedPages.push({
+                ids: visible.map(({ id }) => id),
                 nextCursor:
-                  count > limit && lastVisible ? { createdAt: createdAt.toISOString(), id: lastVisible.id } : undefined,
-              },
-            ]
-            if (count > limit) {
-              expectedPages.push({ ids: ordered.slice(limit).map(({ id }) => id), nextCursor: undefined })
+                  offset + limit < expected.length && last
+                    ? { createdAt: last.createdAt.toISOString(), id: last.id }
+                    : undefined,
+              })
             }
 
             await db.insert(posts).values({ slug })
@@ -667,71 +638,74 @@ test.describe('comment page', () => {
       await db.delete(comments).where(eq(comments.id, parentId))
     })
 
-    for (const sort of ['newest', 'oldest'] as const) {
-      test(`loads every top-level comment once in ${sort} order after timestamps are rounded to milliseconds`, async ({
-        page,
-      }) => {
-        const commentRecords = records.filter(({ parentId }) => parentId === null)
-        const boundary = {
-          newest: {
-            cursorId: commentRecords[9]?.id,
-            nextId: commentRecords[8]?.id,
-            createdAt: '2040-01-01T00:00:00.125Z',
-          },
-          oldest: {
-            cursorId: commentRecords[11]?.id,
-            nextId: commentRecords[12]?.id,
-            createdAt: '2040-01-01T00:00:00.127Z',
-          },
-        }[sort]
-
-        const response = await page.request.post('/api/rpc/comments/list', {
-          data: {
-            json: {
-              slug: COMMENT_SUBMIT_AND_VIEW_POST_SLUG,
-              sort,
-              type: 'comments',
-              limit: 1,
-              cursor: { createdAt: '2040-01-01T00:00:00.126Z', id: boundary.cursorId },
+    test('paginates both API orders and shows top-level comments newest first at millisecond precision', async ({
+      page,
+    }) => {
+      const commentRecords = records.filter(({ parentId }) => parentId === null)
+      await Promise.all(
+        (['newest', 'oldest'] as const).map(async (sort) => {
+          const boundary = {
+            newest: {
+              cursorId: commentRecords[9]?.id,
+              nextId: commentRecords[8]?.id,
+              createdAt: '2040-01-01T00:00:00.125Z',
             },
-          },
-        })
+            oldest: {
+              cursorId: commentRecords[11]?.id,
+              nextId: commentRecords[12]?.id,
+              createdAt: '2040-01-01T00:00:00.127Z',
+            },
+          }[sort]
 
-        await expect(response).toBeOK()
-        expect(await response.json()).toMatchObject({
-          json: {
-            comments: [{ id: boundary.nextId }],
-            nextCursor: { createdAt: boundary.createdAt, id: boundary.nextId },
-          },
-        })
+          const response = await page.request.post('/api/rpc/comments/list', {
+            data: {
+              json: {
+                slug: COMMENT_SUBMIT_AND_VIEW_POST_SLUG,
+                sort,
 
-        await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
-        await page.getByRole('button', { name: en.blog_comments_sort_by }).click()
-        await page
-          .getByRole('menuitemradio', {
-            name: sort === 'newest' ? en.blog_comments_newest : en.blog_comments_oldest,
-            exact: true,
+                limit: 1,
+                cursor: { createdAt: '2040-01-01T00:00:00.126Z', id: boundary.cursorId },
+              },
+            },
           })
-          .click()
 
-        const loaded = page.getByTestId(new RegExp(`^comment-${prefix}-comment-`))
-        const expected = records.filter(({ parentId }) => parentId === null).map(({ id }) => `comment-${id}`)
-        const expectedBySort = { newest: expected.toReversed(), oldest: expected }
+          await expect(response).toBeOK()
+          expect(await response.json()).toMatchObject({
+            json: {
+              comments: [{ id: boundary.nextId }],
+              nextCursor: { createdAt: boundary.createdAt, id: boundary.nextId },
+            },
+          })
 
-        await expect(async () => {
-          await page
-            .locator('#comments')
-            .getByTestId(/^comment-/)
-            .last()
-            .scrollIntoViewIfNeeded()
-          await page.mouse.wheel(0, 1000)
+          const all = await page.request.post('/api/rpc/comments/list', {
+            data: { json: { slug: COMMENT_SUBMIT_AND_VIEW_POST_SLUG, sort, limit: 50 } },
+          })
+          await expect(all).toBeOK()
+          const { json } = (await all.json()) as { json: CommentListOutput }
+          const ordered = { oldest: commentRecords, newest: commentRecords.toReversed() }[sort]
+          expect(json.comments.filter(({ id }) => id.startsWith(prefix)).map(({ id }) => id)).toEqual(
+            ordered.map(({ id }) => id),
+          )
+        }),
+      )
 
-          expect(
-            await loaded.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-testid'))),
-          ).toEqual(expectedBySort[sort])
-        }).toPass({ timeout: 15_000 })
-      })
-    }
+      await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
+      const loaded = page.getByTestId(new RegExp(`^comment-${prefix}-comment-`))
+      const expected = records.filter(({ parentId }) => parentId === null).map(({ id }) => `comment-${id}`)
+
+      await expect(async () => {
+        await page
+          .locator('#comments')
+          .getByTestId(/^comment-/)
+          .last()
+          .scrollIntoViewIfNeeded()
+        await page.mouse.wheel(0, 1000)
+
+        expect(
+          await loaded.evaluateAll((elements) => elements.map((element) => element.getAttribute('data-testid'))),
+        ).toEqual(expected.toReversed())
+      }).toPass({ timeout: 15_000 })
+    })
 
     test('loads every reply once in oldest order after timestamps are rounded to milliseconds', async ({ page }) => {
       const replyRecords = records.filter((record) => record.parentId === parentId)
@@ -740,7 +714,7 @@ test.describe('comment page', () => {
           json: {
             slug: COMMENT_SUBMIT_AND_VIEW_POST_SLUG,
             sort: 'oldest',
-            type: 'replies',
+
             parentId,
             limit: 1,
             cursor: { createdAt: '2040-01-01T00:00:00.123Z', id: replyRecords[0]?.id },
@@ -830,9 +804,7 @@ test.describe('comment page', () => {
             await expect(highlight).toBeVisible()
             await expect(highlight).toHaveText(messages.blog_comments_highlighted_comment)
             await expect(target.getByTestId(`comment-${id}`)).toBeInViewport()
-            await expect(
-              target.getByTestId(`comment-${parentId}`).locator('button[aria-expanded]:not([aria-haspopup])'),
-            ).toHaveAttribute('aria-expanded', 'true')
+            await expect(target.getByTestId(`comment-${parentId}`)).toBeVisible()
             await expect(target.getByText(`Link reply ${replyId}`, { exact: true })).toBeVisible()
           } finally {
             await fresh.close()

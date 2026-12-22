@@ -1,14 +1,11 @@
-import { Button } from '@repo/ui/components/button'
-import { Card, CardContent, CardFooter } from '@repo/ui/components/card'
-import { Field, FieldContent, FieldDescription, FieldLabel } from '@repo/ui/components/field'
-import { Spinner } from '@repo/ui/components/spinner'
-import { Switch } from '@repo/ui/components/switch'
-import { toast } from '@repo/ui/components/toast'
-import { useForm } from '@tanstack/react-form'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@detent/ui/components/field'
+import { Skeleton } from '@detent/ui/components/skeleton'
+import { Switch } from '@detent/ui/components/switch'
+import { toast } from '@detent/ui/components/toast'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId } from 'react'
-import { Skeleton } from 'skullet/react'
 
+import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { emailPreferencesQueryOptions } from '@/features/notifications/notifications.queries'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
@@ -21,39 +18,31 @@ type NotificationSettingsProps = {
 
 export function NotificationSettings(props: NotificationSettingsProps) {
   const { userId } = props
-  const query = useQuery(emailPreferencesQueryOptions(userId))
-
-  if (query.isLoadingError) {
-    return <QueryErrorMessage role='alert' query={query} message={m.error_failed_to_load_settings()} />
-  }
-
-  return (
-    <Skeleton data={query.data?.commentRepliesEnabled} sample={true} label={m.common_aria_labels_loading()}>
-      {(commentRepliesEnabled) => (
-        <NotificationSettingsForm userId={userId} commentRepliesEnabled={commentRepliesEnabled} />
-      )}
-    </Skeleton>
-  )
-}
-
-type NotificationSettingsFormProps = NotificationSettingsProps & {
-  commentRepliesEnabled: boolean
-}
-
-function NotificationSettingsForm(props: NotificationSettingsFormProps) {
-  const { userId, commentRepliesEnabled } = props
   const inputId = useId()
   const descriptionId = `${inputId}-description`
-  const formId = `${inputId}-form`
   const queryClient = useQueryClient()
+  const options = emailPreferencesQueryOptions(userId)
+
+  // Keep the pending choice visible if the panel is closed and reopened mid-request.
+  const saving = useIsMutating({ mutationKey: options.queryKey }) > 0
+  const query = useQuery({ ...options, enabled: !saving })
   const mutation = useMutation(
     orpc.notifications.setEmailPreferences.mutationOptions({
-      onSuccess: (_data, input) => {
-        queryClient.setQueryData(emailPreferencesQueryOptions(userId).queryKey, input)
-        form.reset(input)
+      mutationKey: options.queryKey,
+      onMutate: async (input) => {
+        await queryClient.cancelQueries({ queryKey: options.queryKey })
+        const previous = queryClient.getQueryData(options.queryKey)
+
+        queryClient.setQueryData(options.queryKey, input)
+
+        return previous
+      },
+      onSuccess: () => {
         toast.add({ type: 'success', title: m.success_settings_updated() })
       },
-      onError: (error) => {
+      onError: (error, _input, previous) => {
+        if (previous) queryClient.setQueryData(options.queryKey, previous)
+
         toast.add({
           type: 'error',
           title: getMutationErrorMessage(error, m.error_update_notification_settings_failed()),
@@ -61,70 +50,37 @@ function NotificationSettingsForm(props: NotificationSettingsFormProps) {
       },
     }),
   )
-  const form = useForm({
-    defaultValues: { commentRepliesEnabled },
-    onSubmit: ({ value }) => {
-      if (mutation.isPending) return
-      mutation.mutate(value)
-    },
-  })
+
+  if (query.isLoadingError) {
+    return <QueryErrorMessage role='alert' query={query} message={m.error_failed_to_load_settings()} />
+  }
 
   return (
-    <Card>
-      <CardContent className='wrap-anywhere'>
-        <form
-          id={formId}
-          className='space-y-6'
-          aria-busy={mutation.isPending}
-          onSubmit={async (event) => {
-            event.preventDefault()
-            await form.handleSubmit()
-          }}
-        >
-          <h2 className='text-lg font-semibold'>{m.settings_email_notifications()}</h2>
-          <form.Field name='commentRepliesEnabled'>
-            {(field) => (
-              <Field orientation='horizontal'>
-                <FieldContent>
-                  <FieldLabel htmlFor={inputId}>{m.settings_comment_replies()}</FieldLabel>
-                  <FieldDescription id={descriptionId}>{m.settings_comment_replies_description()}</FieldDescription>
-                </FieldContent>
-                <Switch
-                  id={inputId}
-                  name={field.name}
-                  checked={field.state.value}
-                  onBlur={field.handleBlur}
-                  onCheckedChange={field.handleChange}
-                  aria-describedby={descriptionId}
-                  disabled={mutation.isPending}
-                />
-              </Field>
-            )}
-          </form.Field>
-        </form>
-      </CardContent>
-      <form.Subscribe selector={(state) => state.values.commentRepliesEnabled !== commentRepliesEnabled}>
-        {(isChanged) => (
-          <CardFooter className='justify-end gap-2 border-t'>
-            {isChanged && (
-              <Button
-                type='button'
-                variant='outline'
-                disabled={mutation.isPending}
-                onClick={() => {
-                  form.reset()
-                }}
-              >
-                {m.common_reset()}
-              </Button>
-            )}
-            <Button type='submit' form={formId} disabled={!isChanged || mutation.isPending}>
-              {mutation.isPending && <Spinner data-icon='inline-start' />}
-              {m.common_save()}
-            </Button>
-          </CardFooter>
-        )}
-      </form.Subscribe>
-    </Card>
+    <section className='space-y-4 wrap-anywhere' aria-busy={saving}>
+      <h2 className='border-b pb-4 text-lg font-[565] tracking-tight'>{m.settings_email_notifications()}</h2>
+      {query.isPending ? (
+        <Skeleton className='h-20 w-full'>
+          <LoadingStatus />
+        </Skeleton>
+      ) : (
+        <Field orientation='horizontal' className='items-start gap-5 py-1'>
+          <FieldContent>
+            <FieldLabel htmlFor={inputId}>{m.settings_comment_replies()}</FieldLabel>
+            <FieldDescription id={descriptionId}>{m.settings_comment_replies_description()}</FieldDescription>
+          </FieldContent>
+          <Switch
+            id={inputId}
+            name='commentRepliesEnabled'
+            className='mt-0.5 shrink-0'
+            checked={query.data.commentRepliesEnabled}
+            onCheckedChange={(commentRepliesEnabled) => {
+              mutation.mutate({ commentRepliesEnabled })
+            }}
+            aria-describedby={descriptionId}
+            disabled={saving}
+          />
+        </Field>
+      )}
+    </section>
   )
 }

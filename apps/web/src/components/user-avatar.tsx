@@ -1,26 +1,54 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components/avatar'
-import { getInitials } from '@repo/utils'
+import { Avatar, AvatarFallback } from '@detent/ui/components/avatar'
+import { getInitials } from '@detent/utils'
 import { cn } from 'cn'
+
+import {
+  authorPath,
+  avatarColor,
+  defaultAvatarSeed,
+  visitorColors,
+  visitorPath,
+  visitorSprites,
+} from '@/lib/pixel-avatar'
 
 type UserAvatarProps = React.ComponentProps<typeof Avatar> & {
   id?: string
   name: string
-  image?: string | null
+  avatarSeed?: number | null
+  author?: boolean
 }
 
 export function UserAvatar(props: UserAvatarProps) {
-  const { id, name, image, className, ...rest } = props
-  const initials = getInitials(name)
+  const { id, name, avatarSeed, author: isAuthor, className, ...rest } = props
+
+  if (!id && !isAuthor && (avatarSeed === null || avatarSeed === undefined)) {
+    return (
+      <Avatar className={cn('@container', className)} {...rest}>
+        <AvatarFallback className='text-[40cqi]'>{getInitials(name)}</AvatarFallback>
+      </Avatar>
+    )
+  }
+
+  const count = visitorSprites.length * visitorColors.length
+  const seed = typeof avatarSeed === 'number' ? ((avatarSeed % count) + count) % count : defaultAvatarSeed(id ?? '')
+  const index = seed % visitorSprites.length
+  const color = visitorColors[avatarColor(seed)]
+
+  const author = isAuthor && (avatarSeed === null || avatarSeed === undefined)
+  const path = author ? authorPath : visitorPath(index)
 
   return (
-    <Avatar className={cn('@container', className)} {...rest}>
-      {id && (
-        <AvatarImage
-          src={image ?? `/api/avatar/${encodeURIComponent(id)}.webp?text=${encodeURIComponent(initials)}`}
-          alt={name}
-        />
-      )}
-      <AvatarFallback className='text-[40cqi]'>{initials}</AvatarFallback>
+    <Avatar className={cn('rounded-lg after:hidden', className)} {...rest}>
+      <svg
+        role='img'
+        aria-label={name}
+        viewBox={author ? '-2 -2 18 18' : '-3 -3 17 17'}
+        className='size-full rounded-[inherit]'
+        style={{ backgroundColor: author ? '#ff7946' : color }}
+        shapeRendering='crispEdges'
+      >
+        <path fill={author ? '#271408' : '#162634'} fillRule='evenodd' d={path} />
+      </svg>
     </Avatar>
   )
 }

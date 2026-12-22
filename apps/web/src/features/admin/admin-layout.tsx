@@ -1,9 +1,10 @@
-import { SidebarProvider } from '@repo/ui/components/sidebar'
+import './admin-motion.css'
+
+import { SidebarProvider } from '@detent/ui/components/sidebar'
 
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
 import { SkipNav } from '@/routes/_main/-components/skip-nav'
 
-import { AdminHeader } from './admin-header'
 import { AdminSidebar } from './admin-sidebar'
 
 type AdminLayoutProps = {
@@ -14,12 +15,15 @@ export function AdminLayout(props: AdminLayoutProps) {
   const { children } = props
 
   return (
-    <SidebarProvider>
+    <SidebarProvider
+      mobileQuery='(width < 961px)'
+      id='site-shell'
+      className='bg-background text-[15px] leading-[1.45] tracking-[-.018em] text-foreground [--gutter:clamp(36px,4.55vw,84px)] [--sidebar-foreground:var(--ink)] [--sidebar-width:clamp(213px,17.7vw,265px)]! max-[1121px]:[--gutter:3.5vw] max-[1121px]:[--sidebar-width:195px]! max-[961px]:flex-col max-[701px]:[--gutter:5vw]'
+    >
       <SkipNav />
       <AdminSidebar />
-      <div className='flex w-full min-w-0 flex-col overflow-x-hidden px-4 pb-24 sm:px-8 lg:px-10'>
-        <AdminHeader />
-        <main id='main-content' tabIndex={-1} className='py-6 outline-none'>
+      <div className='mx-auto flex w-full max-w-[calc(1130px+var(--gutter)*2)] min-w-0 flex-col px-(--gutter) pb-22.5 max-[701px]:max-w-140 max-[701px]:has-data-directory:max-w-none'>
+        <main id='main-content' tabIndex={-1} className='pt-[clamp(40px,3.8vw,68px)] outline-none max-[961px]:pt-8'>
           {children}
         </main>
       </div>

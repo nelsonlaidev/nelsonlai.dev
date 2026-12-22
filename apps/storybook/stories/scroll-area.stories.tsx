@@ -1,10 +1,13 @@
-import { ScrollArea, ScrollBar } from '@repo/ui/components/scroll-area'
-import { createRange } from '@repo/utils'
+import { ScrollArea, ScrollBar } from '@detent/ui/components/scroll-area'
+import { createRange } from '@detent/utils'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Scroll area',
+  parameters: {
+    docs: { description: { component: 'Both scroll axes are contained. Tab to the viewport and try the arrow keys.' } },
+  },
+  title: 'Data/Scroll area',
 })
 
 export const BothAxes = meta.story({

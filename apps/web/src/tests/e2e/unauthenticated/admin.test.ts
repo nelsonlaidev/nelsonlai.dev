@@ -11,10 +11,18 @@ test.describe('admin route protection', () => {
     }
   }
 
-  for (const path of ['stats', 'user/list', 'comment/list', 'recentActivity', 'trends']) {
-    test(`rejects direct access to /api/rpc/admin/${path} without a session`, async ({ request }) => {
-      const response = await request.post(`/api/rpc/admin/${path}`, {
-        data: { json: path === 'trends' ? { days: 7, timezone: 'UTC' } : {} },
+  for (const path of [
+    'admin/stats',
+    'admin/user/list',
+    'admin/comment/list',
+    'admin/recentActivity',
+    'admin/trends',
+    'admin/moderate',
+    'guestbook/reply',
+  ]) {
+    test(`rejects direct access to /api/rpc/${path} without a session`, async ({ request }) => {
+      const response = await request.post(`/api/rpc/${path}`, {
+        data: { json: path === 'admin/trends' ? { days: 7, timezone: 'UTC' } : {} },
       })
 
       expect(response.status()).toBe(401)

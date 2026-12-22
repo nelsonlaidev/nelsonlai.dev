@@ -1,36 +1,29 @@
 import type { Comment } from './types'
 
-import NumberFlow from '@number-flow/react'
-import { authClient } from '@repo/auth/client'
-import { Badge } from '@repo/ui/components/badge'
-import { Button } from '@repo/ui/components/button'
+import { authClient } from '@detent/auth/client'
+import { Badge } from '@detent/ui/components/badge'
+import { DialogTrigger } from '@detent/ui/components/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu'
-import { toast } from '@repo/ui/components/toast'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@repo/ui/components/tooltip'
-import { createRange } from '@repo/utils'
+} from '@detent/ui/components/dropdown-menu'
+import { toast } from '@detent/ui/components/toast'
+import NumberFlow from '@number-flow/react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { cn } from 'cn'
-import {
-  ChevronRightIcon,
-  CopyIcon,
-  MessageSquareIcon,
-  MoreVerticalIcon,
-  ThumbsDownIcon,
-  ThumbsUpIcon,
-  TrashIcon,
-} from 'lucide-react'
+import { CopyIcon, CornerUpLeftIcon, EllipsisIcon, HeartIcon, TrashIcon } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
-import { Skeleton } from 'skullet/react'
+import { use, useEffect, useId, useRef, useState } from 'react'
 
+import { copyText } from '@/components/clipboard'
 import { InfiniteQueryPagination } from '@/components/infinite-query-pagination'
 import { LoadingStatus } from '@/components/loading-status'
 import { UserAvatar } from '@/components/user-avatar'
+import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
@@ -38,39 +31,37 @@ import { m } from '@/paraglide/messages'
 
 import { CommentComposer } from './comment-composer'
 import { CommentMarkdown } from './comment-markdown'
-import { commentListInfiniteOptions } from './comments.queries'
+import { commentListInfiniteOptions, commentListKey } from './comments.queries'
 import { DeleteComment } from './delete-comment'
+import { ReplyDraftContext } from './reply-drafts'
 
-const SAMPLE_COMMENTS: Comment[] = createRange(5).map((number) => ({
-  id: `comment-skeleton-${number}`,
-  userId: 'sample',
-  user: { id: 'sample', name: 'Ocean visitor', image: '/images/avatar.png', role: 'user' },
-  postSlug: 'sample-post',
-  parentId: null,
-  body: 'Thanks for sharing the details of this project.',
-  createdAt: new Date('2026-01-01T12:00:00Z'),
-  isDeleted: false,
-  likeCount: 0,
-  dislikeCount: 0,
-  replyCount: 0,
-  liked: null,
-}))
+function quotePreview(body: string) {
+  const plain = body
+    .replaceAll(/!?\[([^[\]\n]{0,160})\]\([^\n)]{0,160}\)/g, '$1')
+    .replaceAll(/^\s{0,3}(?:#{1,6}|[>\-+*])\s+/gm, '')
+    .replaceAll(/[\x60*~]+/g, '')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
+
+  return /^.{0,100}/u.exec(plain)?.[0]
+}
 
 type CommentListProps = {
   slug: string
-  sort: 'newest' | 'oldest'
-  parentId?: string
+  parent?: Pick<Comment, 'id' | 'isDeleted' | 'replyCount' | 'user'>
   highlightedCommentId?: string
   highlightedReplyId?: string
 }
 
 export function CommentList(props: CommentListProps) {
-  const { slug, sort, parentId, highlightedCommentId, highlightedReplyId } = props
+  const { slug, parent, highlightedCommentId, highlightedReplyId } = props
+  const drafts = use(ReplyDraftContext)
+  const parentId = parent?.id
   const session = authClient.useSession()
   const options = commentListInfiniteOptions(
     {
       slug,
-      sort,
+      sort: parent ? 'oldest' : 'newest',
       parentId,
       highlightedCommentId: parentId ? highlightedReplyId : highlightedCommentId,
     },
@@ -78,96 +69,105 @@ export function CommentList(props: CommentListProps) {
   )
   const query = useInfiniteQuery({
     ...options,
-    enabled: !session.isPending,
+    enabled: !session.isPending && (!parent || parent.replyCount > 0),
   })
+
+  const comments = query.data?.pages.flatMap((page) => page.comments) ?? []
+  const activeId = drafts?.active?.id
+  const recipient = parent && (activeId === parent.id ? parent : comments.find((reply) => reply.id === activeId))
+
   return (
-    <div className={parentId ? 'space-y-5 pt-2' : 'space-y-8 py-2'}>
-      {query.data?.pages
-        .flatMap((page) => page.comments)
-        .map((comment) => (
-          <CommentItem
-            key={comment.id}
-            comment={comment}
-            slug={slug}
-            highlightedCommentId={highlightedCommentId}
-            highlightedReplyId={highlightedReplyId}
-          />
-        ))}
-      {(query.isPending || query.isFetchingNextPage) && (
-        <>
-          <LoadingStatus />
-          <Skeleton loading>
-            <div className={parentId ? 'space-y-5' : 'space-y-8'}>
-              {SAMPLE_COMMENTS.map((comment) => (
-                <CommentItem key={comment.id} comment={parentId ? { ...comment, parentId } : comment} slug={slug} />
-              ))}
-            </div>
-          </Skeleton>
-        </>
+    <div
+      data-replies={parent ? '' : undefined}
+      className={
+        parent
+          ? 'mt-[.85rem] ml-[1.2rem] space-y-[1.2rem] border-l pl-[2.15rem] max-[561px]:ml-4 max-[561px]:pl-4'
+          : 'mt-[1.9rem]'
+      }
+    >
+      {comments.map((comment) => (
+        <CommentItem
+          key={comment.id}
+          comment={comment}
+          slug={slug}
+          parent={parent}
+          highlightedCommentId={highlightedCommentId}
+          highlightedReplyId={highlightedReplyId}
+        />
+      ))}
+      {(!parent || parent.replyCount > 0) && (query.isPending || query.isFetchingNextPage) && <LoadingStatus />}
+      {(query.hasNextPage || query.isError) && (
+        <InfiniteQueryPagination
+          query={query}
+          errorMessage={parent ? m.error_failed_to_load_replies() : m.error_failed_to_load_comments()}
+          errorClassName='space-y-4 py-6 text-center text-sm text-muted-foreground'
+        />
       )}
-      {query.isSuccess && query.data.pages.every((page) => page.comments.length === 0) && (
-        <p className='py-6 text-center text-sm text-muted-foreground'>{m.blog_comments_no_comments()}</p>
+      {parent && !parent.isDeleted && recipient && !recipient.isDeleted && (
+        <CommentComposer
+          key={recipient.id}
+          slug={slug}
+          parentId={parent.id}
+          replyToId={recipient.id}
+          recipient={recipient.user?.name ?? m.common_labels_deleted_user()}
+          onCancel={() => {
+            drafts?.discard(recipient.id)
+            document.querySelector<HTMLElement>(`#reply-${CSS.escape(recipient.id)}`)?.focus()
+          }}
+        />
       )}
-      <InfiniteQueryPagination
-        query={query}
-        errorMessage={parentId ? m.error_failed_to_load_replies() : m.error_failed_to_load_comments()}
-        errorClassName='space-y-4 py-6 text-center text-sm text-muted-foreground'
-      />
     </div>
   )
 }
 
-type CommentItemProps = Omit<CommentListProps, 'sort' | 'parentId'> & {
+type CommentItemProps = CommentListProps & {
   comment: Comment
 }
 
 function CommentItem(props: CommentItemProps) {
-  const { comment, slug, highlightedCommentId, highlightedReplyId } = props
+  const { comment, slug, parent, highlightedCommentId, highlightedReplyId } = props
+  const likeDescriptionId = useId()
   const userName = comment.user?.name ?? m.common_labels_deleted_user()
-  const [replying, setReplying] = useState(false)
+  const drafts = use(ReplyDraftContext)
+  const replying = drafts?.active?.id === comment.id
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [repliesOpen, setRepliesOpen] = useState(comment.id === highlightedCommentId)
   const session = authClient.useSession()
   const queryClient = useQueryClient()
-  const formattedDate = useFormattedDate(comment.createdAt, { relative: true })
-  const fullDate = useFormattedDate(comment.createdAt, { formatName: 'long' })
+  const canDelete = !comment.isDeleted && session.data?.user.id === comment.userId
+  const formattedDate = useFormattedDate(comment.createdAt, { formatName: 'long' })
   const highlighted = comment.id === (highlightedReplyId ?? highlightedCommentId)
   const elementRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
-  const [optimisticVote, setOptimisticVote] = useState<boolean | null | undefined>()
-  const liked = optimisticVote === undefined ? comment.liked : optimisticVote
-  const likeCount = comment.likeCount + Number(liked === true) - Number(comment.liked === true)
-  const dislikeCount = comment.dislikeCount + Number(liked === false) - Number(comment.liked === false)
+  const [optimisticVote, setOptimisticVote] = useState<boolean>()
+  const liked = optimisticVote ?? comment.liked
+  const likeCount = comment.likeCount + Number(liked) - Number(comment.liked)
+
   const mutation = useMutation(
     orpc.comments.vote.mutationOptions({
       onMutate: (input) => {
-        setOptimisticVote(input.isLike)
+        setOptimisticVote(input.isLike === true)
       },
       onError: (error) => {
         setOptimisticVote(undefined)
         toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_something_went_wrong()) })
       },
       onSettled: async () => {
-        await queryClient.invalidateQueries({ queryKey: orpc.comments.list.key() })
+        await queryClient.invalidateQueries({ queryKey: commentListKey(slug) })
         setOptimisticVote(undefined)
       },
     }),
   )
 
   useEffect(() => {
-    if (highlighted)
+    if (highlighted) {
+      elementRef.current?.focus({ preventScroll: true })
       elementRef.current?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' })
+    }
   }, [highlighted, reducedMotion])
 
-  function castVote(isLike: boolean) {
-    if (!session.data) {
-      toast.add({ type: 'error', title: m.error_need_logged_in_to_vote() })
-      return
-    }
-    if (!mutation.isPending) {
-      mutation.mutate({ id: comment.id, isLike: comment.liked === isLike ? null : isLike })
-    }
-  }
+  useEffect(() => {
+    if (comment.isDeleted) drafts?.discard(comment.id)
+  }, [comment.id, comment.isDeleted, drafts])
 
   async function copyLink() {
     const url = new URL(globalThis.location.href)
@@ -175,170 +175,191 @@ function CommentItem(props: CommentItemProps) {
     url.search = ''
     url.searchParams.set('comment', comment.parentId ?? comment.id)
     if (comment.parentId) url.searchParams.set('reply', comment.id)
-    try {
-      await navigator.clipboard.writeText(url.href)
-      toast.add({ type: 'success', title: m.success_link_copied() })
-    } catch {
-      toast.add({ type: 'error', title: m.error_copy_to_clipboard_error() })
-    }
+    await copyText(url.href, m.success_link_copied())
   }
 
+  const heart = (
+    <>
+      <span className='sr-only' id={likeDescriptionId}>
+        {m.admin_dashboard_stats_likes()} {likeCount}
+      </span>
+      <HeartIcon aria-hidden='true' />
+      {likeCount > 0 && <NumberFlow value={likeCount} />}
+    </>
+  )
+
   return (
-    <div ref={elementRef} className='scroll-m-32'>
-      {highlighted && (
-        <Badge data-testid={`highlighted-comment-${comment.id}`} className='mb-4'>
-          {m.blog_comments_highlighted_comment()}
-        </Badge>
-      )}
-      <div data-testid={`comment-${comment.id}`} className='flex gap-3 sm:gap-4'>
-        <UserAvatar id={comment.user?.id} name={userName} image={comment.user?.image} />
-        <div className='min-w-0 flex-1'>
-          <div className='ml-0.5 flex min-h-8 flex-wrap items-center justify-between gap-2 text-sm'>
-            <div className='flex min-w-0 flex-wrap items-center gap-2'>
-              <span className='max-w-40 truncate font-semibold'>{userName}</span>
-              <Tooltip>
-                <TooltipTrigger
-                  render={<time dateTime={comment.createdAt.toISOString()} />}
-                  className='text-xs text-muted-foreground'
-                >
-                  {formattedDate ?? '--'}
-                </TooltipTrigger>
-                <TooltipContent>{fullDate ?? '--'}</TooltipContent>
-              </Tooltip>
-              {comment.user?.role === 'admin' && <Badge>{m.blog_comments_author()}</Badge>}
-            </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={<Button type='button' variant='ghost' size='icon-sm' />}
-                aria-label={m.blog_comments_open_menu()}
-              >
-                <MoreVerticalIcon aria-hidden='true' />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align='end' className='min-w-36 border shadow-md ring-0'>
-                <DropdownMenuItem
-                  onClick={() => {
-                    void copyLink()
-                  }}
-                >
-                  <CopyIcon aria-hidden='true' /> {m.blog_comments_copy_link()}
-                </DropdownMenuItem>
-                {!comment.isDeleted && session.data?.user.id === comment.userId && (
-                  <DropdownMenuItem
-                    variant='destructive'
-                    onClick={() => {
-                      setDeleteOpen(true)
-                    }}
-                  >
-                    <TrashIcon aria-hidden='true' /> {m.common_delete()}
-                  </DropdownMenuItem>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            {!comment.isDeleted && session.data?.user.id === comment.userId && (
-              <DeleteComment id={comment.id} open={deleteOpen} onOpenChange={setDeleteOpen} />
+    <div className={cn(!parent && 'border-t py-[1.65rem]')}>
+      <div
+        ref={elementRef}
+        id={`comment-${comment.id}`}
+        tabIndex={-1}
+        data-testid={`comment-${comment.id}`}
+        className='grid scroll-mt-6 grid-cols-[2.4rem_minmax(0,1fr)] items-start gap-x-[.95rem] rounded-xl outline-offset-[.4rem] focus:bg-(--orange)/5 in-data-replies:grid-cols-[2rem_minmax(0,1fr)] in-data-replies:gap-x-[.78rem] max-[561px]:grid-cols-[2rem_minmax(0,1fr)] max-[561px]:gap-x-[.68rem]!'
+      >
+        <UserAvatar
+          aria-hidden='true'
+          id={comment.user?.id}
+          name={userName}
+          avatarSeed={comment.user?.avatarSeed}
+          author={comment.user?.role === 'admin'}
+          className='aspect-square size-auto w-full rounded-[9px]'
+        />
+        <div className='min-w-0'>
+          <div className='flex min-h-[1.6rem] flex-wrap items-center gap-x-[.6rem] gap-y-1'>
+            <strong dir='auto' className='font-[580] wrap-anywhere'>
+              {userName}
+            </strong>
+            {comment.user?.role === 'admin' && (
+              <span className='flex items-center gap-[.38rem] text-[.83rem] font-[530] before:size-[.45rem] before:rounded-xs before:bg-(--orange)'>
+                {m.blog_comments_author()}
+              </span>
+            )}
+            <time
+              dateTime={comment.createdAt.toISOString()}
+              className='font-mono text-[.81rem]/[normal] tracking-tight text-muted-foreground max-[561px]:basis-full max-[561px]:text-[.8rem]'
+            >
+              {formattedDate ?? '–'}
+            </time>
+            {highlighted && (
+              <Badge data-testid={`highlighted-comment-${comment.id}`}>{m.blog_comments_highlighted_comment()}</Badge>
             )}
           </div>
+          {!comment.isDeleted &&
+            comment.parentId &&
+            comment.replyToId &&
+            comment.replyToId !== comment.parentId &&
+            (comment.quote ? (
+              <Link
+                to='/blog/$slug'
+                params={{ slug }}
+                search={{ comment: comment.parentId, reply: comment.replyToId }}
+                className='group mt-[.23rem] flex min-h-8 max-w-full min-w-0 items-center gap-[.4rem] text-sm leading-[1.4] text-muted-foreground pointer-coarse:min-h-11'
+                onClickCapture={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+                  const target = document.querySelector<HTMLElement>(`#comment-${CSS.escape(comment.replyToId ?? '')}`)
+                  if (!target) return
+                  event.preventDefault()
+                  target.focus({ preventScroll: true })
+                  target.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' })
+                  const tint = 'color-mix(in srgb,var(--orange) 10%,transparent)'
+                  const highlight = { backgroundColor: tint, boxShadow: `0 0 0 .4rem ${tint}` }
+
+                  target.animate([highlight, highlight], { duration: 1900 })
+                }}
+              >
+                <CornerUpLeftIcon aria-hidden='true' className='size-[1.02rem] shrink-0' />
+                <strong
+                  dir='auto'
+                  className='max-w-[44%] shrink-0 truncate font-[540] text-link underline-offset-3 group-hover:underline group-focus-visible:underline'
+                >
+                  {comment.quote.name ?? m.common_labels_deleted_user()}
+                </strong>
+                <span dir='auto' className='truncate'>
+                  {quotePreview(comment.quote.body)}
+                </span>
+              </Link>
+            ) : (
+              <p className='mt-[.23rem] flex min-h-8 items-center gap-[.4rem] text-sm text-muted-foreground'>
+                <CornerUpLeftIcon aria-hidden='true' className='size-[1.02rem] shrink-0' />
+                {m.blog_original_comment_deleted()}
+              </p>
+            ))}
           {comment.isDeleted ? (
-            <p className='mt-1 text-sm text-muted-foreground'>{m.blog_comments_this_comment_has_been_deleted()}</p>
+            <p className='my-[.37rem] text-[1.02rem]/[1.65] text-muted-foreground'>
+              {m.blog_comments_this_comment_has_been_deleted()}
+            </p>
           ) : (
-            <CommentMarkdown className='mt-1 py-0'>{comment.body}</CommentMarkdown>
+            <CommentMarkdown
+              dir='auto'
+              className='my-[.37rem] ml-0 py-0 text-[1.02rem]/[1.65] wrap-anywhere text-[color-mix(in_srgb,var(--ink)_82%,var(--bg))] [&_p]:my-[.37rem] [&_p]:whitespace-pre-wrap'
+            >
+              {comment.body}
+            </CommentMarkdown>
           )}
-          {!comment.isDeleted && !replying && (
-            <div className='mt-2.5 flex gap-1'>
-              <Button
-                type='button'
-                variant='ghost'
-                size='sm'
-                className='font-mono text-xs text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground'
-                aria-label={m.common_like()}
-                aria-pressed={liked === true}
-                skullet-block=''
-                aria-busy={mutation.isPending}
-                disabled={mutation.isPending}
-                onClick={() => {
-                  castVote(true)
-                }}
-              >
-                <ThumbsUpIcon aria-hidden='true' data-icon='inline-start' />
-                <NumberFlow value={likeCount} />
-              </Button>
-              <Button
-                type='button'
-                variant='ghost'
-                size='sm'
-                className='font-mono text-xs text-muted-foreground aria-pressed:bg-accent aria-pressed:text-accent-foreground'
-                aria-label={m.blog_comments_dislike()}
-                aria-pressed={liked === false}
-                skullet-block=''
-                aria-busy={mutation.isPending}
-                disabled={mutation.isPending}
-                onClick={() => {
-                  castVote(false)
-                }}
-              >
-                <ThumbsDownIcon aria-hidden='true' data-icon='inline-start' />
-                <NumberFlow value={dislikeCount} />
-              </Button>
-              {!comment.parentId && (
-                <Button
+          <div className='flex items-center gap-4 text-[.9rem] font-[480] text-link max-[801px]:-ml-3 max-[801px]:gap-2 [&>button]:flex [&>button]:min-h-[2.2rem] [&>button]:items-center [&>button]:gap-[.4rem] [&>button]:underline-offset-3 [&>button]:hover:text-foreground [&>button]:hover:underline max-[801px]:[&>button]:min-h-11 max-[801px]:[&>button]:min-w-11 max-[801px]:[&>button]:justify-center [&>button>svg]:size-[1.05rem]'>
+            {!comment.isDeleted &&
+              (session.data ? (
+                <button
                   type='button'
-                  variant='ghost'
-                  size='sm'
-                  className='text-xs text-muted-foreground'
+                  className='aria-pressed:[&>svg]:fill-(--orange) aria-pressed:[&>svg]:stroke-(--orange)'
+                  aria-label={m.common_like()}
+                  aria-describedby={likeDescriptionId}
+                  aria-pressed={liked}
+                  aria-busy={mutation.isPending}
+                  disabled={mutation.isPending}
                   onClick={() => {
-                    setReplying(true)
+                    mutation.mutate({ id: comment.id, isLike: liked ? null : true })
                   }}
                 >
-                  <MessageSquareIcon aria-hidden='true' data-icon='inline-start' />
+                  {heart}
+                </button>
+              ) : (
+                <DialogTrigger
+                  handle={signInDialogHandle}
+                  aria-label={m.common_like()}
+                  aria-describedby={likeDescriptionId}
+                >
+                  {heart}
+                </DialogTrigger>
+              ))}
+            {!comment.isDeleted &&
+              !parent?.isDeleted &&
+              (session.data ? (
+                <button
+                  id={`reply-${comment.id}`}
+                  type='button'
+                  aria-pressed={replying}
+
+                  onClick={() => {
+                    drafts?.select(comment.id, comment.parentId)
+                  }}
+                >
                   {m.blog_comments_reply()}
-                </Button>
-              )}
-            </div>
-          )}
-          {replying && (
-            <CommentComposer
-              slug={slug}
-              parentId={comment.id}
-              onCancel={() => {
-                setReplying(false)
-              }}
-            />
-          )}
-          {!comment.parentId && comment.replyCount > 0 && (
-            <Button
-              type='button'
-              variant='ghost'
-              size='sm'
-              aria-expanded={repliesOpen}
-              className={cn('text-xs aria-expanded:[&>svg]:rotate-90', comment.isDeleted ? 'mt-2.5' : 'mt-1')}
-              onClick={() => {
-                setRepliesOpen(!repliesOpen)
-              }}
-            >
-              <ChevronRightIcon
-                data-icon='inline-start'
-                aria-hidden='true'
-                className='transition-transform duration-200 motion-reduce:transition-none'
-              />
-              <span data-testid='comment-reply-count'>
-                {repliesOpen
-                  ? m.blog_comments_hide_replies()
-                  : m.blog_comments_show_replies({ count: comment.replyCount })}
-              </span>
-            </Button>
-          )}
+                </button>
+              ) : (
+                <DialogTrigger handle={signInDialogHandle}>{m.blog_comments_reply()}</DialogTrigger>
+              ))}
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className='ml-auto aspect-square justify-center'
+                aria-label={m.blog_comments_open_menu()}
+              >
+                <EllipsisIcon aria-hidden='true' />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align='end'>
+                <DropdownMenuGroup>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      void copyLink()
+                    }}
+                  >
+                    <CopyIcon aria-hidden='true' /> {m.blog_comments_copy_link()}
+                  </DropdownMenuItem>
+                  {canDelete && (
+                    <DropdownMenuItem
+                      variant='destructive'
+                      onClick={() => {
+                        setDeleteOpen(true)
+                      }}
+                    >
+                      <TrashIcon aria-hidden='true' /> {m.common_delete()}
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {canDelete && <DeleteComment slug={slug} id={comment.id} open={deleteOpen} onOpenChange={setDeleteOpen} />}
+          </div>
         </div>
       </div>
-      {!comment.parentId && repliesOpen && comment.replyCount > 0 && (
-        <div className='relative mt-3 ml-4 pl-3 before:absolute before:inset-y-0 before:left-0 before:w-px before:-translate-x-1/2 before:bg-border/60 sm:pl-5'>
-          <CommentList
-            slug={slug}
-            parentId={comment.id}
-            sort='oldest'
-            highlightedCommentId={highlightedCommentId}
-            highlightedReplyId={highlightedReplyId}
-          />
-        </div>
+      {!parent && (comment.replyCount > 0 || replying) && (
+        <CommentList
+          slug={slug}
+          parent={comment}
+          highlightedCommentId={highlightedCommentId}
+          highlightedReplyId={highlightedReplyId}
+        />
       )}
     </div>
   )

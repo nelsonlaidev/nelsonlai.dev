@@ -10,28 +10,24 @@
 import type { Root } from 'hast'
 import type { Highlighter } from 'shiki'
 
-import { bundledLanguages, getSingletonHighlighter } from 'shiki'
 import { visit } from 'unist-util-visit'
 
-import { DEFAULT_SHIKI_THEME } from './rehype-code'
+import { INLINE_SHIKI_THEMES } from '../theme'
+import { documentHighlighter, inlineShikiRegex } from './highlighter'
 
-const inlineShikiRegex = /^(.*?)\{:(.*)\}$/
-
-function getScopeColor(highlighter: Highlighter, scope: string): string {
+function getScopeColor(highlighter: Highlighter, theme: string, scope: string): string {
   return (
-    highlighter.getTheme(DEFAULT_SHIKI_THEME).settings.find(({ scope: themeScope }) => themeScope?.includes(scope))
-      ?.settings.foreground ?? 'inherit'
+    highlighter.getTheme(theme).settings.find(({ scope: themeScope }) => themeScope?.includes(scope))?.settings
+      .foreground ?? 'inherit'
   )
 }
 
 async function transformer(tree: Root) {
-  const highlighter = await getSingletonHighlighter({
-    themes: [DEFAULT_SHIKI_THEME],
-    langs: Object.keys(bundledLanguages),
-  })
+  const highlighter = await documentHighlighter(tree)
 
   visit(tree, 'element', (node, index, parent) => {
-    if (node.tagName !== 'code') return
+    if (node.tagName !== 'code' || !parent || typeof index !== 'number') return
+    if (parent.type === 'element' && parent.tagName === 'pre') return
 
     const childNode = node.children[0]
 
@@ -47,7 +43,8 @@ async function transformer(tree: Root) {
     const isLang = !lang.startsWith('.')
 
     const hast = highlighter.codeToHast(code, {
-      theme: DEFAULT_SHIKI_THEME,
+      themes: INLINE_SHIKI_THEMES,
+      defaultColor: false,
       lang: isLang ? lang : 'plaintext',
     })
 
@@ -62,18 +59,19 @@ async function transformer(tree: Root) {
     // Set the color by scope if language is not specified
     // For example: `myFunction{:.entity.name.function}`
     if (!isLang) {
-      const color = getScopeColor(highlighter, lang.slice(1))
       const spanNode = inlineCode.children[0]
 
       if (spanNode?.type !== 'element') return
       if (spanNode.tagName !== 'span') return
 
-      spanNode.properties.style = `color:${color}`
+      spanNode.properties.style = Object.entries(INLINE_SHIKI_THEMES)
+        .map(([mode, theme]) => `--shiki-${mode}:${getScopeColor(highlighter, theme, lang.slice(1))}`)
+        .join(';')
     }
 
     inlineCode.properties.className = ['shiki']
 
-    parent?.children.splice(index ?? 0, 1, inlineCode)
+    parent.children.splice(index, 1, inlineCode)
   })
 }
 

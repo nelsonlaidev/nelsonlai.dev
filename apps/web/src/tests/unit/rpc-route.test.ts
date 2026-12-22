@@ -8,9 +8,9 @@ vi.mock('@/lib/orpc-context', () => ({
   createORPCContext: vi.fn<() => Promise<Record<string, never>>>().mockResolvedValue({}),
 }))
 
-vi.mock('@repo/api/routers', async () => {
+vi.mock('@detent/api/routers', async () => {
   const { os } = await import('@orpc/server')
-  const { PostSlugInputSchema } = await import('@repo/api/schema/posts')
+  const { PostSlugInputSchema } = await import('@detent/api/schema/posts')
 
   return {
     router: { posts: { likes: os.input(PostSlugInputSchema).handler(() => ({ likes: 0, currentUserLikes: 0 })) } },
@@ -18,12 +18,12 @@ vi.mock('@repo/api/routers', async () => {
 })
 
 const handlers = Route.options.server?.handlers
-if (!handlers || typeof handlers === 'function' || !handlers.ANY) throw new Error('Expected static route handlers')
+if (!handlers || typeof handlers === 'function' || !handlers.POST) throw new Error('Expected static route handlers')
 
-const handleRequest = handlers.ANY
+const handleRequest = handlers.POST
 
 const handle = async (request: Request) => {
-  const response = await handleRequest({ request } as never)
+  const response = await handleRequest({ request } as Parameters<typeof handleRequest>[0])
   if (!(response instanceof Response)) throw new TypeError('Expected an HTTP response')
   return response
 }
@@ -69,7 +69,7 @@ describe('RPC route', () => {
     expect(response.status).toBe(400)
     expect(await response.json()).toMatchObject({ json: { code: 'BAD_REQUEST' } })
     expect(createORPCContext).toHaveBeenCalledOnce()
-    expect(console.error).toHaveBeenCalled()
+    expect(console.error).not.toHaveBeenCalled()
   })
 
   test('handles valid active requests', async () => {
@@ -85,4 +85,17 @@ describe('RPC route', () => {
     expect(await response.json()).toMatchObject({ json: { likes: 0, currentUserLikes: 0 } })
     expect(console.error).not.toHaveBeenCalled()
   })
+})
+
+test('rejects a cross-origin write before creating context', async () => {
+  const response = await handle(
+    new Request('http://localhost:3000/api/rpc/posts/likes', {
+      method: 'POST',
+      headers: { origin: 'https://example.invalid', 'content-type': 'application/json' },
+      body: JSON.stringify({ json: { slug: 'php' } }),
+    }),
+  )
+
+  expect(response.status).toBe(403)
+  expect(createORPCContext).not.toHaveBeenCalled()
 })

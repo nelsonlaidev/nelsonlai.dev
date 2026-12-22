@@ -38,7 +38,7 @@ function SheetOverlay(props: SheetOverlayProps) {
     <SheetPrimitive.Backdrop
       data-slot='sheet-overlay'
       className={cn(
-        'fixed inset-0 z-50 bg-black/10 transition-opacity duration-150',
+        'fixed inset-0 z-50 bg-backdrop/35 transition-opacity duration-(--control) dark:bg-backdrop/65',
         'data-ending-style:opacity-0',
         'data-starting-style:opacity-0',
         'supports-backdrop-filter:backdrop-blur-xs',
@@ -52,11 +52,12 @@ function SheetOverlay(props: SheetOverlayProps) {
 type SheetContentProps = {
   side?: 'top' | 'right' | 'bottom' | 'left'
   showCloseButton?: boolean
+  closeLabel?: string
 } & SheetPrimitive.Popup.Props
 
 export function SheetContent(props: SheetContentProps) {
-  const { className, children, side = 'right', showCloseButton = true, ...rest } = props
-  const closeLabel = useUITranslation('close')
+  const { className, children, side = 'right', showCloseButton = true, closeLabel: override, ...rest } = props
+  const closeLabel = useUITranslation('close', override, showCloseButton)
 
   return (
     <SheetPortal>
@@ -65,16 +66,16 @@ export function SheetContent(props: SheetContentProps) {
         data-slot='sheet-content'
         data-side={side}
         className={cn(
-          'fixed z-50 flex flex-col gap-4 bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg transition-[opacity,translate] duration-200 ease-in-out',
+          'fixed z-50 flex max-h-dvh flex-col gap-4 overflow-y-auto overscroll-contain bg-popover bg-clip-padding text-sm text-popover-foreground shadow-modal transition-[opacity,translate] duration-(--sheet) ease-detent',
           'data-ending-style:opacity-0',
           'data-starting-style:opacity-0',
           'data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t',
           'data-[side=bottom]:data-ending-style:translate-y-10',
           'data-[side=bottom]:data-starting-style:translate-y-10',
-          'data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-3/4 data-[side=left]:border-r',
+          'data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-[min(90vw,26rem)] data-[side=left]:border-r',
           'data-[side=left]:data-ending-style:-translate-x-10',
           'data-[side=left]:data-starting-style:-translate-x-10',
-          'data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-3/4 data-[side=right]:border-l',
+          'data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-[min(90vw,26rem)] data-[side=right]:border-l',
           'data-[side=right]:data-ending-style:translate-x-10',
           'data-[side=right]:data-starting-style:translate-x-10',
           'data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b',
@@ -91,7 +92,7 @@ export function SheetContent(props: SheetContentProps) {
             data-slot='sheet-close'
             render={<Button variant='ghost' className='absolute top-4 right-4' size='icon-sm' />}
           >
-            <XIcon />
+            <XIcon aria-hidden='true' />
             <span className='sr-only'>{closeLabel}</span>
           </SheetPrimitive.Close>
         )}
@@ -124,7 +125,7 @@ export function SheetTitle(props: SheetTitleProps) {
   return (
     <SheetPrimitive.Title
       data-slot='sheet-title'
-      className={cn('font-heading font-medium text-foreground', className)}
+      className={cn('font-heading text-lg font-semibold tracking-tight text-balance text-foreground', className)}
       {...rest}
     />
   )

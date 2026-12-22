@@ -9,14 +9,22 @@ import {
   FieldSeparator,
   FieldSet,
   FieldTitle,
-} from '@repo/ui/components/field'
-import { Input } from '@repo/ui/components/input'
-import { Switch } from '@repo/ui/components/switch'
+  FieldValidationMessage,
+} from '@detent/ui/components/field'
+import { Input } from '@detent/ui/components/input'
+import { Switch } from '@detent/ui/components/switch'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Field',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Arrange labels, help and errors as one unit. The responsive variant follows available space.',
+      },
+    },
+  },
+  title: 'Forms/Field',
 })
 
 export const FormAnatomy = meta.story({
@@ -75,5 +83,17 @@ export const Validation = meta.story({
         <FieldError>Explicit error text</FieldError>
       </FieldSet>
     </FieldGroup>
+  ),
+})
+
+export const AutomaticAssociation = meta.story({
+  render: () => (
+    <Field className='max-w-sm' name='displayName' validationMode='onBlur'>
+      <FieldLabel>Display name</FieldLabel>
+      <Input required minLength={2} placeholder='Nelson Lai' />
+      <FieldDescription>Used beside your comments.</FieldDescription>
+      <FieldValidationMessage match='tooShort'>Use at least two characters.</FieldValidationMessage>
+      <FieldValidationMessage match='valueMissing'>Enter a display name.</FieldValidationMessage>
+    </Field>
   ),
 })

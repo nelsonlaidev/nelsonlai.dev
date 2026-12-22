@@ -1,0 +1,106 @@
+#visitor-display > img {
+  filter: drop-shadow(0 3px 2px #14131830) drop-shadow(1px 12px 10px #14131824);
+}
+
+[data-theme='dark'] #visitor-display > img {
+  filter: brightness(0.93) drop-shadow(0 12px 11px #0009);
+}
+
+#visitor-display [data-lit] > * {
+  box-shadow: 0 0 1.3cqw #fff1;
+  transition:
+    opacity 160ms,
+    transform 160ms;
+}
+
+#visitor-display:has([data-lit='true']) [data-lit='false'] > * {
+  opacity: 0.52;
+}
+
+#visitor-display [data-lit='true'] > * {
+  transform: scale(1.12);
+  box-shadow: 0 0 1.6cqw #fff4;
+}
+
+#guest-stream article::before {
+  content: '';
+  position: absolute;
+  inset: 3px -1rem;
+  border-radius: 14px;
+  z-index: -1;
+  transition: background 250ms;
+}
+
+#guest-stream article:is([data-flash='true'], :focus-visible)::before,
+#guestbook:has([data-lit='true']) #guest-stream [data-linked='true']::before {
+  background: color-mix(in srgb, var(--orange) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #visitor-display [data-bank-turn='true'] {
+    animation: visitor-bank 200ms steps(10, end);
+  }
+
+  #visitor-display [data-arrival='true'] > * {
+    animation: visitor-arrival 600ms steps(6);
+  }
+}
+
+@keyframes visitor-bank {
+  from {
+    clip-path: inset(0 0 100%);
+    filter: brightness(2.2);
+  }
+  to {
+    clip-path: inset(0);
+    filter: brightness(1);
+  }
+}
+
+@keyframes visitor-arrival {
+  from {
+    clip-path: inset(100% 0 0);
+    filter: brightness(3);
+  }
+  to {
+    clip-path: inset(0);
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #visitor-display [data-lit] > *,
+  #guest-stream article::before {
+    transition: none;
+  }
+  #visitor-display [data-lit='true'] > * {
+    transform: none;
+  }
+}
+
+@media (width < 801px) {
+  #guest-stream article::before {
+    inset: 3px -0.55rem;
+  }
+}
+
+@media (width >= 801px) and (height <= 810px) {
+  #guest-desk header p {
+    margin-top: 0.5rem;
+  }
+  #guest-desk header,
+  #visitor-display {
+    margin-bottom: 1rem;
+  }
+  #guest-desk textarea {
+    height: 4.95rem;
+    min-height: 0;
+  }
+}
+
+@media (width >= 801px) and (height <= 540px) {
+  #guest-desk {
+    position: relative;
+    top: auto;
+  }
+}

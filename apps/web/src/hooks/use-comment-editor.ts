@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 
 type UseCommentEditorOptions = {
+  value: string
   onModEnter?: React.KeyboardEventHandler<HTMLTextAreaElement>
   onEscape?: () => void
 }
@@ -43,7 +44,9 @@ function getDecorationPosition(value: string, start: number, end: number, marker
   const selected = value.slice(start, end)
   const inside = selected.length >= 2 * marker.length && selected.startsWith(marker) && selected.endsWith(marker)
   const outside =
-    value.slice(start - marker.length, start) === marker && value.slice(end, end + marker.length) === marker
+    start >= marker.length &&
+    value.slice(start - marker.length, start) === marker &&
+    value.slice(end, end + marker.length) === marker
   if (inside) return 'inside'
   if (outside) return 'outside'
   return 'none'
@@ -151,8 +154,8 @@ function snapshotsEqual(a?: Snapshot, b?: Snapshot) {
   return a.value === b.value && a.selectionStart === b.selectionStart && a.selectionEnd === b.selectionEnd
 }
 
-export function useCommentEditor(options: UseCommentEditorOptions = {}) {
-  const { onModEnter, onEscape } = options
+export function useCommentEditor(options: UseCommentEditorOptions) {
+  const { onModEnter, onEscape, value: controlledValue } = options
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const undoStackRef = useRef<Snapshot[]>([])
@@ -254,7 +257,8 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
       end: rangeEnd,
       selectionMode: 'preserve',
     })
-    textarea.setSelectionRange(selectionStart, selectionEnd)
+    const limit = textarea.value.length
+    textarea.setSelectionRange(Math.max(0, Math.min(selectionStart, limit)), Math.max(0, Math.min(selectionEnd, limit)))
     textarea.focus()
   }, [])
 
@@ -291,7 +295,7 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
 
     const patterns = [
       /^\s*[-*+]\s\[[x\s]\]\s$/, // Task list item
-      /^\d+\.\s$/, // Ordered list item
+      /^\s*\d+\.\s+$/, // Ordered list item
       /^\s*[-*+]\s$/, // Unordered list item
     ]
 
@@ -299,7 +303,7 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
       event.preventDefault()
       const { selectionStart, value } = textareaRef.current
 
-      const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
+      const lineStart = value.slice(0, selectionStart).lastIndexOf('\n') + 1
       const lineEnd = selectionStart
 
       setRangeText(textareaRef.current, '', { start: lineStart, end: lineEnd, selectionMode: 'start' })
@@ -352,9 +356,13 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
     [decorateText, redo, undo],
   )
 
-  const handleTab = useCallback(
+  const handleIndent = useCallback(
     (event: React.KeyboardEvent<HTMLTextAreaElement>, target: HTMLTextAreaElement) => {
-      if (event.key !== 'Tab') return
+      // Preserve native Tab navigation. Use editor shortcuts to indent or outdent.
+      if ((!event.metaKey && !event.ctrlKey) || !['[', ']'].includes(event.key)) return
+      const outdent = event.key === '['
+
+      if (outdent && !target.value) return
 
       event.preventDefault()
       const indentation = '  '
@@ -368,9 +376,9 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
         return
       }
 
-      const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
+      const lineStart = value.slice(0, selectionStart).lastIndexOf('\n') + 1
       const endWithinIndex = Math.max(selectionStart, selectionEnd - 1)
-      const lastLineStart = value.lastIndexOf('\n', Math.max(0, endWithinIndex - 1)) + 1
+      const lastLineStart = value.slice(0, endWithinIndex).lastIndexOf('\n') + 1
       const nextNewline = value.indexOf('\n', endWithinIndex)
       const lineBlockEnd = nextNewline === -1 ? value.length : nextNewline
 
@@ -380,7 +388,7 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
         const block = value.slice(lineStart, lineBlockEnd)
         const lines = block.split('\n')
 
-        if (event.shiftKey) {
+        if (outdent) {
           const transformed = lines
             .map((line) => {
               if (line.startsWith(indentation)) return line.slice(indentation.length)
@@ -397,7 +405,7 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
         return
       }
 
-      if (event.shiftKey) {
+      if (outdent) {
         if (value.startsWith(indentation, lineStart) || value[lineStart] === '\t') {
           const indentLength = value.startsWith(indentation, lineStart) ? indentation.length : 1
           setRangeText(target, '', { start: lineStart, end: lineStart + indentLength, selectionMode: 'preserve' })
@@ -449,7 +457,8 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
 
         if (!currentLine) return
 
-        if (handleEmptyListItem(event, currentLine)) return
+        const atLineEnd = selectionStart === value.length || value[selectionStart] === '\n'
+        if (atLineEnd && selectionStart === target.selectionEnd && handleEmptyListItem(event, currentLine)) return
 
         const taskList = /^(\s*)([-*+])\s\[[x\s]\]\s/.exec(currentLine)
 
@@ -461,12 +470,12 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
           return
         }
 
-        const orderedList = /^(\d+)\.\s/.exec(currentLine)
+        const orderedList = /^(\s*)(\d+)\.\s/.exec(currentLine)
 
-        if (orderedList?.[1]) {
+        if (orderedList?.[2]) {
           event.preventDefault()
-          const number = Number.parseInt(orderedList[1], 10) + 1
-          const text = `\n${number}. `
+          const number = Number.parseInt(orderedList[2], 10) + 1
+          const text = `\n${orderedList[1]}${number}. `
 
           setRangeText(target, text, { selectionMode: 'end' })
           return
@@ -491,30 +500,30 @@ export function useCommentEditor(options: UseCommentEditorOptions = {}) {
       if (event.nativeEvent.isComposing) return
 
       handleShortcut(event)
-      handleTab(event, textareaRef.current)
+      handleIndent(event, textareaRef.current)
 
       if (handleEscape(event)) return
       if (handleModEnter(event)) return
 
       handleListContinuation(event, textareaRef.current)
     },
-    [handleEscape, handleListContinuation, handleModEnter, handleShortcut, handleTab],
+    [handleEscape, handleListContinuation, handleModEnter, handleShortcut, handleIndent],
   )
 
   useEffect(() => {
     const textarea = textareaRef.current
     if (!textarea) return
 
-    pushUndo(createSnapshot(textarea))
-    // Only run once
-    // oxlint-disable-next-line @eslint-react/exhaustive-deps
-  }, [])
+    // An external reset (such as a successful submission) starts a new draft.
+    const history = undoStackRef.current
+    if (history.length > 0 && (controlledValue || history.at(-1)?.value === '')) return
+
+    undoStackRef.current = [createSnapshot(textarea)]
+    redoStackRef.current = []
+  }, [controlledValue])
 
   return {
     textareaRef,
-    decorateText,
-    undo,
-    redo,
     handleKeyDown,
     handleInput,
     handleCompositionStart,

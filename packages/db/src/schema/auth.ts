@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, text, unique } from 'drizzle-orm/pg-core'
+import { boolean, index, integer, pgTable, text, unique } from 'drizzle-orm/pg-core'
 
 import { createdAt, timestamptz, updatedAt } from './helpers'
 
@@ -8,6 +8,8 @@ export const users = pgTable('users', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  passNumber: integer('pass_number').generatedByDefaultAsIdentity({ startWith: 2 }).unique(),
+  avatarSeed: integer('avatar_seed'),
   role: text('role'),
   banned: boolean('banned').default(false),
   banReason: text('ban_reason'),

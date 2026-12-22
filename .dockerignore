@@ -5,15 +5,14 @@
 !turbo.json
 !.gitignore
 !.git/
-.git/**
+.git/*
 !.git/HEAD
-!.git/objects/
-.git/objects/**
 !.git/packed-refs
 !.git/refs/
-.git/refs/**
+.git/refs/*
 !.git/refs/heads/
 !.git/refs/heads/**
+!.varlock/config.json
 !apps/
 apps/*
 !apps/web/
@@ -34,6 +33,7 @@ apps/web/.tanstack
 apps/web/playwright-report
 apps/web/project.inlang/*
 !apps/web/project.inlang/settings.json
+!apps/web/project.inlang/paraglide.config.ts
 apps/web/src/paraglide
 apps/web/src/tests/e2e/.auth
 apps/web/test-results

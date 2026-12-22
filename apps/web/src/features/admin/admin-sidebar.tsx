@@ -1,66 +1,151 @@
+import { authClient } from '@detent/auth/client'
+import { Dialog, DialogClose, DialogTrigger } from '@detent/ui/components/dialog'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from '@repo/ui/components/sidebar'
+} from '@detent/ui/components/sidebar'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { LayoutDashboardIcon, MessagesSquareIcon, UsersIcon } from 'lucide-react'
+import { cn } from 'cn'
+import {
+  CheckIcon,
+  GlobeIcon,
+  LayoutDashboardIcon,
+  MessagesSquareIcon,
+  MoonIcon,
+  SunIcon,
+  UsersIcon,
+} from 'lucide-react'
 
+import { SettingsDialog } from '@/features/account/settings-dialog'
+import { useSitePanels } from '@/features/account/use-site-panels'
+import { UserMenu } from '@/features/auth/user-menu'
+import { useSiteTheme } from '@/hooks/use-site-theme'
+import { changeLocale, SHORT_LOCALE_LABELS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
+import { getLocale, locales } from '@/paraglide/runtime'
+
+import { AdminDialogContent } from './admin-dialog-content'
+import { AdminHeader } from './admin-header'
 
 const ADMIN_LINKS = [
-  { to: '/admin', label: m.common_labels_dashboard, icon: LayoutDashboardIcon },
+  { to: '/admin', label: m.admin_overview, icon: LayoutDashboardIcon },
   { to: '/admin/users', label: m.common_labels_users, icon: UsersIcon },
-  { to: '/admin/comments', label: m.common_labels_comments, icon: MessagesSquareIcon },
+  { to: '/admin/comments', label: m.admin_dashboard_stats_comments, icon: MessagesSquareIcon },
 ] as const
 
 export function AdminSidebar() {
+  const locale = getLocale()
+  const { settings, setPanel } = useSitePanels()
+  const { dark, theme, changeTheme, toggleTheme } = useSiteTheme()
+  const { data: session } = authClient.useSession()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
-  const { setOpenMobile } = useSidebar()
+  const { openMobile, setOpenMobile } = useSidebar()
 
   return (
-    <Sidebar collapsible='icon' variant='floating'>
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton render={<Link to='/' />} tooltip={m.nav_home()}>
-              <img src='/images/seafold.svg' width={16} height={16} alt='' className='size-4 shrink-0' />
-              <span>Seafold</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>{m.common_labels_general()}</SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {ADMIN_LINKS.map((link) => (
-                <SidebarMenuItem key={link.to}>
-                  <SidebarMenuButton
-                    isActive={link.to === pathname || `${link.to}/` === pathname}
-                    tooltip={link.label()}
-                    render={<Link to={link.to} />}
-                    onClick={() => {
-                      setOpenMobile(false)
-                    }}
-                  >
-                    <link.icon aria-hidden='true' />
-                    {link.label()}
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+    <>
+      <Sidebar
+        collapsible='none'
+        className={cn(
+          'sticky top-0 h-svh shrink-0 overflow-y-auto border-r bg-muted text-foreground',
+          'max-[961px]:static max-[961px]:h-auto max-[961px]:w-full max-[961px]:border-r-0 max-[961px]:border-b max-[961px]:px-(--gutter)',
+        )}
+      >
+        <AdminHeader />
+        <div
+          id='admin-navigation'
+          className={cn('flex flex-auto flex-col max-[961px]:pb-2', !openMobile && 'max-[961px]:hidden')}
+        >
+          <SidebarContent className='flex-auto overflow-visible'>
+            <SidebarGroup className='px-4.25 pt-0 pb-8.75 max-[1121px]:px-2.75 max-[961px]:px-0 max-[961px]:pb-1.5'>
+              <SidebarMenu className='gap-1.25'>
+                {ADMIN_LINKS.map((link) => (
+                  <SidebarMenuItem key={link.to}>
+                    <SidebarMenuButton
+                      className='h-10.75 gap-3.25 rounded-[9px] px-3.5 py-0 text-[15px] leading-[1.45] font-[500] text-link data-active:after:bg-(--orange) [&_svg]:size-4.75!'
+                      isActive={link.to === pathname || `${link.to}/` === pathname}
+                      render={<Link to={link.to} />}
+                      onClick={() => {
+                        setOpenMobile(false)
+                      }}
+                    >
+                      <link.icon aria-hidden='true' />
+                      {link.label()}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          </SidebarContent>
+          <SidebarFooter className='gap-0 px-4.25 py-0 max-[1121px]:px-2.75 max-[961px]:px-0'>
+            <div className='flex items-center justify-between gap-3 pb-3 text-[14px] max-[961px]:px-3 max-[961px]:py-2'>
+              <Dialog>
+                <DialogTrigger
+                  aria-label={`${m.nav_change_language()} · ${SHORT_LOCALE_LABELS[locale]}`}
+                  className='flex h-10.75 items-center gap-3.25 rounded-[9px] px-3.5 font-[500] text-link hover:bg-sidebar-accent hover:text-foreground'
+                >
+                  <GlobeIcon aria-hidden='true' className='size-4.75' />
+                  {SHORT_LOCALE_LABELS[locale]}
+                </DialogTrigger>
+                <AdminDialogContent title={m.nav_change_language()}>
+                  {locales.map((lang) => (
+                    <DialogClose
+                      key={lang}
+                      aria-current={locale === lang ? 'true' : undefined}
+                      lang={lang}
+                      className='flex h-11 w-full items-center justify-between rounded-[9px] px-3 font-[500] hover:bg-sidebar-accent'
+                      onClick={() => {
+                        changeLocale(lang)
+                      }}
+                    >
+                      {SHORT_LOCALE_LABELS[lang]}
+                      {locale === lang && <CheckIcon aria-hidden='true' className='size-4.75' />}
+                    </DialogClose>
+                  ))}
+                </AdminDialogContent>
+              </Dialog>
+              <button
+                type='button'
+                onClick={toggleTheme}
+                aria-label={m.nav_theme()}
+                aria-pressed={dark}
+                data-admin-press=''
+                className='grid h-10.75 w-10.5 place-items-center rounded-[9px] text-link hover:bg-sidebar-accent hover:text-foreground'
+              >
+                {dark ? (
+                  <SunIcon aria-hidden='true' className='size-4.75' />
+                ) : (
+                  <MoonIcon aria-hidden='true' className='size-4.75' />
+                )}
+              </button>
+            </div>
+            <div className='flex items-center gap-3 border-t px-2.5 pt-5.75 pb-6.5 max-[961px]:px-3 max-[961px]:py-2 min-[961px]:max-[1121px]:px-1 [&>button]:m-0 [&>button]:p-0 [&>button>[data-slot=avatar]]:size-9.25'>
+              <UserMenu
+                onProfile={() => {
+                  setPanel('profile')
+                }}
+                onSettings={() => {
+                  setPanel('settings')
+                }}
+              />
+              <div className='min-w-0'>
+                <p dir='auto' title={session?.user.name} className='line-clamp-2 font-[600] wrap-anywhere'>
+                  {session?.user.name}
+                </p>
+                <small className='block text-[13px] font-[425] wrap-anywhere text-muted-foreground'>
+                  {m.admin_owner()}
+                </small>
+              </div>
+            </div>
+          </SidebarFooter>
+        </div>
+      </Sidebar>
+      <SettingsDialog {...settings} theme={theme} changeTheme={changeTheme} />
+    </>
   )
 }

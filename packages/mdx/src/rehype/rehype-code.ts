@@ -14,12 +14,11 @@ import {
   transformerNotationHighlight,
   transformerNotationWordHighlight,
 } from '@shikijs/transformers'
-import { bundledLanguages, bundledLanguagesInfo, getSingletonHighlighter } from 'shiki'
-import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
+
+import { DEFAULT_SHIKI_THEME } from '../theme'
+import { documentHighlighter, languageNames } from './highlighter'
 
 const titleRegex = /title=["']([^"']*)["']/
-
-export const DEFAULT_SHIKI_THEME = 'vitesse-dark'
 
 export function rehypeCode(): Transformer<Root, Root> {
   const transformers: ShikiTransformer[] = [
@@ -33,9 +32,7 @@ export function rehypeCode(): Transformer<Root, Root> {
       pre(node) {
         const { lang } = this.options
         node.properties['data-lang'] = lang
-        node.properties.title ??= bundledLanguagesInfo.find(
-          (info) => info.id === lang || info.aliases?.includes(lang),
-        )?.name
+        node.properties.title ??= languageNames.get(lang)
       },
     },
     transformerNotationHighlight({
@@ -52,15 +49,11 @@ export function rehypeCode(): Transformer<Root, Root> {
     }),
   ]
 
-  const highlighter = getSingletonHighlighter({
-    engine: createOnigurumaEngine(import('shiki/wasm')),
-    themes: [DEFAULT_SHIKI_THEME],
-    langs: Object.keys(bundledLanguages),
-  })
+  let transformer: ReturnType<typeof rehypeShikiFromHighlighter> | undefined
 
   return async (tree, file) => {
-    const instance = await highlighter
-    const transformer = rehypeShikiFromHighlighter(instance, {
+    const instance = await documentHighlighter(tree)
+    transformer ??= rehypeShikiFromHighlighter(instance, {
       theme: DEFAULT_SHIKI_THEME,
       defaultLanguage: 'plaintext',
       rootStyle: false,

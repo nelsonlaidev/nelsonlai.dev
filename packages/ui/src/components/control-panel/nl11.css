@@ -1,0 +1,116 @@
+[data-nl11] {
+  position: relative;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+[data-nl11] [data-panel-art] {
+  pointer-events: none;
+  filter: drop-shadow(0 5px 4px #10111821) drop-shadow(2px 20px 16px #13131626);
+}
+:root[data-theme='dark'] [data-nl11] [data-panel-art],
+[data-nl][data-theme='dark'] [data-nl11] [data-panel-art] {
+  filter: brightness(0.92) drop-shadow(1px 21px 20px #000a);
+}
+[data-nl11] [data-panel-art] img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+[data-panel-art] > svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-nl11] [data-panel-art] > svg {
+  overflow: visible;
+}
+[data-nl11] [data-hw] {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--tilt));
+  margin: 0;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-nl11] input[data-hw] {
+  touch-action: none;
+  cursor: ew-resize;
+}
+[data-nl11] input[data-hw='dial'] {
+  cursor: grab;
+  border-radius: 50%;
+  touch-action: none;
+}
+[data-nl11] input[data-hw='dial']:active {
+  cursor: grabbing;
+}
+[data-nl11] [data-hw]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+}
+[data-nl11] [data-hw]::-moz-range-thumb {
+  background: none;
+  border: 0;
+}
+[data-nl11] [data-hw]::-moz-range-track {
+  background: none;
+}
+[data-nl11] [data-hw]:focus-visible {
+  outline: 3px solid #141416;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 7px #fff;
+}
+[data-nl11] [data-hw='key']:hover {
+  background: #fff1;
+}
+[data-nl11] [data-part]:not([data-part='dial']) {
+  filter: drop-shadow(1px 7px 4px #0006);
+}
+[data-nl11] [data-part],
+[data-nl11] [data-mark] {
+  transition: transform 0.135s cubic-bezier(0.2, 0.85, 0.35, 1);
+}
+[data-nl11] [data-part='key'] {
+  transition-duration: 0.08s;
+}
+[data-nl11] [data-illuminate] {
+  opacity: 0.15;
+}
+[data-nl11][data-phase='busy'] [data-part='key'],
+[data-nl11][data-down] [data-part='key'] {
+  transform: translate(-1px, 8px);
+  filter: brightness(0.94);
+}
+[data-nl11]:not([data-phase='idle']) [data-illuminate] {
+  opacity: 1;
+  filter: drop-shadow(0 0 11px #f30);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nl11] [data-part],
+  [data-nl11] [data-mark] {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-nl11] [data-panel-art] {
+    forced-color-adjust: none;
+  }
+  [data-nl11] [data-hw]:focus-visible {
+    outline: 4px solid Highlight;
+  }
+}

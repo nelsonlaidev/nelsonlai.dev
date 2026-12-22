@@ -31,6 +31,13 @@ export default defineConfig({
       use: { storageState: './src/tests/e2e/.auth/user.json' },
       dependencies: ['setup'],
     },
+    {
+      name: 'touch',
+      testMatch: 'unauthenticated/devices.test.ts',
+      use: { ...devices['Pixel 7'], permissions: [], reducedMotion: 'reduce' },
+      dependencies: ['setup'],
+      timeout: 60_000,
+    },
     { name: 'unauthenticated', testMatch: 'unauthenticated/**/*.test.ts', dependencies: ['setup'] },
     { name: 'teardown', testMatch: '**/*.teardown.ts' },
   ],

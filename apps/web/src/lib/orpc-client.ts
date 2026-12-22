@@ -1,19 +1,32 @@
 import type { RouterClient } from '@orpc/server'
 
-import { createORPCClient } from '@orpc/client'
+import { router } from '@detent/api/routers'
+import { createORPCClient, onError } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 import { createRouterClient } from '@orpc/server'
 import { createTanstackQueryUtils } from '@orpc/tanstack-query'
-import { router } from '@repo/api/routers'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 
+import { reportUnexpectedError } from './error-monitoring'
 import { createORPCContext } from './orpc-context'
+
+function reportServerError(error: unknown) {
+  reportUnexpectedError(error)
+}
 
 const getORPCClient = createIsomorphicFn()
   .server(() =>
     createRouterClient(router, {
-      context: async () => createORPCContext(getRequest()),
+      context: async () => {
+        try {
+          return await createORPCContext(getRequest())
+        } catch (error) {
+          reportUnexpectedError(error)
+          throw error
+        }
+      },
+      interceptors: [onError(reportServerError)],
     }),
   )
   .client((): RouterClient<typeof router> => {
@@ -24,5 +37,5 @@ const getORPCClient = createIsomorphicFn()
     return createORPCClient(link)
   })
 
-export const client: RouterClient<typeof router> = getORPCClient()
+const client: RouterClient<typeof router> = getORPCClient()
 export const orpc = createTanstackQueryUtils(client)

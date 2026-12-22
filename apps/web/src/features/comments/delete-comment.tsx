@@ -7,28 +7,36 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@repo/ui/components/alert-dialog'
-import { toast } from '@repo/ui/components/toast'
+} from '@detent/ui/components/alert-dialog'
+import { Spinner } from '@detent/ui/components/spinner'
+import { toast } from '@detent/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { use } from 'react'
 
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
+import { invalidatePostComments } from './comments.queries'
+import { ReplyDraftContext } from './reply-drafts'
+
 type DeleteCommentProps = {
+  slug: string
   id: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
 export function DeleteComment(props: DeleteCommentProps) {
-  const { id, open, onOpenChange } = props
+  const { slug, id, open, onOpenChange } = props
+  const drafts = use(ReplyDraftContext)
   const queryClient = useQueryClient()
   const mutation = useMutation(
     orpc.comments.delete.mutationOptions({
-      onSuccess: () => {
+      onSuccess: async () => {
+        drafts?.discard(id)
         onOpenChange(false)
-        void queryClient.invalidateQueries({ queryKey: orpc.comments.key() })
+        await invalidatePostComments(queryClient, slug)
         toast.add({ type: 'success', title: m.success_comment_deleted() })
       },
       onError: (error) => {
@@ -62,6 +70,7 @@ export function DeleteComment(props: DeleteCommentProps) {
               if (!mutation.isPending) mutation.mutate({ id })
             }}
           >
+            {mutation.isPending && <Spinner aria-hidden='true' data-icon='inline-start' />}
             {m.common_delete()}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -1,4 +1,4 @@
-import { ExternalLink } from '@repo/ui/components/external-link'
+import { ExternalLink } from '@detent/ui/components/external-link'
 import { Link } from '@tanstack/react-router'
 
 type MdxLinkProps = React.ComponentProps<'a'>
@@ -14,7 +14,8 @@ export function MdxLink(props: MdxLinkProps) {
     )
   }
 
-  if (href?.startsWith('/')) {
+  // Preserve native download behavior, encoded assets and authored query strings.
+  if (href?.startsWith('/') && !rest.download && !/[?#]|\.[\w-]+$|^\/(?:api|images|fonts|files)\//.test(href)) {
     return (
       <Link to={href} {...rest}>
         {children}

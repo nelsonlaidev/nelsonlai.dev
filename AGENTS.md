@@ -12,9 +12,17 @@ TypeScript.
 - Validate changes with formatting, linting, type checking, and builds. Add
   automated tests only when explicitly requested.
 
+## Design
+
+For visual changes, check the relevant route, Detent controls and Storybook
+stories. Review both themes and responsive layouts. Use only approved rendered
+assets and matching interaction data. Keep source artwork outside this repository.
+
 ## Code Style
 
 - Follow the existing code style and nearby implementation patterns.
+- Separate logical steps with a blank line when it helps readability. Keep
+  closely related statements together.
 - Explain why a lint rule is disabled in a separate comment immediately above
   the disable directive. Omit the inline `--` description.
 - Component functions must accept a named `props` parameter rather than

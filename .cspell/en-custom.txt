@@ -2,4 +2,7 @@ customizer
 frontmost
 interruptible
 noninteractive
+signups
 timebombs
+unmute
+viewports

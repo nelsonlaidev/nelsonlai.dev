@@ -1,12 +1,24 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
 import { cn } from 'cn'
 import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
+import { useEffect } from 'react'
 
 import { Button } from './button'
 import { Spinner } from './spinner'
 import { useUITranslation } from './ui-provider'
 
-export const toast = ToastPrimitive.createToastManager()
+const manager = ToastPrimitive.createToastManager()
+
+// Repeated site notices refresh the same toast. Rich notices can supply their own event ID.
+export const toast: typeof manager = {
+  ...manager,
+  add(options) {
+    const { id, title, type } = options
+    if (id || typeof title !== 'string' || options.actionProps || options.description) return manager.add(options)
+
+    return manager.add({ ...options, id: JSON.stringify([type, title]) })
+  },
+}
 
 type ToastProviderProps = ToastPrimitive.Provider.Props
 
@@ -29,8 +41,7 @@ export function ToastViewport(props: ToastViewportProps) {
     <ToastPrimitive.Viewport
       data-slot='toast-viewport'
       className={cn(
-        'pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none',
-        'sm:right-4 sm:left-auto sm:mx-0 sm:w-full',
+        'pointer-events-none fixed inset-x-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-(--ui-toast-layer) mx-auto w-auto max-w-sm outline-none',
         className,
       )}
       {...rest}
@@ -47,10 +58,10 @@ export function Toast(props: ToastProps) {
     <ToastPrimitive.Root
       data-slot='toast'
       className={cn(
-        'group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform select-none',
+        'group/toast pointer-events-auto absolute bottom-0 left-1/2 z-[calc(1000-var(--toast-index))] w-max max-w-full origin-bottom -translate-x-1/2 rounded-[11px] border bg-popover text-popover-foreground shadow-float will-change-transform select-none',
         '[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
         'h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]',
-        '[transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]',
+        '[transition:transform_330ms_cubic-bezier(0.22,1,0.36,1),opacity_330ms,height_150ms]',
         'after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full',
         'data-expanded:h-(--toast-height) data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]',
         'data-limited:opacity-0 data-starting-style:transform-[translateY(150%)]',
@@ -79,7 +90,7 @@ export function ToastContent(props: ToastContentProps) {
     <ToastPrimitive.Content
       data-slot='toast-content'
       className={cn(
-        'flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]',
+        'flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-3 sm:px-4',
         'data-behind:opacity-0',
         'data-expanded:opacity-100',
         className,
@@ -94,7 +105,13 @@ type ToastTitleProps = ToastPrimitive.Title.Props
 export function ToastTitle(props: ToastTitleProps) {
   const { className, ...rest } = props
 
-  return <ToastPrimitive.Title data-slot='toast-title' className={cn('text-sm font-medium', className)} {...rest} />
+  return (
+    <ToastPrimitive.Title
+      data-slot='toast-title'
+      className={cn('text-sm font-semibold tracking-[-.012em] wrap-anywhere', className)}
+      {...rest}
+    />
+  )
 }
 
 type ToastDescriptionProps = ToastPrimitive.Description.Props
@@ -105,7 +122,7 @@ export function ToastDescription(props: ToastDescriptionProps) {
   return (
     <ToastPrimitive.Description
       data-slot='toast-description'
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn('text-[.8125rem]/5 wrap-anywhere text-copy', className)}
       {...rest}
     />
   )
@@ -158,15 +175,15 @@ function ToastIcon(props: ToastIconProps) {
   let icon: React.ReactNode = null
 
   if (type === 'success') {
-    icon = <CircleCheckIcon aria-hidden='true' />
+    icon = <CircleCheckIcon className='text-positive' aria-hidden='true' />
   }
 
   if (type === 'info') {
-    icon = <InfoIcon aria-hidden='true' />
+    icon = <InfoIcon className='text-signal-ink' aria-hidden='true' />
   }
 
   if (type === 'warning') {
-    icon = <TriangleAlertIcon aria-hidden='true' />
+    icon = <TriangleAlertIcon className='text-warning' aria-hidden='true' />
   }
 
   if (type === 'error') {
@@ -189,21 +206,40 @@ function ToastIcon(props: ToastIconProps) {
 }
 
 function ToastList() {
-  const { toasts } = ToastPrimitive.useToastManager()
+  const { toasts, close } = ToastPrimitive.useToastManager()
 
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
-      <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className='flex min-w-0 flex-1 flex-col gap-1'>
-          <ToastTitle />
-          <ToastDescription />
-        </div>
-        <ToastAction />
-        <ToastClose />
-      </ToastContent>
-    </Toast>
-  ))
+  // Base UI hides overflow temporarily. Retire it so old notices cannot reappear.
+  useEffect(() => {
+    for (const item of toasts) {
+      if (item.limited && item.transitionStatus !== 'ending') close(item.id)
+    }
+  }, [toasts, close])
+
+  return toasts.map((toastItem) => {
+    const compact =
+      toastItem.type === 'success' && !toastItem.description && !toastItem.actionProps && toastItem.timeout !== 0
+    return (
+      <Toast
+        className={cn(
+          compact &&
+            'border-transparent bg-foreground text-background **:data-[slot=toast-title]:font-medium **:data-[slot=toast-icon]:[&_svg]:text-current',
+        )}
+        key={toastItem.id}
+        toast={toastItem}
+        swipeDirection={['left', 'right']}
+      >
+        <ToastContent>
+          <ToastIcon type={toastItem.type} />
+          <div className='flex min-w-0 flex-1 flex-col gap-1'>
+            <ToastTitle />
+            <ToastDescription />
+          </div>
+          <ToastAction />
+          {!compact && <ToastClose />}
+        </ToastContent>
+      </Toast>
+    )
+  })
 }
 
 type ToasterProps = ToastPrimitive.Provider.Props

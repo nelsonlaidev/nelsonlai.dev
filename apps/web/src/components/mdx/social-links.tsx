@@ -1,4 +1,4 @@
-import { ExternalLink } from '@repo/ui/components/external-link'
+import { ExternalLink } from '@detent/ui/components/external-link'
 
 import { SOCIAL_LINKS } from '@/lib/social-links'
 

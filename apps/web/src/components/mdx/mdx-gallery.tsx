@@ -64,7 +64,11 @@ export function MdxGallery(props: MdxGalleryProps) {
       const image = imagesRef.current.get(trigger)
       if (!image) return
 
-      const images = [...imagesRef.current.values()]
+      const images = [...imagesRef.current.entries()]
+        .toSorted(([left], [right]) =>
+          left.compareDocumentPosition(right) === Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+        )
+        .map(([, item]) => item)
 
       startTransition(() => {
         setSelection({ images, index: images.indexOf(image), trigger, caption })
@@ -87,7 +91,7 @@ export function MdxGallery(props: MdxGalleryProps) {
       <Suspense fallback={null}>
         {selection && (
           <CatchBoundary
-            getResetKey={() => selection.trigger}
+            getResetKey={() => selection}
             errorComponent={() =>
               createPortal(
                 <span className='mt-2 block text-sm text-foreground'>

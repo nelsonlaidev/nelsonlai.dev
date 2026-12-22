@@ -49,7 +49,7 @@ async function main() {
         DROP SCHEMA IF EXISTS drizzle CASCADE;
         CREATE SCHEMA public;
         GRANT ALL ON SCHEMA public TO CURRENT_USER;
-        GRANT ALL ON SCHEMA public TO public;
+        GRANT USAGE ON SCHEMA public TO public;
       `)
     })
 

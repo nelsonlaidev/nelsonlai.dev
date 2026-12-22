@@ -1,12 +1,14 @@
 {
-  "name": "@repo/mdx",
+  "name": "@detent/mdx",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     ".": {
       "types": "./src/index.ts",
       "default": "./dist/index.mjs"
-    }
+    },
+    "./theme": "./src/theme.ts"
   },
   "scripts": {
     "build": "tsdown",

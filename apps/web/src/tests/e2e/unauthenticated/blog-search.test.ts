@@ -1,6 +1,8 @@
 import en from '@messages/en.json' with { type: 'json' }
 import { allPosts } from 'content-collections'
 
+import { isPublishedPost } from '@/features/posts/posts.server'
+
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
 
@@ -9,7 +11,7 @@ const searchMessages = {
   'no-posts-found': en.blog_search_no_posts_found,
 }
 
-const englishPosts = allPosts.filter((post) => post.locale === 'en')
+const englishPosts = allPosts.filter((post) => isPublishedPost(post) && post.locale === 'en')
 
 test.describe('blog search', () => {
   test.beforeEach(async ({ page }) => {
@@ -17,7 +19,7 @@ test.describe('blog search', () => {
   })
 
   test('filters articles by a partial title and shows multiple matches', async ({ page }) => {
-    const postTitles = page.getByRole('main').getByRole('article').getByRole('heading', { level: 2 })
+    const postTitles = page.getByRole('main').getByRole('article').getByRole('heading', { level: 3 })
     const query = 'with'
     const expectedPosts = englishPosts.filter((post) => post.title.toLowerCase().includes(query))
 
@@ -26,7 +28,9 @@ test.describe('blog search', () => {
     await expect(postTitles).toHaveCount(expectedPosts.length)
     await Promise.all(
       expectedPosts.map(async (post) => {
-        await expect(page.getByRole('main').getByRole('heading', { name: post.title, exact: true })).toBeVisible()
+        await expect(
+          page.getByRole('main').getByRole('article').getByRole('heading', { name: post.title, level: 3, exact: true }),
+        ).toBeVisible()
       }),
     )
     await expect(page.getByText(searchMessages['no-posts-found'], { exact: true })).toBeHidden()
@@ -37,7 +41,7 @@ test.describe('blog search', () => {
       const resultLinks = page
         .getByRole('main')
         .getByRole('link')
-        .filter({ has: page.getByRole('heading', { level: 2 }) })
+        .filter({ has: page.getByRole('heading', { level: 3 }) })
 
       await page.getByRole('searchbox', { name: searchMessages.placeholder }).fill(query)
 
@@ -49,7 +53,7 @@ test.describe('blog search', () => {
 
   test('shows an empty state and recovers when the search matches an article', async ({ page }) => {
     const searchInput = page.getByRole('searchbox', { name: searchMessages.placeholder })
-    const postTitles = page.getByRole('main').getByRole('article').getByRole('heading', { level: 2 })
+    const postTitles = page.getByRole('main').getByRole('article').getByRole('heading', { level: 3 })
     const emptyState = page.getByText(searchMessages['no-posts-found'], { exact: true })
     const post = englishPosts.find((entry) => entry.slug === COMMENT_SUBMIT_AND_VIEW_POST_SLUG)
     expect(post).toBeDefined()
@@ -67,7 +71,7 @@ test.describe('blog search', () => {
 
   test('restores all articles in their original order when the search is cleared', async ({ page }) => {
     const searchInput = page.getByRole('searchbox', { name: searchMessages.placeholder })
-    const postTitles = page.getByRole('main').getByRole('article').getByRole('heading', { level: 2 })
+    const postTitles = page.getByRole('main').getByRole('article').getByRole('heading', { level: 3 })
 
     await expect(postTitles).toHaveCount(englishPosts.length)
     const initialTitles = await postTitles.allTextContents()
@@ -86,7 +90,7 @@ test.describe('blog search', () => {
     const resultLinks = page
       .getByRole('main')
       .getByRole('link')
-      .filter({ has: page.getByRole('heading', { level: 2 }) })
+      .filter({ has: page.getByRole('heading', { level: 3 }) })
     const post = englishPosts.find((entry) => entry.slug === COMMENT_SUBMIT_AND_VIEW_POST_SLUG)
     expect(post).toBeDefined()
 

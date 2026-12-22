@@ -1,8 +1,8 @@
 {
   "display": "standalone",
-  "name": "Seafold",
-  "theme_color": "#052d3c",
-  "background_color": "#052d3c",
+  "name": "Nelson Lai",
+  "theme_color": "#fcfcfc",
+  "background_color": "#fcfcfc",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",

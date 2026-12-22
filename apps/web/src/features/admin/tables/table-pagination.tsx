@@ -1,104 +1,98 @@
 import type { ReactTable, RowData } from '@tanstack/react-table'
 import type { features } from './table-features'
 
-import { Button } from '@repo/ui/components/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@repo/ui/components/select'
+import { Button } from '@detent/ui/components/button'
+import { ResponsiveSelect } from '@detent/ui/components/select'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'
+import { getLocale } from '@/paraglide/runtime'
 
 type TablePaginationProps<TData extends RowData> = {
   table: ReactTable<typeof features, TData>
+  totalCount: number
   disabled?: boolean
 }
 
 export function TablePagination<TData extends RowData>(props: TablePaginationProps<TData>) {
-  const { table, disabled = false } = props
+  const { table, totalCount, disabled = false } = props
+  const { pageIndex, pageSize } = table.state.pagination
+  const first = pageIndex * pageSize
+  const last = first + table.getRowModel().rows.length
+  const pageCount = Math.max(1, table.getPageCount())
+  const locale = getLocale()
 
   return (
-    <div className='flex flex-col-reverse items-center justify-between gap-4 px-2 sm:flex-row'>
-      <div className='flex-1 text-sm text-muted-foreground'>
-        {m.admin_pagination_rows_selected({
-          selected: table.getFilteredSelectedRowModel().rows.length,
-          total: table.getFilteredRowModel().rows.length,
-        })}
-      </div>
-      <div className='flex flex-col-reverse items-center gap-4 sm:flex-row sm:gap-6 lg:gap-8'>
-        <div className='flex items-center gap-2'>
-          <p className='text-sm font-medium'>{m.admin_pagination_rows_per_page()}</p>
-          <Select
-            value={table.state.pagination.pageSize}
-            onValueChange={(pageSize) => {
-              if (pageSize !== null) table.setPageSize(pageSize)
-            }}
-            disabled={disabled}
-          >
-            <SelectTrigger aria-label={m.admin_pagination_rows_per_page()}>
-              <SelectValue placeholder={table.state.pagination.pageSize} />
-            </SelectTrigger>
-            <SelectContent>
-              {[10, 20, 25, 30, 40, 50].map((pageSize) => (
-                <SelectItem key={pageSize} value={pageSize}>
-                  {pageSize}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className='text-sm font-medium'>
-          {m.admin_pagination_page_of({
-            page: table.state.pagination.pageIndex + 1,
-            total: Math.max(1, table.getPageCount()),
-          })}
-        </div>
-        <div className='flex items-center gap-2'>
-          <Button
-            variant='outline'
-            size='icon'
-            onClick={() => {
-              table.setPageIndex(0)
-            }}
-            className='hidden lg:flex'
-            aria-label={m.admin_pagination_go_to_first_page()}
-            disabled={!table.getCanPreviousPage() || disabled}
-          >
-            <ChevronsLeftIcon />
-          </Button>
-          <Button
-            variant='outline'
-            size='icon'
-            onClick={() => {
-              table.previousPage()
-            }}
-            aria-label={m.admin_pagination_go_to_previous_page()}
-            disabled={!table.getCanPreviousPage() || disabled}
-          >
-            <ChevronLeftIcon />
-          </Button>
-          <Button
-            variant='outline'
-            size='icon'
-            onClick={() => {
-              table.nextPage()
-            }}
-            aria-label={m.admin_pagination_go_to_next_page()}
-            disabled={!table.getCanNextPage() || disabled}
-          >
-            <ChevronRightIcon />
-          </Button>
-          <Button
-            variant='outline'
-            size='icon'
-            onClick={() => {
-              table.setPageIndex(table.getPageCount() - 1)
-            }}
-            className='hidden lg:flex'
-            aria-label={m.admin_pagination_go_to_last_page()}
-            disabled={!table.getCanNextPage() || disabled}
-          >
-            <ChevronsRightIcon />
-          </Button>
-        </div>
+    <div className='flex flex-wrap items-center gap-4 text-[.875rem]/[1.45] max-[701px]:gap-1.75 max-[701px]:text-[12px] max-[361px]:grid max-[361px]:grid-cols-[1fr_auto]'>
+      <span className='mr-auto text-link tabular-nums'>
+        {totalCount
+          ? `${(first + 1).toLocaleString(locale)}–${last.toLocaleString(locale)} / ${totalCount.toLocaleString(locale)}`
+          : '0'}
+      </span>
+      <ResponsiveSelect
+        containerClassName='has-disabled:opacity-75 h-8.5 rounded-(--ui-radius) bg-background shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent max-[701px]:[&>svg]:right-1.25'
+        aria-label={m.admin_pagination_rows_per_page()}
+        className='max-[701px]:pr-5.75 max-[701px]:pl-2'
+        value={String(pageSize)}
+        disabled={disabled}
+        options={[10, 25, 50].map((size) => ({ value: String(size), label: String(size) }))}
+        onValueChange={(value) => {
+          table.setPageSize(Number(value))
+        }}
+      />
+      <div className='flex items-center gap-1.5 *:data-[slot=button]:size-8.5 *:data-[slot=button]:rounded-[9px] *:data-[slot=button]:border-(--edge) *:data-[slot=button]:bg-background *:data-[slot=button]:text-link *:data-[slot=button]:shadow-[0_1px_2px_#00000008] *:data-[slot=button]:hover:bg-sidebar-accent *:data-[slot=button]:hover:text-foreground *:data-[slot=button]:disabled:opacity-40 max-[361px]:col-span-full max-[361px]:justify-center'>
+        <Button
+          variant='outline'
+          size='icon'
+          onClick={() => {
+            table.setPageIndex(0)
+          }}
+          className='min-[361px]:max-[701px]:hidden'
+          aria-label={m.admin_pagination_go_to_first_page()}
+          disabled={!table.getCanPreviousPage() || disabled}
+        >
+          <ChevronsLeftIcon aria-hidden='true' />
+        </Button>
+        <Button
+          variant='outline'
+          size='icon'
+          onClick={() => {
+            table.previousPage()
+          }}
+          aria-label={m.admin_pagination_go_to_previous_page()}
+          disabled={!table.getCanPreviousPage() || disabled}
+        >
+          <ChevronLeftIcon aria-hidden='true' />
+        </Button>
+        <span className='mx-2 max-[701px]:mx-0.5'>
+          <span aria-hidden='true'>
+            {pageIndex + 1} / {pageCount}
+          </span>
+          <span className='sr-only'>{m.admin_pagination_page_of({ page: pageIndex + 1, total: pageCount })}</span>
+        </span>
+        <Button
+          variant='outline'
+          size='icon'
+          onClick={() => {
+            table.nextPage()
+          }}
+          aria-label={m.admin_pagination_go_to_next_page()}
+          disabled={!table.getCanNextPage() || disabled}
+        >
+          <ChevronRightIcon aria-hidden='true' />
+        </Button>
+        <Button
+          variant='outline'
+          size='icon'
+          onClick={() => {
+            table.setPageIndex(table.getPageCount() - 1)
+          }}
+          className='min-[361px]:max-[701px]:hidden'
+          aria-label={m.admin_pagination_go_to_last_page()}
+          disabled={!table.getCanNextPage() || disabled}
+        >
+          <ChevronsRightIcon aria-hidden='true' />
+        </Button>
       </div>
     </div>
   )

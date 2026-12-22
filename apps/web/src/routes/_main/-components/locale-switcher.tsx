@@ -1,53 +1,95 @@
-import type { Locale } from '@/paraglide/runtime'
+import { DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@detent/ui/components/dropdown-menu'
+import { GlobeIcon } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
 
-import { Button } from '@repo/ui/components/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu'
-import { ChevronDownIcon } from 'lucide-react'
-
+import { changeLocale, LOCALE_LABELS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
-import { getLocale, isLocale, locales, setLocale } from '@/paraglide/runtime'
-
-// cspell:language en-US,es,pt-br
-const LOCALE_LABELS: Record<Locale, string> = {
-  en: 'English',
-  'zh-TW': '繁體中文',
-  'zh-CN': '简体中文',
-  ja: '日本語',
-  es: 'Español',
-  'pt-BR': 'Português (Brasil)',
-}
+import { getLocale, locales } from '@/paraglide/runtime'
 
 export function LocaleSwitcher() {
   const locale = getLocale()
+  const listId = useId()
+  const triggerRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(false)
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant='ghost' aria-label={`${m.nav_change_language()}: ${LOCALE_LABELS[locale]}`} />}
+    <>
+      <DropdownMenuItem
+        ref={triggerRef}
+        aria-expanded={expanded}
+        aria-controls={expanded ? listId : undefined}
+        closeOnClick={false}
+        onClick={() => {
+          setExpanded((open) => !open)
+        }}
+        onKeyDown={(event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return
+          if (event.key !== 'ArrowRight' && event.key !== 'Enter' && event.key !== ' ') return
+
+          event.preventDefault()
+          event.stopPropagation()
+          setExpanded(true)
+
+          requestAnimationFrame(() => {
+            listRef.current?.querySelector<HTMLElement>('[role=menuitemradio]')?.focus()
+          })
+        }}
       >
-        {LOCALE_LABELS[locale]}
-        <ChevronDownIcon data-icon='inline-end' aria-hidden='true' />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align='start' side='top' className='min-w-44'>
+        <GlobeIcon aria-hidden='true' />
+        {m.nav_change_language()}
+        <small className='ml-auto max-w-[45%] truncate text-[.81rem]/[1.5] font-[420] text-muted-foreground'>
+          {LOCALE_LABELS[locale]}
+        </small>
+      </DropdownMenuItem>
+      {expanded && (
         <DropdownMenuRadioGroup
+          ref={listRef}
+          id={listId}
+          className='rounded-lg pb-1 pl-[1.7rem] shadow-(--ui-float)'
+          aria-label={m.nav_change_language()}
           value={locale}
-          onValueChange={(value) => {
-            if (isLocale(value) && value !== locale) void setLocale(value)
+          onValueChange={changeLocale}
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return
+
+            const choices = [...event.currentTarget.querySelectorAll<HTMLElement>('[role=menuitemradio]')]
+            const first = choices[0]
+            const last = choices.at(-1)
+            const exit =
+              event.key === 'Escape' ||
+              event.key === 'ArrowLeft' ||
+              (event.key === 'ArrowDown' && event.target === last) ||
+              (event.key === 'ArrowUp' && event.target === first)
+            if (!exit && event.key !== 'Home' && event.key !== 'End') return
+
+            event.preventDefault()
+            event.stopPropagation()
+
+            if (exit) {
+              setExpanded(false)
+              triggerRef.current?.focus()
+              return
+            }
+
+            const choice = event.key === 'Home' ? first : last
+            choice?.focus()
           }}
         >
           {locales.map((value) => (
-            <DropdownMenuRadioItem key={value} value={value} closeOnClick lang={value}>
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              className='min-h-[2.7rem] pl-3 text-[.89rem]'
+              closeOnClick
+              lang={value}
+              indicator='dot'
+            >
               {LOCALE_LABELS[value]}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      )}
+    </>
   )
 }

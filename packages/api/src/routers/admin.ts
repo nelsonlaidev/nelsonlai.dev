@@ -1,26 +1,33 @@
+import { sessions, users } from '@detent/db/schema/auth'
+import { comments } from '@detent/db/schema/comments'
+import { guestbookMessages as messages } from '@detent/db/schema/guestbook'
+import { moderationLogs } from '@detent/db/schema/moderation'
+import { posts } from '@detent/db/schema/posts'
 import { ORPCError } from '@orpc/server'
-import { users } from '@repo/db/schema/auth'
-import { comments } from '@repo/db/schema/comments'
-import { guestbookMessages as messages } from '@repo/db/schema/guestbook'
-import { posts } from '@repo/db/schema/posts'
-import { count, desc, eq, sql, sum } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, or, sql, sum } from 'drizzle-orm'
+import * as z from 'zod'
 
-import { adminProcedure } from '../procedures'
+import { adminProcedure, adminQuery } from '../procedures'
 import {
-  ListCommentsInputSchema,
+  DirectoryInputSchema,
   ListCommentsOutputSchema,
-  ListUsersInputSchema,
   ListUsersOutputSchema,
+  ModerateInputSchema,
   RecentActivityOutputSchema,
   StatsOutputSchema,
   TrendsInputSchema,
   TrendsOutputSchema,
 } from '../schema/admin'
+import { guestbookAuthor } from './guestbook'
+
+const today = sql`(now() at time zone 'Asia/Hong_Kong')::date`
+const firstDay = sql`((${today} - 13)::timestamp at time zone 'Asia/Hong_Kong')`
 
 const activityUserColumns = {
   id: users.id,
   name: users.name,
-  image: users.image,
+  role: users.role,
+  avatarSeed: users.avatarSeed,
 }
 
 const commentColumns = {
@@ -34,72 +41,183 @@ const commentColumns = {
   updatedAt: comments.updatedAt,
 }
 
-const listComments = adminProcedure
-  .input(ListCommentsInputSchema)
+function getSearchPattern(query = '') {
+  const escaped = query.replaceAll(/[\\%_]/g, '\\$&')
+
+  return `%${escaped}%`
+}
+
+const listComments = adminQuery
+  .input(DirectoryInputSchema)
   .output(ListCommentsOutputSchema)
   .handler(async ({ input, context }) => {
-    const [result, [totalCountResult]] = await Promise.all([
+    const { query, scope, tab, order, user, limit, page } = input
+    const pattern = getSearchPattern(query)
+    const posts = query
+      ? context
+          .getPosts()
+          .filter((post) => post.title.toLowerCase().includes(query.toLowerCase()))
+          .map((post) => post.slug)
+      : []
+    const matchingSlugs = posts.length > 0 ? inArray(comments.postSlug, posts) : undefined
+    const chronological = order === 'old' ? asc(comments.createdAt) : desc(comments.createdAt)
+    const where = and(
+      query
+        ? or(
+            ilike(users.name, pattern),
+            ilike(comments.body, pattern),
+            ilike(comments.id, pattern),
+            ilike(comments.postSlug, pattern),
+            matchingSlugs,
+          )
+        : undefined,
+      user ? eq(comments.userId, user) : undefined,
+      tab === 'middle' ? isNotNull(comments.parentId) : undefined,
+      tab === 'flagged' ? eq(comments.isDeleted, true) : undefined,
+      scope && scope !== 'all' ? eq(comments.postSlug, scope) : undefined,
+    )
+
+    const [result, [filtered], [totals], days, [author]] = await Promise.all([
       context.db
         .select({
           ...commentColumns,
-          user: activityUserColumns,
+          user: { ...activityUserColumns, email: users.email },
+          parentName: sql<string | null>`(select author.name from comments original
+            join users author on author.id = original.user_id
+            where original.id = coalesce(${comments.replyToId}, ${comments.parentId}))`,
+          parentBody: sql<
+            string | null
+          >`(select original.body from comments original where original.id = coalesce(${comments.replyToId},${comments.parentId}))`,
         })
         .from(comments)
         .leftJoin(users, eq(comments.userId, users.id))
-        .limit(input.limit)
-        .offset((input.page - 1) * input.limit)
-        .orderBy(desc(comments.createdAt), desc(comments.id)),
-      context.db.select({ count: count() }).from(comments),
+        .where(where)
+        .orderBy(order === 'az' ? asc(users.name) : chronological, desc(comments.id))
+        .limit(limit)
+        .offset((page - 1) * limit),
+      context.db.select({ count: count() }).from(comments).leftJoin(users, eq(comments.userId, users.id)).where(where),
+      context.db
+        .select({
+          all: count(),
+          middle: count(comments.parentId),
+          flagged: sql<number>`count(*) filter(where ${comments.isDeleted})::int`,
+        })
+        .from(comments),
+      context.db
+        .select({
+          age: sql<number>`${today} - (${comments.createdAt} at time zone 'Asia/Hong_Kong')::date`,
+          count: count(),
+        })
+        .from(comments)
+        .where(sql`${comments.createdAt} >= ${firstDay}`)
+        .groupBy(sql`1`),
+      user ? context.db.select(activityUserColumns).from(users).where(eq(users.id, user)).limit(1) : [],
     ])
 
-    if (!totalCountResult) {
-      throw new ORPCError('INTERNAL_SERVER_ERROR', {
-        message: 'Failed to fetch total count of comments',
-      })
-    }
+    if (!totals || !filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
 
     return {
       comments: result,
-      pageCount: Math.ceil(totalCountResult.count / input.limit),
-      totalCount: totalCountResult.count,
+      author: author ?? null,
+      pageCount: Math.ceil(filtered.count / limit),
+      totalCount: filtered.count,
+      ...totals,
+      days: Array.from({ length: 14 }, (_, i) => days.find((day) => day.age === 13 - i)?.count ?? 0),
     }
   })
 
-const listUsers = adminProcedure
-  .input(ListUsersInputSchema)
+const listUsers = adminQuery
+  .input(DirectoryInputSchema)
   .output(ListUsersOutputSchema)
   .handler(async ({ input, context }) => {
-    const [result, [totalCountResult]] = await Promise.all([
+    const { query, scope, tab, order, limit, page } = input
+    const pattern = getSearchPattern(query)
+    const suspended = sql<boolean>`(${users.banned} IS TRUE AND (${users.banExpires} IS NULL OR ${users.banExpires} > now()))`
+    const chronological = order === 'old' ? asc(users.createdAt) : desc(users.createdAt)
+    const where = and(
+      query ? or(ilike(users.name, pattern), ilike(users.email, pattern), ilike(users.id, pattern)) : undefined,
+      input.open ? eq(users.id, input.open) : undefined,
+      tab === 'middle' ? eq(users.role, 'admin') : undefined,
+      tab === 'flagged' ? suspended : undefined,
+      scope === 'members' ? sql`${users.role} is distinct from 'admin'` : undefined,
+      scope === 'active' ? sql`not ${suspended}` : undefined,
+    )
+
+    const [result, [filtered], [totals], days] = await Promise.all([
+      context.db
+        .select({ ...activityUserColumns, email: users.email, createdAt: users.createdAt, banned: suspended })
+        .from(users)
+        .where(where)
+        .orderBy(order === 'az' ? asc(users.name) : chronological, desc(users.id))
+        .limit(limit)
+        .offset((page - 1) * limit),
+      context.db.select({ count: count() }).from(users).where(where),
       context.db
         .select({
-          id: users.id,
-          name: users.name,
-          image: users.image,
-          email: users.email,
-          role: users.role,
-          createdAt: users.createdAt,
+          all: count(),
+          middle: sql<number>`count(*) filter(where ${users.role}='admin')::int`,
+          flagged: sql<number>`count(*) filter(where ${suspended})::int`,
+        })
+        .from(users),
+      context.db
+        .select({
+          age: sql<number>`${today} - (${users.createdAt} at time zone 'Asia/Hong_Kong')::date`,
+          count: count(),
         })
         .from(users)
-        .limit(input.limit)
-        .offset((input.page - 1) * input.limit)
-        .orderBy(desc(users.createdAt), desc(users.id)),
-      context.db.select({ count: count() }).from(users),
+        .where(sql`${users.createdAt} >= ${firstDay}`)
+        .groupBy(sql`1`),
     ])
 
-    if (!totalCountResult) {
-      throw new ORPCError('INTERNAL_SERVER_ERROR', {
-        message: 'Failed to fetch total count of users',
-      })
-    }
+    if (!totals || !filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
 
     return {
       users: result,
-      pageCount: Math.ceil(totalCountResult.count / input.limit),
-      totalCount: totalCountResult.count,
+      pageCount: Math.ceil(filtered.count / limit),
+      totalCount: filtered.count,
+      ...totals,
+      days: Array.from({ length: 14 }, (_, i) => days.find((day) => day.age === 13 - i)?.count ?? 0),
     }
   })
 
-const getStats = adminProcedure.output(StatsOutputSchema).handler(async ({ context }) => {
+const moderate = adminProcedure
+  .input(ModerateInputSchema)
+  .output(z.void())
+  .handler(async ({ input, context }) => {
+    const { action, id } = input
+    const actorId = context.session.user.id
+
+    await context.db.transaction(async (tx) => {
+      if (action === 'suspend' || action === 'resume') {
+        if (id === actorId) throw new ORPCError('FORBIDDEN')
+
+        const [target] = await tx.select().from(users).where(eq(users.id, id)).for('update')
+        if (!target) throw new ORPCError('NOT_FOUND')
+        if (target.role && target.role !== 'user') throw new ORPCError('FORBIDDEN')
+
+        const banned = action === 'suspend'
+        const activeBan = Boolean(target.banned && (!target.banExpires || target.banExpires > new Date()))
+        if (activeBan === banned) return
+
+        await tx.update(users).set({ banned, banReason: null, banExpires: null }).where(eq(users.id, id))
+        if (banned) await tx.delete(sessions).where(eq(sessions.userId, id))
+      } else {
+        const [target] = await tx.select().from(comments).where(eq(comments.id, id)).for('update')
+        if (!target) throw new ORPCError('NOT_FOUND')
+
+        const isDeleted = action === 'remove'
+        if (target.isDeleted === isDeleted) return
+        // A member's own deletion permanently erased the body. Only moderation is reversible.
+        if (!target.body) throw new ORPCError('CONFLICT')
+
+        await tx.update(comments).set({ isDeleted }).where(eq(comments.id, id))
+      }
+
+      await tx.insert(moderationLogs).values({ actorId, targetId: id, action })
+    })
+  })
+
+const getStats = adminQuery.output(StatsOutputSchema).handler(async ({ context }) => {
   const [[usersResult], [commentsResult], [messagesResult], [postsResult]] = await Promise.all([
     context.db.select({ count: count() }).from(users),
     context.db.select({ count: count() }).from(comments),
@@ -116,12 +234,12 @@ const getStats = adminProcedure.output(StatsOutputSchema).handler(async ({ conte
   }
 })
 
-const getRecentActivity = adminProcedure.output(RecentActivityOutputSchema).handler(async ({ context }) => {
+const getRecentActivity = adminQuery.output(RecentActivityOutputSchema).handler(async ({ context }) => {
   const [recentComments, recentMessages] = await Promise.all([
     context.db
       .select({
         id: comments.id,
-        body: comments.body,
+        body: sql<string>`case when ${comments.isDeleted} then '' else ${comments.body} end`,
         postSlug: comments.postSlug,
         parentId: comments.parentId,
         createdAt: comments.createdAt,
@@ -132,9 +250,9 @@ const getRecentActivity = adminProcedure.output(RecentActivityOutputSchema).hand
       .orderBy(desc(comments.createdAt), desc(comments.id))
       .limit(10),
     context.db
-      .select({ id: messages.id, body: messages.body, createdAt: messages.createdAt, user: activityUserColumns })
+      .select({ id: messages.id, body: messages.body, createdAt: messages.createdAt, user: guestbookAuthor })
       .from(messages)
-      .innerJoin(users, eq(messages.userId, users.id))
+      .leftJoin(users, eq(messages.userId, users.id))
       .orderBy(desc(messages.createdAt), desc(messages.id))
       .limit(10),
   ])
@@ -146,6 +264,7 @@ const getRecentActivity = adminProcedure.output(RecentActivityOutputSchema).hand
       body: comment.body,
       user: comment.user,
       postSlug: comment.postSlug,
+      parentId: comment.parentId,
       createdAt: comment.createdAt,
     })),
     ...recentMessages.map((message) => ({
@@ -162,7 +281,7 @@ const getRecentActivity = adminProcedure.output(RecentActivityOutputSchema).hand
   return { activities }
 })
 
-const getTrends = adminProcedure
+const getTrends = adminQuery
   .input(TrendsInputSchema)
   .output(TrendsOutputSchema)
   .handler(async ({ input, context }) => {
@@ -211,6 +330,7 @@ const getTrends = adminProcedure
   })
 
 export const adminRouter = {
+  moderate,
   comment: {
     list: listComments,
   },

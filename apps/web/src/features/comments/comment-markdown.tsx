@@ -1,7 +1,7 @@
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@repo/ui/components/table'
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
 import { cn } from 'cn'
 import MarkdownToJSX from 'markdown-to-jsx'
-import { Fragment, memo } from 'react'
+import { memo } from 'react'
 
 import { MdxLink } from '@/components/mdx/mdx-link'
 
@@ -10,6 +10,22 @@ import { CommentTable } from './comment-table'
 
 type CommentMarkdownProps = React.ComponentProps<'div'> & {
   children: string
+}
+
+function CommentHeading(props: React.PropsWithChildren) {
+  const { children } = props
+
+  return (
+    <p>
+      <strong>{children}</strong>
+    </p>
+  )
+}
+
+function CommentImage(props: Pick<React.ComponentProps<'img'>, 'alt'>) {
+  const { alt } = props
+
+  return alt ?? null
 }
 
 export const CommentMarkdown = memo((props: CommentMarkdownProps) => {
@@ -21,6 +37,13 @@ export const CommentMarkdown = memo((props: CommentMarkdownProps) => {
         options={{
           overrides: {
             a: MdxLink,
+            h1: CommentHeading,
+            h2: CommentHeading,
+            h3: CommentHeading,
+            h4: CommentHeading,
+            h5: CommentHeading,
+            h6: CommentHeading,
+            img: CommentImage,
             pre: CommentCodeBlock,
             table: CommentTable,
             thead: TableHeader,
@@ -30,7 +53,6 @@ export const CommentMarkdown = memo((props: CommentMarkdownProps) => {
             td: TableCell,
           },
           disableParsingRawHTML: true,
-          wrapper: Fragment,
         }}
       >
         {children}

@@ -17,6 +17,7 @@ export const comments = pgTable(
       .references(() => posts.slug, { onDelete: 'cascade' }),
     userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
     parentId: text('parent_id'),
+    replyToId: text('reply_to_id'),
     isDeleted: boolean('is_deleted').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -25,6 +26,8 @@ export const comments = pgTable(
     foreignKey({ columns: [table.parentId], foreignColumns: [table.id] }).onDelete('restrict'),
     index('comments_post_slug_created_at_id_idx').on(table.postSlug, table.createdAt, table.id),
     index('comments_parent_id_created_at_id_idx').on(table.parentId, table.createdAt, table.id),
+    foreignKey({ columns: [table.replyToId], foreignColumns: [table.id] }).onDelete('set null'),
+    index('comments_reply_to_id_idx').on(table.replyToId),
     index('comments_user_id_idx').on(table.userId),
   ],
 )

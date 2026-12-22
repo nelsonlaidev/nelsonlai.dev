@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import {
   Drawer,
   DrawerClose,
@@ -8,12 +8,20 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@repo/ui/components/drawer'
+} from '@detent/ui/components/drawer'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Drawer',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Try swiping from each edge. Snap points, nested drawers and non-modal content share the same panel.',
+      },
+    },
+  },
+  title: 'Overlays/Drawer',
   component: DrawerExample,
 })
 

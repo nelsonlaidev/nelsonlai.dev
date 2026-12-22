@@ -1,25 +1,13 @@
-/* cspell:ignore sbdocs */
-@import '@repo/ui/globals.css';
+@import '@detent/ui/globals.css';
 
 @source './**/*.tsx';
 
-/* Confined to Storybook; the package's component styles remain unchanged. */
 .sb-show-main {
   min-width: 0;
 }
-
-.sbdocs-wrapper,
-.sbdocs-preview {
-  background: var(--background) !important;
-  color: var(--foreground);
+body.sb-show-main.sb-main-padded {
+  padding: clamp(1rem, 3.5vw, 3rem);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0s !important;
-    transition-duration: 0s !important;
-    scroll-behavior: auto !important;
-  }
+#storybook-root {
+  min-width: 0;
 }

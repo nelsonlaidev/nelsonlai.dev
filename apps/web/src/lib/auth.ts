@@ -1,4 +1,4 @@
-import { createAuth } from '@repo/auth'
+import { createAuth } from '@detent/auth'
 
 import { db } from './db'
 

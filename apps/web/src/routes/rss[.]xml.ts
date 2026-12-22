@@ -30,16 +30,19 @@ export const Route = createFileRoute('/rss.xml')({
           language: locale,
           'atom:link': { '@href': getLocalizedUrl('/rss.xml', locale), '@rel': 'self', '@type': 'application/rss+xml' },
           image: { url: new URL('/favicon-96x96.png', ENV.SITE_URL).href, title: SITE.name, link: siteUrl },
-          copyright: `© ${new Date().getFullYear()} ${SITE.author}. All rights reserved.`,
+          copyright: `© ${new Date().getFullYear()} ${SITE.author}`,
           webMaster: SITE.email,
         })
 
         if (posts.length > 0) {
-          const latestUpdate = Math.max(...posts.map((post) => Date.parse(post.updatedAt)))
-          channel.ele('lastBuildDate').txt(new Date(latestUpdate).toUTCString())
+          const latestUpdate = Math.max(
+            ...posts.map((post) => Date.parse(post.updatedAt)).filter((time) => Number.isFinite(time)),
+          )
+          if (Number.isFinite(latestUpdate)) channel.ele('lastBuildDate').txt(new Date(latestUpdate).toUTCString())
         }
 
         for (const post of posts) {
+          const published = Date.parse(post.publishedAt)
           const link = getLocalizedUrl(`/blog/${post.slug}`, locale)
 
           channel.ele('item').ele({
@@ -48,13 +51,13 @@ export const Route = createFileRoute('/rss.xml')({
             link,
             guid: { '@isPermaLink': 'true', '#': link },
             'dc:creator': SITE.author,
-            pubDate: new Date(post.publishedAt).toUTCString(),
+            ...(Number.isFinite(published) && { pubDate: new Date(published).toUTCString() }),
           })
         }
 
         return new Response(channel.end({ prettyPrint: true }), {
           headers: {
-            'Content-Type': 'application/xml; charset=utf-8',
+            'Content-Type': 'application/rss+xml; charset=utf-8',
             'Cache-Control': 'public, max-age=3600',
           },
         })

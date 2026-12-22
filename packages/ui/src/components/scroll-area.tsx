@@ -31,14 +31,17 @@ export function ScrollBar(props: ScrollBarProps) {
       data-orientation={orientation}
       orientation={orientation}
       className={cn(
-        'flex touch-none p-px transition-[background-color,border-color] select-none',
+        'flex touch-none p-0.5 transition-[background-color,border-color] select-none',
         'data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent',
         'data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent',
         className,
       )}
       {...rest}
     >
-      <ScrollAreaPrimitive.Thumb data-slot='scroll-area-thumb' className='relative flex-1 rounded-full bg-border' />
+      <ScrollAreaPrimitive.Thumb
+        data-slot='scroll-area-thumb'
+        className='relative flex-1 rounded-full bg-foreground/25 transition-colors hover:bg-foreground/45'
+      />
     </ScrollAreaPrimitive.Scrollbar>
   )
 }

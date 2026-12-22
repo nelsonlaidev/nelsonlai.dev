@@ -1,6 +1,6 @@
 import { TreeView as TreeViewPrimitive } from '@ark-ui/react/tree-view'
 import { cn } from 'cn'
-import { ChevronRightIcon, FileIcon, FolderIcon } from 'lucide-react'
+import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react'
 
 import { useUITranslation } from './ui-provider'
 
@@ -12,10 +12,13 @@ type Node = {
 
 type TreeViewProps = React.ComponentProps<typeof TreeViewPrimitive.Root<Node>> & {
   label?: string
+  showOpenFolder?: boolean
+  classNames?: Partial<Record<'branchControl' | 'branchText' | 'branchIndicator' | 'branchContent' | 'item', string>>
+  getItemProps?: (node: Node) => Pick<React.ComponentProps<'div'>, 'aria-label' | 'title' | 'children'>
 }
 
 export function TreeView(props: TreeViewProps) {
-  const { collection, className, label: labelProp, ...rest } = props
+  const { collection, className, label: labelProp, showOpenFolder, classNames, getItemProps, ...rest } = props
 
   const label = useUITranslation('treeView', labelProp)
 
@@ -23,49 +26,107 @@ export function TreeView(props: TreeViewProps) {
     <TreeViewPrimitive.Root
       data-slot='tree-view'
       collection={collection}
-      className={cn('rounded-md border bg-card p-1 sm:p-2', className)}
+      className={cn('min-w-0 rounded-xl border bg-panel p-1 font-mono sm:p-2', className)}
       {...rest}
     >
-      <TreeViewPrimitive.Label className='sr-only'>{label}</TreeViewPrimitive.Label>
-      <TreeViewPrimitive.Tree aria-label={label}>
+      <TreeViewPrimitive.Label asChild>
+        <span className='sr-only'>{label}</span>
+      </TreeViewPrimitive.Label>
+      <TreeViewPrimitive.Tree>
         {collection.rootNode.children?.map((node, index) => (
-          <TreeViewNode key={node.id} node={node} indexPath={[index]} />
+          <TreeViewNode
+            key={node.id}
+            node={node}
+            indexPath={[index]}
+            showOpenFolder={showOpenFolder}
+            classNames={classNames}
+            getItemProps={getItemProps}
+          />
         ))}
       </TreeViewPrimitive.Tree>
     </TreeViewPrimitive.Root>
   )
 }
 
-type TreeViewNodeProps = TreeViewPrimitive.NodeProviderProps<Node>
+type TreeViewNodeProps = TreeViewPrimitive.NodeProviderProps<Node> &
+  Pick<TreeViewProps, 'getItemProps' | 'classNames' | 'showOpenFolder'>
 
 export function TreeViewNode(props: TreeViewNodeProps) {
-  const { node, indexPath } = props
+  const { node, indexPath, classNames, showOpenFolder, getItemProps } = props
+  const item = node.children ? undefined : getItemProps?.(node)
 
   return (
     <TreeViewPrimitive.NodeProvider data-slot='tree-view-node' node={node} indexPath={indexPath}>
       {node.children ? (
         <TreeViewPrimitive.Branch>
-          <TreeViewPrimitive.BranchControl className='flex items-center justify-between rounded-sm p-2 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2'>
-            <TreeViewPrimitive.BranchText className='flex items-center gap-2'>
-              <FolderIcon aria-hidden='true' className='size-4' /> {node.name}
-            </TreeViewPrimitive.BranchText>
-            <TreeViewPrimitive.BranchIndicator className='data-open:[&>svg]:rotate-90'>
-              <ChevronRightIcon aria-hidden='true' className='size-4 transition-transform duration-200' />
+          <TreeViewPrimitive.BranchControl
+            className={cn(
+              'group flex detent-item items-center justify-between rounded-md px-2.5 py-2 text-[.8125rem]/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2',
+              classNames?.branchControl,
+            )}
+          >
+            <TreeViewPrimitive.BranchIndicator
+              className={cn('order-last shrink-0 data-[state=open]:[&>svg]:rotate-90', classNames?.branchIndicator)}
+            >
+              <ChevronRightIcon
+                aria-hidden='true'
+                className='size-4 transition-transform duration-(--control) ease-detent'
+              />
             </TreeViewPrimitive.BranchIndicator>
+            <TreeViewPrimitive.BranchText
+              className={cn(
+                'flex min-w-0 items-start gap-2 [&>svg]:mt-0.5 [&>svg]:text-muted-foreground',
+                classNames?.branchText,
+              )}
+            >
+              <FolderIcon
+                aria-hidden='true'
+                className={cn('size-4 shrink-0', showOpenFolder && 'group-data-[state=open]:hidden')}
+              />
+              {showOpenFolder && (
+                <FolderOpenIcon aria-hidden='true' className='hidden size-4 shrink-0 group-data-[state=open]:block' />
+              )}
+              <span className='min-w-0 wrap-anywhere'>{node.name}</span>
+            </TreeViewPrimitive.BranchText>
           </TreeViewPrimitive.BranchControl>
-          <TreeViewPrimitive.BranchContent className='ml-2 overflow-hidden motion-reduce:animate-none data-open:animate-tree-view-content-down data-closed:animate-tree-view-content-up'>
+          <TreeViewPrimitive.BranchContent
+            className={cn(
+              'ms-[clamp(.4rem,2vw,1.125rem)] overflow-hidden ps-1 motion-reduce:animate-none data-open:animate-tree-view-content-down data-closed:animate-tree-view-content-up',
+              // The indent guide is the first child. Draw an elbow for each row and continue the line between siblings.
+              '*:not-first:relative *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:top-0 *:not-first:before:left-(--tree-guide,-.25rem)',
+              '*:not-first:before:h-[calc(var(--tree-height,2.25rem)/2)] *:not-first:before:w-(--elbow,.84em) *:not-first:before:rounded-bl-[6px] *:not-first:before:border-b *:not-first:before:border-l *:not-first:before:border-(--tree-line,var(--border))',
+              '*:not-first:not-last:after:pointer-events-none *:not-first:not-last:after:absolute *:not-first:not-last:after:top-[calc(var(--tree-height,2.25rem)/2-6px)] *:not-first:not-last:after:bottom-0 *:not-first:not-last:after:left-(--tree-guide,-.25rem) *:not-first:not-last:after:border-l *:not-first:not-last:after:border-(--tree-line,var(--border))',
+              classNames?.branchContent,
+            )}
+          >
             <TreeViewPrimitive.BranchIndentGuide />
             {node.children.map((child, index) => (
-              <TreeViewNode key={child.id} node={child} indexPath={[...indexPath, index]} />
+              <TreeViewNode
+                key={child.id}
+                node={child}
+                indexPath={[...indexPath, index]}
+                showOpenFolder={showOpenFolder}
+                classNames={classNames}
+                getItemProps={getItemProps}
+              />
             ))}
           </TreeViewPrimitive.BranchContent>
         </TreeViewPrimitive.Branch>
       ) : (
-        <TreeViewPrimitive.Item className='relative rounded-sm p-2 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-selected:bg-accent'>
-          <TreeViewPrimitive.ItemText className='flex items-center gap-2'>
-            <FileIcon aria-hidden='true' className='size-4' />
-            {node.name}
-          </TreeViewPrimitive.ItemText>
+        <TreeViewPrimitive.Item
+          aria-label={item?.['aria-label']}
+          title={item?.title}
+          className={cn(
+            'relative detent-item rounded-md px-2.5 py-2 text-[.8125rem]/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-selected:bg-accent data-selected:shadow-[inset_2px_0_var(--signal)]',
+            classNames?.item,
+          )}
+        >
+          {item?.children ?? (
+            <TreeViewPrimitive.ItemText className='flex min-w-0 items-start gap-2 [&>svg]:text-muted-foreground'>
+              <FileIcon aria-hidden='true' className='mt-0.5 size-4 shrink-0' />
+              <span className='min-w-0 wrap-anywhere'>{node.name}</span>
+            </TreeViewPrimitive.ItemText>
+          )}
         </TreeViewPrimitive.Item>
       )}
     </TreeViewPrimitive.NodeProvider>

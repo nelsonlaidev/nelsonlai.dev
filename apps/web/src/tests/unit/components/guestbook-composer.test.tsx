@@ -17,7 +17,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(options: unknown) => void>(),
 }))
 
-vi.mock('@repo/auth/client', () => ({
+vi.mock('@detent/auth/client', () => ({
   authClient: {
     useSession: () => ({
       isPending: fixture.pending,
@@ -26,14 +26,9 @@ vi.mock('@repo/auth/client', () => ({
   },
 }))
 
-vi.mock('@/features/auth/use-sign-out', () => ({
-  useSignOut: () => ({ isSigningOut: false, signOut: async () => {} }),
-}))
-
-vi.mock('@/features/guestbook/messages', () => ({ Messages: () => null }))
 vi.mock('@/features/guestbook/sign-in', () => ({ SignIn: () => <button type='button'>Fixture sign in</button> }))
 vi.mock('@/components/user-avatar', () => ({ UserAvatar: () => null }))
-vi.mock('@repo/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {
@@ -48,7 +43,7 @@ function Wrapper(props: ChildrenProps) {
   return <QueryClientProvider client={new QueryClient()}>{props.children}</QueryClientProvider>
 }
 
-function setup(isSigningOut = false) {
+function setup() {
   // Session fields outside the composer contract are never read in this fixture.
   return render(
     <MessageBox
@@ -63,8 +58,6 @@ function setup(isSigningOut = false) {
         banned: false,
         image: null,
       }}
-      isSigningOut={isSigningOut}
-      onSignOut={async () => {}}
     />,
     { wrapper: Wrapper },
   )
@@ -78,11 +71,11 @@ beforeEach(() => {
 })
 
 describe('Guestbook session and submission fixtures', () => {
-  test('shows the sign-in gate while unauthenticated', () => {
+  test('allows guests to write or sign in', () => {
     render(<MessageBoard />, { wrapper: Wrapper })
 
     expect(screen.getByRole('button', { name: 'Fixture sign in' })).toBeEnabled()
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox')).toBeEnabled()
   })
 
   test('shows the authenticated composer without writing', () => {
@@ -97,7 +90,7 @@ describe('Guestbook session and submission fixtures', () => {
     fixture.pending = true
     render(<MessageBoard />, { wrapper: Wrapper })
 
-    expect(screen.getByText(m.common_aria_labels_loading())).toHaveAttribute('skullet-status')
+    expect(screen.getByText(m.common_aria_labels_loading())).toHaveAttribute('role', 'status')
     expect(screen.queryByRole('button', { name: 'Fixture sign in' })).not.toBeInTheDocument()
   })
 
@@ -127,7 +120,7 @@ describe('Guestbook session and submission fixtures', () => {
     await waitFor(() => {
       expect(screen.getByRole('textbox')).toBeDisabled()
     })
-    expect(screen.getByRole('button', { name: m.common_sign_out() })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: m.common_sign_out() })).toBeNull()
 
     finish?.({})
     await waitFor(() => {
@@ -149,13 +142,5 @@ describe('Guestbook session and submission fixtures', () => {
     })
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByRole('textbox')).toHaveValue('Keep this draft')
-  })
-
-  test('locks the composer while signing out', () => {
-    setup(true)
-
-    expect(screen.getByRole('textbox')).toBeDisabled()
-    expect(screen.getByRole('button', { name: m.guestbook_message_submit() })).toBeDisabled()
-    expect(fixture.create).not.toHaveBeenCalled()
   })
 })

@@ -4,13 +4,20 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from '@repo/ui/components/chart'
+} from '@detent/ui/components/chart'
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Chart',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Compare the data series with labels and numeric tooltips. Check resizing and the empty dataset.',
+      },
+    },
+  },
+  title: 'Data/Chart',
 })
 
 const config = {

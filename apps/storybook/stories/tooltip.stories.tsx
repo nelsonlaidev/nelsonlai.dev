@@ -1,15 +1,22 @@
-import { Button } from '@repo/ui/components/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@repo/ui/components/tooltip'
+import { Button } from '@detent/ui/components/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@detent/ui/components/tooltip'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Tooltip',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Use an accessible trigger name even when the hint is hidden. Try focus as well as hover.',
+      },
+    },
+  },
+  title: 'Overlays/Tooltip',
 })
 
 export const Positions = meta.story({
   render: () => (
-    <TooltipProvider delay={200}>
+    <TooltipProvider>
       <div className='flex flex-wrap gap-4 py-12'>
         {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
           <Tooltip key={side}>

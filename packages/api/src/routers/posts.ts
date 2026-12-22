@@ -1,9 +1,10 @@
+import { postLikes, posts } from '@detent/db/schema/posts'
 import { ORPCError } from '@orpc/server'
-import { postLikes, posts } from '@repo/db/schema/posts'
 import { and, eq, sql, sum } from 'drizzle-orm'
 
 import { getAnonymousKey } from '../lib/anonymous-key'
-import { publicProcedure } from '../procedures'
+import { ensurePostRow } from '../lib/ensure-post-row'
+import { publicProcedure, publicQuery } from '../procedures'
 import {
   LikePostInputSchema,
   PostLikesSchema,
@@ -17,7 +18,7 @@ const incrementView = publicProcedure
   .input(PostSlugInputSchema)
   .output(PostStatsListSchema.element)
   .handler(async ({ input, context }) => {
-    if (!context.posts.some((post) => post.slug === input.slug)) {
+    if (!context.getPosts().some((post) => post.slug === input.slug)) {
       throw new ORPCError('NOT_FOUND')
     }
 
@@ -34,10 +35,14 @@ const incrementView = publicProcedure
     return post
   })
 
-const getLikes = publicProcedure
+const getLikes = publicQuery
   .input(PostSlugInputSchema)
   .output(PostLikesSchema)
   .handler(async ({ input, context }) => {
+    if (!context.getPosts().some((post) => post.slug === input.slug)) {
+      throw new ORPCError('NOT_FOUND')
+    }
+
     const [post] = await context.db
       .select({
         likes: posts.likes,
@@ -50,29 +55,21 @@ const getLikes = publicProcedure
       )
       .where(eq(posts.slug, input.slug))
 
-    if (!post) {
-      throw new ORPCError('NOT_FOUND')
-    }
-
-    return post
+    return post ?? { likes: 0, currentUserLikes: 0 }
   })
 
 const likePost = publicProcedure
   .input(LikePostInputSchema)
   .output(PostLikesSchema)
   .handler(async ({ input, context }) => {
+    if (!context.getPosts().some((post) => post.slug === input.slug)) {
+      throw new ORPCError('NOT_FOUND')
+    }
+
     const anonKey = getAnonymousKey(context.headers)
 
     return context.db.transaction(async (tx) => {
-      const [existing] = await tx
-        .select({ slug: posts.slug })
-        .from(posts)
-        .where(eq(posts.slug, input.slug))
-        .for('update')
-
-      if (!existing) {
-        throw new ORPCError('NOT_FOUND')
-      }
+      await ensurePostRow(tx, input.slug)
 
       const [record] = await tx
         .insert(postLikes)
@@ -102,7 +99,7 @@ const likePost = publicProcedure
     })
   })
 
-const getStats = publicProcedure
+const getStats = publicQuery
   .input(PostStatsInputSchema)
   .output(PostStatsListSchema)
   .handler(async ({ input, context }) => {
@@ -115,7 +112,7 @@ const getStats = publicProcedure
     })
   })
 
-const getTotals = publicProcedure.output(PostTotalsSchema).handler(async ({ context }) => {
+const getTotals = publicQuery.output(PostTotalsSchema).handler(async ({ context }) => {
   const [totals] = await context.db
     .select({
       likes: sum(posts.likes),

@@ -1,7 +1,7 @@
+import { users } from '@detent/db/schema/auth'
+import { comments } from '@detent/db/schema/comments'
+import { guestbookMessages } from '@detent/db/schema/guestbook'
 import { test as teardown } from '@playwright/test'
-import { users } from '@repo/db/schema/auth'
-import { comments } from '@repo/db/schema/comments'
-import { guestbookMessages } from '@repo/db/schema/guestbook'
 import { and, eq, isNotNull } from 'drizzle-orm'
 
 import { db } from '@/lib/db'

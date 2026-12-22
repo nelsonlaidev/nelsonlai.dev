@@ -1,10 +1,11 @@
-import { Input } from '@repo/ui/components/input'
-import { Label } from '@repo/ui/components/label'
+import { Input } from '@detent/ui/components/input'
+import { Label } from '@detent/ui/components/label'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Label',
+  parameters: { docs: { description: { component: 'Press the label to move focus to the associated control.' } } },
+  title: 'Forms/Label',
 })
 
 export const AssociatedControl = meta.story({

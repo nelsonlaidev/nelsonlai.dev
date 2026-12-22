@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import {
   Sheet,
   SheetClose,
@@ -8,12 +8,19 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@repo/ui/components/sheet'
+} from '@detent/ui/components/sheet'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Sheet',
+  parameters: {
+    docs: {
+      description: {
+        component: 'A side panel keeps the underlying task in view. Check tab order and the return path.',
+      },
+    },
+  },
+  title: 'Overlays/Sheet',
   component: SheetExample,
 })
 

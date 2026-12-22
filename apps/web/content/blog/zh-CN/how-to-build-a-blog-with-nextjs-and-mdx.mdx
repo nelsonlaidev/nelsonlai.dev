@@ -1,7 +1,8 @@
 ---
 title: 如何使用 Next.js 和 MDX 建立博客
 description: 使用 Next.js 建立博客非常简单！
-publishedAt: '2022-08-21T19:59:02.000Z'
+lead: '将资料夹里的 MDX 档案变成部落格文章，并嵌入自订 React 元件。'
+summary: '建立能在 Markdown 中使用 React 元件的部落格。'
 updatedAt: '2026-10-31T08:39:58.000Z'
 ---
 
@@ -15,13 +16,20 @@ updatedAt: '2026-10-31T08:39:58.000Z'
 
 本教学的源代码库：
 
-https://github.com/nelsonlaidev/nextjs-mdx-blog
+<LinkCard repository='nelsonlaidev/nextjs-mdx-blog' />
 
 ## 示例
 
 [在线示例](https://nextjs-mdx-blog.nelsonlai.dev)
 
-<Video src='/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4' width={1920} height={1080} />
+<Video
+  id='video-player'
+  src='/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4'
+  title='Next.js + MDX'
+  number={1}
+  silent
+  description='无声录屏展示 Next.js 文章，从系统要求向下滚动至自动与手动安装步骤。'
+/>
 
 ## 如何建立博客
 
@@ -39,6 +47,8 @@ yarn create next-app nextjs-mdx-blog
 - `pages/blog/[slug].jsx` - 文章页面，使用 [动态路由](https://nextjs.org/docs/pages/building-your-application/routing/dynamic-routes)
 
 <TreeView
+  id='file-tree'
+  title='nextjs-mdx-blog'
   defaultExpandedValue={['components', 'data', 'data/blog', 'lib', 'pages', 'pages/blog']}
   collection={{
     id: 'ROOT',

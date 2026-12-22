@@ -9,15 +9,22 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@repo/ui/components/alert-dialog'
-import { Button } from '@repo/ui/components/button'
+} from '@detent/ui/components/alert-dialog'
+import { Button } from '@detent/ui/components/button'
 import { TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Alert dialog',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Name the irreversible action and offer a clear way back. Changes in this story are local.',
+      },
+    },
+  },
+  title: 'Overlays/Alert dialog',
   component: AlertExample,
 })
 

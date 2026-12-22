@@ -1,5 +1,5 @@
+import { comments } from '@detent/db/schema/comments'
 import { createId } from '@paralleldrive/cuid2'
-import { comments } from '@repo/db/schema/comments'
 import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'

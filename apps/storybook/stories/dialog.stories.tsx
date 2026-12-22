@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import {
   Dialog,
   DialogClose,
@@ -9,16 +9,23 @@ import {
   DialogPrimitive,
   DialogTitle,
   DialogTrigger,
-} from '@repo/ui/components/dialog'
-import { Input } from '@repo/ui/components/input'
-import { Label } from '@repo/ui/components/label'
-import { createRange } from '@repo/utils'
+} from '@detent/ui/components/dialog'
+import { Input } from '@detent/ui/components/input'
+import { Label } from '@detent/ui/components/label'
+import { createRange } from '@detent/utils'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Dialog',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Keep the action near the decision. Check Escape, the close button and focus restoration.',
+      },
+    },
+  },
+  title: 'Overlays/Dialog',
   component: DialogExample,
 })
 
@@ -41,7 +48,7 @@ function DialogExample(props: DialogExampleProps) {
         </DialogHeader>
         <div className='space-y-2'>
           <Label htmlFor='dialog-title'>Draft title</Label>
-          <Input id='dialog-title' defaultValue='A reef study' />
+          <Input id='dialog-title' defaultValue='A dial study' />
         </div>
         {long && (
           <div className='space-y-4'>

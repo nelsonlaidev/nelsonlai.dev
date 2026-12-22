@@ -1,12 +1,24 @@
-import { Label } from '@repo/ui/components/label'
-import { Switch } from '@repo/ui/components/switch'
+import { Label } from '@detent/ui/components/label'
+import { Switch } from '@detent/ui/components/switch'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Switch',
+  parameters: {
+    docs: {
+      description: {
+        component: 'A setting takes effect immediately. The moving thumb signals state even without color.',
+      },
+    },
+  },
+  title: 'Forms/Switch',
+  component: Switch,
+  argTypes: { size: { control: 'radio', options: ['sm', 'default'] } },
+  args: { size: 'default', disabled: false, 'aria-label': 'Show timestamps' },
 })
+
+export const Playground = meta.story({})
 
 export const SizesAndStates = meta.story({
   render: () => (

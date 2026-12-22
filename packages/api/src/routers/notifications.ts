@@ -1,24 +1,22 @@
+import { users } from '@detent/db/schema/auth'
+import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@detent/db/schema/comments'
 import { ORPCError } from '@orpc/server'
-import { users } from '@repo/db/schema/auth'
-import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@repo/db/schema/comments'
 import { and, eq, sql } from 'drizzle-orm'
 import * as z from 'zod'
 
 import { verifyReplyUnsubscribeToken } from '../lib/comment-notifications'
 import { getMaskedEmail } from '../lib/get-masked-email'
-import { protectedProcedure, publicProcedure } from '../procedures'
+import { protectedProcedure, protectedQuery, publicProcedure, publicQuery } from '../procedures'
 import { EmailNotificationPreferencesSchema, UnsubscribeTokenInputSchema } from '../schema/comments'
 
-const getEmailPreferences = protectedProcedure
-  .output(EmailNotificationPreferencesSchema)
-  .handler(async ({ context }) => {
-    const [preference] = await context.db
-      .select({ commentRepliesEnabled: commentNotificationPreferences.commentRepliesEnabled })
-      .from(commentNotificationPreferences)
-      .where(eq(commentNotificationPreferences.userId, context.session.user.id))
+const getEmailPreferences = protectedQuery.output(EmailNotificationPreferencesSchema).handler(async ({ context }) => {
+  const [preference] = await context.db
+    .select({ commentRepliesEnabled: commentNotificationPreferences.commentRepliesEnabled })
+    .from(commentNotificationPreferences)
+    .where(eq(commentNotificationPreferences.userId, context.session.user.id))
 
-    return preference ?? { commentRepliesEnabled: true }
-  })
+  return preference ?? { commentRepliesEnabled: true }
+})
 
 const setEmailPreferences = protectedProcedure
   .input(EmailNotificationPreferencesSchema)
@@ -30,9 +28,9 @@ const setEmailPreferences = protectedProcedure
       .onConflictDoUpdate({ target: commentNotificationPreferences.userId, set: input })
   })
 
-const inspectUnsubscribe = publicProcedure
+const inspectUnsubscribe = publicQuery
   .input(UnsubscribeTokenInputSchema)
-  .output(z.object({ comment: z.string(), isUnsubscribed: z.boolean(), userEmail: z.string() }))
+  .output(z.object({ comment: z.string().nullable(), isUnsubscribed: z.boolean(), userEmail: z.string() }))
   .handler(async ({ input, context }) => {
     const payload = await verifyReplyUnsubscribeToken(input.token)
     if (!payload) {
@@ -41,7 +39,7 @@ const inspectUnsubscribe = publicProcedure
 
     const [comment] = await context.db
       .select({
-        body: comments.body,
+        body: sql<string | null>`case when ${comments.isDeleted} then null else ${comments.body} end`,
         userEmail: users.email,
         isUnsubscribed: sql<boolean>`${commentReplyUnsubscribes.commentId} is not null`,
       })

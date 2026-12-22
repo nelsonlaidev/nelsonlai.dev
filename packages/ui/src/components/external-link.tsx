@@ -12,7 +12,10 @@ export function ExternalLink(props: ExternalLinkProps) {
   return (
     <a
       data-slot='external-link'
-      className={cn('group/external-link', className)}
+      className={cn(
+        'group/external-link rounded-sm decoration-input underline-offset-4 hover:decoration-signal',
+        className,
+      )}
       target={target}
       rel={safeRel}
       {...rest}
@@ -27,7 +30,7 @@ export function ExternalLinkArrow(props: { className?: string }) {
     <ArrowRightIcon
       aria-hidden='true'
       className={cn(
-        '-rotate-45 motion-safe:transition-[rotate] motion-safe:ease-linear motion-safe:group-hover/external-link:rotate-0 motion-safe:group-focus-visible/external-link:rotate-0',
+        'shrink-0 -rotate-45 transition-transform duration-(--control) ease-detent motion-safe:group-hover/external-link:translate-x-px motion-safe:group-hover/external-link:-translate-y-px motion-safe:group-focus-visible/external-link:translate-x-px motion-safe:group-focus-visible/external-link:-translate-y-px',
         props.className,
       )}
     />

@@ -5,10 +5,11 @@ import type { KeyboardEvent } from 'react'
 import type { GalleryImage } from './mdx-gallery'
 
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import Lightbox, { useController } from 'yet-another-react-lightbox'
 import Zoom from 'yet-another-react-lightbox/plugins/zoom'
 
+import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { m } from '@/paraglide/messages'
 
 type MdxLightboxProps = {
@@ -83,20 +84,7 @@ function trapFocus(event: KeyboardEvent<HTMLDivElement>) {
 export default function MdxLightbox(props: MdxLightboxProps) {
   const { images, index, close } = props
 
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
-
-  useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => {
-      setReduced(media.matches)
-    }
-
-    media.addEventListener('change', update)
-
-    return () => {
-      media.removeEventListener('change', update)
-    }
-  }, [])
+  const reduced = useReducedMotion()
 
   return (
     <Lightbox
@@ -126,11 +114,12 @@ export default function MdxLightbox(props: MdxLightboxProps) {
         iconZoomIn: () => <ZoomInIcon {...iconProps} />,
         iconZoomOut: () => <ZoomOutIcon {...iconProps} />,
         iconError: () => <span className='leading-normal text-link'>{m.common_error()}</span>,
-        slideFooter: ({ slide }) => (
-          <div className='pointer-events-none absolute inset-x-20 bottom-[max(--spacing(8),env(safe-area-inset-bottom))] mx-auto w-fit bg-backdrop/95 px-2.5 py-1 text-center wrap-anywhere text-link md:bottom-[max(--spacing(5),env(safe-area-inset-bottom))]'>
-            {slide.alt}
-          </div>
-        ),
+        slideFooter: ({ slide }) =>
+          slide.alt ? (
+            <div className='pointer-events-none absolute inset-x-20 bottom-[max(--spacing(8),env(safe-area-inset-bottom))] mx-auto w-fit bg-background/95 px-2.5 py-1 text-center wrap-anywhere text-link md:bottom-[max(--spacing(5),env(safe-area-inset-bottom))]'>
+              {slide.alt}
+            </div>
+          ) : null,
         ...(images.length < 2 ? { buttonPrev: () => null, buttonNext: () => null } : {}),
       }}
     />

@@ -1,119 +1,98 @@
-// Based on vercel/avatar (MIT License)
-// Copyright (c) Vercel
-// Source: https://github.com/vercel/avatar/blob/410bc1e438ef26a7456b037bbdd44d5aec49031a/pages/api/avatar/%5Bname%5D.tsx
-//
-// Modified by: Nelson Lai
-import { graphemeSegmenter } from '@repo/utils'
+import { checkAvatarRateLimit, getAvatarVersion } from '@detent/api/lib/avatar'
+import { users } from '@detent/db/schema/auth'
 import { createFileRoute } from '@tanstack/react-router'
-import { googleFonts } from 'takumi-js/helpers'
-import ImageResponse from 'takumi-js/response'
-import color from 'tinycolor2'
-import * as z from 'zod'
+import { eq } from 'drizzle-orm'
+import { render } from 'takumi-js'
+
+import { db } from '@/lib/db'
+import { authorPath, avatarColor, defaultAvatarSeed, visitorColors, visitorSprites } from '@/lib/pixel-avatar'
+
+async function renderAvatar(seed: number, author: boolean, size: number) {
+  const sprite = visitorSprites[seed % visitorSprites.length]
+
+  // Round pixel boundaries rather than scaling a small, antialiased bitmap.
+  const boundary = (coordinate: number) => Math.round(((coordinate + 3) * size) / 17)
+
+  const avatar = (
+    <div
+      style={{
+        display: 'flex',
+        width: size,
+        height: size,
+        background: author ? '#ff7946' : visitorColors[avatarColor(seed)],
+      }}
+    >
+      {author ? (
+        <svg width={size} height={size} viewBox='-2 -2 18 18'>
+          <path fill='#271408' d={authorPath} />
+        </svg>
+      ) : (
+        sprite?.map((bits, y) =>
+          Array.from({ length: 11 }, (_, x) =>
+            bits & (1024 >> x) ? (
+              <div
+                key={`${String(x)}-${String(y)}-${String(bits)}`}
+                style={{
+                  position: 'absolute',
+                  left: boundary(x),
+                  top: boundary(y),
+                  width: boundary(x + 1) - boundary(x),
+                  height: boundary(y + 1) - boundary(y),
+                  background: '#162634',
+                }}
+              />
+            ) : null,
+          ),
+        )
+      )}
+    </div>
+  )
+
+  return render(avatar, { width: size, height: size, format: 'webp' })
+}
 
 export const Route = createFileRoute('/api/avatar/{$id}.webp')({
   server: {
     handlers: {
       GET: async ({ params, request }) => {
+        const { id } = params
         const { searchParams } = new URL(request.url)
-        const parsedSize = z.coerce
-          .number()
-          .int()
-          .min(1)
-          .max(1024)
-          .safeParse(searchParams.get('size') ?? 120)
+        const size = searchParams.get('size') ?? '120'
 
-        if (!parsedSize.success) {
-          return new Response('Invalid size', { status: 400 })
+        if (!/^[\w-]{1,128}$/.test(id) || (size !== '84' && size !== '120')) {
+          return new Response('Invalid avatar request', { status: 400 })
         }
 
-        const text = searchParams.get('text') ?? ''
-        const textLength = [...graphemeSegmenter.segment(text)].length
+        const limit = await checkAvatarRateLimit(request.headers)
 
-        if (textLength > 2) {
-          return new Response('Invalid text', { status: 400 })
+        if (limit === 'limited') return new Response('Too many requests', { status: 429 })
+        if (limit === 'unavailable') return new Response('Service unavailable', { status: 503 })
+
+        try {
+          const [user] = await db
+            .select({ avatarSeed: users.avatarSeed, role: users.role })
+            .from(users)
+            .where(eq(users.id, id))
+
+          if (!user) return new Response('Avatar not found', { status: 404 })
+
+          const seed = user.avatarSeed ?? defaultAvatarSeed(id)
+          const author = user.role === 'admin' && user.avatarSeed === null
+          const image = await renderAvatar(seed, author, Number(size))
+          const versioned = searchParams.get('v') === getAvatarVersion(user)
+
+          return new Response(image, {
+            headers: {
+              'Content-Type': 'image/webp',
+              'Cache-Control': versioned ? 'public, max-age=86400' : 'public, max-age=300',
+            },
+          })
+        } catch (error) {
+          console.error('Failed to render avatar', error)
+
+          return new Response('Avatar unavailable', { status: 500, headers: { 'Cache-Control': 'no-store' } })
         }
-
-        const size = parsedSize.data
-        const gradient = await generateGradient(params.id)
-        const fallbackFonts = /\P{ASCII}/u.test(text) ? ['Noto Sans TC', 'Noto Sans SC', 'Noto Sans JP'] : []
-        const fontFamilies = ['Geist', ...fallbackFonts]
-
-        const avatar = (
-          <div
-            style={{
-              width: size,
-              height: size,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: `linear-gradient(to bottom right, ${gradient.fromColor}, ${gradient.toColor})`,
-            }}
-          >
-            {textLength > 0 && (
-              <span
-                style={{
-                  fontFamily: fontFamilies.join(', '),
-                  fontWeight: 400,
-                  fontSize: (size * 0.9) / textLength,
-                  color: '#fff',
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {text}
-              </span>
-            )}
-          </div>
-        )
-
-        return new ImageResponse(avatar, {
-          width: size,
-          height: size,
-          format: 'webp',
-          headers: { 'Cache-Control': 'public, max-age=86400' },
-          fonts: fallbackFonts.length > 0 ? googleFonts(fallbackFonts) : undefined,
-          fontFamilies,
-        })
       },
     },
   },
 })
-
-async function hash(str: string): Promise<number> {
-  let sum = 0
-  // SHA-1 only seeds deterministic avatar colors and is not used for security.
-  // oxlint-disable-next-line sonarjs/hashing
-  const buffer = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(str))
-
-  for (const n of new Uint8Array(buffer)) {
-    sum += n
-  }
-
-  return sum
-}
-
-async function hue(str: string): Promise<number> {
-  const n = await hash(str)
-  return n % 360
-}
-
-async function generateGradient(username: string): Promise<{
-  fromColor: string
-  toColor: string
-}> {
-  const h = await hue(username)
-  const first = color({ h, s: 0.95, l: 0.5 })
-  const second = first.triad()[1]
-
-  for (const background of [first, second]) {
-    // Check the rounded output color to keep white text readable.
-    while (color.readability(background.toHexString(), '#fff') < 4.5) {
-      background.darken(1)
-    }
-  }
-
-  return {
-    fromColor: first.toHexString(),
-    toColor: second.toHexString(),
-  }
-}

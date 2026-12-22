@@ -1,9 +1,12 @@
 import type { BundledLanguage } from 'shiki'
+import type { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
+import { DEFAULT_SHIKI_THEME } from '@detent/mdx/theme'
 import { Fragment, useEffect, useState } from 'react'
-import { bundledLanguagesInfo } from 'shiki/langs'
 
 import { CodeBlock } from '@/components/mdx/code-block'
+
+let engine: ReturnType<typeof createJavaScriptRegexEngine> | undefined
 
 type CommentCodeBlockProps = {
   children: React.ReactElement<{
@@ -24,10 +27,10 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
       ?.split(' ')
       .find((name) => /^(?:lang-|language-)/.test(name))
       ?.replace(/^(?:lang-|language-)/, '') ?? 'plaintext'
-  const languageInfo = bundledLanguagesInfo.find((info) => info.id === lang || info.aliases?.includes(lang))
   const [highlighted, setHighlighted] = useState<{
     code: string
     lang: string
+    name?: string
     lines: React.ReactNode[]
     style: React.CSSProperties
   }>()
@@ -37,19 +40,22 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
 
     async function highlight() {
       try {
-        const [{ getSingletonHighlighter, getTokenStyleObject }, { createJavaScriptRegexEngine }] = await Promise.all([
-          import('shiki'),
-          import('shiki/engine/javascript'),
-        ])
+        const [
+          { getSingletonHighlighter, getTokenStyleObject },
+          { createJavaScriptRegexEngine: createEngine },
+          { bundledLanguagesInfo },
+        ] = await Promise.all([import('shiki'), import('shiki/engine/javascript'), import('shiki/langs')])
+        engine ??= createEngine()
+        const languageInfo = bundledLanguagesInfo.find((info) => info.id === lang || info.aliases?.includes(lang))
         const language = languageInfo ? (lang as BundledLanguage) : 'plaintext'
         const highlighter = await getSingletonHighlighter({
           langs: [language],
-          themes: ['vitesse-dark'],
-          engine: createJavaScriptRegexEngine(),
+          themes: [DEFAULT_SHIKI_THEME],
+          engine,
         })
         const { tokens, fg } = highlighter.codeToTokens(code, {
           lang: language,
-          theme: 'vitesse-dark',
+          theme: DEFAULT_SHIKI_THEME,
         })
         if (cancelled) return
 
@@ -61,7 +67,9 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
           return (
             <Fragment key={offset}>
               {lineIndex > 0 ? '\n' : null}
-              <span>
+              {/* Shiki's line selector is also used for wrapped indentation in CodeBlock. */}
+              {/* oxlint-disable-next-line better-tailwindcss/no-unknown-classes */}
+              <span className='line'>
                 {line.map((token) => {
                   const style = getTokenStyleObject(token)
 
@@ -85,7 +93,7 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
           )
         })
 
-        setHighlighted({ code, lang, lines, style: { color: fg } })
+        setHighlighted({ code, lang, name: languageInfo?.name, lines, style: { color: fg } })
       } catch (error) {
         console.error('Failed to highlight code:', error)
       }
@@ -96,12 +104,12 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
     return () => {
       cancelled = true
     }
-  }, [code, lang, languageInfo])
+  }, [code, lang])
 
   return (
     <CodeBlock
       data-lang={lang}
-      title={title ?? languageInfo?.name}
+      title={title ?? (highlighted?.lang === lang ? highlighted.name : undefined)}
       className='shiki'
       scrollAreaClassName='[&>[data-slot=scroll-area-viewport]]:max-h-120'
       style={highlighted?.style}

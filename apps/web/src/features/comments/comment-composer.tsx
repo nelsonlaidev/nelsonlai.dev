@@ -1,15 +1,18 @@
-import { CreateCommentInputSchema } from '@repo/api/schema/comments'
-import { authClient } from '@repo/auth/client'
-import { Button } from '@repo/ui/components/button'
-import { DialogTrigger } from '@repo/ui/components/dialog'
-import { Field, FieldError, FieldGroup, FieldLabel } from '@repo/ui/components/field'
-import { toast } from '@repo/ui/components/toast'
+import { COMMENT_MAX_LENGTH, CreateCommentInputSchema } from '@detent/api/schema/comments'
+import { authClient } from '@detent/auth/client'
+import { Button } from '@detent/ui/components/button'
+import { DialogTrigger } from '@detent/ui/components/dialog'
+import { Field, FieldError, FieldLabel } from '@detent/ui/components/field'
+import { InputGroup } from '@detent/ui/components/input-group'
+import { Skeleton } from '@detent/ui/components/skeleton'
+import { toast } from '@detent/ui/components/toast'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { SendIcon } from 'lucide-react'
-import { useId, useState } from 'react'
-import { Skeleton } from 'skullet/react'
+import { CornerUpLeftIcon } from 'lucide-react'
+import { use, useId, useState } from 'react'
 
+import { LoadingStatus } from '@/components/loading-status'
+import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
@@ -17,42 +20,62 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 import { CommentEditor } from './comment-editor'
+import { invalidatePostComments } from './comments.queries'
+import { ReplyDraftContext } from './reply-drafts'
 
 type CommentComposerProps = {
   slug: string
   parentId?: string
+  replyToId?: string
+  recipient?: string
   onCancel?: () => void
 }
 
 export function CommentComposer(props: CommentComposerProps) {
-  const { slug, parentId, onCancel } = props
+  const { slug, parentId, replyToId, recipient, onCancel } = props
+  const drafts = use(ReplyDraftContext)
+  const draftId = replyToId ?? ''
+  const [revision, setRevision] = useState(0)
+  const [initialBody] = useState(() => drafts?.read(draftId) ?? '')
   const inputId = useId()
   const errorId = `${inputId}-error`
-  const [tabsValue, setTabsValue] = useState('write')
+  const hintId = `${inputId}-hint`
+  const replyingTo = recipient ? `${m.blog_reply_to()} ${recipient}` : undefined
+  const description = replyingTo || !parentId ? hintId : undefined
+  const sendLabel = parentId ? m.blog_comments_reply() : m.blog_comments_send_comment()
   const session = authClient.useSession()
+  const user = session.data?.user
   const queryClient = useQueryClient()
+
+  const action =
+    'studio-action h-auto min-h-[2.4rem] rounded-lg bg-foreground px-4 text-[.92rem] font-[525] tracking-[-.02em] text-background shadow-[inset_0_1px_0_#ffffff26] hover:bg-[color-mix(in_srgb,var(--ink)_89%,var(--bg))] disabled:opacity-45 max-[561px]:ml-auto'
+
   const form = useForm({
-    defaultValues: { body: '' },
+    defaultValues: { body: initialBody },
     validators: {
       onSubmit: CreateCommentInputSchema.pick({ body: true }),
     },
     onSubmit: ({ value }) => {
       if (!session.data || mutation.isPending) return
-      mutation.mutate({ slug, parentId, body: value.body.trim(), locale: getLocale() })
+      mutation.mutate({ slug, parentId, replyToId, body: value.body.trim(), locale: getLocale() })
     },
   })
 
   const mutation = useMutation(
     orpc.comments.create.mutationOptions({
-      onSuccess: () => {
-        form.reset()
-        setTabsValue('write')
-        void queryClient.invalidateQueries({ queryKey: orpc.comments.key() })
+      onSuccess: async () => {
+        form.reset({ body: '' })
+        if (onCancel) onCancel()
+        else {
+          drafts?.discard(draftId)
+          setRevision((previous) => previous + 1)
+        }
+
+        await invalidatePostComments(queryClient, slug)
         toast.add({
           type: 'success',
           title: parentId ? m.success_reply_posted() : m.success_comment_posted(),
         })
-        onCancel?.()
       },
       onError: (error) => {
         toast.add({
@@ -66,114 +89,132 @@ export function CommentComposer(props: CommentComposerProps) {
     }),
   )
 
+  if (session.isPending)
+    return (
+      <Skeleton className='h-36 w-full'>
+        <LoadingStatus />
+      </Skeleton>
+    )
   return (
-    <Skeleton loading={session.isPending} label={m.common_aria_labels_loading()}>
-      <form
-        onSubmit={async (event) => {
-          event.preventDefault()
-          await form.handleSubmit()
-        }}
-        className='space-y-3'
-        aria-busy={mutation.isPending}
-      >
-        <FieldGroup>
-          <form.Field name='body'>
-            {(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={inputId} className='sr-only'>
-                    {parentId ? m.blog_comments_reply_to_comment() : m.blog_comments_placeholder()}
-                  </FieldLabel>
-                  <div className='relative'>
-                    <CommentEditor
-                      id={inputId}
-                      name={field.name}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      aria-invalid={isInvalid}
-                      aria-describedby={isInvalid ? errorId : undefined}
-                      onChange={field.handleChange}
-                      onSubmit={(event) => {
-                        event.currentTarget.form?.requestSubmit()
-                      }}
-                      onCancel={onCancel}
-                      disabled={!session.data || mutation.isPending}
-                      isReply={Boolean(parentId)}
-                      tabsValue={tabsValue}
-                      onTabsValueChange={setTabsValue}
-                    />
-                    {!parentId && (
-                      <Button
-                        type='submit'
-                        variant='ghost'
-                        size='icon-xs'
-                        className='absolute right-2.5 bottom-2'
-                        disabled={!session.data || mutation.isPending || !field.state.value.trim()}
-                        aria-label={m.blog_comments_send_comment()}
-                        skullet-ignore=''
-                      >
-                        <SendIcon className='size-4' aria-hidden='true' />
-                      </Button>
-                    )}
-                    {!session.isPending && !session.data && (
-                      <div className='absolute inset-0 flex items-center justify-center rounded-md bg-black/5 backdrop-blur-[0.8px]'>
-                        <DialogTrigger
-                          handle={signInDialogHandle}
-                          render={<Button type='button' size='sm' disabled={session.isPending} />}
-                        >
-                          {m.common_sign_in()}
-                        </DialogTrigger>
-                      </div>
-                    )}
-                  </div>
-                  {isInvalid && (
-                    <FieldError
-                      id={errorId}
-                      errors={field.state.meta.errors.map((error) => {
-                        if (error && 'code' in error) {
-                          if (error.code === 'too_small') {
-                            return {
-                              message: parentId ? m.error_reply_cannot_be_empty() : m.error_comment_cannot_be_empty(),
-                            }
-                          }
-                          if (error.code === 'too_big') {
-                            return { message: m.error_message_too_long({ limit: 10_000 }) }
+    <form
+      noValidate
+      onSubmit={async (event) => {
+        event.preventDefault()
+        await form.handleSubmit()
+      }}
+      className='grid grid-cols-[2.4rem_minmax(0,1fr)] items-start gap-x-[.95rem] in-data-replies:grid-cols-[2rem_minmax(0,1fr)] in-data-replies:gap-x-[.78rem] max-[561px]:grid-cols-[2rem_minmax(0,1fr)] max-[561px]:gap-x-[.68rem]!'
+      aria-busy={mutation.isPending}
+    >
+      {user ? (
+        <UserAvatar
+          aria-hidden='true'
+          id={user.id}
+          name={user.name}
+          avatarSeed={user.avatarSeed}
+          author={user.role === 'admin'}
+          className='aspect-square size-auto w-full rounded-[9px]'
+        />
+      ) : (
+        <svg
+          aria-hidden='true'
+          viewBox='-2 -2 18 18'
+          className='w-full rounded-[9px] bg-[#9cc7eb] fill-[#162634]'
+          shapeRendering='crispEdges'
+        >
+          <path d='M4 3h2v4H4zm4 0h2v4H8zM2 8h2v2h6V8h2v2h-1v1H9v1H5v-1H3v-1H2z' />
+        </svg>
+      )}
+      <InputGroup className='h-auto min-w-0 flex-col items-stretch overflow-hidden rounded-(--ui-radius) border-(--edge)'>
+        <form.Field name='body'>
+          {(field) => {
+            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+
+            return (
+              <Field data-invalid={isInvalid} className='gap-0'>
+                <FieldLabel htmlFor={inputId} className='sr-only'>
+                  {parentId ? m.blog_comments_reply_to_comment() : m.blog_comments_placeholder()}
+                </FieldLabel>
+                {replyingTo && (
+                  <span
+                    id={hintId}
+                    className='flex min-w-0 items-center gap-[.4rem] px-4 pt-[.8rem] text-sm leading-[1.4] wrap-anywhere text-muted-foreground'
+                  >
+                    <CornerUpLeftIcon aria-hidden='true' className='size-[1.02rem] shrink-0' />
+                    {replyingTo}
+                  </span>
+                )}
+                <CommentEditor
+                  key={revision}
+                  id={inputId}
+                  name={field.name}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  placeholder={parentId ? m.blog_comments_reply_placeholder() : undefined}
+                  aria-invalid={isInvalid}
+                  aria-describedby={isInvalid ? [description, errorId].filter(Boolean).join(' ') : description}
+                  onChange={(value) => {
+                    field.handleChange(value)
+                    drafts?.update(draftId, value)
+                  }}
+                  onSubmit={(event) => {
+                    event.currentTarget.form?.requestSubmit()
+                  }}
+                  onCancel={onCancel}
+                  disabled={!user || mutation.isPending}
+                  isReply={Boolean(parentId)}
+                />
+                {isInvalid && (
+                  <FieldError
+                    id={errorId}
+                    className='px-4 text-sm'
+                    errors={field.state.meta.errors.map((error) => {
+                      if (error && 'code' in error) {
+                        if (error.code === 'too_small') {
+                          return {
+                            message: parentId ? m.error_reply_cannot_be_empty() : m.error_comment_cannot_be_empty(),
                           }
                         }
-                        return { message: m.error_something_went_wrong() }
-                      })}
-                    />
+                        if (error.code === 'too_big') {
+                          return { message: m.error_message_too_long({ limit: COMMENT_MAX_LENGTH }) }
+                        }
+                      }
+                      return { message: m.error_something_went_wrong() }
+                    })}
+                  />
+                )}
+                <div className='flex items-center justify-between gap-[.85rem] pt-[.55rem] pr-[.85rem] pb-[.85rem] pl-[1.05rem] max-[561px]:flex-wrap max-[561px]:px-[.72rem] max-[561px]:pt-2 max-[561px]:pb-[.7rem]'>
+                  {parentId ? (
+                    <button
+                      type='button'
+                      className='min-h-[2.2rem] text-link underline-offset-3 hover:text-foreground hover:underline max-[561px]:min-h-[2.6rem]'
+                      disabled={mutation.isPending}
+                      onClick={onCancel}
+                    >
+                      {m.common_cancel()}
+                    </button>
+                  ) : (
+                    <small id={hintId} className='max-w-[36ch] text-[.81rem]/[1.45] text-muted-foreground'>
+                      {user ? m.blog_comment_hint() : m.blog_comment_sign_in()}
+                    </small>
                   )}
-                  {parentId && (
-                    <div className='mt-2 flex items-center gap-1'>
-                      <Button
-                        type='submit'
-                        variant='secondary'
-                        size='sm'
-                        disabled={!session.data || mutation.isPending || !field.state.value.trim()}
-                      >
-                        {m.blog_comments_reply()}
-                      </Button>
-                      {onCancel && (
-                        <Button
-                          type='button'
-                          variant='secondary'
-                          size='sm'
-                          onClick={onCancel}
-                          disabled={mutation.isPending}
-                        >
-                          {m.common_cancel()}
-                        </Button>
-                      )}
-                    </div>
+                  {user ? (
+                    <Button type='submit' className={action} disabled={mutation.isPending || !field.state.value.trim()}>
+                      {mutation.isPending ? m.common_loading() : sendLabel}
+                    </Button>
+                  ) : (
+                    <DialogTrigger
+                      handle={signInDialogHandle}
+                      render={<Button type='button' className={action} disabled={session.isPending} />}
+                    >
+                      {m.common_sign_in()}
+                    </DialogTrigger>
                   )}
-                </Field>
-              )
-            }}
-          </form.Field>
-        </FieldGroup>
-      </form>
-    </Skeleton>
+                </div>
+              </Field>
+            )
+          }}
+        </form.Field>
+      </InputGroup>
+    </form>
   )
 }

@@ -35,20 +35,20 @@ export function PopoverContent(props: PopoverContentProps) {
         side={side}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className='isolate z-50'
+        className='isolate z-(--ui-floating-layer)'
       >
         <PopoverPrimitive.Popup
           data-slot='popover-content'
           className={cn(
-            'z-50 flex w-72 origin-(--transform-origin) flex-col gap-4 rounded-md bg-popover p-4 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100',
+            'z-50 flex max-h-(--available-height) w-80 max-w-(--available-width) origin-(--transform-origin) flex-col gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-float ring-1 ring-border outline-hidden duration-(--control) ease-detent',
             'data-[side=bottom]:slide-in-from-top-2',
             'data-[side=inline-end]:slide-in-from-left-2',
             'data-[side=inline-start]:slide-in-from-right-2',
             'data-[side=left]:slide-in-from-right-2',
             'data-[side=right]:slide-in-from-left-2',
             'data-[side=top]:slide-in-from-bottom-2',
-            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95',
-            'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98',
+            'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98',
             className,
           )}
           {...rest}
@@ -71,7 +71,13 @@ type PopoverTitleProps = PopoverPrimitive.Title.Props
 export function PopoverTitle(props: PopoverTitleProps) {
   const { className, ...rest } = props
 
-  return <PopoverPrimitive.Title data-slot='popover-title' className={cn('font-medium', className)} {...rest} />
+  return (
+    <PopoverPrimitive.Title
+      data-slot='popover-title'
+      className={cn('font-semibold tracking-tight', className)}
+      {...rest}
+    />
+  )
 }
 
 type PopoverDescriptionProps = PopoverPrimitive.Description.Props

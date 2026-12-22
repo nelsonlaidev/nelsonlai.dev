@@ -1,7 +1,8 @@
-import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+import { createFileRoute, Outlet, redirect, useHydrated } from '@tanstack/react-router'
 
-import { AccountLayout } from '@/features/account/account-layout'
+import { LoadingStatus } from '@/components/loading-status'
 import { getUser } from '@/features/auth/auth.functions'
+import { m } from '@/paraglide/messages'
 
 export const Route = createFileRoute('/_main/account')({
   beforeLoad: async () => {
@@ -11,19 +12,25 @@ export const Route = createFileRoute('/_main/account')({
 
     return { user }
   },
-  head: () => ({
-    meta: [
-      { name: 'robots', content: 'noindex, nofollow' },
-      { name: 'googlebot', content: 'noindex, nofollow' },
-    ],
-  }),
-  component: RouteComponent,
+  component: AccountRoute,
 })
 
-function RouteComponent() {
+function AccountRoute() {
+  const hydrated = useHydrated()
+  const { user } = Route.useRouteContext()
+
   return (
-    <AccountLayout>
+    <>
+      {!hydrated && (
+        <section className='mx-auto max-w-lg px-6 py-16'>
+          <h1 className='text-2xl font-medium'>{m.common_labels_account()}</h1>
+          <p dir='auto' className='mt-3'>
+            {user.name}
+          </p>
+          <LoadingStatus />
+        </section>
+      )}
       <Outlet />
-    </AccountLayout>
+    </>
   )
 }

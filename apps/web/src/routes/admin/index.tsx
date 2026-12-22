@@ -7,9 +7,11 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 export const Route = createFileRoute('/admin/')({
+  validateSearch: (search): { filter?: 'comments' | 'messages' } =>
+    search.filter === 'messages' || search.filter === 'comments' ? { filter: search.filter } : {},
   head: () =>
     createPrivateSeoHead({
-      title: m.common_labels_dashboard(),
+      title: m.admin_overview(),
       description: m.admin_dashboard_description(),
       pathname: '/admin',
       locale: getLocale(),
@@ -20,7 +22,7 @@ export const Route = createFileRoute('/admin/')({
 function RouteComponent() {
   return (
     <div className='space-y-6'>
-      <AdminPageHeader title={m.common_labels_dashboard()} description={m.admin_dashboard_description()} />
+      <AdminPageHeader title={m.admin_overview()} description={m.admin_dashboard_description()} />
       <AdminDashboard />
     </div>
   )

@@ -22,7 +22,7 @@ export function Tabs(props: TabsProps) {
 
 export const tabsListVariants = cva(
   [
-    'group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-0.75 text-muted-foreground',
+    'group/tabs-list inline-flex w-fit max-w-full items-center justify-center rounded-lg p-0.75 text-muted-foreground',
     'group-data-horizontal/tabs:h-9 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col',
     'data-[variant=line]:rounded-none',
   ],
@@ -63,7 +63,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     <TabsPrimitive.Tab
       data-slot='tabs-trigger'
       className={cn(
-        'relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,opacity]',
+        'relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,opacity]',
         'group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start',
         'disabled:pointer-events-none disabled:opacity-50',
         'has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',
@@ -72,9 +72,9 @@ export function TabsTrigger(props: TabsTriggerProps) {
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         'group-data-[variant=line]/tabs-list:bg-transparent',
         'group-data-[variant=line]/tabs-list:data-active:border-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent',
-        'group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none',
-        'data-active:border-input data-active:bg-input/30 data-active:text-foreground',
-        'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity',
+        'group-data-[variant=default]/tabs-list:data-active:shadow-key group-data-[variant=line]/tabs-list:data-active:shadow-none',
+        'data-active:border-border data-active:bg-panel data-active:text-foreground',
+        'after:absolute after:bg-signal after:opacity-0 after:transition-opacity',
         'group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5',
         'group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5',
         'group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
@@ -91,6 +91,10 @@ export function TabsContent(props: TabsContentProps) {
   const { className, ...rest } = props
 
   return (
-    <TabsPrimitive.Panel data-slot='tabs-content' className={cn('flex-1 rounded-md text-sm', className)} {...rest} />
+    <TabsPrimitive.Panel
+      data-slot='tabs-content'
+      className={cn('min-w-0 flex-1 rounded-md text-sm', className)}
+      {...rest}
+    />
   )
 }

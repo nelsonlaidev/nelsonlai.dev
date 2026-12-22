@@ -1,6 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getPosts } from '@/features/posts/posts.functions'
+import { pageWidth } from '@/features/projects/catalog'
+import { ProjectCard } from '@/features/projects/project-card'
+import { ProjectPreview } from '@/features/projects/project-header'
 import { getProjects } from '@/features/projects/projects.functions'
 import { createJsonLdWebSite } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
@@ -8,17 +11,16 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 import { AboutMe } from './-components/home/about-me'
-import { Cta } from './-components/home/cta'
 import { Hero } from './-components/home/hero'
+import { instrumentArtwork } from './-components/home/instrument-artwork'
 import { LatestArticles } from './-components/home/latest-articles'
-import { SectionNavigation } from './-components/home/section-navigation'
-import { SelectedProjects } from './-components/home/selected-projects'
+import { Section } from './-components/home/section'
 
 export const Route = createFileRoute('/_main/')({
   loader: async () => {
     const locale = getLocale()
     const [projects, posts] = await Promise.all([
-      getProjects({ data: { locale, limit: 3, selectedOnly: true } }),
+      getProjects({ data: { locale, limit: 3, featuredOnly: true } }),
       getPosts({ data: { locale, limit: 3 } }),
     ])
 
@@ -31,7 +33,7 @@ export const Route = createFileRoute('/_main/')({
     const description = m.metadata_site_description({}, { locale })
     const pathname = '/'
 
-    return createSeoHead({
+    const head = createSeoHead({
       title: null,
       description,
       pathname,
@@ -41,21 +43,45 @@ export const Route = createFileRoute('/_main/')({
         locale,
       }),
     })
+
+    // The root sets the theme before HeadContent. Start the visible artwork
+    // before layout without requesting both themes from the preload scanner.
+    return {
+      ...head,
+      scripts: [
+        ...head.scripts,
+        {
+          children: `{
+            const artwork = new Image()
+            artwork.fetchPriority = 'high'
+            artwork.src = document.documentElement.dataset.theme === 'dark'
+              ? '${instrumentArtwork.dark}' : '${instrumentArtwork.light}'
+          }`,
+        },
+      ],
+    }
   },
   component: RouteComponent,
 })
 
 function RouteComponent() {
   const { projects, posts } = Route.useLoaderData()
+  const { projectPreview: preview, shared, searchAll } = Route.useSearch()
 
   return (
-    <>
-      <SectionNavigation />
-      <Hero />
-      <SelectedProjects projects={projects} />
+    <div className={pageWidth}>
+      <Hero projects={projects} preview={preview} />
+      <Section id='projects' title={m.studio_featured()} link={m.projects_all()}>
+        <div className='grid grid-cols-3 gap-[2.2%] max-[801px]:grid-cols-1 max-[801px]:gap-8'>
+          {projects.map((project) => (
+            <ProjectCard key={project.slug} project={project} variant='home' preview={!!preview} />
+          ))}
+        </div>
+        {projects.length === 0 && <p>{m.projects_empty()}</p>}
+      </Section>
       <LatestArticles posts={posts} />
       <AboutMe />
-      <Cta />
-    </>
+      <ProjectPreview from='/' projects={projects} slug={searchAll ? undefined : preview} shared={shared} />
+    </div>
   )
 }

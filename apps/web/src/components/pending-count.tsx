@@ -1,4 +1,4 @@
-import { SkeletonBox } from 'skullet/react'
+import { Skeleton } from '@detent/ui/components/skeleton'
 
 import { LoadingStatus } from '@/components/loading-status'
 
@@ -15,7 +15,7 @@ export function PendingCount(props: PendingCountProps) {
       <span aria-hidden='true' className='invisible'>
         {children}
       </span>
-      <SkeletonBox width='100%' height='100%' className='absolute inset-0' />
+      <Skeleton aria-hidden='true' className='absolute inset-0' />
     </span>
   )
 }

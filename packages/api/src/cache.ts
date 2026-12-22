@@ -1,14 +1,21 @@
-import { createCache } from '@repo/kv'
+import { createCache } from '@detent/kv'
 import * as z from 'zod'
 
-import { GithubRepositoryStatsSchema, GithubStatsSchema } from './schema/github'
+import {
+  CodingSchema,
+  ContributionsSchema,
+  TopArtistsSchema,
+  TopTracksSchema,
+  TrafficSchema,
+  WeekSchema,
+} from './schema/dashboard'
+import { GithubStatsSchema } from './schema/github'
+import { SpotifyNowPlayingSchema } from './schema/spotify'
 import { WakatimeStatsSchema } from './schema/wakatime'
-import { YoutubeStatsSchema } from './schema/youtube'
 
-const GITHUB_REPOSITORY_STATS_TTL = 5 * 60
 const GITHUB_STATS_TTL = 60 * 60
 const WAKATIME_STATS_TTL = 5 * 60
-const YOUTUBE_STATS_TTL = 60 * 60
+const DASHBOARD_TTL = 15 * 60
 const SPOTIFY_ACCESS_TOKEN_TTL = 60 * 60
 
 export const cache = {
@@ -16,16 +23,22 @@ export const cache = {
     location: createCache('account:location', z.string(), 24 * 60 * 60),
   },
   github: {
-    repositoryStats: createCache('github:repository', GithubRepositoryStatsSchema, GITHUB_REPOSITORY_STATS_TTL),
-    stats: createCache('github:user', GithubStatsSchema, GITHUB_STATS_TTL),
+    contributions: createCache('github:contributions:v2', ContributionsSchema, DASHBOARD_TTL),
+    stats: createCache('github:user:v3', GithubStatsSchema, GITHUB_STATS_TTL),
   },
   spotify: {
+    retryAt: createCache('spotify:retry-at', z.number(), 300),
+    nowPlaying: createCache('spotify:now-playing', SpotifyNowPlayingSchema, 25),
+    topTracks: createCache('spotify:top-tracks', TopTracksSchema, 60 * 60),
+    topArtists: createCache('spotify:top-artists', TopArtistsSchema, 60 * 60),
     accessToken: createCache('spotify:access-token', z.string().min(1), SPOTIFY_ACCESS_TOKEN_TTL),
   },
   wakatime: {
-    stats: createCache('wakatime:stats', WakatimeStatsSchema, WAKATIME_STATS_TTL),
+    week: createCache('wakatime:week', WeekSchema, WAKATIME_STATS_TTL),
+    history: createCache('wakatime:history:v2', CodingSchema, DASHBOARD_TTL),
+    stats: createCache('wakatime:stats:v2', WakatimeStatsSchema, WAKATIME_STATS_TTL),
   },
-  youtube: {
-    stats: createCache('youtube:channel', YoutubeStatsSchema, YOUTUBE_STATS_TTL),
+  umami: {
+    traffic: createCache('umami:traffic', TrafficSchema, DASHBOARD_TTL),
   },
 }

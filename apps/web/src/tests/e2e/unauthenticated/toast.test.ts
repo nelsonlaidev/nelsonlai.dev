@@ -18,37 +18,36 @@ for (const failure of ['provider', 'network']) {
       .getByRole('dialog')
       .getByRole('button', { name: /GitHub/ })
       .click()
-    await expect(
-      toastTitle(page, 'error', failure === 'network' ? en.error_sign_in_error : providerMessage),
-    ).toBeVisible()
+    await expect(toastTitle(page, 'error', en.error_sign_in_error)).toBeVisible()
+    await expect(page.getByText(providerMessage, { exact: true })).toHaveCount(0)
   })
 }
 
-test('shows a sign-in toast when a guest votes on a comment', async ({ page, savedComment }) => {
+test('opens sign-in when a guest likes a comment', async ({ page, savedComment }) => {
   await page.goto(`/blog/${savedComment.postSlug}?comment=${savedComment.id}`)
   await page
     .getByTestId(`comment-${savedComment.id}`)
     .getByRole('button', { name: en.common_like, exact: true })
     .click()
-  await expect(toastTitle(page, 'error', en.error_need_logged_in_to_vote)).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /GitHub/ })).toBeVisible()
 })
 
 test.describe('clipboard denial', () => {
   test.use({ permissions: [] })
 
-  test('shows a clipboard error toast when copying a comment link', async ({ page, savedComment }) => {
+  test('offers manual copying for a comment link', async ({ page, savedComment }) => {
     await page.goto(`/blog/${savedComment.postSlug}?comment=${savedComment.id}`)
     await page
       .getByTestId(`comment-${savedComment.id}`)
       .getByRole('button', { name: en.blog_comments_open_menu })
       .click()
     await page.getByRole('menuitem', { name: en.blog_comments_copy_link }).click()
-    await expect(toastTitle(page, 'error', en.error_copy_to_clipboard_error)).toBeVisible()
+    await expect(page.getByRole('dialog', { name: en.common_copy_manually }).getByRole('textbox')).toHaveValue(/.+/)
   })
 
-  test('shows a clipboard error toast when copying a code block', async ({ page }) => {
+  test('offers manual copying for a code block', async ({ page }) => {
     await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
     await page.getByRole('button', { name: en.common_aria_labels_copy_code }).first().click()
-    await expect(toastTitle(page, 'error', en.error_copy_to_clipboard_error)).toBeVisible()
+    await expect(page.getByRole('dialog', { name: en.common_copy_manually }).getByRole('textbox')).toHaveValue(/.+/)
   })
 })

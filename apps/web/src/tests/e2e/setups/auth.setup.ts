@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
+import { accounts, sessions, users } from '@detent/db/schema/auth'
 import { test as setup } from '@playwright/test'
-import { accounts, sessions, users } from '@repo/db/schema/auth'
 
 import { db } from '@/lib/db'
 
@@ -16,19 +16,23 @@ setup('setup auth', async () => {
   const now = new Date()
 
   await db.transaction(async (tx) => {
+    const member = {
+      name: TEST_USER.name,
+      email: TEST_USER.email,
+      emailVerified: false,
+      role: 'user',
+      image: TEST_USER.image,
+      avatarSeed: null,
+      banned: false,
+      banReason: null,
+      banExpires: null,
+      updatedAt: now,
+    } as const
+
     await tx
       .insert(users)
-      .values({
-        id: TEST_UNIQUE_ID,
-        name: TEST_USER.name,
-        email: TEST_USER.email,
-        emailVerified: false,
-        role: 'user',
-        image: TEST_USER.image,
-        createdAt: now,
-        updatedAt: now,
-      })
-      .onConflictDoNothing({ target: users.id })
+      .values({ id: TEST_UNIQUE_ID, createdAt: now, ...member })
+      .onConflictDoUpdate({ target: users.id, set: member })
 
     await tx
       .insert(accounts)
@@ -56,7 +60,7 @@ setup('setup auth', async () => {
       })
       .onConflictDoUpdate({
         target: sessions.token,
-        set: { expiresAt },
+        set: { expiresAt, createdAt: now, updatedAt: now },
       })
   })
 

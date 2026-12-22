@@ -13,11 +13,12 @@ export function Spinner(props: SpinnerProps) {
   return (
     <LoaderCircleIcon
       data-slot='spinner'
-      // Expose the SVG spinner as a loading status.
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-      role='status'
+      role={isHidden ? undefined : 'status'}
       aria-label={label}
-      className={cn('size-4 animate-spin motion-reduce:animate-none', className)}
+      className={cn(
+        'size-4 shrink-0 animate-spin stroke-[2.25] animation-duration-[800ms] motion-reduce:animate-none',
+        className,
+      )}
       {...rest}
     />
   )

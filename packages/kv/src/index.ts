@@ -1,3 +1,3 @@
 export { createCache } from './cache'
-export { ratelimit } from './ratelimit'
+export { checkRateLimit, guestbookLimit, memberGuestbookLimit, ratelimit } from './ratelimit'
 export { redis } from './redis'

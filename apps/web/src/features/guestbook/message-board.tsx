@@ -1,37 +1,22 @@
-import { authClient } from '@repo/auth/client'
-import { Skeleton } from 'skullet/react'
+import { authClient } from '@detent/auth/client'
+import { Skeleton } from '@detent/ui/components/skeleton'
 
-import { useSignOut } from '@/features/auth/use-sign-out'
-import { m } from '@/paraglide/messages'
+import { LoadingStatus } from '@/components/loading-status'
 
 import { MessageBox } from './message-box'
-import { Messages } from './messages'
-import { SignIn } from './sign-in'
 
-export function MessageBoard() {
+export function MessageBoard(props: { onCreated?: (id: string) => void }) {
   const session = authClient.useSession()
-  const { isSigningOut, signOut } = useSignOut()
-
-  let composer: React.ReactNode = <SignIn />
-
-  if (session.data) {
-    composer = (
-      <MessageBox
-        user={session.data.user}
-        isSigningOut={isSigningOut}
-        onSignOut={async () => {
-          await signOut()
-        }}
-      />
-    )
-  }
 
   return (
-    <div className='mx-auto w-full max-w-2xl space-y-6'>
-      <Skeleton loading={session.isPending} label={m.common_aria_labels_loading()}>
-        {composer}
-      </Skeleton>
-      <Messages userId={session.data?.user.id} />
+    <div className='mx-auto w-full max-w-2xl'>
+      {session.isPending ? (
+        <Skeleton className='h-52 w-full rounded-[14px]'>
+          <LoadingStatus />
+        </Skeleton>
+      ) : (
+        <MessageBox key={session.data?.user.id} onCreated={props.onCreated} user={session.data?.user} />
+      )}
     </div>
   )
 }

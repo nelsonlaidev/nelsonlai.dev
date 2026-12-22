@@ -1,12 +1,19 @@
-import type { Node } from '@repo/ui/components/tree-view'
+import type { Node } from '@detent/ui/components/tree-view'
 
-import { createTreeCollection, TreeView } from '@repo/ui/components/tree-view'
+import { createTreeCollection, TreeView } from '@detent/ui/components/tree-view'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Tree view',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Arrow keys navigate nested files. The inset mark and selection state identify the active file.',
+      },
+    },
+  },
+  title: 'Data/Tree view',
 })
 
 const collection = createTreeCollection<Node>({
@@ -25,7 +32,14 @@ const collection = createTreeCollection<Node>({
           {
             id: 'nested',
             name: 'Nested folder',
-            children: [{ id: 'readme', name: 'A long documentation filename that demonstrates wrapping.md' }],
+            children: [
+              { id: 'readme', name: 'A long documentation filename that demonstrates wrapping.md' },
+              {
+                id: 'assets',
+                name: 'Generated assets',
+                children: [{ id: 'manifest', name: 'languagePreferencesAndLocalizationManifest.generated.json' }],
+              },
+            ],
           },
         ],
       },
@@ -34,18 +48,18 @@ const collection = createTreeCollection<Node>({
   },
 })
 
-function TreeExample() {
+function TreeExample(props: { narrow?: boolean }) {
   const [selected, setSelected] = useState<string[]>([])
 
   return (
-    <div className='max-w-md space-y-4'>
+    <div className={props.narrow ? 'max-w-72 space-y-4' : 'max-w-md space-y-4'}>
       <TreeView
         collection={collection}
         selectedValue={selected}
         onSelectionChange={(details) => {
           setSelected(details.selectedValue)
         }}
-        defaultExpandedValue={['components']}
+        defaultExpandedValue={props.narrow ? ['components', 'nested', 'assets'] : ['components']}
         label='UI source files'
       />
       <output>Selected: {selected.join(', ') || 'none'}</output>
@@ -73,3 +87,5 @@ export const Empty = meta.story({
     </div>
   ),
 })
+
+export const LongNames = meta.story({ render: () => <TreeExample narrow /> })

@@ -1,52 +1,77 @@
 import { cn } from 'cn'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { Skeleton } from './skeleton'
 
 type BlurImageProps = React.ComponentProps<'img'> & {
-  src: string
   alt: string
-  imageClassName?: string
+  src: string
   lazy?: boolean
+  imageClassName?: string
 }
 
 export function BlurImage(props: BlurImageProps) {
-  const { src, alt, width, height, imageClassName, lazy = true, className, style, onLoad, onError, ...rest } = props
+  const {
+    className,
+    imageClassName,
+    lazy = true,
+    loading = lazy ? 'lazy' : 'eager',
+    fetchPriority = loading === 'eager' ? 'high' : 'auto',
+    decoding = 'async',
+    style,
+    alt,
+    ...image
+  } = props
 
-  const [isLoading, setIsLoading] = useState(true)
-  const imgRef = useRef<HTMLImageElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const [pending, setPending] = useState(false)
 
-  useEffect(() => {
-    setIsLoading(!imgRef.current?.complete)
-  }, [src])
+  // Observe the request without taking over the caller's image ref or event handlers.
+  useLayoutEffect(() => {
+    const element = frameRef.current?.querySelector('img')
+
+    if (!element || loading === 'eager' || element.complete) {
+      setPending(false)
+      return
+    }
+
+    setPending(true)
+
+    function settle() {
+      setPending(false)
+    }
+
+    element.addEventListener('load', settle)
+    element.addEventListener('error', settle)
+
+    return () => {
+      element.removeEventListener('load', settle)
+      element.removeEventListener('error', settle)
+    }
+  }, [image.src, image.srcSet, image.sizes, loading])
+
+  const ratio = image.width && image.height ? `${image.width} / ${image.height}` : undefined
 
   return (
-    <div data-loading={isLoading} className={cn('group relative overflow-hidden', className)}>
+    <div
+      ref={frameRef}
+      className={cn('group relative overflow-hidden rounded-lg bg-surface text-sm text-muted-foreground', className)}
+      data-loading={pending}
+    >
       <img
-        ref={imgRef}
-        src={src}
+        {...image}
         alt={alt}
-        width={width}
-        height={height}
-        loading={lazy ? 'lazy' : 'eager'}
-        fetchPriority={lazy ? 'auto' : 'high'}
-        decoding='async'
+        decoding={decoding}
+        fetchPriority={fetchPriority}
+        loading={loading}
+        style={{ aspectRatio: ratio, ...style }}
         className={cn(
-          'transition-[filter,scale] duration-[700ms,150ms] ease-[ease] group-data-[loading=true]:blur-xl group-data-[loading=true]:grayscale motion-safe:group-data-[loading=true]:scale-102 motion-reduce:transition-none',
+          'motion-safe:transition-[filter] motion-safe:duration-(--control) motion-safe:ease-detent',
+          pending && 'motion-safe:blur-sm',
           imageClassName,
         )}
-        style={{ aspectRatio: width && height ? `${width} / ${height}` : undefined, ...style }}
-        onLoad={(event) => {
-          setIsLoading(false)
-          onLoad?.(event)
-        }}
-        onError={(event) => {
-          setIsLoading(false)
-          onError?.(event)
-        }}
-        {...rest}
       />
-      {isLoading && (
+      {pending && (
         <Skeleton aria-hidden='true' className='pointer-events-none absolute inset-0 rounded-none bg-transparent' />
       )}
     </div>

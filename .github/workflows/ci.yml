@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -25,6 +26,7 @@ env:
 
 jobs:
   checks:
+    if: github.event_name != 'workflow_dispatch'
     name: Build, checks, and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,9 +39,6 @@ jobs:
       - name: Set up workspace
         uses: ./.github/actions/setup
 
-      - name: Build workspace
-        run: pnpm build
-
       - parallel:
           - name: Check formatting
             run: pnpm format:check
@@ -47,11 +46,20 @@ jobs:
           - name: Check spelling
             run: pnpm spellcheck
 
-          - name: Check translations
-            run: pnpm i18n:check
+      - name: Build workspace
+        run: pnpm build
+
+      - name: Check translations
+        run: pnpm i18n:check
 
       - name: Lint
         run: pnpm lint
+
+      - name: Check documentation and illustrations
+        run: pnpm --filter @detent/scripts readme:check
+
+      - name: Build Storybook
+        run: pnpm storybook:build
 
       - name: Check types
         run: pnpm typecheck
@@ -63,7 +71,7 @@ jobs:
         run: pnpm test:unit
 
   e2e:
-    name: End-to-end tests
+    name: ${{ github.event_name == 'workflow_dispatch' && 'Cross-browser and device checks' || 'End-to-end tests' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -79,20 +87,25 @@ jobs:
         run: pnpm build
 
       - parallel:
-          - name: Install Chromium and system dependencies
-            run: pnpm --filter @repo/web exec playwright install --with-deps chromium
+          - name: Install browsers and system dependencies
+            run: pnpm --filter @detent/web exec playwright install --with-deps chromium ${{ github.event_name == 'workflow_dispatch' && 'firefox webkit' || '' }}
 
           - name: Start services
             run: docker compose up -d --wait
 
+      - name: Wait for Redis REST access
+        run: |
+          curl --fail --silent --show-error --retry 12 --retry-delay 1 --retry-all-errors \
+            -H "Authorization: Bearer $UPSTASH_REDIS_REST_TOKEN" "$UPSTASH_REDIS_REST_URL/ping" | grep -q PONG
+
       - name: Run database migrations
-        run: pnpm --filter @repo/db db:migrate
+        run: pnpm --filter @detent/db db:migrate
 
       - name: Seed database
         run: pnpm db:seed
 
       - name: Run end-to-end tests
-        run: pnpm test:e2e
+        run: pnpm --filter @detent/web ${{ github.event_name == 'workflow_dispatch' && 'test:e2e:devices' || 'test:e2e' }}
 
       - name: Upload Playwright report and failure diagnostics
         if: always()

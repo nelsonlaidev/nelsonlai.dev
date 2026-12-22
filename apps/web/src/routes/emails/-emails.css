@@ -1,0 +1,162 @@
+/* The toolbar stays light while the preview switches between both email palettes. */
+:root:has(#email-preview) {
+  color-scheme: light;
+  --rail: clamp(268px, 22vw, 318px);
+  --top: 74px;
+  --sub: 26px;
+  --bg: #fff;
+  --ink: #18181a;
+  --white: #fff;
+  --subtle: #68686d;
+  --wash: #f2f2f4;
+  --line: #e4e4e7;
+  --ui-focus: #bd390a;
+  --dialog-enter: popup-in 180ms ease-out;
+
+  @media (width <= 900px) {
+    --top: 64px;
+    --sub: 18px;
+    --rail: auto;
+  }
+  @media (width <= 560px) {
+    --sub: 15px;
+  }
+  @media (width <= 389px) {
+    --sub: 11px;
+  }
+}
+
+@layer components {
+  :is(#email-preview, [data-email-dialog]) {
+    font:
+      450 15px/1.48 'Geist Variable',
+      Arial,
+      sans-serif;
+    letter-spacing: -0.018em;
+    color: var(--ink);
+    & h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.91rem;
+      font-weight: 560;
+    }
+    & svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+      flex: none;
+      stroke-width: 1.8;
+    }
+    & :is(a, button) {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      &:focus-visible {
+        outline: 2px solid #c34211;
+        outline-offset: 3px;
+      }
+    }
+    & button:not([data-slot='switch'], [data-slot='select-trigger']) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      min-height: 38px;
+      border-radius: 8px;
+      font-weight: 510;
+      transition:
+        background 0.14s,
+        color 0.14s,
+        box-shadow 0.14s;
+      &:hover {
+        background: var(--wash);
+      }
+    }
+    & [data-toggle] {
+      display: flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+      background: var(--wash);
+      & button {
+        min-height: 33px;
+        padding-inline: 14px;
+        border-radius: 7px;
+        color: var(--subtle);
+        font-size: 0.9rem;
+      }
+      & button:hover {
+        color: var(--ink);
+      }
+      & [aria-pressed='true'] {
+        background: white;
+        color: #17171a;
+        box-shadow:
+          0 1px 4px #0002,
+          0 0 0 1px #00000008;
+      }
+    }
+    & [data-stage] {
+      background: #f3f3f5 radial-gradient(#16162020 0.9px, transparent 1px) 50% 0 / 16px 16px;
+      &[data-paper='dark'] {
+        background: #252527 radial-gradient(#ffffff17 1px, transparent 1.1px) 50% 0 / 16px 16px;
+      }
+    }
+    & main > div {
+      @media (prefers-reduced-motion: no-preference) {
+        transition: width 0.28s cubic-bezier(0.2, 0.7, 0.25, 1);
+      }
+    }
+  }
+}
+
+:is(#email-preview, [data-email-dialog]) [data-slot='switch'] {
+  border: none;
+  width: 37px;
+  height: 22px;
+  padding: 3px;
+  background: #a1a1a6;
+  box-shadow: none;
+  transition: none;
+
+  &[data-checked] {
+    background: #ff571d;
+  }
+  & [data-slot='switch-thumb'] {
+    width: 16px;
+    height: 16px;
+    background: white;
+    box-shadow: 0 1px 2px #0002;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: translate 0.14s;
+    }
+    &[data-checked] {
+      translate: 15px;
+    }
+  }
+}
+
+[data-email-dialog] {
+  font:
+    450 15px/1.48 'Geist Variable',
+    Arial,
+    sans-serif;
+  & [data-slot='dialog-title'] {
+    font:
+      560 1rem/1.48 'Geist Variable',
+      Arial,
+      sans-serif;
+    letter-spacing: -0.27px;
+  }
+  &[data-email-dialog='settings'] button {
+    min-height: 44px;
+  }
+}
+
+:is(#email-preview, [data-email-dialog]) {
+  & :is([data-toggle] button, [data-slot='select-trigger']):focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 3px;
+  }
+}

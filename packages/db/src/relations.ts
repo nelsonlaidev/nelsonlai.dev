@@ -7,6 +7,9 @@ export const relations = defineRelations(schema, (r) => ({
     sessions: r.many.sessions(),
     accounts: r.many.accounts(),
     guestbookMessages: r.many.guestbookMessages(),
+    guestbookLikes: r.many.guestbookLikes(),
+    guestbookReplies: r.many.guestbookReplies(),
+    moderationLogs: r.many.moderationLogs(),
     comments: r.many.comments(),
     commentVotes: r.many.commentVotes(),
     commentNotificationPreference: r.one.commentNotificationPreferences({
@@ -21,8 +24,30 @@ export const relations = defineRelations(schema, (r) => ({
   accounts: {
     user: r.one.users({ from: r.accounts.userId, to: r.users.id, optional: false }),
   },
+  moderationLogs: {
+    // Keep historical records when the actor or the polymorphic target is deleted.
+    actor: r.one.users({ from: r.moderationLogs.actorId, to: r.users.id }),
+  },
+  guestbookVisitors: {
+    messages: r.many.guestbookMessages(),
+  },
+  guestbookLikes: {
+    message: r.one.guestbookMessages({ from: r.guestbookLikes.messageId, to: r.guestbookMessages.id, optional: false }),
+    user: r.one.users({ from: r.guestbookLikes.userId, to: r.users.id, optional: false }),
+  },
+  guestbookReplies: {
+    message: r.one.guestbookMessages({
+      from: r.guestbookReplies.messageId,
+      to: r.guestbookMessages.id,
+      optional: false,
+    }),
+    user: r.one.users({ from: r.guestbookReplies.userId, to: r.users.id, optional: false }),
+  },
   guestbookMessages: {
-    user: r.one.users({ from: r.guestbookMessages.userId, to: r.users.id, optional: false }),
+    visitor: r.one.guestbookVisitors({ from: r.guestbookMessages.visitorId, to: r.guestbookVisitors.id }),
+    likes: r.many.guestbookLikes(),
+    reply: r.one.guestbookReplies({ from: r.guestbookMessages.id, to: r.guestbookReplies.messageId }),
+    user: r.one.users({ from: r.guestbookMessages.userId, to: r.users.id }),
   },
   posts: {
     comments: r.many.comments(),

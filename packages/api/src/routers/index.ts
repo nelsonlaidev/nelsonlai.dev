@@ -8,8 +8,8 @@ import { guestbookRouter } from './guestbook'
 import { notificationsRouter } from './notifications'
 import { postsRouter } from './posts'
 import { spotifyRouter } from './spotify'
+import { umamiRouter } from './umami'
 import { wakatimeRouter } from './wakatime'
-import { youtubeRouter } from './youtube'
 
 export const router = {
   account: accountRouter,
@@ -21,7 +21,7 @@ export const router = {
   posts: postsRouter,
   spotify: spotifyRouter,
   wakatime: wakatimeRouter,
-  youtube: youtubeRouter,
+  umami: umamiRouter,
 }
 
 export type Outputs = InferRouterOutputs<typeof router>

@@ -1,22 +1,34 @@
 // cspell:language en-US,es,pt-br
-import { Button } from '@repo/ui/components/button'
-import { Spinner } from '@repo/ui/components/spinner'
-import { UIProvider, useUITranslation } from '@repo/ui/components/ui-provider'
+import { Button } from '@detent/ui/components/button'
+import { Spinner } from '@detent/ui/components/spinner'
+import { UIProvider, useUITranslation } from '@detent/ui/components/ui-provider'
 
 import preview from '../.storybook/preview'
 import { translations } from './translations'
+import { WorkbenchPanel } from './workbench'
 
 const meta = preview.meta({
-  title: 'Foundations/Overview',
+  title: 'Detent/Overview',
   parameters: {
     docs: {
-      story: { inline: true },
+      description: {
+        component:
+          'Detent is Nelson Lai’s design system. Try the live workbench, then inspect the tokens that drive it.',
+      },
+      story: { inline: false, height: '640px' },
     },
   },
 })
 
 const colorTokens = [
   'background',
+  'panel',
+  'surface',
+  'copy',
+  'signal',
+  'signal-ink',
+  'positive',
+  'warning',
   'foreground',
   'card',
   'card-foreground',
@@ -54,7 +66,7 @@ const colorTokens = [
 
 function Colors() {
   return (
-    <div className='grid gap-4 sm:grid-cols-3 lg:grid-cols-5'>
+    <div className='grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4 wrap-anywhere'>
       {colorTokens.map((token) => (
         <div key={token} className='overflow-hidden rounded-lg border'>
           <div className='h-20 border-b' style={{ backgroundColor: `var(--${token})` }} />
@@ -68,6 +80,16 @@ function Colors() {
   )
 }
 
+export const Workbench = meta.story({
+  parameters: {
+    layout: 'padded',
+    controls: { disable: true },
+    actions: { disable: true },
+    interactions: { disable: true },
+  },
+  render: () => <WorkbenchPanel />,
+})
+
 export const Palette = meta.story({
   render: () => <Colors />,
 })
@@ -75,9 +97,9 @@ export const Palette = meta.story({
 export const Typography = meta.story({
   render: () => (
     <div className='max-w-2xl space-y-6'>
-      <h1 className='text-4xl font-medium tracking-tight'>Geist · Seafold UI</h1>
+      <h1 className='text-4xl font-medium tracking-tight'>Geist · Detent</h1>
       <h2 className='text-2xl font-medium'>A clear hierarchy for shared components</h2>
-      <p>Body text uses the actual font-sans token. Muted text remains legible against the dark ocean background.</p>
+      <p>Body text uses the actual font-sans token. Muted text remains legible against the selected surface.</p>
       <p className='text-sm text-muted-foreground'>Small labels and supporting descriptions.</p>
       <p className='font-mono'>Geist Mono: const count = 123_456</p>
       <p lang='zh-TW'>繁體中文：清楚呈現元件、狀態與互動。</p>
@@ -93,8 +115,7 @@ export const Geometry = meta.story({
   render: () => (
     <div className='space-y-8'>
       <p className='max-w-xl text-sm text-muted-foreground'>
-        Radii and surfaces use live CSS tokens. The package currently has rounded primitives; this page does not impose
-        a new geometry system.
+        Start at 9px for controls. Use a smaller radius for nested items and a larger one for floating surfaces.
       </p>
       <div className='flex flex-wrap gap-5'>
         {(['sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl'] as const).map((radius) => (
@@ -107,7 +128,7 @@ export const Geometry = meta.story({
           </div>
         ))}
       </div>
-      <div className='grid grid-cols-[--spacing(36)_1fr] gap-3 rounded-lg border p-6'>
+      <div className='grid gap-3 rounded-lg border p-6 sm:grid-cols-[9rem_1fr]'>
         <span>Spacing</span>
         <span>4px scale through Tailwind utilities</span>
       </div>
@@ -162,9 +183,8 @@ export const AccessibilityAndMotion = meta.story({
         <Spinner aria-label='Animated example' />
       </div>
       <p>
-        Use the viewport toolbar for narrow screens. The preview respects the system reduced-motion preference. The
-        package retains its own motion rules; preview-wide reduced-motion styles also stop library transitions, matching
-        the website policy.
+        Use the viewport toolbar for narrow screens. The preview respects the system reduced-motion preference. Motion
+        preferences come directly from the shared stylesheet.
       </p>
       <p>
         Only supported states are shown. A failed image remains the real failed-image presentation; a table or tree

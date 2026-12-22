@@ -1,5 +1,7 @@
+import type { Route } from '@playwright/test'
+
+import { commentNotificationPreferences } from '@detent/db/schema/comments'
 import en from '@messages/en.json' with { type: 'json' }
-import { commentNotificationPreferences } from '@repo/db/schema/comments'
 import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
@@ -24,39 +26,36 @@ test.describe('account settings', () => {
       await rejectRpc(page, 'notifications/setEmailPreferences', code)
       await page.goto('/account/settings')
       await page.getByRole('switch', { name: en.settings_comment_replies }).click()
-      await page.getByRole('button', { name: en.common_save }).click()
       await expect(toastTitle(page, 'error', title)).toBeVisible()
+      await expect(page.getByRole('switch', { name: en.settings_comment_replies })).toBeChecked()
     })
   }
 
-  test('loads default settings without allowing unchanged settings to be saved', async ({ page }) => {
+  test('loads default settings without manual save or reset controls', async ({ page }) => {
     await page.goto('/account/settings')
 
     await expect(page.getByRole('switch', { name: en.settings_comment_replies })).toBeChecked()
-    await expect(page.getByRole('button', { name: en.common_save, exact: true })).toBeDisabled()
+    await expect(page.getByRole('button', { name: en.common_save, exact: true })).toBeHidden()
     await expect(page.getByRole('button', { name: en.common_reset, exact: true })).toBeHidden()
   })
 
-  test('resets unsaved notification changes', async ({ page }) => {
+  test('locks the switch during an optimistic update and rolls back a failed save', async ({ page }) => {
     await page.goto('/account/settings')
-
     const notificationSwitch = page.getByRole('switch', { name: en.settings_comment_replies })
-    const saveButton = page.getByRole('button', { name: en.common_save, exact: true })
-    const resetButton = page.getByRole('button', { name: en.common_reset, exact: true })
-
     await expect(notificationSwitch).toBeChecked()
+
+    const pending = Promise.withResolvers<Route>()
+    await page.route('**/api/rpc/notifications/setEmailPreferences', (route) => {
+      pending.resolve(route)
+    })
     await notificationSwitch.click()
+    const request = await pending.promise
 
     await expect(notificationSwitch).not.toBeChecked()
-    await expect(saveButton).toBeEnabled()
-    await resetButton.click()
+    await expect(notificationSwitch).toBeDisabled()
+    await request.abort()
 
-    await expect(notificationSwitch).toBeChecked()
-    await expect(saveButton).toBeDisabled()
-    await expect(resetButton).toBeHidden()
-
-    await page.reload()
-
+    await expect(notificationSwitch).toBeEnabled()
     await expect(notificationSwitch).toBeChecked()
   })
 
@@ -70,26 +69,18 @@ test.describe('account settings', () => {
       await page.goto('/account/settings')
 
       const notificationSwitch = page.getByRole('switch', { name: en.settings_comment_replies })
-      const saveButton = page.getByRole('button', { name: en.common_save, exact: true })
-      const resetButton = page.getByRole('button', { name: en.common_reset, exact: true })
 
       await expect(notificationSwitch).toBeChecked({ checked: !enabled })
       await notificationSwitch.click()
 
       await expect(notificationSwitch).toBeChecked({ checked: enabled })
-      await expect(saveButton).toBeEnabled()
-      await saveButton.click()
 
       await expect(page.getByText(en.success_settings_updated, { exact: true })).toBeVisible()
       await expect(notificationSwitch).toBeChecked({ checked: enabled })
-      await expect(saveButton).toBeDisabled()
-      await expect(resetButton).toBeHidden()
 
       await page.reload()
 
       await expect(notificationSwitch).toBeChecked({ checked: enabled })
-      await expect(saveButton).toBeDisabled()
-      await expect(resetButton).toBeHidden()
     })
   }
 })

@@ -1,12 +1,13 @@
-import { Button } from '@repo/ui/components/button'
-import { ExternalLink } from '@repo/ui/components/external-link'
+import { Button } from '@detent/ui/components/button'
+import { ExternalLink } from '@detent/ui/components/external-link'
+import { SiGithub } from '@icons-pack/react-simple-icons'
 import { QueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
 import { CatchBoundary, Link } from '@tanstack/react-router'
 import { cn } from 'cn'
-import { ArrowRightIcon } from 'lucide-react'
+import { BookOpenIcon, ChartColumnIcon, ClockIcon, HeartIcon } from 'lucide-react'
 import { Suspense, useState } from 'react'
 
-import { PendingCount } from '@/components/pending-count'
+import { LoadingStatus } from '@/components/loading-status'
 import { orpc } from '@/lib/orpc-client'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
@@ -14,104 +15,82 @@ import { getLocale } from '@/paraglide/runtime'
 
 import { Counter } from './counter'
 
+export const dashboardQueryOptions = {
+  retry: false,
+  refetchOnWindowFocus: false,
+  meta: { errorHandledLocally: true },
+} as const
+
 type Stat = {
   title: string
-  field: 'hours' | 'subscribers' | 'views' | 'followers' | 'stars' | 'likes'
+  field: 'hours' | 'views' | 'followers' | 'stars' | 'likes'
+  url: string
+  icon: typeof ClockIcon | typeof SiGithub
   suffix?: string
 }
 
 type Group = {
   id: string
   name: string
-  link: string
-  linkText: string
   stats: Stat[]
   source: React.ComponentType<StatSourceProps>
 }
 
-export function DashboardStats() {
+export function DashboardStats(props: { pending?: boolean }) {
   const groups: Group[] = [
+    {
+      id: 'blog',
+      name: m.dashboard_blog(),
+      stats: [
+        { title: m.dashboard_stat_blog_total_views(), icon: BookOpenIcon, url: '/blog', field: 'views' },
+        { title: m.dashboard_stat_blog_total_likes(), icon: HeartIcon, url: '/blog', field: 'likes' },
+      ],
+      source: PostStats,
+    },
     {
       id: 'coding',
       name: m.dashboard_coding(),
-      link: 'https://wakatime.com/@nelsonlaidev',
-      linkText: 'WakaTime',
-      stats: [{ title: m.dashboard_stat_coding_hours(), field: 'hours', suffix: m.dashboard_hours() }],
+      stats: [
+        {
+          title: m.dashboard_stat_coding_hours(),
+          icon: ClockIcon,
+          url: 'https://wakatime.com/@nelsonlaidev',
+          field: 'hours',
+          suffix: m.dashboard_hours(),
+        },
+      ],
       source: WakatimeStats,
     },
     {
       id: 'github',
       name: 'GitHub',
-      link: SITE.socials.github,
-      linkText: 'GitHub',
       stats: [
-        { title: m.dashboard_stat_github_stars(), field: 'stars' },
-        { title: m.dashboard_stat_github_followers(), field: 'followers' },
+        {
+          title: m.dashboard_stat_github_stars(),
+          icon: SiGithub,
+          url: `${SITE.socials.github}?tab=repositories`,
+          field: 'stars',
+        },
+        {
+          title: m.dashboard_stat_github_followers(),
+          icon: ChartColumnIcon,
+          url: `${SITE.socials.github}?tab=followers`,
+          field: 'followers',
+        },
       ],
       source: GithubStats,
-    },
-    {
-      id: 'youtube',
-      name: 'YouTube',
-      link: SITE.socials.youtube,
-      linkText: 'YouTube',
-      stats: [
-        { title: m.dashboard_stat_youtube_subscribers(), field: 'subscribers' },
-        { title: m.dashboard_stat_youtube_views(), field: 'views' },
-      ],
-      source: YoutubeStats,
-    },
-    {
-      id: 'blog',
-      name: m.dashboard_blog(),
-      link: '/blog',
-      linkText: m.projects_read_blog(),
-      stats: [
-        { title: m.dashboard_stat_blog_total_views(), field: 'views' },
-        { title: m.dashboard_stat_blog_total_likes(), field: 'likes' },
-      ],
-      source: PostStats,
     },
   ]
 
   return (
-    <div className='grid grid-cols-1 border bg-card lg:grid-cols-2'>
+    <div
+      className='mt-[3.7rem] mb-[3.3rem] grid grid-cols-5 max-[741px]:my-11 max-[741px]:grid-cols-2 max-[741px]:gap-x-[.8rem] max-[741px]:gap-y-[1.65rem]'
+      aria-label={m.dashboard_detail()}
+    >
       {groups.map((group) => (
-        <section
-          key={group.id}
-          aria-labelledby={`dashboard-${group.id}-heading`}
-          className='min-w-0 px-5 pt-6 pb-8 not-first:border-t sm:px-6 sm:pt-7 sm:pb-9 lg:even:border-l lg:nth-2:border-t-0 xl:px-9 xl:pt-9 xl:pb-11'
-        >
-          <div className='mb-7 flex items-center justify-between gap-4 sm:mb-10 sm:gap-5'>
-            <h2 id={`dashboard-${group.id}-heading`} className='text-2xl font-medium tracking-tight'>
-              {group.name}
-            </h2>
-            {group.id === 'blog' ? (
-              <Link
-                to='/blog'
-                className='group inline-flex items-center justify-end gap-2 text-sm text-link hover:text-foreground'
-              >
-                {group.linkText}
-                <ArrowRightIcon
-                  aria-hidden='true'
-                  className='size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none'
-                />
-              </Link>
-            ) : (
-              <ExternalLink
-                href={group.link}
-                className='group inline-flex items-center justify-end gap-2 text-sm text-link hover:text-foreground'
-              >
-                {group.linkText}
-                <ArrowRightIcon
-                  aria-hidden='true'
-                  className='size-5 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1 motion-reduce:transition-none'
-                />
-              </ExternalLink>
-            )}
-          </div>
+        <section key={group.id} aria-label={group.name} className='contents'>
           <StatGroup key={getLocale()} name={group.name} stats={group.stats}>
-            <group.source stats={group.stats} />
+            {props.pending ? <StatCards stats={group.stats} /> : <group.source stats={group.stats} />}
           </StatGroup>
         </section>
       ))}
@@ -143,9 +122,10 @@ function StatGroup(props: StatGroupProps) {
               setFailed(true)
             }}
             errorComponent={(errorProps) => (
-              <div className='space-y-4'>
+              <div className='contents'>
                 <StatCards stats={stats} isError />
                 <Button
+                  className='row-start-4 min-[741px]:row-start-2'
                   variant='outline'
                   onClick={() => {
                     setFailed(false)
@@ -172,44 +152,21 @@ type StatSourceProps = {
 
 function WakatimeStats(props: StatSourceProps) {
   const { stats } = props
-  const { data } = useSuspenseQuery(
-    orpc.wakatime.stats.queryOptions({
-      refetchOnWindowFocus: false,
-    }),
-  )
+  const { data } = useSuspenseQuery(orpc.wakatime.stats.queryOptions(dashboardQueryOptions))
 
-  return <StatCards stats={stats} values={data} />
-}
-
-function YoutubeStats(props: StatSourceProps) {
-  const { stats } = props
-  const { data } = useSuspenseQuery(
-    orpc.youtube.stats.queryOptions({
-      refetchOnWindowFocus: false,
-    }),
-  )
-
-  return <StatCards stats={stats} values={data} />
+  return <StatCards stats={stats} values={data ?? undefined} disconnected={data === null} />
 }
 
 function GithubStats(props: StatSourceProps) {
   const { stats } = props
-  const { data } = useSuspenseQuery(
-    orpc.github.stats.queryOptions({
-      refetchOnWindowFocus: false,
-    }),
-  )
+  const { data } = useSuspenseQuery(orpc.github.stats.queryOptions(dashboardQueryOptions))
 
   return <StatCards stats={stats} values={data} />
 }
 
 function PostStats(props: StatSourceProps) {
   const { stats } = props
-  const { data } = useSuspenseQuery(
-    orpc.posts.totals.queryOptions({
-      refetchOnWindowFocus: false,
-    }),
-  )
+  const { data } = useSuspenseQuery(orpc.posts.totals.queryOptions(dashboardQueryOptions))
 
   return <StatCards stats={stats} values={data} />
 }
@@ -218,45 +175,62 @@ type StatCardsProps = {
   stats: Stat[]
   values?: Partial<Record<Stat['field'], number>>
   isError?: boolean
+  disconnected?: boolean
 }
 
 export function StatCards(props: StatCardsProps) {
-  const { stats, values, isError = false } = props
+  const { stats, values, disconnected = false, isError = false } = props
   const unavailable =
-    !values && !isError ? (
-      <PendingCount />
+    !values && !isError && !disconnected ? (
+      <>
+        <LoadingStatus />
+        <span data-metric-loading='' className='my-[.15em] block h-[.87em] w-[3.1em] max-w-[90%]' />
+      </>
     ) : (
-      <span className='text-lg tracking-normal text-muted-foreground'>{m.dashboard_unavailable()}</span>
+      <span className='text-lg tracking-normal text-muted-foreground'>
+        {disconnected ? m.common_not_connected() : m.dashboard_unavailable()}
+      </span>
     )
-  const hasMultipleStats = stats.length > 1
 
   return (
-    <dl
-      aria-busy={!values && !isError}
-      className={cn('grid grid-cols-1 gap-7 sm:gap-5 xl:gap-7', hasMultipleStats && 'sm:grid-cols-2')}
-    >
-      {stats.map(({ title, field, suffix }) => {
+    <dl aria-busy={!values && !isError && !disconnected} className='contents'>
+      {stats.map(({ title, field, suffix, icon: Icon, url }) => {
         const value = values?.[field]
+        const label = (
+          <>
+            <Icon className='h-[1.2rem] w-[1.04rem] shrink-0' aria-hidden='true' />
+            {title}
+          </>
+        )
+        const link =
+          'after:absolute after:inset-0 flex items-center gap-2 text-[.96rem]/[1.3] text-link hover:underline hover:underline-offset-4 max-[1021px]:gap-[.35rem] max-[1021px]:text-[.86rem] max-[741px]:text-[.95rem]'
 
         return (
           <div
             key={field}
-            className='min-w-0 border-border/70 not-first:border-t not-first:pt-6 sm:not-first:border-t-0 sm:not-first:pt-0'
+            className={cn(
+              'group relative flex min-h-[4.7rem] min-w-0 flex-col gap-2 border-l pr-2 pl-[clamp(.8rem,2.15vw,2rem)] max-[1021px]:pl-4 max-[741px]:min-h-16 max-[741px]:gap-[.35rem] max-[741px]:border-none max-[741px]:px-0',
+              field === 'views' && 'border-0 pl-0 max-[1021px]:pl-0',
+              field === 'hours' && 'max-[741px]:col-span-2 max-[741px]:row-start-3',
+            )}
           >
-            <dt className='mb-2 font-medium text-foreground sm:mb-3'>{title}</dt>
-            <dd
-              className={cn(
-                'flex min-h-[1.1em] flex-wrap items-baseline gap-2.5 text-5xl tracking-tight text-foreground tabular-nums sm:text-6xl',
-                hasMultipleStats && 'lg:text-5xl xl:text-6xl',
+            <dt className='w-fit max-w-full'>
+              {url === '/blog' ? (
+                <Link className={link} to='/blog'>
+                  {label}
+                </Link>
+              ) : (
+                <ExternalLink className={link} href={url}>
+                  {label}
+                </ExternalLink>
               )}
-            >
+            </dt>
+            <dd className='text-[clamp(1.55rem,2.6vw,2.35rem)] leading-[1.18] font-[555] tracking-[-.048em] wrap-anywhere tabular-nums max-[741px]:text-[1.9rem]'>
               {value !== undefined && Number.isFinite(value) ? (
-                <>
-                  <span className='max-w-full wrap-anywhere'>
-                    <Counter value={value} />
-                  </span>
-                  {suffix && <span className='max-w-full text-lg tracking-normal text-muted-foreground'>{suffix}</span>}
-                </>
+                <span data-metric-ready=''>
+                  <Counter value={value} />
+                  {suffix && <span className='ml-2'>{suffix}</span>}
+                </span>
               ) : (
                 unavailable
               )}

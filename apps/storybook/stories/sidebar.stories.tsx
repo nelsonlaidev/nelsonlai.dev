@@ -1,210 +1,118 @@
-import { Button } from '@repo/ui/components/button'
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupContent,
   SidebarGroupLabel,
   SidebarHeader,
-  SidebarInput,
-  SidebarInset,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSkeleton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarProvider,
-  SidebarRail,
-  SidebarSeparator,
   SidebarTrigger,
   useSidebar,
-} from '@repo/ui/components/sidebar'
-import { TooltipProvider } from '@repo/ui/components/tooltip'
-import { CircleOffIcon, HomeIcon, LayersIcon, LinkIcon, MoreHorizontalIcon, PlusIcon } from 'lucide-react'
+} from '@detent/ui/components/sidebar'
+import { Skeleton } from '@detent/ui/components/skeleton'
+import { LayoutDashboardIcon, MessagesSquareIcon, SettingsIcon, UsersIcon } from 'lucide-react'
+import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Sidebar',
-  component: SidebarExample,
+  title: 'Navigation/Sidebar',
   parameters: {
     layout: 'fullscreen',
     docs: {
-      story: { inline: false, height: '600px' },
+      description: {
+        component:
+          'Choose one section at a time. Collapse the desktop navigation or open it as a sheet on narrow screens.',
+      },
+      story: { inline: false, height: '540px' },
     },
   },
 })
 
-function SidebarStatus() {
-  const { state, isMobile, setOpenMobile } = useSidebar()
+const sections = [
+  { label: 'Overview', icon: LayoutDashboardIcon },
+  { label: 'Users', icon: UsersIcon },
+  { label: 'Comments', icon: MessagesSquareIcon, count: 12 },
+  { label: 'Settings', icon: SettingsIcon },
+]
+
+function Workspace(props: { loading?: boolean }) {
+  const { setOpenMobile } = useSidebar()
+  const [selected, setSelected] = useState('Overview')
 
   return (
-    <div className='space-y-3 p-4'>
-      <output>{isMobile ? 'Mobile sheet navigation' : `Desktop sidebar: ${state}`}</output>
-      <Button
-        variant='outline'
-        onClick={() => {
-          setOpenMobile(false)
-        }}
-        className='md:hidden'
-      >
-        Close mobile navigation
-      </Button>
-    </div>
-  )
-}
-
-type SidebarExampleProps = {
-  collapsible?: 'offcanvas' | 'icon' | 'none'
-  variant?: 'sidebar' | 'floating' | 'inset'
-  side?: 'left' | 'right'
-  open?: boolean
-  loading?: boolean
-}
-
-function SidebarExample(props: SidebarExampleProps) {
-  const { collapsible = 'icon', variant = 'sidebar', side = 'left', open = true, loading = false } = props
-
-  return (
-    <TooltipProvider>
-      <SidebarProvider defaultOpen={open} className={side === 'right' ? 'md:flex-row-reverse' : undefined}>
-        <Sidebar
-          collapsible={collapsible}
-          variant={variant}
-          side={side}
-          className={collapsible === 'none' ? 'h-auto' : undefined}
-        >
-          <SidebarHeader>
+    <>
+      <Sidebar>
+        <SidebarHeader className='h-20 shrink-0 flex-row items-center gap-3 px-5 group-data-collapsed/sidebar:justify-center'>
+          <img src='./index-mark.svg' width={24} height={24} alt='' />
+          <span className='text-lg font-[580] tracking-tight group-data-collapsed/sidebar:sr-only'>Detent</span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup className='px-3'>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  size='lg'
-                  tooltip='Storybook'
-                  className='group-data-[collapsible=icon]:justify-center'
-                >
-                  <LayersIcon aria-hidden='true' />
-                  <span className='group-data-[collapsible=icon]:sr-only'>Storybook</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-            <SidebarInput
-              className='group-data-[collapsible=icon]:hidden'
-              aria-label='Filter local navigation'
-              placeholder='Filter navigation'
-            />
-          </SidebarHeader>
-          <SidebarSeparator />
-          <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Local examples</SidebarGroupLabel>
-              <SidebarGroupAction aria-label='Add local item'>
-                <PlusIcon aria-hidden='true' />
-              </SidebarGroupAction>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {loading ? (
-                    <>
-                      <SidebarMenuItem>
-                        <SidebarMenuSkeleton showIcon />
-                      </SidebarMenuItem>
-                      <SidebarMenuItem>
-                        <SidebarMenuSkeleton />
-                      </SidebarMenuItem>
-                    </>
+              {sections.map(({ icon: Icon, label, count }) => (
+                <SidebarMenuItem key={label}>
+                  {props.loading ? (
+                    <Skeleton className='h-10 w-full' />
                   ) : (
-                    <>
-                      <SidebarMenuItem>
-                        <SidebarMenuButton isActive tooltip='Overview'>
-                          <HomeIcon aria-hidden='true' />
-                          <span>Overview</span>
-                        </SidebarMenuButton>
-                        <SidebarMenuBadge>12</SidebarMenuBadge>
-                      </SidebarMenuItem>
-                      <SidebarMenuItem>
-                        <SidebarMenuButton variant='outline' tooltip='Components'>
-                          <LayersIcon aria-hidden='true' />
-                          <span>Components</span>
-                        </SidebarMenuButton>
-                        <SidebarMenuAction showOnHover aria-label='More component actions'>
-                          <MoreHorizontalIcon aria-hidden='true' />
-                        </SidebarMenuAction>
-                        <SidebarMenuSub>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton href='#button-example' isActive>
-                              Button
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                          <SidebarMenuSubItem>
-                            <SidebarMenuSubButton href='#dialog-example' size='sm'>
-                              Dialog
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        </SidebarMenuSub>
-                      </SidebarMenuItem>
-                      <SidebarMenuItem>
-                        <SidebarMenuButton size='sm' disabled>
-                          <CircleOffIcon aria-hidden='true' />
-                          <span>Disabled item</span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                      <SidebarMenuItem>
-                        <SidebarMenuButton tooltip='A very long label for truncation'>
-                          <LayersIcon aria-hidden='true' />
-                          <span>A very long navigation label that should truncate</span>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    </>
+                    <SidebarMenuButton
+                      isActive={selected === label}
+                      tooltip={label}
+                      onClick={() => {
+                        setSelected(label)
+                        setOpenMobile(false)
+                      }}
+                    >
+                      <Icon aria-hidden='true' />
+                      <span>{label}</span>
+                      {count && <SidebarMenuBadge>{count}</SidebarMenuBadge>}
+                    </SidebarMenuButton>
                   )}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </SidebarContent>
-          <SidebarFooter>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton render={<a href='#local-footer' />} tooltip='Local footer link'>
-                  <LinkIcon aria-hidden='true' />
-                  <span>Local footer link</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
-            <SidebarTrigger />
-          </SidebarFooter>
-          <SidebarRail />
-        </Sidebar>
-        <SidebarInset>
-          <header className='flex h-14 items-center gap-3 border-b px-4'>
-            <SidebarTrigger />
-            <span>Component preview</span>
-          </header>
-          <SidebarStatus />
-          <p className='p-4 text-muted-foreground'>
-            Resize to mobile, collapse to icons, or use Cmd/Ctrl+B. No website routes or accounts are involved.
-          </p>
-        </SidebarInset>
-      </SidebarProvider>
-    </TooltipProvider>
+          </SidebarGroup>
+        </SidebarContent>
+        <SidebarFooter className='mx-4 border-t px-0 py-4 text-sm text-muted-foreground group-data-collapsed/sidebar:hidden'>
+          Design workspace
+        </SidebarFooter>
+      </Sidebar>
+      <main className='min-w-0 flex-1'>
+        <header className='flex h-20 items-center gap-3 border-b px-5'>
+          <SidebarTrigger />
+          <h1 className='text-xl font-[570] tracking-tight'>{selected}</h1>
+        </header>
+        <p className='p-8 text-sm text-muted-foreground'>
+          {props.loading ? 'Loading navigation…' : `Viewing ${selected.toLowerCase()}`}
+        </p>
+      </main>
+    </>
   )
 }
 
-export const Expanded = meta.story()
-
-export const CollapsedIcons = meta.story({ args: { open: false } })
-
-export const Offcanvas = meta.story({ args: { collapsible: 'offcanvas' } })
-
-export const Floating = meta.story({ args: { variant: 'floating' } })
-
-export const Inset = meta.story({ args: { variant: 'inset' } })
-
-export const Right = meta.story({ args: { side: 'right' } })
-
-export const Static = meta.story({ args: { collapsible: 'none' } })
-
-export const Loading = meta.story({ args: { loading: true } })
+export const Expanded = meta.story({
+  render: () => (
+    <SidebarProvider>
+      <Workspace />
+    </SidebarProvider>
+  ),
+})
+export const CollapsedIcons = meta.story({
+  render: () => (
+    <SidebarProvider defaultOpen={false}>
+      <Workspace />
+    </SidebarProvider>
+  ),
+})
+export const Loading = meta.story({
+  render: () => (
+    <SidebarProvider>
+      <Workspace loading />
+    </SidebarProvider>
+  ),
+})

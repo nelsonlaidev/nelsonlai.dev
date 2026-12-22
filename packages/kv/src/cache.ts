@@ -14,9 +14,9 @@ export function createCache<TValue>(prefix: string, schema: z.ZodType<TValue>, t
         const parsed = schema.safeParse(value)
         if (parsed.success) return parsed.data
 
-        console.warn('[Cache] Invalid value:', fullKey)
-      } catch {
-        console.warn('[Cache] Read failed:', fullKey)
+        console.warn('[Cache] Invalid value:', prefix)
+      } catch (error) {
+        console.warn('[Cache] Read failed:', prefix, error instanceof Error ? error.name : 'Unknown error')
       }
 
       return null
@@ -24,12 +24,16 @@ export function createCache<TValue>(prefix: string, schema: z.ZodType<TValue>, t
 
     async set(key: string, value: TValue, customTtl = ttl): Promise<void> {
       const fullKey = `${prefix}:${key}`
-      const parsed = schema.parse(value)
+      const parsed = schema.safeParse(value)
+      if (!parsed.success) {
+        console.warn('[Cache] Invalid write:', prefix)
+        return
+      }
 
       try {
-        await redis.set(fullKey, parsed, { ex: customTtl })
-      } catch {
-        console.warn('[Cache] Write failed:', fullKey)
+        await redis.set(fullKey, parsed.data, { ex: customTtl })
+      } catch (error) {
+        console.warn('[Cache] Write failed:', prefix, error instanceof Error ? error.name : 'Unknown error')
       }
     },
 
@@ -38,8 +42,8 @@ export function createCache<TValue>(prefix: string, schema: z.ZodType<TValue>, t
 
       try {
         await redis.del(fullKey)
-      } catch {
-        console.warn('[Cache] Delete failed:', fullKey)
+      } catch (error) {
+        console.warn('[Cache] Delete failed:', prefix, error instanceof Error ? error.name : 'Unknown error')
       }
     },
   }

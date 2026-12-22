@@ -14,7 +14,7 @@ export const getProjects = createServerFn({ method: 'GET' })
     z.object({
       locale: z.enum(locales),
       limit: z.number().int().min(1).max(50).nullable().default(null),
-      selectedOnly: z.boolean().default(false),
+      featuredOnly: z.boolean().default(false),
     }),
   )
-  .handler(({ data }) => listProjects(data.locale, data.limit, data.selectedOnly))
+  .handler(({ data }) => listProjects(data.locale, data.limit, data.featuredOnly))

@@ -1,13 +1,10 @@
-import { motion, useScroll } from 'motion/react'
-
 export function ProgressBar() {
-  const { scrollYProgress } = useScroll()
-
   return (
-    <motion.div
+    <div
+      id='reading-progress'
       aria-hidden='true'
-      className='fixed inset-x-0 top-0 z-30 h-0.5 origin-left bg-primary'
-      style={{ scaleX: scrollYProgress }}
+      className='absolute inset-x-0 -bottom-px h-0.5 origin-left bg-(--orange)'
+      style={{ transform: 'scaleX(var(--progress,0))' }}
     />
   )
 }

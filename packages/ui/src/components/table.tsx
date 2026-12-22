@@ -12,7 +12,7 @@ export function Table(props: TableProps) {
   const card = (
     <div
       data-slot='table-container'
-      className='relative w-full overflow-x-auto overscroll-x-contain rounded-xl border bg-card'
+      className='relative w-full overflow-x-auto overscroll-x-contain rounded-xl border bg-panel tabular-nums'
     >
       <table
         data-slot='table'
@@ -74,7 +74,7 @@ export function TableRow(props: TableRowProps) {
     <tr
       data-slot='table-row'
       className={cn(
-        'border-b transition-[background-color] ease-linear in-[tbody]:not-data-[state=empty]:hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted motion-reduce:transition-none',
+        'border-b transition-colors duration-(--fast) ease-detent has-aria-expanded:bg-muted/50 in-[tbody]:has-[:is(button,a,input,[role=checkbox])]:hover:bg-muted/50 data-[state=selected]:bg-muted data-[state=selected]:shadow-[inset_2px_0_var(--signal)] motion-reduce:transition-none',
         className,
       )}
       {...rest}
@@ -91,7 +91,7 @@ export function TableHead(props: TableHeadProps) {
     <th
       data-slot='table-head'
       className={cn(
-        'h-10 bg-surface px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground has-[[role=checkbox]]:pr-0 sm:px-4',
+        'h-10 bg-muted px-3 text-start align-middle text-[13px] font-[510] tracking-[-.01em] whitespace-nowrap text-muted-foreground has-[[role=checkbox]]:pr-0 sm:px-4',
         className,
       )}
       {...rest}

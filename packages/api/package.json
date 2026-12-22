@@ -1,6 +1,7 @@
 {
-  "name": "@repo/api",
+  "name": "@detent/api",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
     "./*": "./src/*.ts",
@@ -9,20 +10,19 @@
   "scripts": {
     "env:check": "varlock load",
     "env:generate": "varlock codegen",
+    "test:unit": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1189.0",
+    "@detent/auth": "workspace:*",
+    "@detent/db": "workspace:*",
+    "@detent/email": "workspace:*",
+    "@detent/kv": "workspace:*",
     "@octokit/rest": "22.0.1",
     "@orpc/server": "catalog:",
-    "@repo/auth": "workspace:*",
-    "@repo/db": "workspace:*",
-    "@repo/email": "workspace:*",
-    "@repo/kv": "workspace:*",
     "drizzle-orm": "catalog:",
     "jose": "6.3.1",
     "react": "catalog:",
-    "sharp": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -32,6 +32,6 @@
     "@types/react": "catalog:",
     "typescript": "catalog:",
     "varlock": "catalog:",
-    "vite": "catalog:"
+    "vitest": "catalog:"
   }
 }

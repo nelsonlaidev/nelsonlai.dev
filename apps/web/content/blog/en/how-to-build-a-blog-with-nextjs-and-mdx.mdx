@@ -1,7 +1,15 @@
 ---
 title: How to Build a Blog with Next.js and MDX
 description: Using Next.js to build a blog is very easy!
+topic: dev
+shortLabel: Next.js
+cartridge:
+  serial: NL02-0002
+  lines: ['Next.js + MDX', 'Build a Blog']
 publishedAt: '2022-08-21T19:59:02.000Z'
+lead: 'Turn a folder of MDX files into a blog with custom React components.'
+summary: 'Build a blog that lets you mix React components with Markdown.'
+keywords: ['React', 'Markdown', 'JavaScript']
 updatedAt: '2026-10-31T08:39:58.000Z'
 ---
 
@@ -15,13 +23,20 @@ The packages to be used:
 
 The repository for this tutorial:
 
-https://github.com/nelsonlaidev/nextjs-mdx-blog
+<LinkCard repository='nelsonlaidev/nextjs-mdx-blog' />
 
 ## Demo
 
 [Online demo](https://nextjs-mdx-blog.nelsonlai.dev)
 
-<Video src='/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4' width={1920} height={1080} />
+<Video
+  id='video-player'
+  src='/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4'
+  title='Next.js + MDX'
+  number={1}
+  silent
+  description='A silent screen recording scrolls through the Next.js article, from system requirements to automatic and manual setup.'
+/>
 
 ## How to Create a Blog
 
@@ -39,6 +54,8 @@ Next, create the following files:
 - `pages/blog/[slug].jsx` - article page, using [dynamic routes](https://nextjs.org/docs/pages/building-your-application/routing/dynamic-routes)
 
 <TreeView
+  id='file-tree'
+  title='nextjs-mdx-blog'
   defaultExpandedValue={['components', 'data', 'data/blog', 'lib', 'pages', 'pages/blog']}
   collection={{
     id: 'ROOT',

@@ -1,13 +1,13 @@
+import { Button } from '@detent/ui/components/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@detent/ui/components/card'
+import { Skeleton } from '@detent/ui/components/skeleton'
+import { Spinner } from '@detent/ui/components/spinner'
 import { ORPCError } from '@orpc/client'
-import { Button } from '@repo/ui/components/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
-import { Spinner } from '@repo/ui/components/spinner'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BellOffIcon } from 'lucide-react'
-import { Skeleton } from 'skullet/react'
 
-import { OceanPage } from '@/components/ocean-page'
+import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
+import { CommentMarkdown } from '@/features/comments/comment-markdown'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -23,6 +23,7 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
     input: { token: token ?? '' },
     enabled: Boolean(token),
     retry: false,
+    gcTime: 0,
   })
   const query = useQuery(options)
   const mutation = useMutation(
@@ -37,7 +38,9 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
   const { data } = query
   const isInvalid =
     !token ||
-    (query.error instanceof ORPCError && (query.error.code === 'BAD_REQUEST' || query.error.code === 'NOT_FOUND'))
+    [query.error, mutation.error].some(
+      (error) => error instanceof ORPCError && (error.code === 'BAD_REQUEST' || error.code === 'NOT_FOUND'),
+    )
   const isLoading = Boolean(token) && query.isPending
 
   let title = m.unsubscribe_unsubscribe_from_this_comment()
@@ -63,28 +66,28 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
     title = m.unsubscribe_you_have_been_unsubscribed()
     description = m.unsubscribe_unsubscribed_description()
     content = null
-  } else {
+  } else if (data) {
     content = (
-      <CardContent className='mt-4 gap-6 px-0'>
-        <div className='space-y-2'>
-          <p>{m.common_labels_comment()}</p>
-          <blockquote className='rounded-sm border bg-input/30 p-3 text-sm/relaxed text-pretty wrap-break-word whitespace-pre-wrap text-foreground/90'>
-            {data?.comment ?? 'A comment from a reader.'}
-          </blockquote>
-        </div>
+      <CardContent className='gap-6 border-t px-0 pt-6'>
+        <blockquote aria-label={m.common_labels_comment()} dir='auto' className='border-s-2 ps-4'>
+          <CommentMarkdown className='ml-0 py-0 text-base'>
+            {data.comment ?? m.blog_comments_this_comment_has_been_deleted()}
+          </CommentMarkdown>
+        </blockquote>
         <div className='space-y-3'>
           <Button
-            disabled={!data || mutation.isPending}
+            disabled={mutation.isPending}
             className='w-full'
             onClick={() => {
-              if (token && data && !mutation.isPending) mutation.mutate({ token })
+              if (token && !mutation.isPending) mutation.mutate({ token })
             }}
           >
-            {mutation.isPending && <Spinner data-icon='inline-start' />}
+            {mutation.isPending && <Spinner aria-hidden='true' data-icon='inline-start' />}
             {m.common_labels_unsubscribe()}
           </Button>
           <p className='text-center text-xs text-balance text-muted-foreground'>
-            {m.unsubscribe_you_are_unsubscribing_as({ email: data?.userEmail ?? 'reader@example.com' })}
+            <span className='sr-only'>{m.unsubscribe_you_are_unsubscribing_as({ email: data.userEmail })}</span>
+            <span aria-hidden='true'>{data.userEmail}</span>
           </p>
         </div>
       </CardContent>
@@ -92,28 +95,31 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
   }
 
   return (
-    <OceanPage className='grid content-center pt-28 wrap-anywhere sm:pt-32 lg:pt-36'>
-      <Skeleton loading={isLoading} label={m.common_aria_labels_loading()}>
-        <Card className='mx-auto w-full max-w-160 bg-surface p-6 sm:p-8' aria-busy={mutation.isPending}>
-          <CardHeader className='gap-4 px-0 text-center'>
-            <div className='mx-auto flex size-16 items-center justify-center rounded-full bg-accent'>
-              <BellOffIcon className='size-8' aria-hidden='true' />
-            </div>
-            <div className='space-y-2' aria-live='polite'>
-              <CardTitle className='text-balance'>
-                <h1 className='text-3xl font-normal tracking-tight text-foreground sm:text-4xl'>{title}</h1>
-              </CardTitle>
-              {description && <CardDescription className='text-base text-pretty'>{description}</CardDescription>}
-            </div>
+    <div className='mx-auto grid min-h-[70svh] max-w-lg content-center px-6 py-16 wrap-anywhere'>
+      {isLoading ? (
+        <Skeleton aria-busy='true' className='h-80 w-full rounded-xl'>
+          <LoadingStatus />
+        </Skeleton>
+      ) : (
+        <Card className='mx-auto w-full max-w-160 bg-panel p-6 sm:p-8' aria-busy={mutation.isPending}>
+          <CardHeader className='gap-2 px-0 text-center' aria-live='polite'>
+            <CardTitle className='text-[1.85rem]/[1.22] font-[570] tracking-[-.04em] in-[:is(:lang(zh),:lang(ja))]:tracking-normal'>
+              <h1>{title}</h1>
+            </CardTitle>
+            {description && (
+              <CardDescription className='mx-auto max-w-[34ch] text-base/normal text-balance text-link'>
+                {description}
+              </CardDescription>
+            )}
           </CardHeader>
           {content}
-          {mutation.isError && (
+          {!isInvalid && mutation.isError && (
             <CardContent className='px-0'>
               <p role='alert'>{getMutationErrorMessage(mutation.error, m.error_something_went_wrong())}</p>
             </CardContent>
           )}
         </Card>
-      </Skeleton>
-    </OceanPage>
+      )}
+    </div>
   )
 }

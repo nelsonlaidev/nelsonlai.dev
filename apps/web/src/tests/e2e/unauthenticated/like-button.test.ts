@@ -1,18 +1,15 @@
-import type { PostLikesSchema } from '@repo/api/schema/posts'
+import type { PostLikesSchema } from '@detent/api/schema/posts'
 import type * as z from 'zod'
 
-import assert from 'node:assert/strict'
-
+import { getAnonymousKey } from '@detent/api/lib/anonymous-key'
+import { postLikes, posts } from '@detent/db/schema/posts'
 import en from '@messages/en.json' with { type: 'json' }
-import { getAnonymousKey } from '@repo/api/lib/anonymous-key'
-import { postLikes, posts } from '@repo/db/schema/posts'
 import { and, eq, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 
 import { COMMENT_DELETE_AND_LIKE_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
-import { getNumberFlow } from '../utils/number-flow'
 import { rejectRpc, toastTitle } from '../utils/toast'
 
 type LikeCountOutput = z.infer<typeof PostLikesSchema>
@@ -52,13 +49,10 @@ test.describe('like button', () => {
   }
 
   test('persists three likes and rejects a fourth after reloading', async ({ page, extraHTTPHeaders }) => {
-    const likeCount = page.getByTestId('like-count').filter({ visible: true })
     const likeButton = page.getByRole('button', { name: en.blog_like_this_post, exact: true })
-
-    await expect(likeCount).toBeVisible()
-    const initialLabel = await getNumberFlow(likeCount)
-    const initialCount = Number(initialLabel?.replaceAll(',', ''))
-    const finalCount = (initialCount + 3).toLocaleString('en-US')
+    await expect(likeButton).toBeEnabled()
+    await expect(likeButton).toHaveAccessibleDescription('0 / 3')
+    const initial = await db.query.posts.findFirst({ where: { slug: COMMENT_DELETE_AND_LIKE_POST_SLUG } })
 
     const saved = page.waitForResponse(async (response) => {
       if (!response.url().includes('/api/rpc/posts/like') || !response.ok()) return false
@@ -70,12 +64,12 @@ test.describe('like button', () => {
     })
 
     await likeButton.click()
-    expect(await getNumberFlow(likeCount)).toBe((initialCount + 1).toLocaleString('en-US'))
+    await expect(likeButton).toHaveAccessibleDescription('1 / 3')
 
     await likeButton.click()
     await likeButton.click()
 
-    await expect.poll(async () => getNumberFlow(likeCount)).toBe(finalCount)
+    await expect(likeButton).toHaveAccessibleDescription('3 / 3')
 
     const anonKey = getAnonymousKey(new Headers(extraHTTPHeaders))
     await expect
@@ -87,21 +81,19 @@ test.describe('like button', () => {
       })
       .toBe(3)
 
-    await saved
+    const saveResponse = await saved
+    const result = (await saveResponse.json()) as { json: LikeCountOutput }
+    expect(result.json.likes).toBe((initial?.likes ?? 0) + 3)
     await page.reload()
-    await expect(likeCount).toBeVisible()
-
-    expect(await getNumberFlow(likeCount)).toBe(finalCount)
+    await expect(likeButton).toHaveAccessibleDescription('3 / 3')
     await expect(likeButton).toBeDisabled()
 
     // The aria-disabled control still handles pointer clicks to explain the limit.
-    await likeButton.scrollIntoViewIfNeeded()
-    const bounds = await likeButton.boundingBox()
-    assert.ok(bounds, 'Expected the like button to be visible')
-    await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+    await expect(likeButton).toHaveAttribute('aria-disabled', 'true')
+    await likeButton.dispatchEvent('click')
 
     await expect(page.getByText(en.error_like_limit_reached, { exact: true })).toBeVisible()
-    expect(await getNumberFlow(likeCount)).toBe(finalCount)
+    await expect(likeButton).toHaveAccessibleDescription('3 / 3')
 
     const response = await page.request.post('/api/rpc/posts/like', {
       data: { json: { slug: COMMENT_DELETE_AND_LIKE_POST_SLUG, value: 1 } },
@@ -111,9 +103,7 @@ test.describe('like button', () => {
     expect(await response.json()).toMatchObject({ json: { code: 'BAD_REQUEST' } })
 
     await page.reload()
-    await expect(likeCount).toBeVisible()
-
-    expect(await getNumberFlow(likeCount)).toBe(finalCount)
+    await expect(likeButton).toHaveAccessibleDescription('3 / 3')
     expect(
       await db.query.postLikes.findFirst({
         where: { postSlug: COMMENT_DELETE_AND_LIKE_POST_SLUG, anonKey },

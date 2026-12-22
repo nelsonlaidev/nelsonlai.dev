@@ -13,12 +13,6 @@ export const Route = createFileRoute('/admin')({
 
     return { user }
   },
-  head: () => ({
-    meta: [
-      { name: 'robots', content: 'noindex, nofollow' },
-      { name: 'googlebot', content: 'noindex, nofollow' },
-    ],
-  }),
   component: RouteComponent,
 })
 

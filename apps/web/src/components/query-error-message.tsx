@@ -1,6 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import { cn } from 'cn'
 
 import { m } from '@/paraglide/messages'

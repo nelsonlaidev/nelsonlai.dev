@@ -1,0 +1,222 @@
+#components [data-panel-preview] {
+  & [data-slot='button'] {
+    --lift: 0 1px 2px #0000000d, inset 0 -1px 0 #0000000a;
+    position: relative;
+    gap: 0.53em;
+    min-height: 40px;
+    height: auto;
+    padding: 0 1.08rem;
+    border-radius: var(--ui-radius);
+    font-size: 0.93rem;
+    font-weight: 535;
+    line-height: 1.25;
+    white-space: normal;
+    border: 1px solid transparent;
+    box-shadow: none;
+    transition:
+      background-color var(--small),
+      transform var(--tap),
+      box-shadow var(--small);
+    translate: none;
+
+    & svg {
+      width: 1em;
+      height: 1em;
+      stroke-width: 1.7;
+    }
+
+    &[data-size='xs'] {
+      font-size: 0.775rem;
+      min-height: 28px;
+      padding-inline: 10px;
+      border-radius: 6px;
+    }
+    &[data-size='sm'] {
+      font-size: 0.86rem;
+      min-height: 34px;
+      padding-inline: 13px;
+      border-radius: 7px;
+    }
+    &[data-size='lg'] {
+      font-size: 1rem;
+      min-height: 48px;
+      padding-inline: 21px;
+      border-radius: 10px;
+    }
+    &[data-variant='default'] {
+      background: var(--ink);
+      color: var(--bg);
+      box-shadow: var(--lift);
+    }
+    &[data-variant='secondary'] {
+      background: var(--wash);
+      box-shadow: var(--lift);
+      color: var(--ink);
+    }
+    &[data-variant='outline'] {
+      background: var(--white);
+      border-color: var(--edge);
+      box-shadow: var(--lift);
+    }
+    &[data-variant='destructive'] {
+      background: color-mix(in srgb, var(--destructive) 10%, var(--white));
+      color: var(--destructive);
+    }
+    &:is([data-variant='ghost'], [data-variant='link']) {
+      color: var(--ink);
+      background: transparent;
+      text-decoration-thickness: auto;
+    }
+
+    &[aria-busy='true'] {
+      opacity: 0.8;
+      cursor: progress;
+    }
+    &:enabled:hover {
+      box-shadow: inset 0 0 0 99px color-mix(in srgb, currentColor 7%, transparent);
+    }
+  }
+
+  & [data-slot='spinner'] {
+    animation-duration: 0.85s;
+  }
+
+  & [data-slot='select-trigger'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 0;
+    min-height: 38px;
+    height: auto;
+    padding: 0 12px;
+    border-radius: 9px;
+    border-color: var(--edge);
+    background: var(--white);
+    font: inherit;
+    letter-spacing: normal;
+    box-shadow: none;
+
+    /* Match the native picker's whole-pixel intrinsic width. */
+    width: max-content;
+    width: calc-size(max-content, round(up, size, 1px));
+
+    & > span {
+      grid-area: 1 / 1;
+    }
+
+    /* Measure full-width kana without kerning, leaving the visible value untouched. */
+    &:lang(ja) {
+      width: max-content;
+      width: calc-size(max-content, round(nearest, size, 1px));
+
+      & > span[aria-hidden='true'] {
+        font-kerning: none;
+      }
+    }
+
+    & > svg {
+      grid-area: 1 / 2;
+      justify-self: end;
+      color: inherit;
+    }
+
+    @media (width <= 810px) {
+      min-height: 44px;
+      font-size: 1rem;
+    }
+  }
+
+  & [data-slot='switch'] {
+    width: 40px;
+    height: 24px;
+    border: 0;
+    padding: 3px;
+    box-shadow: none;
+    background: var(--subtle);
+    transition: none;
+
+    & [data-slot='switch-thumb'] {
+      width: 18px;
+      height: 18px;
+      background: var(--bg);
+      transition: none;
+    }
+
+    &[data-checked] {
+      background: var(--ink);
+    }
+  }
+}
+
+#components {
+  & [data-tone] {
+    --tone: var(--text);
+    font: 540 0.875rem/1.45 var(--font-sans);
+    padding: 4px 10px;
+    min-height: auto;
+    border: none;
+    gap: 0.5em;
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 9%, var(--bg));
+
+    &[data-tone='info'] {
+      --tone: var(--nl-info);
+    }
+    &[data-tone='success'] {
+      --tone: var(--nl-success);
+    }
+    &[data-tone='warning'] {
+      --tone: var(--nl-warning);
+    }
+    &[data-tone='danger'] {
+      --tone: var(--destructive);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & *,
+    & *::after {
+      animation: none;
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    & :is([data-slot='button'], [data-tone], button[aria-pressed='true']) {
+      border: 1px solid ButtonText;
+    }
+    & [aria-pressed='true'] {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+
+#components progress {
+  appearance: none;
+  background: var(--wash);
+  border: 0;
+
+  &::-webkit-progress-bar {
+    background: var(--wash);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--ink);
+  }
+
+  &::-moz-progress-bar {
+    background: var(--ink);
+  }
+
+  &:indeterminate {
+    background: linear-gradient(90deg, var(--wash) 30%, var(--orange) 50%, var(--wash) 70%) 0 0 / 300% 100%;
+
+    &::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: metric-pending 1.4s ease-in-out reverse infinite;
+    }
+  }
+}

@@ -1,10 +1,9 @@
 export const TEST_USER = {
   name: 'Test User',
-  email: 'test-user@nelsonlai.dev',
-  emailVerified: false,
+  email: 'playwright-member@example.invalid',
   image: 'https://avatars.githubusercontent.com/u/583231?v=4',
-  sessionToken: '00000000000000000000000000000000',
-  accountId: '00000000',
+  sessionToken: 'playwright-regular-member-session',
+  accountId: 'playwright-member',
 }
 
-export const TEST_UNIQUE_ID = '0'
+export const TEST_UNIQUE_ID = 'playwright-member'

@@ -1,9 +1,27 @@
-import { Separator } from '@repo/ui/components/separator'
+import { Separator } from '@detent/ui/components/separator'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Separator',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Use a single hairline between sibling groups. Vertical rules stretch with the parent.',
+      },
+    },
+  },
+  title: 'Essentials/Separator',
+  component: Separator,
+  argTypes: { orientation: { control: 'radio', options: ['horizontal', 'vertical'] } },
+  args: { orientation: 'horizontal' },
+})
+
+export const Playground = meta.story({
+  render: (args) => (
+    <div className='flex h-24 max-w-60 items-center justify-center'>
+      <Separator {...args} />
+    </div>
+  ),
 })
 
 export const Orientations = meta.story({

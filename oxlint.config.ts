@@ -7,7 +7,9 @@ export default defineConfig({
       rules: {
         'better-tailwindcss/no-unknown-classes': [
           'error',
-          { ignore: ['not-prose', 'shiki', 'mdx-lightbox', 'yarl__button'] },
+          {
+            ignore: ['not-prose', 'shiki', 'studio-action', 'mdx-lightbox', 'yarl__button'],
+          },
         ],
       },
     }),
@@ -18,14 +20,14 @@ export default defineConfig({
       },
     }),
     vitest({
-      files: ['apps/web/src/tests/unit/**/*.test.{ts,tsx}'],
+      files: ['apps/web/src/tests/unit/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
     }),
     paraglide(),
   ],
   settings: {
     'better-tailwindcss': {
-      cwd: './packages/ui',
-      entryPoint: './src/styles/globals.css',
+      cwd: './apps/web',
+      entryPoint: './src/styles/index.css',
     },
   },
 })

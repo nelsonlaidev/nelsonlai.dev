@@ -1,8 +1,8 @@
-import type { Database } from '@repo/db'
+import type { Database } from '@detent/db'
 import type { SocialProviders } from 'better-auth'
 
 import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2'
-import * as schema from '@repo/db/schema/auth'
+import * as schema from '@detent/db/schema/auth'
 import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { admin, lastLoginMethod } from 'better-auth/plugins'
@@ -47,6 +47,12 @@ export function createAuth(database: Database) {
       schema,
       usePlural: true,
     }),
+    user: {
+      additionalFields: {
+        passNumber: { type: 'number', required: false, input: false },
+        avatarSeed: { type: 'number', required: false, input: false },
+      },
+    },
     databaseHooks: {
       user: {
         update: {

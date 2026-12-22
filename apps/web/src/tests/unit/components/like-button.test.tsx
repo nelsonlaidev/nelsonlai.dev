@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { LikeButton, usePostLike } from '@/features/posts/like-button'
 import { m } from '@/paraglide/messages'
@@ -31,14 +31,14 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(input: ToastOptions) => void>(),
 }))
 
-vi.mock('@number-flow/react', () => ({ default: (props: CounterProps) => <span>{props.value}</span> }))
 vi.mock('motion/react', () => ({ useReducedMotion: () => true }))
-vi.mock('@repo/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {
     posts: {
-      key: () => ['posts'],
+      stats: { key: () => ['posts', 'stats'] },
+      totals: { key: () => ['posts', 'totals'] },
       likes: { queryOptions: () => ({ queryKey: ['posts', 'likes'], queryFn: fixture.load }) },
       like: { mutationOptions: (options: object) => ({ ...options, mutationFn: fixture.save }) },
     },
@@ -50,8 +50,9 @@ function ArticleLikes() {
 
   return (
     <>
-      <LikeButton state={state} placement='desktop' />
-      <LikeButton state={state} placement='mobile' />
+      <LikeButton state={state} />
+      <LikeButton state={state} />
+      {state.query.data && <output>{state.query.data.likes + state.draft}</output>}
     </>
   )
 }
@@ -74,6 +75,17 @@ function setup() {
   return client
 }
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+async function flushLikes() {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1001)
+  })
+  vi.useRealTimers()
+}
+
 beforeEach(() => {
   fixture.data = { likes: 12, currentUserLikes: 0 }
   fixture.toast.mockReset()
@@ -90,33 +102,30 @@ beforeEach(() => {
 })
 
 describe('article Like integration with safe query fixtures', () => {
-  test('shares drafts across both placements, batches three contributions, and blocks a fourth', async () => {
+  test('shares drafts across controls, batches three contributions, and blocks a fourth', async () => {
     setup()
     const buttons = screen.getAllByRole('button', { name: m.blog_like_this_post() })
     await waitFor(() => {
       expect(buttons[0]).toBeEnabled()
     })
 
+    vi.useFakeTimers()
     fireEvent.click(requiredButton(buttons, 0))
     fireEvent.click(requiredButton(buttons, 1))
     fireEvent.click(requiredButton(buttons, 0))
 
     expect(screen.getAllByText('3 / 3')).toHaveLength(2)
-    expect(screen.getAllByText('15')).toHaveLength(2)
+    expect(screen.getByText('15')).toBeInTheDocument()
 
     fireEvent.click(requiredButton(buttons, 1))
     expect(fixture.toast).toHaveBeenCalledWith({ type: 'error', title: m.error_like_limit_reached() })
 
-    await waitFor(
-      () => {
-        expect(fixture.save).toHaveBeenCalledWith({ slug: 'test-article', value: 3 }, expect.anything())
-      },
-      { timeout: 2000 },
-    )
+    await flushLikes()
+    expect(fixture.save).toHaveBeenCalledWith({ slug: 'test-article', value: 3 }, expect.anything())
     await waitFor(() => {
       expect(buttons[0]).toHaveAttribute('aria-disabled', 'true')
     })
-    expect(screen.getAllByText('15')).toHaveLength(2)
+    expect(screen.getByText('15')).toBeInTheDocument()
   })
 
   test('rolls optimistic totals back after a failed request and permits retry', async () => {
@@ -127,17 +136,14 @@ describe('article Like integration with safe query fixtures', () => {
       expect(button).toBeEnabled()
     })
 
+    vi.useFakeTimers()
     fireEvent.click(button)
-    expect(screen.getAllByText('13')).toHaveLength(2)
+    expect(screen.getByText('13')).toBeInTheDocument()
 
-    await waitFor(
-      () => {
-        expect(fixture.toast).toHaveBeenCalledWith({ type: 'error', title: m.error_something_went_wrong() })
-      },
-      { timeout: 2000 },
-    )
+    await flushLikes()
+    expect(fixture.toast).toHaveBeenCalledWith({ type: 'error', title: m.error_something_went_wrong() })
     await waitFor(() => {
-      expect(screen.getAllByText('12')).toHaveLength(2)
+      expect(screen.getByText('12')).toBeInTheDocument()
     })
     expect(screen.getAllByText('0 / 3')).toHaveLength(2)
     expect(button).toBeEnabled()
@@ -169,13 +175,10 @@ describe('article Like integration with safe query fixtures', () => {
       expect(buttons[0]).toBeEnabled()
     })
 
+    vi.useFakeTimers()
     fireEvent.click(requiredButton(buttons, 0))
-    await waitFor(
-      () => {
-        expect(buttons.every((button) => button.hasAttribute('disabled'))).toBe(true)
-      },
-      { timeout: 2000 },
-    )
+    await flushLikes()
+    expect(buttons.every((button) => button.hasAttribute('disabled'))).toBe(true)
 
     fireEvent.click(requiredButton(buttons, 1))
     expect(fixture.save).toHaveBeenCalledTimes(1)

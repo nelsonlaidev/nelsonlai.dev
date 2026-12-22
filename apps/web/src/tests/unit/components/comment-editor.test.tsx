@@ -6,7 +6,6 @@ import { CommentEditor } from '@/features/comments/comment-editor'
 
 function EditorHarness(props: Partial<React.ComponentProps<typeof CommentEditor>>) {
   const [value, setValue] = useState(props.value ?? '')
-  const [tabsValue, setTabsValue] = useState(props.tabsValue ?? 'write')
 
   return (
     <CommentEditor
@@ -15,8 +14,6 @@ function EditorHarness(props: Partial<React.ComponentProps<typeof CommentEditor>
       onChange={setValue}
       disabled={false}
       onSubmit={props.onSubmit ?? (() => {})}
-      tabsValue={tabsValue}
-      onTabsValueChange={setTabsValue}
     />
   )
 }
@@ -78,9 +75,9 @@ describe('<EditorHarness />', () => {
     })
   })
 
-  describe('tab key handling', () => {
-    test('indents current line on Tab', () => {
-      expect.assertions(2)
+  describe('indentation and focus navigation', () => {
+    test('indents current line on Ctrl+]', () => {
+      expect.assertions(4)
 
       render(<EditorHarness />)
 
@@ -90,13 +87,16 @@ describe('<EditorHarness />', () => {
       fireEvent.change(textarea, { target: { value: 'test' } })
       textarea.setSelectionRange(0, 0) // Move caret to the start
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', charCode: 9 })
+      expect(fireEvent.keyDown(textarea, { key: 'Tab' })).toBe(true)
+      expect(fireEvent.keyDown(textarea, { key: 'Tab', shiftKey: true })).toBe(true)
+
+      fireEvent.keyDown(textarea, { key: ']', ctrlKey: true })
 
       expect(textarea).toHaveValue('  test')
       expect(textarea.selectionStart).toBe(2)
     })
 
-    test('indents current line on Tab when textarea is empty', () => {
+    test('indents current line on Ctrl+] when textarea is empty', () => {
       expect.assertions(2)
 
       render(<EditorHarness />)
@@ -104,13 +104,13 @@ describe('<EditorHarness />', () => {
       const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
       textarea.focus()
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', charCode: 9 })
+      fireEvent.keyDown(textarea, { key: ']', ctrlKey: true })
 
       expect(textarea).toHaveValue('  ')
       expect(textarea.selectionStart).toBe(2)
     })
 
-    test('unindents current line on Shift+Tab', () => {
+    test('unindents current line on Ctrl+[', () => {
       expect.assertions(4)
 
       render(<EditorHarness />)
@@ -120,7 +120,7 @@ describe('<EditorHarness />', () => {
       fireEvent.change(textarea, { target: { value: '  test' } })
       textarea.setSelectionRange(6, 6) // Move caret to the end
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', shiftKey: true })
+      fireEvent.keyDown(textarea, { key: '[', ctrlKey: true })
 
       expect(textarea).toHaveValue('test')
       expect(textarea.selectionStart).toBe(4)
@@ -128,13 +128,13 @@ describe('<EditorHarness />', () => {
       fireEvent.change(textarea, { target: { value: '\ttest' } })
       textarea.setSelectionRange(5, 5) // Move caret to the end
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', shiftKey: true })
+      fireEvent.keyDown(textarea, { key: '[', ctrlKey: true })
 
       expect(textarea).toHaveValue('test')
       expect(textarea.selectionStart).toBe(4)
     })
 
-    test('indents selected lines with Tab', () => {
+    test('indents selected lines with Ctrl+]', () => {
       expect.assertions(1)
 
       render(<EditorHarness />)
@@ -144,12 +144,12 @@ describe('<EditorHarness />', () => {
       fireEvent.change(textarea, { target: { value: 'a\nb\nc' } })
       textarea.setSelectionRange(0, 3) // Select first two lines
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab' })
+      fireEvent.keyDown(textarea, { key: ']', ctrlKey: true })
 
       expect(textarea).toHaveValue('  a\n  b\nc')
     })
 
-    test('un-indents selected lines with Shift+Tab', () => {
+    test('un-indents selected lines with Ctrl+[', () => {
       expect.assertions(2)
 
       render(<EditorHarness />)
@@ -159,14 +159,14 @@ describe('<EditorHarness />', () => {
       fireEvent.change(textarea, { target: { value: '  a\n  b\nc' } })
       textarea.setSelectionRange(0, 7) // Select first two lines
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', shiftKey: true })
+      fireEvent.keyDown(textarea, { key: '[', ctrlKey: true })
 
       expect(textarea).toHaveValue('a\nb\nc')
 
       fireEvent.change(textarea, { target: { value: '\ta\n\tb\nc' } })
       textarea.setSelectionRange(0, 5) // Select first two lines
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', shiftKey: true })
+      fireEvent.keyDown(textarea, { key: '[', ctrlKey: true })
 
       expect(textarea).toHaveValue('a\nb\nc')
     })
@@ -181,7 +181,7 @@ describe('<EditorHarness />', () => {
       fireEvent.change(textarea, { target: { value: 'a\nb\nc' } })
       textarea.setSelectionRange(0, 3) // Select first two lines
 
-      fireEvent.keyDown(textarea, { key: 'Tab', code: 'Tab', shiftKey: true })
+      fireEvent.keyDown(textarea, { key: '[', ctrlKey: true })
 
       expect(textarea).toHaveValue('a\nb\nc')
     })
@@ -270,98 +270,18 @@ describe('<EditorHarness />', () => {
 
   describe('text formatting', () => {
     const SETS = [
-      { action: 'bolds', buttonLabel: 'Toggle bold', marker: '**' },
-      { action: 'italicizes', buttonLabel: 'Toggle italic', marker: '_' },
-      { action: 'strikes through', buttonLabel: 'Toggle strikethrough', marker: '~~' },
+      { action: 'bolds', key: 'b', code: 'KeyB', marker: '**' },
+      { action: 'italicizes', key: 'i', code: 'KeyI', marker: '_' },
+      { action: 'strikes through', key: 's', code: 'KeyS', marker: '~~' },
     ]
 
-    describe('button actions', () => {
-      test.each(SETS)('$action selected text', ({ buttonLabel, marker }) => {
-        expect.assertions(3)
-
-        render(<EditorHarness />)
-
-        const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
-
-        fireEvent.change(textarea, { target: { value: 'hello world' } })
-        textarea.setSelectionRange(0, 5) // Select 'hello'
-
-        const boldButton = screen.getByLabelText(buttonLabel)
-        fireEvent.click(boldButton)
-
-        expect(textarea).toHaveValue(`${marker}hello${marker} world`)
-        // Still selecting 'hello'
-        expect(textarea.selectionStart).toBe(marker.length)
-        expect(textarea.selectionEnd).toBe(5 + marker.length)
-      })
-
-      test.each(SETS)('un-$action selected text if already formatted', ({ buttonLabel, marker }) => {
-        expect.assertions(3)
-
-        render(<EditorHarness />)
-
-        const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
-
-        fireEvent.change(textarea, { target: { value: `${marker}hello${marker} world` } })
-        textarea.setSelectionRange(marker.length, 5 + marker.length) // Select 'hello'
-
-        const boldButton = screen.getByLabelText(buttonLabel)
-        fireEvent.click(boldButton)
-
-        expect(textarea).toHaveValue('hello world')
-        // Still selecting 'hello'
-        expect(textarea.selectionStart).toBe(0)
-        expect(textarea.selectionEnd).toBe(5)
-      })
-
-      test.each(SETS)('$action current word when no selection', ({ buttonLabel, marker }) => {
-        expect.assertions(3)
-
-        render(<EditorHarness />)
-
-        const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
-
-        fireEvent.change(textarea, { target: { value: 'hello world' } })
-        textarea.setSelectionRange(3, 3) // Caret is at 'hel|lo world'
-
-        const boldButton = screen.getByLabelText(buttonLabel)
-        fireEvent.click(boldButton)
-
-        expect(textarea).toHaveValue(`${marker}hello${marker} world`)
-        // Should keep the caret at original position within the word
-        expect(textarea.selectionStart).toBe(3 + marker.length)
-        expect(textarea.selectionEnd).toBe(3 + marker.length)
-      })
-
-      test.each(SETS)('un-$action current word if already formatted when no selection', ({ buttonLabel, marker }) => {
-        expect.assertions(3)
-
-        render(<EditorHarness />)
-
-        const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
-
-        fireEvent.change(textarea, { target: { value: `${marker}hello${marker} world` } })
-        textarea.setSelectionRange(3 + marker.length, 3 + marker.length) // Caret is at '${marker}hel|lo${marker}'
-
-        const boldButton = screen.getByLabelText(buttonLabel)
-        fireEvent.click(boldButton)
-
-        expect(textarea).toHaveValue('hello world')
-        // Should keep the caret at original position within the word
-        expect(textarea.selectionStart).toBe(3)
-        expect(textarea.selectionEnd).toBe(3)
-      })
-    })
-
-    describe('keyboard shortcuts', () => {
-      test.each([
-        { action: 'bolds', modifier: 'Ctrl+B', key: 'b', code: 'KeyB', ctrlKey: true, marker: '**' },
-        { action: 'bolds', modifier: 'Cmd+B', key: 'b', code: 'KeyB', metaKey: true, marker: '**' },
-        { action: 'italicizes', modifier: 'Ctrl+I', key: 'i', code: 'KeyI', ctrlKey: true, marker: '_' },
-        { action: 'italicizes', modifier: 'Cmd+I', key: 'i', code: 'KeyI', metaKey: true, marker: '_' },
-        { action: 'strikes through', modifier: 'Ctrl+S', key: 's', code: 'KeyS', ctrlKey: true, marker: '~~' },
-        { action: 'strikes through', modifier: 'Cmd+S', key: 's', code: 'KeyS', metaKey: true, marker: '~~' },
-      ])('$action selected text with $modifier', ({ key, code, ctrlKey, metaKey, marker }) => {
+    describe('selection and caret handling', () => {
+      test.each(
+        SETS.flatMap((item) => [
+          { ...item, ctrlKey: true, metaKey: false },
+          { ...item, ctrlKey: false, metaKey: true },
+        ]),
+      )('$action selected text with meta=$metaKey', ({ key, code, marker, ctrlKey, metaKey }) => {
         expect.assertions(3)
 
         render(<EditorHarness />)
@@ -379,11 +299,25 @@ describe('<EditorHarness />', () => {
         expect(textarea.selectionEnd).toBe(5 + marker.length)
       })
 
-      test.each([
-        { action: 'bolds', key: 'b', code: 'KeyB', marker: '**' },
-        { action: 'italicizes', key: 'i', code: 'KeyI', marker: '_' },
-        { action: 'strikes through', key: 's', code: 'KeyS', marker: '~~' },
-      ])('$action current word when no selection', ({ key, code, marker }) => {
+      test.each(SETS)('un-$action selected text if already formatted', ({ key, code, marker }) => {
+        expect.assertions(3)
+
+        render(<EditorHarness />)
+
+        const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
+
+        fireEvent.change(textarea, { target: { value: `${marker}hello${marker} world` } })
+        textarea.setSelectionRange(marker.length, 5 + marker.length) // Select 'hello'
+
+        fireEvent.keyDown(textarea, { key, code, ctrlKey: true })
+
+        expect(textarea).toHaveValue('hello world')
+        // Still selecting 'hello'
+        expect(textarea.selectionStart).toBe(0)
+        expect(textarea.selectionEnd).toBe(5)
+      })
+
+      test.each(SETS)('$action current word when no selection', ({ key, code, marker }) => {
         expect.assertions(3)
 
         render(<EditorHarness />)
@@ -396,10 +330,27 @@ describe('<EditorHarness />', () => {
         fireEvent.keyDown(textarea, { key, code, ctrlKey: true })
 
         expect(textarea).toHaveValue(`${marker}hello${marker} world`)
+        // Should keep the caret at original position within the word
+        expect(textarea.selectionStart).toBe(3 + marker.length)
+        expect(textarea.selectionEnd).toBe(3 + marker.length)
+      })
 
-        // Should keep the caret at original position
-        expect(textarea.selectionStart).toBe(marker.length + 3)
-        expect(textarea.selectionEnd).toBe(marker.length + 3)
+      test.each(SETS)('un-$action current word if already formatted when no selection', ({ key, code, marker }) => {
+        expect.assertions(3)
+
+        render(<EditorHarness />)
+
+        const textarea = screen.getByRole<HTMLTextAreaElement>('textbox')
+
+        fireEvent.change(textarea, { target: { value: `${marker}hello${marker} world` } })
+        textarea.setSelectionRange(3 + marker.length, 3 + marker.length) // Caret is at '${marker}hel|lo${marker}'
+
+        fireEvent.keyDown(textarea, { key, code, ctrlKey: true })
+
+        expect(textarea).toHaveValue('hello world')
+        // Should keep the caret at original position within the word
+        expect(textarea.selectionStart).toBe(3)
+        expect(textarea.selectionEnd).toBe(3)
       })
     })
 
@@ -725,38 +676,6 @@ describe('<EditorHarness />', () => {
 
       expect(textarea).toHaveValue('你好!')
       expect(textarea.selectionStart).toBe(3)
-    })
-  })
-
-  describe('preview mode', () => {
-    test('renders markdown preview when in preview mode', () => {
-      expect.assertions(6)
-
-      render(<EditorHarness value='**bold** _italic_ ~~strikethrough~~' tabsValue='preview' />)
-
-      expect(screen.getByText('bold')).toBeInTheDocument()
-      expect(screen.getByText('italic')).toBeInTheDocument()
-      expect(screen.getByText('strikethrough')).toBeInTheDocument()
-
-      const boldElement = screen.getByText('bold')
-
-      expect(boldElement.tagName).toBe('STRONG')
-
-      const italicElement = screen.getByText('italic')
-
-      expect(italicElement.tagName).toBe('EM')
-
-      const strikeElement = screen.getByText('strikethrough')
-
-      expect(strikeElement.tagName).toBe('DEL')
-    })
-
-    test('shows placeholder text when previewing empty content', () => {
-      expect.assertions(1)
-
-      render(<EditorHarness value=' ' tabsValue='preview' />)
-
-      expect(screen.getByText('Nothing to preview')).toBeInTheDocument()
     })
   })
 })

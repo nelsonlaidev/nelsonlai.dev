@@ -1,4 +1,4 @@
-import { Spinner } from '@repo/ui/components/spinner'
+import { Spinner } from '@detent/ui/components/spinner'
 import { useEffect, useState } from 'react'
 
 export function NavigationSpinner() {

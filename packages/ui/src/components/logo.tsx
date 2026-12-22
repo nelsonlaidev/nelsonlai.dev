@@ -1,14 +1,26 @@
+import mark from '../../../../apps/web/public/mark.svg?raw'
+
+const viewBox = /\bviewBox="([^"]+)"/u.exec(mark)?.[1]
+const fill = /fill:(#[\da-f]{6})/iu.exec(mark)?.[1]
+const d = /<path\s+d="([^"]+)"/u.exec(mark)?.[1]
+
+if (!viewBox || !fill || !d) throw new Error('Expected a viewBox, fill, and path in mark.svg')
+
 type LogoProps = React.SVGAttributes<SVGElement>
 
-/** Nacre, the approved Seafold mark. Color follows the surrounding UI. */
+/** Nelson Lai · mark 02. Use the original ink unless the surface needs a contrasting mark. */
 export function Logo(props: LogoProps) {
+  const labelled = props['aria-label'] ?? props['aria-labelledby']
   return (
-    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' {...props}>
-      <path
-        fill='currentColor'
-        d='M81 31C72 13 51 8 32 19 13 30 9 53 20 72c9 16 30 22 48 12 16-9 22-27 13-42l-10 6c6 10 3 22-8 28-12 7-26 2-32-9-8-14-5-30 8-38 12-7 26-4 33 7Z'
-      />
-      <circle cx='53' cy='52' r='10' fill='currentColor' />
+    <svg
+      xmlns='http://www.w3.org/2000/svg'
+      viewBox={viewBox}
+      fill={fill}
+      role={labelled ? 'img' : undefined}
+      aria-hidden={labelled ? undefined : true}
+      {...props}
+    >
+      <path d={d} />
     </svg>
   )
 }

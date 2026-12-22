@@ -1,6 +1,6 @@
+import { comments } from '@detent/db/schema/comments'
+import { posts } from '@detent/db/schema/posts'
 import { test as setup } from '@playwright/test'
-import { comments } from '@repo/db/schema/comments'
-import { posts } from '@repo/db/schema/posts'
 import { and, eq, isNotNull } from 'drizzle-orm'
 
 import { db } from '@/lib/db'

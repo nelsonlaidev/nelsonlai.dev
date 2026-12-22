@@ -1,16 +1,15 @@
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen } from '@testing-library/react'
-import { IntlProvider } from 'use-intl'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { ActiveSessions } from '@/features/account/active-sessions'
 import { NotificationSettings } from '@/features/account/notification-settings'
-import { AdminComments } from '@/features/admin/admin-comments'
-import { AdminUsers } from '@/features/admin/admin-users'
+import { AdminDirectory } from '@/features/admin/admin-directory'
 import { m } from '@/paraglide/messages'
 import { setLocale } from '@/paraglide/runtime'
+
+import { renderWithQuery as setup } from '../render-with-query'
 
 type MockLinkProps = {
   children: React.ReactNode
@@ -26,15 +25,22 @@ const fixture = vi.hoisted(() => ({
       commentRepliesEnabled: boolean
     }>
   >(),
-  mutate: vi.fn<() => Promise<never>>(),
+  mutate: vi.fn<(input: unknown) => Promise<unknown>>(),
 }))
 
 vi.mock('@tanstack/react-router', () => ({
   Link: (props: MockLinkProps) => <a href={props.to}>{props.children}</a>,
+  useHydrated: () => true,
   useRouter: () => ({ invalidate: vi.fn<() => Promise<void>>() }),
 }))
 
-vi.mock('@repo/auth/client', () => ({ authClient: { useSession: () => ({ refetch: vi.fn<() => Promise<void>>() }) } }))
+vi.mock('@detent/auth/client', () => ({
+  authClient: { useSession: () => ({ refetch: vi.fn<() => Promise<void>>() }) },
+}))
+
+vi.mock('@/features/posts/posts.functions', () => ({ getPosts: () => [] }))
+
+const totals = { all: 0, middle: 0, flagged: 0, days: [], totalCount: 0 }
 
 function query(key: string, queryFn: () => Promise<unknown>) {
   return {
@@ -58,29 +64,23 @@ vi.mock('@/lib/orpc-client', () => {
   }
 })
 
-function setup(children: React.ReactNode) {
-  return render(
-    <IntlProvider locale='en' formats={{ dateTime: { long: { dateStyle: 'medium', timeStyle: 'short' } } }}>
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } })}>
-        {children}
-      </QueryClientProvider>
-    </IntlProvider>,
-  )
-}
+afterEach(async () => {
+  await setLocale('en', { reload: false })
+})
 
 beforeEach(async () => {
   await setLocale('en', { reload: false })
   vi.resetAllMocks()
 
-  fixture.users.mockResolvedValue({ users: [], pageCount: 0 })
-  fixture.comments.mockResolvedValue({ comments: [], pageCount: 0 })
+  fixture.users.mockResolvedValue({ ...totals, users: [], pageCount: 0 })
+  fixture.comments.mockResolvedValue({ ...totals, comments: [], pageCount: 0 })
   fixture.sessions.mockResolvedValue([])
   fixture.preference.mockResolvedValue({ commentRepliesEnabled: true })
 })
 
 describe('Account and admin presentation with isolated API fixtures', () => {
   test('disables forward pagination for an empty users table', async () => {
-    setup(<AdminUsers />)
+    setup(<AdminDirectory users search={{}} />)
 
     expect(await screen.findByText(en.admin_users_table_empty)).toBeInTheDocument()
     expect(screen.getByRole('table', { name: en.common_labels_users })).toBeInTheDocument()
@@ -89,7 +89,7 @@ describe('Account and admin presentation with isolated API fixtures', () => {
 
   test('localizes the empty users table in Traditional Chinese', async () => {
     await setLocale('zh-TW', { reload: false })
-    setup(<AdminUsers />)
+    setup(<AdminDirectory users search={{}} />)
     expect(await screen.findByText(zhTW.admin_users_table_empty)).toBeInTheDocument()
 
     expect(screen.getByRole('table', { name: zhTW.common_labels_users })).toBeInTheDocument()
@@ -97,7 +97,7 @@ describe('Account and admin presentation with isolated API fixtures', () => {
 
   test('announces admin loading while no rows are available', () => {
     fixture.users.mockReturnValue(new Promise(() => {}))
-    setup(<AdminUsers />)
+    setup(<AdminDirectory users search={{}} />)
 
     expect(screen.getByRole('status')).toHaveTextContent(m.common_aria_labels_loading())
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
@@ -105,13 +105,14 @@ describe('Account and admin presentation with isolated API fixtures', () => {
 
   test('announces an admin request error', async () => {
     fixture.comments.mockRejectedValue(new Error('Local fixture failure'))
-    setup(<AdminComments />)
+    setup(<AdminDirectory users={false} search={{}} />)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(m.error_failed_to_fetch_comments_data())
   })
 
   test('retains comment bodies and links in the comments table', async () => {
     fixture.comments.mockResolvedValue({
+      ...totals,
       comments: [
         {
           id: 'fixture-comment',
@@ -126,7 +127,7 @@ describe('Account and admin presentation with isolated API fixtures', () => {
       pageCount: 1,
     })
 
-    setup(<AdminComments />)
+    setup(<AdminDirectory users={false} search={{}} />)
 
     expect(await screen.findByText('Local fixture body')).toBeInTheDocument()
     expect(screen.getByText(en.common_labels_deleted_user)).toBeInTheDocument()
@@ -149,17 +150,21 @@ describe('Account and admin presentation with isolated API fixtures', () => {
     expect(screen.queryByText(m.account_no_active_sessions())).not.toBeInTheDocument()
   })
 
-  test('notification toggling and reset remain local until saved', async () => {
+  test('notification toggling immediately saves the new preference', async () => {
+    fixture.preference
+      .mockResolvedValueOnce({ commentRepliesEnabled: true })
+      .mockResolvedValue({ commentRepliesEnabled: false })
+
     setup(<NotificationSettings userId='local-fixture' />)
     const toggle = await screen.findByRole('switch')
-    expect(screen.getByRole('button', { name: m.common_save() })).toBeDisabled()
-
-    fireEvent.click(toggle)
-    expect(screen.getByRole('button', { name: m.common_save() })).toBeEnabled()
-
-    fireEvent.click(screen.getByRole('button', { name: m.common_reset() }))
     expect(toggle).toBeChecked()
-    expect(screen.getByRole('button', { name: m.common_save() })).toBeDisabled()
-    expect(fixture.mutate).not.toHaveBeenCalled()
+    fireEvent.click(toggle)
+    await waitFor(() => {
+      expect(fixture.mutate).toHaveBeenCalledTimes(1)
+    })
+    expect(fixture.mutate.mock.calls[0]?.[0]).toEqual({ commentRepliesEnabled: false })
+    await waitFor(() => {
+      expect(toggle).not.toBeChecked()
+    })
   })
 })

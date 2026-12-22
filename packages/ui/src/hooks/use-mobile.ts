@@ -1,25 +1,22 @@
-import { useSyncExternalStore } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
 const MOBILE_QUERY = '(width < 768px)'
 
-function subscribe(onStoreChange: () => void) {
-  const mediaQuery = globalThis.matchMedia(MOBILE_QUERY)
+export function useIsMobile(query = MOBILE_QUERY, serverValue = false) {
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      const media = globalThis.matchMedia(query)
+      media.addEventListener('change', listener)
+      return () => {
+        media.removeEventListener('change', listener)
+      }
+    },
+    [query],
+  )
 
-  mediaQuery.addEventListener('change', onStoreChange)
-
-  return () => {
-    mediaQuery.removeEventListener('change', onStoreChange)
-  }
-}
-
-function getSnapshot() {
-  return globalThis.matchMedia(MOBILE_QUERY).matches
-}
-
-function getServerSnapshot() {
-  return false
-}
-
-export function useIsMobile() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+  return useSyncExternalStore(
+    subscribe,
+    () => globalThis.matchMedia(query).matches,
+    () => serverValue,
+  )
 }

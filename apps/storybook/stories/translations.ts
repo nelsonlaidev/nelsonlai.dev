@@ -1,4 +1,4 @@
-import type { UITranslations } from '@repo/ui/components/ui-provider'
+import type { UITranslations } from '@detent/ui/components/ui-provider'
 
 export const translations = {
   loading: 'Loading',

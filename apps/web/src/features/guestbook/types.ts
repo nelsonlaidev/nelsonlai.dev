@@ -1,4 +1,4 @@
-import type { Outputs } from '@repo/api/routers'
+import type { Outputs } from '@detent/api/routers'
 
 export type GuestbookMessage = Outputs['guestbook']['list']['messages'][number]
 

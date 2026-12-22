@@ -5,13 +5,32 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   AvatarImage,
-} from '@repo/ui/components/avatar'
+} from '@detent/ui/components/avatar'
 import { CheckIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Avatar',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'The fallback keeps the same footprint while the image loads. Initials and a presence marker also work in a group.',
+      },
+    },
+  },
+  title: 'Essentials/Avatar',
+  component: Avatar,
+  argTypes: { size: { control: 'radio', options: ['sm', 'default', 'lg'] } },
+  args: { size: 'default' },
+})
+
+export const Playground = meta.story({
+  render: (args) => (
+    <Avatar {...args}>
+      <AvatarFallback>NL</AvatarFallback>
+    </Avatar>
+  ),
 })
 
 export const SizesAndFallbacks = meta.story({
@@ -19,7 +38,7 @@ export const SizesAndFallbacks = meta.story({
     <div className='flex flex-wrap items-center gap-6'>
       {(['sm', 'default', 'lg'] as const).map((size) => (
         <Avatar key={size} size={size}>
-          <AvatarImage src='/reef.svg' alt='Reef illustration' />
+          <AvatarImage src='./dial.svg' alt='Dial illustration' />
           <AvatarFallback>SF</AvatarFallback>
           <AvatarBadge>
             <CheckIcon aria-hidden='true' />
@@ -27,7 +46,7 @@ export const SizesAndFallbacks = meta.story({
         </Avatar>
       ))}
       <Avatar>
-        <AvatarImage src='/missing-avatar.png' alt='Unavailable portrait' />
+        <AvatarImage src='./missing-avatar.png' alt='Unavailable portrait' />
         <AvatarFallback>NL</AvatarFallback>
       </Avatar>
     </div>

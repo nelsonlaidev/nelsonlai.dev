@@ -1,5 +1,5 @@
+import { UIProvider } from '@detent/ui/components/ui-provider'
 import { ORPCError } from '@orpc/client'
-import { UIProvider } from '@repo/ui/components/ui-provider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -19,12 +19,18 @@ const fixture = vi.hoisted(() => ({
   reset: vi.fn<() => void>(),
   inspect: vi.fn<
     () => Promise<{
-      comment: string
+      comment: string | null
       userEmail: string
       isUnsubscribed: boolean
     }>
   >(),
   unsubscribe: vi.fn<() => Promise<void>>(),
+}))
+
+vi.mock('motion/react', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useInView: () => false,
+  useReducedMotion: () => true,
 }))
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -91,7 +97,7 @@ describe('Public system states with isolated API fixtures', () => {
     const view = setup('local-fixture')
 
     expect(view.container.querySelector('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByText(m.common_aria_labels_loading())).toHaveAttribute('skullet-status')
+    expect(screen.getByText(m.common_aria_labels_loading())).toHaveAttribute('role', 'status')
     expect(screen.queryByText(m.unsubscribe_you_have_been_unsubscribed())).not.toBeInTheDocument()
   })
 
@@ -109,7 +115,7 @@ describe('Public system states with isolated API fixtures', () => {
   })
 
   test('existing unsubscribe result needs no mutation', async () => {
-    fixture.inspect.mockResolvedValue({ comment: '', userEmail: 'fixture@example.invalid', isUnsubscribed: true })
+    fixture.inspect.mockResolvedValue({ comment: null, userEmail: 'fixture@example.invalid', isUnsubscribed: true })
     setup('local-fixture')
 
     await screen.findByText(m.unsubscribe_you_have_been_unsubscribed())
@@ -132,7 +138,7 @@ describe('Public system states with isolated API fixtures', () => {
   test('route error retries the router before resetting its boundary', async () => {
     render(<RouteError error={new Error('Local fixture')} reset={fixture.reset} info={{ componentStack: '' }} />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
-    fireEvent.click(screen.getByRole('button', { name: m.error_try_again() }))
+    fireEvent.click(screen.getByRole('button', { name: m.common_retry() }))
 
     await waitFor(() => {
       expect(fixture.reset).toHaveBeenCalledOnce()

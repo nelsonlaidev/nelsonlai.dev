@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as MainRouteRouteImport } from './routes/_main/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as HealthRouteImport } from './routes/health'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as MainIndexRouteImport } from './routes/_main/index'
 import { Route as MainAboutRouteImport } from './routes/_main/about'
 import { Route as MainAccountRouteRouteImport } from './routes/_main/account/route'
+import { Route as MainBrandRouteImport } from './routes/_main/brand'
 import { Route as MainDashboardRouteImport } from './routes/_main/dashboard'
 import { Route as MainGuestbookRouteImport } from './routes/_main/guestbook'
 import { Route as MainPrivacyRouteImport } from './routes/_main/privacy'
@@ -26,11 +28,14 @@ import { Route as MainUsesRouteImport } from './routes/_main/uses'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminCommentsRouteImport } from './routes/admin/comments'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
+import { Route as EmailsIndexRouteImport } from './routes/emails/index'
 import { Route as OgSplatRouteImport } from './routes/og/$'
 import { Route as MainAccountIndexRouteImport } from './routes/_main/account/index'
+import { Route as MainAccountSessionsRouteImport } from './routes/_main/account/sessions'
 import { Route as MainAccountSettingsRouteImport } from './routes/_main/account/settings'
 import { Route as MainBlogIndexRouteImport } from './routes/_main/blog/index'
 import { Route as MainBlogSlugRouteImport } from './routes/_main/blog/$slug'
+import { Route as MainDesignIndexRouteImport } from './routes/_main/design/index'
 import { Route as MainProjectsIndexRouteImport } from './routes/_main/projects/index'
 import { Route as MainProjectsSlugRouteImport } from './routes/_main/projects/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -44,6 +49,11 @@ const MainRouteRoute = MainRouteRouteImport.update({
 const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HealthRoute = HealthRouteImport.update({
+  id: '/health',
+  path: '/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -74,6 +84,11 @@ const MainAboutRoute = MainAboutRouteImport.update({
 const MainAccountRouteRoute = MainAccountRouteRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => MainRouteRoute,
+} as any)
+const MainBrandRoute = MainBrandRouteImport.update({
+  id: '/brand',
+  path: '/brand',
   getParentRoute: () => MainRouteRoute,
 } as any)
 const MainDashboardRoute = MainDashboardRouteImport.update({
@@ -121,6 +136,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRouteRoute,
 } as any)
+const EmailsIndexRoute = EmailsIndexRouteImport.update({
+  id: '/emails/',
+  path: '/emails/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OgSplatRoute = OgSplatRouteImport.update({
   id: '/og/$',
   path: '/og/$',
@@ -129,6 +149,11 @@ const OgSplatRoute = OgSplatRouteImport.update({
 const MainAccountIndexRoute = MainAccountIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => MainAccountRouteRoute,
+} as any)
+const MainAccountSessionsRoute = MainAccountSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
   getParentRoute: () => MainAccountRouteRoute,
 } as any)
 const MainAccountSettingsRoute = MainAccountSettingsRouteImport.update({
@@ -144,6 +169,11 @@ const MainBlogIndexRoute = MainBlogIndexRouteImport.update({
 const MainBlogSlugRoute = MainBlogSlugRouteImport.update({
   id: '/blog/$slug',
   path: '/blog/$slug',
+  getParentRoute: () => MainRouteRoute,
+} as any)
+const MainDesignIndexRoute = MainDesignIndexRouteImport.update({
+  id: '/design/',
+  path: '/design/',
   getParentRoute: () => MainRouteRoute,
 } as any)
 const MainProjectsIndexRoute = MainProjectsIndexRouteImport.update({
@@ -176,11 +206,13 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof MainIndexRoute
   '/admin': typeof AdminRouteRouteWithChildren
+  '/health': typeof HealthRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/account': typeof MainAccountRouteRouteWithChildren
   '/about': typeof MainAboutRoute
+  '/brand': typeof MainBrandRoute
   '/dashboard': typeof MainDashboardRoute
   '/guestbook': typeof MainGuestbookRoute
   '/privacy': typeof MainPrivacyRoute
@@ -191,6 +223,8 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/og/$': typeof OgSplatRoute
   '/admin/': typeof AdminIndexRoute
+  '/emails/': typeof EmailsIndexRoute
+  '/account/sessions': typeof MainAccountSessionsRoute
   '/account/settings': typeof MainAccountSettingsRoute
   '/blog/$slug': typeof MainBlogSlugRoute
   '/projects/$slug': typeof MainProjectsSlugRoute
@@ -199,13 +233,16 @@ export interface FileRoutesByFullPath {
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/account/': typeof MainAccountIndexRoute
   '/blog/': typeof MainBlogIndexRoute
+  '/design/': typeof MainDesignIndexRoute
   '/projects/': typeof MainProjectsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/health': typeof HealthRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/about': typeof MainAboutRoute
+  '/brand': typeof MainBrandRoute
   '/dashboard': typeof MainDashboardRoute
   '/guestbook': typeof MainGuestbookRoute
   '/privacy': typeof MainPrivacyRoute
@@ -217,6 +254,8 @@ export interface FileRoutesByTo {
   '/og/$': typeof OgSplatRoute
   '/': typeof MainIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/emails': typeof EmailsIndexRoute
+  '/account/sessions': typeof MainAccountSessionsRoute
   '/account/settings': typeof MainAccountSettingsRoute
   '/blog/$slug': typeof MainBlogSlugRoute
   '/projects/$slug': typeof MainProjectsSlugRoute
@@ -225,17 +264,20 @@ export interface FileRoutesByTo {
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/account': typeof MainAccountIndexRoute
   '/blog': typeof MainBlogIndexRoute
+  '/design': typeof MainDesignIndexRoute
   '/projects': typeof MainProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_main': typeof MainRouteRouteWithChildren
   '/admin': typeof AdminRouteRouteWithChildren
+  '/health': typeof HealthRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_main/account': typeof MainAccountRouteRouteWithChildren
   '/_main/about': typeof MainAboutRoute
+  '/_main/brand': typeof MainBrandRoute
   '/_main/dashboard': typeof MainDashboardRoute
   '/_main/guestbook': typeof MainGuestbookRoute
   '/_main/privacy': typeof MainPrivacyRoute
@@ -247,6 +289,8 @@ export interface FileRoutesById {
   '/og/$': typeof OgSplatRoute
   '/_main/': typeof MainIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/emails/': typeof EmailsIndexRoute
+  '/_main/account/sessions': typeof MainAccountSessionsRoute
   '/_main/account/settings': typeof MainAccountSettingsRoute
   '/_main/blog/$slug': typeof MainBlogSlugRoute
   '/_main/projects/$slug': typeof MainProjectsSlugRoute
@@ -255,6 +299,7 @@ export interface FileRoutesById {
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/_main/account/': typeof MainAccountIndexRoute
   '/_main/blog/': typeof MainBlogIndexRoute
+  '/_main/design/': typeof MainDesignIndexRoute
   '/_main/projects/': typeof MainProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -262,11 +307,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/health'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/account'
     | '/about'
+    | '/brand'
     | '/dashboard'
     | '/guestbook'
     | '/privacy'
@@ -277,6 +324,8 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/og/$'
     | '/admin/'
+    | '/emails/'
+    | '/account/sessions'
     | '/account/settings'
     | '/blog/$slug'
     | '/projects/$slug'
@@ -285,13 +334,16 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
     | '/account/'
     | '/blog/'
+    | '/design/'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/health'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/about'
+    | '/brand'
     | '/dashboard'
     | '/guestbook'
     | '/privacy'
@@ -303,6 +355,8 @@ export interface FileRouteTypes {
     | '/og/$'
     | '/'
     | '/admin'
+    | '/emails'
+    | '/account/sessions'
     | '/account/settings'
     | '/blog/$slug'
     | '/projects/$slug'
@@ -311,16 +365,19 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
     | '/account'
     | '/blog'
+    | '/design'
     | '/projects'
   id:
     | '__root__'
     | '/_main'
     | '/admin'
+    | '/health'
     | '/robots.txt'
     | '/rss.xml'
     | '/sitemap.xml'
     | '/_main/account'
     | '/_main/about'
+    | '/_main/brand'
     | '/_main/dashboard'
     | '/_main/guestbook'
     | '/_main/privacy'
@@ -332,6 +389,8 @@ export interface FileRouteTypes {
     | '/og/$'
     | '/_main/'
     | '/admin/'
+    | '/emails/'
+    | '/_main/account/sessions'
     | '/_main/account/settings'
     | '/_main/blog/$slug'
     | '/_main/projects/$slug'
@@ -340,16 +399,19 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
     | '/_main/account/'
     | '/_main/blog/'
+    | '/_main/design/'
     | '/_main/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   MainRouteRoute: typeof MainRouteRouteWithChildren
   AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  HealthRoute: typeof HealthRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   OgSplatRoute: typeof OgSplatRoute
+  EmailsIndexRoute: typeof EmailsIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiAvatarChar123idChar125DotwebpRoute: typeof ApiAvatarChar123idChar125DotwebpRoute
   ApiRpcSplatRoute: typeof ApiRpcSplatRoute
@@ -369,6 +431,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/health': {
+      id: '/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -411,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof MainAccountRouteRouteImport
+      parentRoute: typeof MainRouteRoute
+    }
+    '/_main/brand': {
+      id: '/_main/brand'
+      path: '/brand'
+      fullPath: '/brand'
+      preLoaderRoute: typeof MainBrandRouteImport
       parentRoute: typeof MainRouteRoute
     }
     '/_main/dashboard': {
@@ -476,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/emails/': {
+      id: '/emails/'
+      path: '/emails'
+      fullPath: '/emails/'
+      preLoaderRoute: typeof EmailsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/og/$': {
       id: '/og/$'
       path: '/og/$'
@@ -488,6 +571,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/account/'
       preLoaderRoute: typeof MainAccountIndexRouteImport
+      parentRoute: typeof MainAccountRouteRoute
+    }
+    '/_main/account/sessions': {
+      id: '/_main/account/sessions'
+      path: '/sessions'
+      fullPath: '/account/sessions'
+      preLoaderRoute: typeof MainAccountSessionsRouteImport
       parentRoute: typeof MainAccountRouteRoute
     }
     '/_main/account/settings': {
@@ -509,6 +599,13 @@ declare module '@tanstack/react-router' {
       path: '/blog/$slug'
       fullPath: '/blog/$slug'
       preLoaderRoute: typeof MainBlogSlugRouteImport
+      parentRoute: typeof MainRouteRoute
+    }
+    '/_main/design/': {
+      id: '/_main/design/'
+      path: '/design'
+      fullPath: '/design/'
+      preLoaderRoute: typeof MainDesignIndexRouteImport
       parentRoute: typeof MainRouteRoute
     }
     '/_main/projects/': {
@@ -550,11 +647,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface MainAccountRouteRouteChildren {
+  MainAccountSessionsRoute: typeof MainAccountSessionsRoute
   MainAccountSettingsRoute: typeof MainAccountSettingsRoute
   MainAccountIndexRoute: typeof MainAccountIndexRoute
 }
 
 const MainAccountRouteRouteChildren: MainAccountRouteRouteChildren = {
+  MainAccountSessionsRoute: MainAccountSessionsRoute,
   MainAccountSettingsRoute: MainAccountSettingsRoute,
   MainAccountIndexRoute: MainAccountIndexRoute,
 }
@@ -565,6 +664,7 @@ const MainAccountRouteRouteWithChildren =
 interface MainRouteRouteChildren {
   MainAccountRouteRoute: typeof MainAccountRouteRouteWithChildren
   MainAboutRoute: typeof MainAboutRoute
+  MainBrandRoute: typeof MainBrandRoute
   MainDashboardRoute: typeof MainDashboardRoute
   MainGuestbookRoute: typeof MainGuestbookRoute
   MainPrivacyRoute: typeof MainPrivacyRoute
@@ -575,12 +675,14 @@ interface MainRouteRouteChildren {
   MainBlogSlugRoute: typeof MainBlogSlugRoute
   MainProjectsSlugRoute: typeof MainProjectsSlugRoute
   MainBlogIndexRoute: typeof MainBlogIndexRoute
+  MainDesignIndexRoute: typeof MainDesignIndexRoute
   MainProjectsIndexRoute: typeof MainProjectsIndexRoute
 }
 
 const MainRouteRouteChildren: MainRouteRouteChildren = {
   MainAccountRouteRoute: MainAccountRouteRouteWithChildren,
   MainAboutRoute: MainAboutRoute,
+  MainBrandRoute: MainBrandRoute,
   MainDashboardRoute: MainDashboardRoute,
   MainGuestbookRoute: MainGuestbookRoute,
   MainPrivacyRoute: MainPrivacyRoute,
@@ -591,6 +693,7 @@ const MainRouteRouteChildren: MainRouteRouteChildren = {
   MainBlogSlugRoute: MainBlogSlugRoute,
   MainProjectsSlugRoute: MainProjectsSlugRoute,
   MainBlogIndexRoute: MainBlogIndexRoute,
+  MainDesignIndexRoute: MainDesignIndexRoute,
   MainProjectsIndexRoute: MainProjectsIndexRoute,
 }
 
@@ -617,10 +720,12 @@ const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   MainRouteRoute: MainRouteRouteWithChildren,
   AdminRouteRoute: AdminRouteRouteWithChildren,
+  HealthRoute: HealthRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   OgSplatRoute: OgSplatRoute,
+  EmailsIndexRoute: EmailsIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiAvatarChar123idChar125DotwebpRoute: ApiAvatarChar123idChar125DotwebpRoute,
   ApiRpcSplatRoute: ApiRpcSplatRoute,

@@ -15,6 +15,9 @@ type SeoHeadOptions = {
   description: string
   pathname: `/${string}`
   locale: Locale
+  alternateLocales?: string[]
+  noindex?: boolean
+  ogVersion?: string
   jsonLd?: WithContext<Thing>
 } & (
   | {
@@ -41,7 +44,7 @@ export function createPrivateSeoHead(options: Pick<SeoHeadOptions, 'title' | 'de
 
   return {
     meta: [
-      { title: title === null ? SITE.name : `${title} | ${SITE.name}` },
+      { title: socialTitle(title) },
       { name: 'description', content: description },
       { name: 'robots', content: 'noindex, nofollow' },
       { name: 'googlebot', content: 'noindex, nofollow' },
@@ -50,11 +53,15 @@ export function createPrivateSeoHead(options: Pick<SeoHeadOptions, 'title' | 'de
   }
 }
 
+export function socialTitle(title: string | null) {
+  return title === null ? SITE.name : `${title} | ${SITE.name}`
+}
+
 export function createSeoHead(options: SeoHeadOptions) {
   const { title, description, pathname, locale, jsonLd } = options
-  const pageTitle = title === null ? SITE.name : `${title} | ${SITE.name}`
+  const pageTitle = socialTitle(title)
   const canonicalUrl = getLocalizedUrl(pathname, locale)
-  const imageUrl = getOgImageUrl(pathname, locale)
+  const imageUrl = getOgImageUrl(pathname, locale, options.ogVersion)
   const imageAlt =
     pathname === '/'
       ? m.metadata_home_image_alt({}, { locale })
@@ -81,6 +88,8 @@ export function createSeoHead(options: SeoHeadOptions) {
     { name: 'twitter:image:alt', content: imageAlt },
   ]
 
+  if (options.noindex) meta.push({ name: 'robots', content: 'noindex, nofollow' })
+
   if (options.type === 'article') {
     meta.push({ property: 'article:published_time', content: options.publishedAt })
 
@@ -89,6 +98,9 @@ export function createSeoHead(options: SeoHeadOptions) {
     }
   }
 
+  const alternates = locales.filter((value) => !options.alternateLocales || options.alternateLocales.includes(value))
+  const defaultLocale = alternates.includes(baseLocale) ? baseLocale : (alternates[0] ?? options.locale)
+
   return {
     meta,
     scripts: jsonLd
@@ -96,8 +108,8 @@ export function createSeoHead(options: SeoHeadOptions) {
       : [],
     links: [
       { rel: 'canonical', href: canonicalUrl },
-      { rel: 'alternate', hrefLang: 'x-default', href: getLocalizedUrl(pathname, baseLocale) },
-      ...locales.map((alternateLocale) => ({
+      { rel: 'alternate', hrefLang: 'x-default', href: getLocalizedUrl(pathname, defaultLocale) },
+      ...alternates.map((alternateLocale) => ({
         rel: 'alternate',
         hrefLang: alternateLocale,
         href: getLocalizedUrl(pathname, alternateLocale),

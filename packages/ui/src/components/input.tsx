@@ -11,14 +11,14 @@ export function Input(props: InputProps) {
       type={type}
       data-slot='input'
       className={cn(
-        'h-9 w-full min-w-0 rounded-md border border-input px-2.5 py-1 text-base shadow-xs transition-[color,box-shadow]',
+        'h-10 w-full min-w-0 rounded-lg border border-input px-3 py-1 text-base shadow-none detent-control hover:border-foreground/35',
         'file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground',
-        'placeholder:text-muted-foreground',
-        'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/80 disabled:opacity-50',
-        'aria-invalid:ring-3',
+        'placeholder:text-muted-foreground read-only:text-copy',
+        'disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-50',
+        'aria-invalid:ring-2',
         'md:text-sm',
-        'bg-input/30',
-        'aria-invalid:border-destructive/50 aria-invalid:ring-destructive/40',
+        'bg-panel',
+        'aria-invalid:border-destructive aria-invalid:ring-destructive/15',
         className,
       )}
       {...rest}

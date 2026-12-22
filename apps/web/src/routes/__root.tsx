@@ -1,27 +1,31 @@
 import '@fontsource-variable/geist/wght.css'
 import '@fontsource-variable/geist-mono/wght.css'
-import '@fontsource-variable/noto-sans-tc/wght.css'
 import '@fontsource-variable/noto-sans-sc/wght.css'
+import '@fontsource-variable/noto-sans-tc/wght.css'
 
 import type { QueryClient } from '@tanstack/react-query'
 import type { AnyRouteMatch } from '@tanstack/react-router'
 import type { Formats } from 'use-intl'
 
-import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
-import geistMonoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
-import { Toaster } from '@repo/ui/components/toast'
-import { UIProvider } from '@repo/ui/components/ui-provider'
+import { Toaster } from '@detent/ui/components/toast'
+import { TooltipProvider } from '@detent/ui/components/tooltip'
+import { detentThemeProps, UIProvider } from '@detent/ui/components/ui-provider'
+import geistLatinFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
+import geistMonoLatinFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools'
 import { createRootRouteWithContext, HeadContent, Scripts, useRouterState } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import { SkulletProvider } from 'skullet/react'
+import { useMemo } from 'react'
 import { IntlProvider } from 'use-intl'
 
+import { ManualCopyDialog } from '@/components/clipboard'
 import { MainLayout } from '@/components/main-layout'
 import { NavigationSpinner } from '@/components/navigation-spinner'
-import { NotFound } from '@/components/not-found'
+import { Receiver } from '@/components/receiver'
 import { ENV } from '@/env'
+import { SignOutNotice } from '@/features/auth/use-sign-out'
+import { useAnalytics } from '@/lib/analytics'
 import { SITE } from '@/lib/site'
 import { getLocalizedUrl } from '@/lib/url'
 
@@ -42,7 +46,8 @@ const INTL_FORMATS = {
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   headers: () => ({ 'Cache-Control': 'private, no-store' }),
-  head: () => {
+  head: ({ matches }) => {
+    const missing = matches.some((match) => match.status === 'notFound' || match._notFound)
     const scripts: AnyRouteMatch['scripts'] = []
 
     if (import.meta.env.PROD && ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID) {
@@ -50,7 +55,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         src: `${ENV.UMAMI_URL}/script.js`,
         defer: true,
         'data-website-id': ENV.UMAMI_WEBSITE_ID,
+        'data-auto-track': 'false',
+        'data-do-not-track': 'true',
         'data-exclude-search': 'true',
+        'data-exclude-hash': 'true',
       }
 
       scripts.push(umamiScript)
@@ -60,13 +68,16 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       meta: [
         { charSet: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { title: SITE.name },
+        { title: missing ? `404 · ${m.receiver_title()} | ${SITE.name}` : SITE.name },
       ],
       links: [
         { rel: 'stylesheet', href: appCss },
         { rel: 'icon', href: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
-        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-        { rel: 'shortcut icon', href: '/favicon.ico' },
+        { rel: 'icon', href: '/favicon-64x64.png', sizes: '64x64', type: 'image/png' },
+        { rel: 'icon', href: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+        { rel: 'icon', href: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+        { rel: 'icon', href: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+        { rel: 'icon', href: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
         { rel: 'manifest', href: '/site.webmanifest' },
         {
@@ -77,14 +88,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         },
         {
           rel: 'preload',
-          href: geistUrl,
+          href: geistLatinFont,
           as: 'font',
           type: 'font/woff2',
           crossOrigin: 'anonymous',
         },
         {
           rel: 'preload',
-          href: geistMonoUrl,
+          href: geistMonoLatinFont,
           as: 'font',
           type: 'font/woff2',
           crossOrigin: 'anonymous',
@@ -103,6 +114,21 @@ type RootDocumentProps = {
 
 function RootDocument(props: RootDocumentProps) {
   const { children } = props
+  const locale = getLocale()
+  const translations = useMemo(
+    () => ({
+      loading: m.common_aria_labels_loading({}, { locale }),
+      close: m.common_labels_close({}, { locale }),
+      treeView: m.common_aria_labels_tree_view({}, { locale }),
+      sidebarTitle: m.admin_sidebar_title({}, { locale }),
+      sidebarDescription: m.admin_sidebar_description({}, { locale }),
+      toggleSidebar: m.common_aria_labels_toggle_sidebar({}, { locale }),
+    }),
+    [locale],
+  )
+
+  useAnalytics()
+
   const pendingHref = useRouterState({
     select: (state) =>
       state.status === 'pending' && state.resolvedLocation && state.location.href !== state.resolvedLocation.href
@@ -111,37 +137,40 @@ function RootDocument(props: RootDocumentProps) {
   })
 
   return (
-    <html lang={getLocale()} suppressHydrationWarning>
+    <html
+      lang={locale}
+      {...detentThemeProps('light')}
+      className='has-data-video-expanded:overflow-hidden'
+      suppressHydrationWarning
+    >
       <head>
+        <script>{`
+          try {
+            const theme = localStorage.getItem('theme')
+            const useDark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+            document.documentElement.dataset.theme = useDark ? 'dark' : 'light'
+          } catch {}
+        `}</script>
         <HeadContent />
       </head>
       <body>
-        <SkulletProvider mode='dark'>
-          <UIProvider
-            translations={{
-              loading: m.common_aria_labels_loading(),
-              close: m.common_labels_close(),
-              treeView: m.common_aria_labels_tree_view(),
-              sidebarTitle: m.admin_sidebar_title(),
-              sidebarDescription: m.admin_sidebar_description(),
-              toggleSidebar: m.common_aria_labels_toggle_sidebar(),
-            }}
-          >
-            <IntlProvider locale={getLocale()} formats={INTL_FORMATS}>
-              {children}
-              {pendingHref && <NavigationSpinner key={pendingHref} />}
-              <Toaster timeout={2500} limit={5} />
-            </IntlProvider>
-          </UIProvider>
-          <TanStackDevtools
-            config={{ position: 'bottom-right' }}
-            plugins={[
-              { name: 'TanStack Router', render: <TanStackRouterDevtoolsPanel /> },
-              { name: 'TanStack Query', render: <ReactQueryDevtoolsPanel /> },
-            ]}
-          />
-          <Scripts />
-        </SkulletProvider>
+        <UIProvider translations={translations}>
+          <IntlProvider locale={locale} formats={INTL_FORMATS}>
+            <TooltipProvider>{children}</TooltipProvider>
+            {pendingHref && <NavigationSpinner key={pendingHref} />}
+            <ManualCopyDialog />
+            <Toaster timeout={4000} limit={3} />
+            <SignOutNotice />
+          </IntlProvider>
+        </UIProvider>
+        <TanStackDevtools
+          config={{ position: 'bottom-right' }}
+          plugins={[
+            { name: 'TanStack Router', render: <TanStackRouterDevtoolsPanel /> },
+            { name: 'TanStack Query', render: <ReactQueryDevtoolsPanel /> },
+          ]}
+        />
+        <Scripts />
       </body>
     </html>
   )
@@ -150,7 +179,7 @@ function RootDocument(props: RootDocumentProps) {
 function RootNotFound() {
   return (
     <MainLayout>
-      <NotFound />
+      <Receiver />
     </MainLayout>
   )
 }

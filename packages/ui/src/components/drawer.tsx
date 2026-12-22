@@ -75,8 +75,8 @@ export function DrawerOverlay(props: DrawerOverlayProps) {
     <DrawerPrimitive.Backdrop
       data-slot='drawer-overlay'
       className={cn(
-        'fixed inset-0 z-50 min-h-dvh bg-black/10 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-450 ease-[cubic-bezier(0.32,0.72,0,1)] select-none',
-        'data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]',
+        'fixed inset-0 z-50 min-h-dvh bg-backdrop/35 opacity-[max(var(--drawer-overlay-min-opacity,0),calc(1-var(--drawer-swipe-progress)))] transition-opacity duration-(--sheet) ease-[cubic-bezier(0.32,0.72,0,1)] select-none dark:bg-backdrop/65',
+        'data-ending-style:pointer-events-none data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--sheet))]',
         'data-snap-points:[--drawer-overlay-min-opacity:0.5]',
         'data-starting-style:opacity-0',
         'data-swiping:duration-0',
@@ -108,7 +108,7 @@ export function DrawerSwipeHandle(props: DrawerSwipeHandleProps) {
         'group-data-[swipe-direction=left]/drawer-popup:order-last group-data-[swipe-direction=left]/drawer-popup:justify-start',
         'group-data-[swipe-direction=right]/drawer-popup:justify-end',
         'group-data-[swipe-direction=up]/drawer-popup:order-last group-data-[swipe-direction=up]/drawer-popup:items-start',
-        'after:block after:shrink-0 after:rounded-full after:bg-muted',
+        'after:block after:shrink-0 after:rounded-full after:bg-muted-foreground/50',
         'group-data-[swipe-axis=x]/drawer-popup:after:h-25 group-data-[swipe-axis=x]/drawer-popup:after:w-1.5',
         'group-data-[swipe-axis=y]/drawer-popup:after:h-1.5 group-data-[swipe-axis=y]/drawer-popup:after:w-25',
         'active:cursor-grabbing',
@@ -141,11 +141,14 @@ export function DrawerContent(props: DrawerContentProps) {
           data-snap-points={hasSnapPoints ? '' : undefined}
           className={cn(
             // Base
-            'group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-[transform,height,opacity,filter] duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=up]:rounded-b-xl',
+            'group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col bg-popover text-sm text-popover-foreground transition-[transform,height,opacity,filter] duration-(--sheet) ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform outline-none select-none data-[swipe-direction=down]:rounded-t-xl data-[swipe-direction=left]:rounded-r-xl data-[swipe-direction=right]:rounded-l-xl data-[swipe-direction=up]:rounded-b-xl',
             'data-[swipe-direction=down]:border-t data-[swipe-direction=left]:border-r',
             'data-[swipe-direction=right]:border-l data-[swipe-direction=up]:border-b',
             '[interpolate-size:allow-keywords]',
             '[--drawer-inset:--spacing(2)]',
+            // Keep the surface opaque. Only its shadow tracks the dismiss gesture and fades on exit.
+            'before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:opacity-[calc(1-var(--drawer-swipe-progress,0))] before:shadow-modal before:transition-opacity before:duration-(--sheet) before:ease-detent',
+            'data-ending-style:before:opacity-0 data-ending-style:before:duration-[calc(var(--drawer-swipe-strength,1)*var(--sheet))] data-starting-style:before:opacity-0 data-swiping:before:duration-0',
             // Nested
             'data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95',
             // Bleed
@@ -173,12 +176,12 @@ export function DrawerContent(props: DrawerContentProps) {
             '[--stack-shrink:calc(1-var(--stack-scale))]',
             '[--stack-step:0.05]',
             // Transitions
-            'data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*400ms)]',
+            'data-ending-style:transform-(--closed-transform) data-ending-style:opacity-[0.9999] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*var(--sheet))]',
             'data-nested-drawer-swiping:duration-0',
-            'data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]',
+            'data-ending-style:data-nested-drawer-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--sheet))]',
             'data-starting-style:transform-(--closed-transform)',
             'data-swiping:duration-0',
-            'data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*400ms)]',
+            'data-ending-style:data-swiping:duration-[calc(var(--drawer-swipe-strength)*var(--sheet))]',
             // Axis: y
             'data-[swipe-axis=y]:inset-x-0 data-[swipe-axis=y]:data-nested-drawer-open:h-(--stack-height)',
             // Axis: x
@@ -199,7 +202,7 @@ export function DrawerContent(props: DrawerContentProps) {
           <DrawerPrimitive.Content
             data-slot='drawer-content'
             className={cn(
-              'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-300 ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text',
+              'flex min-h-0 flex-1 flex-col overflow-hidden overscroll-contain rounded-[inherit] transition-opacity duration-(--popup) ease-[cubic-bezier(0.45,1.005,0,1.005)] select-text',
               'group-data-nested-drawer-open/drawer-popup:opacity-0',
               'group-data-nested-drawer-swiping/drawer-popup:opacity-100',
               'group-data-swiping/drawer-popup:select-none',
@@ -252,7 +255,7 @@ export function DrawerTitle(props: DrawerTitleProps) {
   return (
     <DrawerPrimitive.Title
       data-slot='drawer-title'
-      className={cn('font-heading font-medium text-foreground', className)}
+      className={cn('font-heading text-lg font-semibold tracking-tight text-balance text-foreground', className)}
       {...rest}
     />
   )

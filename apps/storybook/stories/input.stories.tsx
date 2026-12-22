@@ -1,11 +1,30 @@
-import { Input } from '@repo/ui/components/input'
-import { Label } from '@repo/ui/components/label'
+import { Input } from '@detent/ui/components/input'
+import { Label } from '@detent/ui/components/label'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Input',
+  parameters: {
+    docs: {
+      description: {
+        component: 'A persistent label names the field. Connect validation details with aria-describedby.',
+      },
+    },
+  },
+  title: 'Forms/Input',
+  component: Input,
+  argTypes: { 'aria-invalid': { control: 'boolean' } },
+  args: {
+    'aria-label': 'Note',
+    placeholder: 'Write a note',
+    disabled: false,
+    readOnly: false,
+    'aria-invalid': false,
+    className: 'max-w-md',
+  },
 })
+
+export const Playground = meta.story({})
 
 export const States = meta.story({
   render: () => (

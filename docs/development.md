@@ -1,0 +1,68 @@
+# Local development
+
+You’ll need Node.js 24+, the pnpm version pinned in [`package.json`](../package.json), and Docker Compose. Run the commands below from the repository root.
+
+## Configure the environment
+
+Create `apps/web/.env.local` with these settings. Generate a different value for each blank secret with `openssl rand -hex 32`, and keep `IP_ADDRESS_SALT` stable. See the [environment schema](../apps/web/.env.schema) for optional integrations.
+
+```dotenv
+DATABASE_URL="postgres://postgres:postgres@localhost:5432/nelsonlaidev"
+UPSTASH_REDIS_REST_URL="http://localhost:8079"
+UPSTASH_REDIS_REST_TOKEN="local-uprest-token-7f3c9a2e6b1d4f80"
+IP_ADDRESS_SALT=""
+BETTER_AUTH_SECRET=""
+JWT_SECRET=""
+RESEND_FROM_EMAIL="Local Development <noreply@example.com>"
+```
+
+## Start the site
+
+The [Compose file](../docker-compose.yaml) starts PostgreSQL, Redis, and a Redis REST endpoint on ports 5432, 6379, and 8079. Use a disposable local database. Check that your shell does not override `DATABASE_URL` before running migrations or seeding posts.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm env:generate
+pnpm env:check
+docker compose up -d --wait
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+Open [localhost:3000](http://localhost:3000). For other commands, see [`package.json`](../package.json).
+
+To resume development later, run `docker compose up -d --wait` and `pnpm dev`. Stop the dev server with Ctrl+C and run `docker compose down` to stop the services and keep their data.
+
+## Verify changes
+
+Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @detent/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
+
+For browser tests, leave the database services running and stop the dev server to free port 3000. Run `pnpm test:e2e:install` once, then `pnpm test:e2e`.
+
+## Optional integrations
+
+### Spotify
+
+Register `http://127.0.0.1:3000` as the redirect URI in the Spotify Developer Dashboard. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `apps/web/.env.local`, then run `pnpm --filter @detent/scripts spotify:auth` and open the local link it prints. If another process is listening on that IPv4 address and port, stop it before running the command.
+
+The command requests `user-read-currently-playing` and `user-top-read`. After verifying playback and both rankings, it updates only `SPOTIFY_REFRESH_TOKEN` in the Git-ignored local file and shuts down. Reload the app if it is still using the old environment. Production credentials are managed separately.
+
+Run the command again when the grant expires, is revoked, or needs new permissions. Check **Refresh token lifetime** in the app's dashboard. Refreshing the hourly access token does not extend the [Spotify grant](https://developer.spotify.com/personal/documentation/web-api/concepts/refresh-tokens).
+
+### Self-hosted Umami
+
+Set `UMAMI_URL` to the instance's base URL and `UMAMI_WEBSITE_ID` to the site's ID. Store the key from **Settings → API keys** as `UMAMI_API_TOKEN` in `apps/web/.env.local`. The server uses [Bearer authentication](https://docs.umami.is/docs/api/authentication) to read aggregate analytics.
+
+The production tracker needs only the public URL and website ID. Leave either unset to disable collection. The API token stays on the server. The router sends one pageview per public path, skipping account, admin and unsubscribe routes. Hash changes and preview dialogs do not create pageviews.
+
+| Event                    | Trigger                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `github_click`           | Activate the footer source link. Social profiles and other repositories are excluded.       |
+| `instrument_interaction` | First NL–01 control action per homepage visit. Hovering and automatic updates do not count. |
+| `project_open`           | Open a project preview, change the previewed project or visit a project detail page.        |
+| `design_visit`           | Enter the design page, including a direct visit.                                            |
+
+[Analytics](../apps/web/src/lib/analytics.ts) accepts only known combinations of campaign fields on entry. The landing pageview includes those four UTM fields. Events retain them in memory for the current document. Other query parameters and fragments are discarded. No account ID is attached.
+
+To check a production build, use a test website ID and open a tagged link in a fresh browser tab. Confirm one pageview and one `github_click` after activating the source link once. Repeat with the script blocked and verify that navigation still works. A click measures interest in the code. It cannot identify who starred a repository.

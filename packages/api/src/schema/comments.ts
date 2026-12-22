@@ -1,29 +1,26 @@
 import * as z from 'zod'
 
-import settings from '../../../../apps/web/project.inlang/settings.json'
+import { baseLocale, locales } from '../locales'
 import { InfiniteQueryCursorSchema, InfiniteQueryInputSchema } from './pagination'
 import { PostSlugInputSchema } from './posts'
+import { UserSummarySchema } from './user'
+
+export const COMMENT_MAX_LENGTH = 10_000
 
 export const CommentSchema = z.object({
   id: z.string(),
   body: z.string(),
   postSlug: z.string(),
   parentId: z.string().nullable(),
+  replyToId: z.string().nullable(),
+  quote: z.object({ name: z.string().nullable(), body: z.string() }).nullable(),
   userId: z.string().nullable(),
   isDeleted: z.boolean(),
   createdAt: z.date(),
   replyCount: z.number().int().nonnegative(),
   likeCount: z.number().int().nonnegative(),
-  dislikeCount: z.number().int().nonnegative(),
-  liked: z.boolean().nullable(),
-  user: z
-    .object({
-      id: z.string(),
-      name: z.string(),
-      image: z.string().nullable(),
-      role: z.string().nullable(),
-    })
-    .nullable(),
+  liked: z.boolean(),
+  user: UserSummarySchema.nullable(),
 })
 
 export const ListCommentsInputSchema = InfiniteQueryInputSchema.extend({
@@ -39,9 +36,10 @@ export const ListCommentsOutputSchema = z.object({
 })
 
 export const CreateCommentInputSchema = PostSlugInputSchema.extend({
-  body: z.string().trim().min(1).max(10_000),
+  body: z.string().trim().min(1).max(COMMENT_MAX_LENGTH),
   parentId: z.string().min(1).max(100).optional(),
-  locale: z.enum(settings.locales).default(settings.baseLocale),
+  replyToId: z.string().min(1).max(100).optional(),
+  locale: z.enum(locales).default(baseLocale),
 })
 
 export const DeleteCommentInputSchema = z.object({
@@ -49,7 +47,7 @@ export const DeleteCommentInputSchema = z.object({
 })
 
 export const VoteCommentInputSchema = DeleteCommentInputSchema.extend({
-  isLike: z.boolean().nullable(),
+  isLike: z.literal(true).nullable(),
 })
 
 export const CommentCountsSchema = z.object({

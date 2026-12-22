@@ -1,11 +1,28 @@
-import { Label } from '@repo/ui/components/label'
-import { Textarea } from '@repo/ui/components/textarea'
+import { Label } from '@detent/ui/components/label'
+import { Textarea } from '@detent/ui/components/textarea'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Textarea',
+  parameters: {
+    docs: {
+      description: { component: 'Let multiline content grow. Keep the editor legible on touch screens.' },
+    },
+  },
+  title: 'Forms/Textarea',
+  component: Textarea,
+  argTypes: { 'aria-invalid': { control: 'boolean' } },
+  args: {
+    'aria-label': 'Note',
+    placeholder: 'Write a note',
+    disabled: false,
+    readOnly: false,
+    'aria-invalid': false,
+    className: 'max-w-md',
+  },
 })
+
+export const Playground = meta.story({})
 
 export const States = meta.story({
   render: () => (

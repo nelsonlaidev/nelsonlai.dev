@@ -1,7 +1,7 @@
 @plugin '@tailwindcss/typography';
 
 .prose {
-  --tw-prose-body: color-mix(in oklab, var(--color-foreground) 90%, transparent);
+  --tw-prose-body: var(--copy);
   --tw-prose-headings: var(--color-foreground);
   --tw-prose-lead: var(--color-foreground);
   --tw-prose-links: var(--color-link);
@@ -19,6 +19,14 @@
   --tw-prose-td-borders: var(--color-border);
 
   max-width: none;
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+  :where(h1, h2, h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    font-weight: 585;
+    line-height: 1.2;
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+  }
 
   :where(figure):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
     margin: 0;
@@ -29,9 +37,9 @@
   }
 
   :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    @apply px-1 py-0.5 text-sm;
+    @apply px-1 py-0.5 font-mono text-[.88em];
     border-radius: var(--radius-sm);
-    background: color-mix(in oklab, var(--color-secondary) 50%, transparent);
+    background: color-mix(in oklab, var(--color-secondary) 90%, transparent);
     border: 1px solid var(--color-border);
 
     &::before,

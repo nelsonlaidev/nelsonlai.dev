@@ -1,13 +1,13 @@
 @reference './index.css';
 
 .mdx-lightbox {
-  --yarl__color_button: var(--link);
+  --yarl__color_button: var(--copy);
   --yarl__color_button_active: var(--foreground);
   --yarl__color_button_disabled: var(--yarl__color_button);
 }
 
 .mdx-lightbox .yarl__container {
-  background: radial-gradient(ellipse at 50% 0, var(--card), var(--backdrop) 75%);
+  background: radial-gradient(ellipse at 50% 0, var(--card), var(--bg) 75%);
 }
 
 .mdx-lightbox .yarl__slide {
@@ -26,14 +26,18 @@
   width: --spacing(12);
   height: --spacing(12);
   padding: 0;
-  border: 1px solid --alpha(var(--primary) / 30%);
-  border-radius: var(--radius-md);
-  background: var(--background);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-lg);
+  background: --alpha(var(--panel) / 88%);
   filter: none;
 }
 
 .mdx-lightbox .yarl__button:hover:not(:disabled) {
   background: var(--accent);
+}
+
+.mdx-lightbox .yarl__button:active:not(:disabled) {
+  translate: 0 1px;
 }
 
 .mdx-lightbox .yarl__button:focus-visible {

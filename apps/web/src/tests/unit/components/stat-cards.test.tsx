@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { ClockIcon } from 'lucide-react'
 import { describe, expect, test, vi } from 'vitest'
 
 import { m } from '@/paraglide/messages'
@@ -14,28 +15,24 @@ vi.mock('@/routes/_main/-components/dashboard/counter', () => ({
   Counter: (props: CounterProps) => <>{new Intl.NumberFormat('en').format(props.value)}</>,
 }))
 
+const link = { url: 'https://example.com', icon: ClockIcon }
+
 const metrics = [
-  { title: 'Coding Hours', field: 'hours', suffix: 'hrs' },
-  { title: 'YouTube Subscribers', field: 'subscribers' },
-  { title: 'Views', field: 'views' },
-  { title: 'Followers', field: 'followers' },
-  { title: 'Stars', field: 'stars' },
-  { title: 'Likes', field: 'likes' },
+  { ...link, title: 'Coding Hours', field: 'hours', suffix: 'hrs' },
+  { ...link, title: 'Views', field: 'views' },
+  { ...link, title: 'Followers', field: 'followers' },
+  { ...link, title: 'Stars', field: 'stars' },
+  { ...link, title: 'Likes', field: 'likes' },
 ] as const
 
 describe('Dashboard metric states', () => {
   test('keeps field meanings and hour units, including real zero values', () => {
-    render(
-      <StatCards
-        stats={[...metrics]}
-        values={{ hours: 12_345, subscribers: 7, views: 0, followers: 11, stars: 13, likes: 17 }}
-      />,
-    )
+    render(<StatCards stats={[...metrics]} values={{ hours: 12_345, views: 0, followers: 11, stars: 13, likes: 17 }} />)
 
     expect(screen.getByText('12,345')).toBeInTheDocument()
     expect(screen.getByText('hrs')).toBeInTheDocument()
     expect(screen.getByText('0')).toBeInTheDocument()
-    for (const value of ['7', '11', '13', '17']) expect(screen.getByText(value)).toBeInTheDocument()
+    for (const value of ['11', '13', '17']) expect(screen.getByText(value)).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 

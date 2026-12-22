@@ -19,16 +19,16 @@ export function InputGroup(props: InputGroupProps) {
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role='group'
       className={cn(
-        'group/input-group relative flex h-9 w-full min-w-0 items-center rounded-md border border-input shadow-xs outline-offset-2 transition-[color,box-shadow]',
+        'group/input-group relative flex h-10 w-full min-w-0 items-center rounded-lg border border-input shadow-none outline-offset-2 detent-control hover:border-foreground/35',
         'in-data-[slot=combobox-content]:-outline-offset-2',
-        'has-[[data-slot=input-group-control]:disabled]:border-input/50 has-[[data-slot=input-group-control]:disabled]:bg-input/80',
+        'has-[[data-slot=input-group-control]:disabled]:border-input/50 has-[[data-slot=input-group-control]:disabled]:bg-muted',
         'has-[[data-slot=input-group-control]:focus-visible]:focus-outline',
-        'has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3',
+        'has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2',
         'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col',
         'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col',
         'has-[>textarea]:h-auto',
-        'bg-input/30',
-        'has-[[data-slot][aria-invalid=true]]:ring-destructive/40',
+        'bg-panel',
+        'has-[[data-slot][aria-invalid=true]]:ring-destructive/15',
         'has-[>[data-align=block-end]]:[&>input]:pt-3',
         'has-[>[data-align=block-start]]:[&>input]:pb-3',
         'has-[>[data-align=inline-end]]:[&>input]:pr-1.5',
@@ -42,10 +42,10 @@ export function InputGroup(props: InputGroupProps) {
 
 const inputGroupAddonVariants = cva(
   [
-    'flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-medium text-muted-foreground select-none',
+    'flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-normal text-muted-foreground select-none',
     'group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-50',
     'group-data-[disabled=true]/input-group:opacity-50',
-    '[&>kbd]:rounded-[calc(var(--radius)-5px)]',
+    '[&>kbd]:rounded-sm',
     'group-has-[[data-slot=input-group-control]:disabled]/input-group:[&_button:disabled]:opacity-100',
     'group-data-[disabled=true]/input-group:[&_button:disabled]:opacity-100',
     "[&>svg:not([class*='size-'])]:size-4",
@@ -69,7 +69,7 @@ const inputGroupAddonVariants = cva(
 type InputGroupAddonProps = React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>
 
 export function InputGroupAddon(props: InputGroupAddonProps) {
-  const { className, align = 'inline-start', ...rest } = props
+  const { className, align = 'inline-start', onClick, ...rest } = props
 
   return (
     // Clicking the addon focuses the input; keyboard users focus the input directly.
@@ -82,7 +82,10 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(event) => {
-        if (event.target instanceof Element && event.target.closest('button')) {
+        onClick?.(event)
+        if (event.defaultPrevented) return
+
+        if (event.target instanceof Element && event.target.closest('button, a, [role="button"]')) {
           return
         }
         event.currentTarget.parentElement
@@ -97,9 +100,9 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
 const inputGroupButtonVariants = cva('flex gap-2 shadow-none', {
   variants: {
     size: {
-      xs: "h-6 gap-1 rounded-[calc(var(--radius)-5px)] px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
+      xs: "h-6 gap-1 rounded-sm px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
       sm: '',
-      'icon-xs': 'size-6 rounded-[calc(var(--radius)-5px)] p-0 has-[>svg]:p-0',
+      'icon-xs': 'size-6 rounded-sm p-0 has-[>svg]:p-0',
       'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
     },
   },

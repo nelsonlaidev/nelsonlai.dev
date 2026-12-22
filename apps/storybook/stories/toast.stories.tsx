@@ -1,11 +1,19 @@
-import { Button } from '@repo/ui/components/button'
-import { createToastManager, toast, Toaster } from '@repo/ui/components/toast'
+import { Button } from '@detent/ui/components/button'
+import { createToastManager, toast, Toaster } from '@detent/ui/components/toast'
 import { useEffect, useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Toast',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Keep the action available without moving focus. Update a pending toast in place when the operation finishes.',
+      },
+    },
+  },
+  title: 'Feedback/Toast',
 })
 
 const isolatedManager = createToastManager()
@@ -24,6 +32,9 @@ function ToastExample() {
   return (
     <div className='space-y-4'>
       <div className='flex flex-wrap gap-3'>
+        <Button variant='outline' onClick={() => manager.add({ type: 'success', title: 'Path copied' })}>
+          Compact success
+        </Button>
         {(['success', 'info', 'warning', 'error', 'loading'] as const).map((type) => (
           <Button
             key={type}

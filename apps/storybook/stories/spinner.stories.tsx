@@ -1,11 +1,21 @@
-import { Button } from '@repo/ui/components/button'
-import { Spinner } from '@repo/ui/components/spinner'
+import { Button } from '@detent/ui/components/button'
+import { Spinner } from '@detent/ui/components/spinner'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Spinner',
+  parameters: {
+    docs: {
+      description: { component: 'Name the pending operation or hide the icon when adjacent text provides the status.' },
+    },
+  },
+  title: 'Feedback/Spinner',
+  component: Spinner,
+  argTypes: { className: { control: 'select', options: ['size-4', 'size-5', 'size-6', 'size-8'] } },
+  args: { 'aria-label': 'Saving', className: 'size-5' },
 })
+
+export const Playground = meta.story({})
 
 export const LabelsAndSizes = meta.story({
   render: () => (

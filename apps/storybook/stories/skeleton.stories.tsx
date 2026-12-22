@@ -1,10 +1,22 @@
-import { Skeleton } from '@repo/ui/components/skeleton'
+import { Skeleton } from '@detent/ui/components/skeleton'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Skeleton',
+  parameters: {
+    docs: {
+      description: {
+        component: 'Match the outline of the final content and keep the placeholder quiet under reduced motion.',
+      },
+    },
+  },
+  title: 'Feedback/Skeleton',
+  component: Skeleton,
+  argTypes: { className: { control: 'select', options: ['h-6 w-48', 'size-12 rounded-full', 'h-36 max-w-72'] } },
+  args: { className: 'h-6 w-48' },
 })
+
+export const Playground = meta.story({})
 
 export const Content = meta.story({
   render: () => (

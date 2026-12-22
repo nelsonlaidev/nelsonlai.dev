@@ -4,13 +4,12 @@
   "futureFlags": {
     "watchUsingTaskInputs": true
   },
-  "globalEnv": ["!VITE_COMMIT_SHA"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"]
     },
-    "@repo/web#build": {
-      "dependsOn": ["^build", "env:generate"],
+    "@detent/web#build": {
+      "dependsOn": ["^build", "env:generate", "i18n:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "!project.inlang/.gitignore", "!src/paraglide/**"],
       "env": [
         "AUTHOR_EMAIL",
@@ -18,15 +17,13 @@
         "CI",
         "GITHUB_CLIENT_ID",
         "GOOGLE_CLIENT_ID",
-        "R2_BUCKET",
-        "R2_ENDPOINT",
-        "R2_PUBLIC_URL",
         "RESEND_FROM_EMAIL",
+        "SENTRY_DSN",
+        "SENTRY_RELEASE",
         "SITE_URL",
         "SPOTIFY_CLIENT_ID",
         "UMAMI_URL",
-        "UMAMI_WEBSITE_ID",
-        "VITE_COMMIT_SHA"
+        "UMAMI_WEBSITE_ID"
       ],
       "passThroughEnv": [
         "BETTER_AUTH_SECRET",
@@ -34,13 +31,11 @@
         "DISCORD_WEBHOOK_URL",
         "GITHUB_CLIENT_SECRET",
         "GITHUB_TOKEN",
-        "GOOGLE_API_KEY",
+        "UMAMI_API_TOKEN",
         "GOOGLE_CLIENT_SECRET",
         "IP_ADDRESS_SALT",
         "JWT_SECRET",
         "NELSONLAI_API_KEY",
-        "R2_ACCESS_KEY_ID",
-        "R2_SECRET_ACCESS_KEY",
         "RESEND_API_KEY",
         "SPOTIFY_CLIENT_SECRET",
         "SPOTIFY_REFRESH_TOKEN",
@@ -48,22 +43,24 @@
         "UPSTASH_REDIS_REST_URL",
         "WAKATIME_API_KEY"
       ],
-      "outputs": [".output/**", ".content-collections/generated/**", "src/paraglide/**"]
+      "outputs": [".output/**", ".content-collections/generated/**"]
     },
-    "@repo/mdx#build": {
+    "@detent/web#i18n:generate": {
+      "inputs": ["messages/**", "project.inlang/settings.json", "project.inlang/paraglide.config.ts", "package.json"],
+      "outputs": ["src/paraglide/**"]
+    },
+    "@detent/web#typecheck": {
+      "dependsOn": ["^typecheck", "build"]
+    },
+    "@detent/mdx#build": {
       "outputs": ["dist/**"]
     },
     "storybook:build": {
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
     },
-    "@repo/scripts#readme:images": {
-      "dependsOn": ["@repo/web#build"],
-      "cache": false,
-      "passThroughEnv": ["*"]
-    },
     "test:unit": {},
-    "@repo/web#test:unit": {
+    "@detent/web#test:unit": {
       "dependsOn": ["build"],
       "env": [
         "BETTER_AUTH_*",
@@ -105,8 +102,7 @@
       "passThroughEnv": ["DATABASE_URL"]
     },
     "typecheck": {
-      "dependsOn": ["^typecheck"],
-      "inputs": ["$TURBO_DEFAULT$", "src/env.ts"]
+      "dependsOn": ["^typecheck", "env:generate"]
     },
     "//#typecheck:root": {},
     "dev": {

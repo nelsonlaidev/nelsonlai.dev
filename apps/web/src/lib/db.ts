@@ -1,3 +1,3 @@
-import { createDatabase } from '@repo/db'
+import { createDatabase } from '@detent/db'
 
 export const db = createDatabase()

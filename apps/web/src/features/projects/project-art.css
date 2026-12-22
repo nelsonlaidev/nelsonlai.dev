@@ -1,0 +1,130 @@
+[data-project-card],
+[data-project-detail] {
+  --project-stripe: repeating-linear-gradient(110deg, var(--detail) 0 1.5px, transparent 1.5px 5px);
+}
+
+[data-project-model] {
+  filter: drop-shadow(2px 14px 10px #13151a36);
+  @media (width <= 760px) {
+    filter: drop-shadow(2px 7px 5px #13151a36);
+  }
+  [data-theme='dark'] & {
+    filter: brightness(0.94) contrast(1.04) drop-shadow(0 12px 11px #000b);
+  }
+  [data-sweep] {
+    transform: rotate(39.53deg);
+    transform-origin: 0 0;
+  }
+  [data-ping] {
+    stroke: #ff6a18;
+    stroke-width: 0.023;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-signal] {
+    stroke: #fff7c5;
+    stroke-width: 15;
+    stroke-dasharray: 10 120;
+    stroke-dashoffset: 11;
+    filter: drop-shadow(0 0 11px #ffea50);
+  }
+  [data-press] {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    pointer-events: none;
+    background: center/100% 100% no-repeat;
+  }
+}
+@keyframes sweep {
+  to {
+    transform: rotate(399.53deg);
+  }
+}
+@keyframes ping {
+  0% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+@keyframes carry {
+  0% {
+    stroke-dashoffset: 11;
+  }
+  83%,
+  100% {
+    stroke-dashoffset: -102;
+  }
+}
+@keyframes down {
+  0% {
+    visibility: visible;
+  }
+  18%,
+  100% {
+    visibility: hidden;
+  }
+}
+[data-project-model] {
+  @media (prefers-reduced-motion: no-preference) {
+    a:is(:hover, :focus-visible) &,
+    [data-project-detail] & {
+      & [data-sweep] {
+        animation: sweep 2.4s linear 2;
+      }
+      & [data-ping] {
+        animation: ping 2.4s linear 2;
+      }
+      & [data-signal] {
+        animation: carry 1.4s ease-in-out 3;
+      }
+      & [data-press] {
+        background-image: var(--frame);
+        animation: down 1.25s step-end 2;
+      }
+    }
+  }
+}
+
+[data-project-card='home'] [data-project-model] {
+  filter: drop-shadow(2px 13px 9px #191b2036);
+
+  [data-theme='dark'] & {
+    filter: brightness(0.88) contrast(1.04) drop-shadow(0 10px 10px #000b);
+  }
+
+  > img {
+    object-fit: contain;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-project-card='home'] [data-project-model] {
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-project-card='gallery'] [data-project-model] {
+    transition: transform 500ms cubic-bezier(0.2, 0.74, 0.19, 1);
+  }
+  [data-project-card]:is(:hover, :focus-visible) [data-project-model] {
+    transform: translateY(-1%) scale(1.04);
+  }
+  [data-project-card='gallery']:is(:hover, :focus-visible) [data-project-model] {
+    transform: translateY(-2%) scale(1.04);
+  }
+}
+
+/* A tap can leave a card hovered after its preview closes. Keep keyboard focus and detail playback. */
+@media (hover: none), (pointer: coarse) {
+  [data-project-card]:hover:not(:focus-visible) [data-project-model] {
+    transform: none;
+
+    & :is([data-sweep], [data-ping], [data-signal], [data-press]) {
+      animation: none;
+    }
+  }
+}

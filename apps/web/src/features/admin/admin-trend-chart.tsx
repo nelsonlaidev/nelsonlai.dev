@@ -1,119 +1,405 @@
-import type { ChartConfig } from '@repo/ui/components/chart'
+import type { AdminTrendsOutput } from './types'
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@repo/ui/components/card'
-import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@repo/ui/components/chart'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts'
-import { SkeletonBox } from 'skullet/react'
+import { useQuery } from '@tanstack/react-query'
+import { cn } from 'cn'
+import { useId, useMemo, useRef, useState } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
+import { devices } from '@/lib/devices'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-function formatTrendDate(day: string, locale: string, options: Intl.DateTimeFormatOptions) {
-  // Format in UTC to preserve the calendar day returned by the API.
-  return new Date(day).toLocaleDateString(locale, { ...options, timeZone: 'UTC' })
+import desktop from './nl09.json'
+import compact from './nl09-compact.json'
+
+const periods = [7, 30, 90] as const
+const series = ['comments', 'messages'] as const
+type Series = (typeof series)[number]
+
+// These models use percentage bounds instead of the affine matrices on NL–01.
+function monitorPart(part: keyof typeof desktop) {
+  const [left, top, width, height] = desktop[part]
+  const [mobileLeft, mobileTop, mobileWidth, mobileHeight] = compact[part]
+
+  return {
+    '--x': `${left}%`,
+    '--y': `${top}%`,
+    '--w': `${width}%`,
+    '--h': `${height}%`,
+    '--mx': `${mobileLeft}%`,
+    '--my': `${mobileTop}%`,
+    '--mw': `${mobileWidth}%`,
+    '--mh': `${mobileHeight}%`,
+  } as React.CSSProperties
 }
 
+const positioned =
+  'absolute left-(--x) top-(--y) w-(--w) h-(--h) max-[701px]:left-(--mx) max-[701px]:top-(--my) max-[701px]:w-(--mw) max-[701px]:h-(--mh)'
+
 export function AdminTrendChart() {
+  const [range, setRange] = useState(1)
+  const [mode, setMode] = useState<'line' | 'bar'>('line')
+  const [solo, setSolo] = useState<Series | null>(null)
+  const [drawn, setDrawn] = useState(false)
+  const dragRef = useRef<{ x: number; y: number; start: number; moved: boolean } | null>(null)
+  const days = periods[range] ?? 30
   const query = useQuery(
     orpc.admin.trends.queryOptions({
-      input: { days: 30, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
-      placeholderData: keepPreviousData,
+      input: { days, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
     }),
   )
+
+  const labels = {
+    comments: { label: m.admin_dashboard_stats_comments(), color: '#ff6428' },
+    messages: { label: m.admin_dashboard_stats_messages(), color: '#ebebea' },
+  }
+  const period = m.admin_dashboard_trends_last_n_days({ days })
+
+  return (
+    <section
+      aria-label={m.admin_dashboard_trends_title()}
+      data-monitor-ready={drawn}
+      onAnimationEnd={(event) => {
+        if (event.animationName === 'monitor-draw') setDrawn(true)
+      }}
+      className='@container relative isolate mx-[-0.2%] text-white select-none before:absolute before:inset-[2.4%_1%_1.5%] before:-z-10 before:rounded-[2cqw] before:bg-[#222] before:shadow-[0_2px_6px_#16151445,0_9px_13px_-5px_#211b1444,0_24px_34px_-15px_#1a17134a] max-[701px]:before:rounded-[4.3cqw]'
+    >
+      <picture className='pointer-events-none block'>
+        <source media='(max-width:700px)' srcSet={devices.nl09.compact} width='832' height='816' />
+        <img
+          src={devices.nl09.src}
+          alt=''
+          className='aspect-1760/536 w-full max-[701px]:aspect-832/816'
+          width='1760'
+          height='536'
+          fetchPriority='high'
+        />
+      </picture>
+
+      <div
+        style={monitorPart('screen')}
+        className={cn(
+          positioned,
+          'shadow-[inset_0_0_6px_#000,0_0_0_1px_#0b0b0b] after:pointer-events-none after:absolute after:inset-0 after:bg-[radial-gradient(#ffffff09_.6px,transparent_.8px)] after:bg-size-[3px_3px]',
+          'overflow-hidden rounded-[1.2cqw] bg-[radial-gradient(ellipse_at_0_0,#262729,transparent_61%),linear-gradient(162deg,#101113,#0a0a0a_89%)] max-[701px]:rounded-[2.6cqw]',
+        )}
+      >
+        <div className='flex items-center gap-[1.35cqw] px-[2.55cqw] pt-[1.9cqw] max-[701px]:flex-wrap max-[701px]:gap-[3cqw] max-[701px]:px-[5cqw] max-[701px]:pt-[3.6cqw]'>
+          <h2 className='text-[clamp(15px,2.04cqw,24px)] leading-[1.2] font-[535] tracking-[-.03em] max-[701px]:text-[clamp(14px,4.2cqw,19px)]'>
+            {m.admin_dashboard_trends_title()}
+          </h2>
+          <span className='border-l border-[#ffffff40] pl-[1.3cqw] font-mono text-[clamp(11px,1.28cqw,16px)] leading-[normal] whitespace-nowrap text-[#b7b7b6] max-[701px]:pl-[3cqw] max-[701px]:text-[3.2cqw]'>
+            {period}
+          </span>
+          <div className='ml-auto flex gap-[1.6cqw] max-[701px]:absolute max-[701px]:top-[19%] max-[701px]:left-[5cqw] max-[701px]:gap-[3cqw]'>
+            {series.map((key) => (
+              <button
+                type='button'
+                key={key}
+                aria-pressed={!solo || solo === key}
+                className='flex min-h-6 items-center gap-[.65cqw] rounded-[9px] text-[clamp(12px,1.42cqw,16px)] font-[445] aria-[pressed=false]:line-through aria-[pressed=false]:opacity-62 max-[701px]:gap-[1.4cqw] max-[701px]:text-[clamp(11px,3.35cqw,15px)]'
+                onClick={() => {
+                  setSolo(solo && solo !== key ? null : (series.find((value) => value !== key) ?? null))
+                }}
+              >
+                <i
+                  className={cn(
+                    'size-[.77cqw] rounded-full max-[701px]:size-[1.65cqw]',
+                    key === 'comments' ? 'bg-[#ff6428] shadow-[0_0_8px_#ff64284a]' : 'bg-[#eee]',
+                  )}
+                />
+                {labels[key].label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className='absolute inset-[27.5%_5.5%_17%_8.7%] grid place-items-center font-mono text-[clamp(10px,1.2cqw,14px)] leading-[normal] text-[#b4b5b7] max-[701px]:inset-[39%_10%_18%_12%] max-[701px]:text-[clamp(9px,2.82cqw,13px)]'>
+          {query.isPending && <LoadingStatus />}
+          {query.isLoadingError && (
+            <QueryErrorMessage query={query} message={m.error_failed_to_fetch_dashboard_data()} />
+          )}
+          {query.data?.length === 0 && m.admin_dashboard_trends_no_data()}
+          {query.data && query.data.length > 0 && (
+            <ActivityPlot
+              key={String(days) + mode + (solo ?? '')}
+              days={query.data}
+              mode={mode}
+              labels={labels}
+              visible={series.filter((key) => !solo || solo === key)}
+            />
+          )}
+        </div>
+      </div>
+
+      <button
+        type='button'
+        style={{ ...monitorPart('dial'), transform: `rotate(${String((range - 1) * 60)}deg)` }}
+        aria-label={`${m.admin_range()} · ${period}`}
+        title={m.admin_hint()}
+        className={cn(
+          positioned,
+          'translate-none cursor-grab touch-none rounded-full active:cursor-grabbing active:transition-none motion-safe:transition-transform motion-safe:duration-290 motion-safe:ease-[cubic-bezier(.23,.81,.33,1.21)]',
+        )}
+        onPointerDown={(event) => {
+          if (event.button !== 0 || !event.isPrimary) return
+          event.currentTarget.setPointerCapture(event.pointerId)
+          dragRef.current = { x: event.clientX, y: event.clientY, start: range, moved: false }
+        }}
+        onPointerMove={(event) => {
+          const start = dragRef.current
+          if (!start || event.currentTarget.clientWidth <= 0) return
+
+          const delta = event.clientX - start.x + start.y - event.clientY
+          if (Math.abs(delta) > 5) start.moved = true
+          if (start.moved)
+            setRange(
+              Math.max(0, Math.min(2, start.start + Math.round(delta / (event.currentTarget.clientWidth * 0.37)))),
+            )
+        }}
+        onPointerCancel={() => {
+          dragRef.current = null
+        }}
+        onPointerUp={() => {
+          if (dragRef.current && !dragRef.current.moved) setRange((range + 1) % 3)
+          dragRef.current = null
+        }}
+        onClick={(event) => {
+          if (!event.detail && !dragRef.current) setRange((range + 1) % 3)
+        }}
+        onKeyDown={(event) => {
+          const next = new Map([
+            ['ArrowLeft', range - 1],
+            ['ArrowDown', range - 1],
+            ['ArrowRight', range + 1],
+            ['ArrowUp', range + 1],
+            ['Home', 0],
+            ['End', 2],
+          ]).get(event.key)
+          if (next === undefined) return
+
+          event.preventDefault()
+          setRange(Math.min(2, Math.max(0, next)))
+        }}
+      >
+        <i className='absolute top-[9%] left-[47.9%] h-[24%] w-[4.2%] rounded-full bg-[#ff621e] shadow-[0_0_0_1px_#16161677,inset_0_1px_2px_#fff5,0_0_6px_#ec43062b]' />
+      </button>
+
+      {(['line', 'bar'] as const).map((key) => (
+        <button
+          key={key}
+          type='button'
+          aria-pressed={mode === key}
+          aria-label={key === 'line' ? m.admin_line() : m.admin_bar()}
+          className={cn(
+            positioned,
+            'translate-none rounded-[1cqw] hover:bg-[#ffffff12] active:bg-[#0002] active:shadow-[inset_0_4px_5px_#0006] max-[701px]:rounded-[2.4cqw]',
+            'aria-pressed:before:absolute aria-pressed:before:top-[12%] aria-pressed:before:right-[11%] aria-pressed:before:size-[.48cqw] aria-pressed:before:rounded-full aria-pressed:before:shadow-[0_0_3px_#fff7,0_0_0_1px_#0002] max-[701px]:aria-pressed:before:size-[1cqw]',
+            key === 'line' ? 'before:bg-[#ff591e]' : 'before:bg-white',
+          )}
+          style={monitorPart(key)}
+          onClick={() => {
+            setMode(key)
+          }}
+        />
+      ))}
+      <output className='sr-only'>
+        {period}, {mode === 'line' ? m.admin_line() : m.admin_bar()}
+      </output>
+    </section>
+  )
+}
+
+type ActivityPlotProps = {
+  days: AdminTrendsOutput
+  mode: 'bar' | 'line'
+  visible: Series[]
+  labels: Record<Series, { label: string; color: string }>
+}
+
+function ActivityPlot(props: ActivityPlotProps) {
+  const { days, mode, visible, labels } = props
+  const [cursor, setCursor] = useState(days.length - 1)
+  const [inspecting, setInspecting] = useState(false)
   const locale = getLocale()
-
-  const chartConfig = {
-    comments: {
-      label: m.admin_dashboard_trends_comments(),
-      color: 'var(--chart-1)',
-    },
-    messages: {
-      label: m.admin_dashboard_trends_messages(),
-      color: 'var(--chart-2)',
-    },
-  } satisfies ChartConfig
-
-  let content: React.ReactNode = (
-    <div className='h-62.5'>
-      <LoadingStatus />
-      <SkeletonBox width='100%' height='100%' />
-    </div>
+  const gradientId = useId()
+  const date = useMemo(
+    () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'short', day: 'numeric' }),
+    [locale],
   )
 
-  if (query.data?.length) {
-    content = (
-      <ChartContainer config={chartConfig} className='aspect-auto h-62.5 w-full'>
-        <AreaChart accessibilityLayer data={query.data} margin={{ top: 10, right: 10, bottom: 0, left: 10 }}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey='date'
-            tick={{ fill: 'var(--muted-foreground)', fontSize: 14 }}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
-            tickFormatter={(value: string) => formatTrendDate(value, locale, { month: 'short', day: 'numeric' })}
-            minTickGap={32}
-          />
-          <ChartTooltip
-            content={
-              <ChartTooltipContent
-                labelFormatter={(label) =>
-                  formatTrendDate(label as string, locale, {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })
-                }
-              />
-            }
-          />
-          <ChartLegend content={<ChartLegendContent className='text-sm' />} />
-          <Area
-            dataKey='comments'
-            type='monotone'
-            fill='var(--color-comments)'
-            fillOpacity={0.3}
-            stroke='var(--color-comments)'
-          />
-          <Area
-            dataKey='messages'
-            type='monotone'
-            fill='var(--color-messages)'
-            fillOpacity={0.3}
-            stroke='var(--color-messages)'
-          />
-        </AreaChart>
-      </ChartContainer>
-    )
-  } else if (query.data) {
-    content = <p className='text-sm text-muted-foreground'>{m.admin_dashboard_trends_no_data()}</p>
-  } else if (query.isLoadingError) {
-    content = (
-      <QueryErrorMessage
-        query={query}
-        message={m.error_failed_to_fetch_dashboard_data()}
-        className='text-sm text-destructive'
-      />
-    )
+  // NL–09 has four equal grid intervals and centers each day in its own column.
+  const maximum = Math.max(4, 4 * Math.ceil(Math.max(...days.flatMap((day) => visible.map((key) => day[key]))) / 4))
+  const step = 100 / days.length
+  const x = (index: number) => (index + 0.5) * step
+  const y = (value: number) => 100 * (1 - value / maximum)
+  const barWidth = (step * 0.72) / visible.length
+  const last = days.length - 1
+  const reading = days[Math.min(last, cursor)]
+  const end = days[last]
+
+  if (!reading || !end) return null
+
+  const text = date.format(new Date(reading.date))
+  const values = visible.map((key) => `${labels[key].label} ${reading[key].toLocaleString(locale)}`).join(', ')
+
+  function inspectDay(event: React.PointerEvent<HTMLInputElement>) {
+    if (!event.isPrimary) return
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (rect.width <= 0) return
+
+    setCursor(Math.min(last, Math.max(0, Math.floor(((event.clientX - rect.left) * days.length) / rect.width))))
+    setInspecting(true)
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{m.admin_dashboard_trends_title()}</CardTitle>
-        <CardDescription>{m.admin_dashboard_trends_last_n_days({ days: 30 })}</CardDescription>
-      </CardHeader>
-      <CardContent>{content}</CardContent>
-    </Card>
+    <>
+      <div className='pointer-events-none absolute inset-0' aria-hidden='true'>
+        {[0, 1, 2, 3, 4].map((tick) => (
+          <span
+            key={tick}
+            className='absolute left-[-2.2%] -translate-x-full -translate-y-1/2 max-[701px]:left-[-3%]'
+            style={{ top: `${tick * 25}%` }}
+          >
+            {((maximum * (4 - tick)) / 4).toLocaleString(locale)}
+          </span>
+        ))}
+      </div>
+      <div aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-full'>
+        {[0, 1, 2, 3, 4, 5, 6].map((tick) => {
+          const index = Math.round((last * tick) / 6)
+          const day = days[index]
+          return (
+            day && (
+              <span
+                key={tick}
+                className='absolute top-[1.1cqw] -translate-x-1/2 whitespace-nowrap max-[701px]:top-[2.1cqw] max-[701px]:first:translate-x-[-33%] max-[701px]:last:translate-x-[-65%] max-[701px]:even:hidden'
+                style={{ left: `${x(index)}%` }}
+              >
+                {date.format(new Date(day.date))}
+              </span>
+            )
+          )
+        })}
+      </div>
+
+      <div className='absolute inset-0 bg-[linear-gradient(#ffffff27_1px,transparent_1px),radial-gradient(#ffffff25_.7px,transparent_.98px)] bg-size-[100%_25%,.94cqw_.94cqw] bg-position-[0_0,50%_0] shadow-[0_1px_#ffffff27] has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus) max-[701px]:bg-size-[100%_25%,2cqw_2cqw]'>
+        <div data-monitor-trace='' className='absolute inset-0' aria-hidden='true'>
+          <svg viewBox='0 0 100 100' preserveAspectRatio='none' className='size-full overflow-visible'>
+            <defs>
+              <linearGradient id={gradientId} x2='0' y2='1'>
+                <stop stopColor='#ff5f1d' stopOpacity='.32' />
+                <stop offset='1' stopColor='#ff5f1d' stopOpacity='.01' />
+              </linearGradient>
+            </defs>
+            {visible.map((key, column) => {
+              const color = labels[key].color
+              if (mode === 'bar') {
+                return (
+                  <g key={key} fill={color}>
+                    {days.map((day, index) => (
+                      <rect
+                        key={day.date}
+                        x={x(index) - step * 0.36 + column * barWidth}
+                        y={y(day[key])}
+                        width={barWidth * 0.91}
+                        height={100 - y(day[key])}
+                      />
+                    ))}
+                  </g>
+                )
+              }
+
+              const path = days.map((day, index) => `${index ? 'L' : 'M'}${x(index)} ${y(day[key])}`).join('')
+              return (
+                <g key={key}>
+                  {key === 'comments' && <path d={`${path}V100 H${x(0)}Z`} fill={`url(#${gradientId})`} />}
+                  <path
+                    d={path}
+                    vectorEffect='non-scaling-stroke'
+                    stroke={color}
+                    strokeWidth={key === 'comments' ? 2.5 : 1.8}
+                    strokeLinejoin='round'
+                    fill='none'
+                  />
+                </g>
+              )
+            })}
+          </svg>
+          {mode === 'line' &&
+            visible.map((key) => (
+              <b
+                key={key}
+                className='absolute aspect-square w-[.78cqw] -translate-1/2 rounded-full shadow-[0_0_0_3px_#ffffff17] first-of-type:shadow-[0_0_0_4px_#ff642837,0_0_12px_#ff642850] max-[701px]:w-[1.65cqw]'
+                style={{ left: `${x(last)}%`, top: `${y(end[key])}%`, background: labels[key].color }}
+              />
+            ))}
+        </div>
+        {inspecting && (
+          <>
+            <div className='absolute inset-y-0 w-px bg-[#ffffff80]' style={{ left: `${x(cursor)}%` }}>
+              {visible.map((key) => (
+                <b
+                  key={key}
+                  className='absolute aspect-square w-[.78cqw] -translate-1/2 rounded-full shadow-[0_0_0_3px_#ffffff17] max-[701px]:w-[1.65cqw]'
+                  style={{ top: `${y(reading[key])}%`, background: labels[key].color }}
+                />
+              ))}
+            </div>
+            <div
+              aria-hidden='true'
+              className='absolute top-[5%] rounded-lg border border-[#ffffff35] bg-[#262626f7] px-3 py-2.25 leading-[1.6] whitespace-nowrap text-white shadow-[0_4px_15px_#0006] max-[701px]:px-1.75 max-[701px]:py-1'
+              style={{
+                left: `${x(cursor)}%`,
+                transform: x(cursor) > 50 ? 'translateX(calc(-100% - 9px))' : 'translateX(9px)',
+              }}
+            >
+              {text}
+              {visible.map((key) => (
+                <span key={key} className='flex justify-between gap-2.5'>
+                  {labels[key].label}
+                  <b>{reading[key].toLocaleString(locale)}</b>
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+
+        <input
+          type='range'
+          min={1}
+          max={days.length}
+          value={cursor + 1}
+          aria-label={m.admin_daily()}
+          className='absolute inset-0 size-full cursor-crosshair touch-pan-y opacity-0'
+          aria-valuetext={`${text}, ${values}`}
+          onFocus={() => {
+            setInspecting(true)
+          }}
+          onBlur={() => {
+            setInspecting(false)
+          }}
+          onPointerMove={inspectDay}
+          onPointerDown={(event) => {
+            if (event.button !== 0 || !event.isPrimary) return
+            event.preventDefault()
+            event.currentTarget.focus({ preventScroll: true })
+            inspectDay(event)
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') setInspecting(false)
+          }}
+          onKeyDown={(event) => {
+            setInspecting(event.key !== 'Escape')
+          }}
+          onChange={(event) => {
+            setInspecting(true)
+            setCursor(event.currentTarget.valueAsNumber - 1)
+          }}
+        />
+      </div>
+    </>
   )
 }

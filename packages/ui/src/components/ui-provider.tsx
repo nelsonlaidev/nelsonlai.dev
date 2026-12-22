@@ -12,6 +12,28 @@ export type UITranslations = {
 const UITranslationsContext = createContext<UITranslations | undefined>(undefined)
 UITranslationsContext.displayName = 'UITranslationsContext'
 
+export type DetentTheme = 'light' | 'dark'
+
+/** Apply to the document root at SSR and on updates so portals inherit the same theme. */
+export function detentThemeProps(theme: DetentTheme) {
+  return { 'data-theme': theme } as const
+}
+
+export function applyDetentTheme(root: HTMLElement, theme: DetentTheme) {
+  root.dataset.themeChanging = ''
+  root.dataset.theme = theme
+  // Resolve the new palette before enabling transitions again.
+  root.getBoundingClientRect()
+  delete root.dataset.themeChanging
+}
+
+// Local previews can display both palettes without changing the document preference.
+export function UITheme(props: React.ComponentProps<'div'> & { theme: DetentTheme }) {
+  const { theme, ...rest } = props
+
+  return <div {...rest} data-nl='' {...detentThemeProps(theme)} />
+}
+
 type UIProviderProps = {
   children: React.ReactNode
   translations: UITranslations

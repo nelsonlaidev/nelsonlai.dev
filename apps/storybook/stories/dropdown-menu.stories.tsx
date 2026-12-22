@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui/components/button'
+import { Button } from '@detent/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -14,13 +14,21 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu'
+} from '@detent/ui/components/dropdown-menu'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
-  title: 'Components/Dropdown menu',
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Use the arrow keys to navigate actions and the submenu. A separate trailing column holds shortcuts and selection marks.',
+      },
+    },
+  },
+  title: 'Overlays/Dropdown menu',
 })
 
 function MenuExample() {
@@ -31,18 +39,18 @@ function MenuExample() {
   return (
     <div className='space-y-4'>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant='outline' />}>Open local menu</DropdownMenuTrigger>
+        <DropdownMenuTrigger render={<Button variant='outline' />}>Draft options</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Local draft</DropdownMenuLabel>
+            <DropdownMenuLabel>Draft settings</DropdownMenuLabel>
             <DropdownMenuItem
               onClick={() => {
                 setAction('Copied locally')
               }}
             >
-              Copy<DropdownMenuShortcut>⌘ C</DropdownMenuShortcut>
+              Copy link<DropdownMenuShortcut>⌘ C</DropdownMenuShortcut>
             </DropdownMenuItem>
-            <DropdownMenuItem disabled>Unavailable action</DropdownMenuItem>
+            <DropdownMenuItem disabled>Move to archive</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuCheckboxItem checked={grid} onCheckedChange={setGrid}>
@@ -61,14 +69,14 @@ function MenuExample() {
           <DropdownMenuItem
             variant='destructive'
             onClick={() => {
-              setAction('Discarded local example')
+              setAction('Draft discarded')
             }}
           >
-            Discard example
+            Discard draft
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <output>
+      <output className='block text-sm text-copy'>
         {action}; grid {grid ? 'on' : 'off'}; {density}
       </output>
     </div>
@@ -77,4 +85,27 @@ function MenuExample() {
 
 export const ItemsAndSubmenu = meta.story({
   render: () => <MenuExample />,
+})
+
+export const NarrowViewport = meta.story({
+  render: () => (
+    <div className='flex justify-end'>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant='outline' />}>Article options</DropdownMenuTrigger>
+        <DropdownMenuContent align='end' className='w-60'>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Reading preferences</DropdownMenuLabel>
+            <DropdownMenuCheckboxItem defaultChecked>
+              Remember the last reading position on this device
+            </DropdownMenuCheckboxItem>
+            <DropdownMenuItem disabled>Open in another window</DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>
+            Copy link<DropdownMenuShortcut>⌘ C</DropdownMenuShortcut>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  ),
 })
