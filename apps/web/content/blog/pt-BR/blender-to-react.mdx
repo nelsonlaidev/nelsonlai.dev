@@ -1,0 +1,138 @@
+---
+title: 'Como fiz um seletor 3D sem WebGL'
+description: 'Renderizei a carcaça no Blender, alinhei um Canvas usando quatro pontos e liguei o seletor ao React. Experimente cada camada do NL–01.'
+lead: 'Gire o seletor e repare na sombra sob a borda.'
+summary: 'Como uma imagem estática, um Canvas e um seletor que dá para operar pelo teclado se encaixam.'
+updatedAt: '2026-12-23T10:45:00.000Z'
+---
+
+Este artigo se baseia na implementação do NL–01 no commit [`2f61cc5a`](https://github.com/nelsonlaidev/nelsonlai.dev/commit/2f61cc5ac2be2911d423b95836d46ee07fd5cdac). Os links para o código-fonte apontam para essa revisão.
+
+Gire o seletor preto abaixo. Repare na pequena marca laranja percorrendo a borda e tente acompanhar com os olhos uma das ranhuras ao lado dela.
+
+A ranhura fica parada.
+
+Fiz o NL–01 para [a minha página inicial](/), para você poder explorar meus projetos girando um seletor. A carcaça, a sombra sob o botão e cada uma das ranhuras estão em uma imagem WebP. O navegador só move um pequeno retângulo laranja.
+
+<InstrumentLab lab='layers' />
+
+Escolha **Case** para ver só a imagem do aparelho. **Corners** mostra os quatro pontos que uso para conferir o encaixe da tela. Volte a **Live** e arraste o seletor. Troquei os nomes dos projetos pelos padrões desenhados na tela para você poder experimentar sem sair do artigo. Toque na tela para pausar.
+
+Aqui está o processo inteiro em dezesseis segundos. Pause quando aparecerem os quatro pontos laranja. Já vamos usar esses pontos.
+
+<Video
+  src='/videos/blog/blender-to-react/layers.mp4'
+  title='Do Blender ao React'
+  shortTitle='Por dentro do NL–01'
+  number='01'
+  description='O modelo aramado recebe materiais e iluminação. Quatro pontos marcam a tela, um espectro a preenche e o seletor escolhe um padrão.'
+  silent
+/>
+
+## O que bastava renderizar uma vez
+
+A decisão mais importante que tomei no Blender foi onde colocar a câmera. Queria deixar uma parte da lateral de cada tecla à mostra para dar uma ideia de quanto ela poderia afundar. Também queria espaço na tela para o título de um projeto. Inclinar o painel para longe da câmera ajuda no primeiro objetivo e reduz o espaço disponível para o segundo.
+
+Mova o controle deslizante devagar até a divisória passar da borda esquerda do seletor. Gosto daquela faixa estreita de sombra onde o botão encontra a carcaça. Boa parte da sensação de altura vem dali.
+
+<InstrumentLab lab='lighting' />
+
+Depois de encontrar um ângulo de que gostei, pude deixar a câmera fixa. Quem estiver explorando os projetos pode girar o seletor, apertar uma tecla ou trocar a iluminação. Ninguém precisa pegar a caixa para olhar a parte de trás.
+
+Com isso, a lista do que eu precisava exportar ficou curta. Tenho uma renderização de dia, outra de noite, os estados das teclas pressionadas e [um arquivo de medidas](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/nl01.json). As medidas dizem ao navegador onde cada peça ficou na imagem. Elas acompanham a imagem. Se eu mover a câmera, tenho de exportar os dois de novo.
+
+O seletor funciona especialmente bem com esse truque. O contorno é circular e as ranhuras se repetem. Imagine um pequeno amassado na borda. Você veria a marca passar pelo amassado toda vez que girasse o botão. Nesse caso, eu precisaria dar ao botão uma superfície que se movesse ou mudar a forma de renderizá-lo.
+
+## Quatro pontos e um retângulo torto
+
+Para extrair um ponto do Blender, preciso saber em que posição a câmera o enxerga. Aqui vai uma versão curta dessa etapa para uma renderização de quadro inteiro. Passe um canto em coordenadas do mundo. O Blender mede de baixo para cima a partir da base da imagem, enquanto o navegador mede de cima para baixo. Por isso inverto a segunda coordenada.
+
+```python
+from bpy_extras.object_utils import world_to_camera_view
+
+def image_point(scene, corner, width, height):
+    point = world_to_camera_view(scene, scene.camera, corner)
+    return (point.x * width, (1 - point.y) * height)
+```
+
+A renderização tem 1.716 × 1.320 pixels. Consigo colocar o centro da tela perto de (625, 547) e obter um resultado surpreendentemente convincente se olhar só para o meio.
+
+Experimente **Flat**. Observe a distância entre a linha branca e os pontos laranja à direita. Agora mude para **Projected** e diminua o painel.
+
+<InstrumentLab lab='projection' />
+
+Dá para conferir duas coisas de forma independente aqui. Os pontos vêm direto dos cantos exportados. O contorno branco começa como um retângulo HTML comum. Posiciono o retângulo pelo centro e pelas dimensões, depois deixo o CSS fazer a transformação. Se os dois coincidirem em qualquer largura, posso parar de ajustar o CSS e começar a desenhar.
+
+É assim que leio os quatro números da matriz. Andar uma unidade para a direita no vidro equivale a ir cerca de 0,994 unidade para a direita e 0,108 para baixo na imagem. Andar uma unidade para baixo no vidro leva você um pouco para a esquerda na imagem. Esses dois passos me dão a direção dos dois eixos.
+
+```ts
+function project(dx: number, dy: number) {
+  const [a, b, c, d] = [0.993768, 0.107885, -0.086943, 0.907596] as const
+  return [624.920044 + a * dx + c * dy, 546.635986 + b * dx + d * dy]
+}
+
+project(-830.4 / 2, -492 / 2) // top left, about [234, 279]
+```
+
+Uso o centro como origem. Então o canto superior esquerdo fica a meia largura de tela para a esquerda e meia altura para cima. Inverta os sinais para conferir os outros três cantos. Assim também dá para descobrir se dois valores da matriz foram trocados. Um ponto isolado no centro passaria no teste até com uma matriz completamente errada.
+
+[A função de posicionamento](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/lib/projection.ts) converte distâncias horizontais em porcentagens de 1.716 e distâncias verticais em porcentagens de 1.320. A matriz descreve direções e escala, então os quatro números continuam iguais no celular. O contêiner pai precisa manter a proporção da renderização. Recortar a imagem com `object-fit: cover` em uma caixa com proporções diferentes faria tudo sair do lugar.
+
+Esse truque tem um limite. Usei uma câmera ortográfica no Blender, então as bordas de cima e de baixo da tela permanecem paralelas. Uma transformação afim consegue levar um retângulo até esse paralelogramo. Se a câmera fizer a borda mais distante parecer menor que a mais próxima, o quarto canto vai denunciar a diferença. Nesse caso, eu usaria uma transformação em perspectiva.
+
+## Desenhar em um vidro plano
+
+Aqui está a tela fora da carcaça. Teste o espectro em **Spectrum** e depois mude para o relógio de Hong Kong em **Clock**. O espectro é um padrão desenhado com ondas senoidais. Dá para usá-lo com o som desligado.
+
+<InstrumentLab lab='display' />
+
+Desenho em um Canvas de 900 × 534, cujo centro fica sempre em (450, 267). Uma linha de texto, um relógio e uma fileira de barras usam o mesmo sistema de coordenadas plano. Depois que o Canvas está na página, o CSS inclina tudo de uma vez.
+
+Essa separação ajuda quando alguma coisa parece errada. Se o relógio aparece certo aqui, mas esbarra na moldura do aparelho, eu começaria pelo contêiner. Se um dígito estiver cortado nos dois lugares, eu abriria [o código de desenho](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/display.ts).
+
+O buffer de desenho continua com o mesmo tamanho quando o painel encolhe. Foi uma escolha que fiz para um aparelho pequeno na página inicial. Se eu quisesse ampliá-lo para preencher um monitor de alta densidade, repensaria o tamanho do buffer e escalaria o contexto de desenho para manter as mesmas coordenadas do layout.
+
+## Um único valor para o seletor
+
+Experimente arrastar para cima a partir do centro do botão. Depois, tente traçar um círculo perto da borda. O primeiro gesto permite percorrer a lista em linha reta. No segundo, o seletor acompanha o dedo ao redor do botão.
+
+<InstrumentLab lab='dial' />
+
+[O componente do seletor](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/components/rotary-dial.tsx) escolhe o gesto no instante em que o ponteiro é pressionado. Ele captura o ponteiro, então você pode passar da borda sem interromper o gesto. Ao arrastar em círculo, existe um detalhe na passagem entre 180° e −180°. Um giro minúsculo pode parecer um salto de quase uma volta completa.
+
+```ts
+function turn(previous: number, current: number) {
+  const delta = current - previous
+  return Math.atan2(Math.sin(delta), Math.cos(delta))
+}
+```
+
+As duas entradas estão em radianos. Na passagem de 179° para −179°, a função retorna um avanço de dois graus. Acumulando esses pequenos passos, você consegue cruzar o limite sem que a seleção dê um salto para trás.
+
+A tela e o indicador leem o índice selecionado. Neste exemplo, as três posições ficam em −78°, 0° e 78°. Na [página inicial](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/instrument.tsx), a tecla laranja usa a mesma seleção para abrir o projeto que aparece na tela.
+
+Mantive o controle no DOM. Use Tab para levar o foco ao botão e experimente as setas, Home e End. O controle deslizante expõe o nome do padrão como valor legível. Se estiver usando uma tela sensível ao toque e achar o seletor pequeno demais, os três botões abaixo levam exatamente às mesmas posições.
+
+## O que ainda toma tempo
+
+Nesta [revisão](https://github.com/nelsonlaidev/nelsonlai.dev/tree/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/public/images/devices), a imagem de dia ocupa 341.546 bytes e a de noite, 304.936 bytes. Esses são os tamanhos dos arquivos. O navegador ainda precisa decodificar a imagem, compor as camadas e redesenhar a tela de vidro.
+
+Não faz sentido atualizar um relógio no ritmo de uma tela com alta taxa de atualização. [O hook da tela](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/use-instrument-display.ts) agenda o desenho do relógio logo depois de começar o próximo segundo. Nos padrões em movimento, ele verifica se passaram pelo menos 42 milissegundos entre os desenhos regulares. O intervalo real depende de quando o navegador entrega um quadro.
+
+Deixe um padrão rodando e role a página até o painel sair da tela. O hook cancela o trabalho agendado assim que a tela sai de vista. Ele também verifica se a aba está oculta. Com a redução de movimento ativada, ainda dá para escolher outro padrão e ver a seleção sem animação contínua.
+
+Conferi isso contando as chamadas a `clearRect` no Canvas da primeira demonstração. A função de desenho limpa o Canvas uma vez por quadro. Em um teste local no Chromium, contei 21 desenhos em 1,05 segundo, tanto com 1.360 quanto com 390 pixels de largura. Depois de rolar a página até o painel sair de vista, não houve nenhum desenho no meio segundo seguinte. A 320 pixels, com a redução de movimento ativada, o desenho inicial continuou na tela sem nenhum desenho adicional durante 1,05 segundo. A contagem me diz quando o loop roda. O custo de cada quadro precisa ser medido à parte.
+
+## Experimente com um botão só
+
+Você pode testar a ideia com um único componente React. Edite o código para ver as mudanças na prévia. A abertura tracejada faz o papel da moldura. Clique no vidro para mudar o número.
+
+<Sandpack example='canvas-counter' />
+
+Para montar seu painel, substitua o fundo cinza pela sua renderização e mantenha a mesma proporção no contêiner pai. Comece pelos quatro pontos. Alinhe cada um com o canto correspondente na menor largura que você admite e, depois, encaixe a tela na abertura.
+
+Usei o Codex para ajudar a construir os modelos no Blender e a implementação em React. Os painéis interativos deste artigo compartilham os dados de projeção e as funções de desenho da página inicial.
+
+Se experimentar [o instrumento pronto](/), tenho curiosidade de saber o que você percebeu primeiro. Foi a marca laranja se movendo ou as ranhuras que ficaram paradas?
+
+<LinkCard repository='nelsonlaidev/nelsonlai.dev' />

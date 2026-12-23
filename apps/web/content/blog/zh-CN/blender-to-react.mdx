@@ -1,0 +1,138 @@
+---
+title: '我如何不用 WebGL 做出 3D 旋钮'
+description: '我在 Blender 中渲染外壳，用四个点对齐 Canvas，再把旋钮接入 React。来试试 NL–01 的每一层。'
+lead: '转动旋钮，看看边缘下方的阴影。'
+summary: '一张静态图片、一个 Canvas 和一个支持键盘操作的旋钮是怎么组合起来的。'
+updatedAt: '2026-12-23T10:45:00.000Z'
+---
+
+本文以提交 [`2f61cc5a`](https://github.com/nelsonlaidev/nelsonlai.dev/commit/2f61cc5ac2be2911d423b95836d46ee07fd5cdac) 中的 NL–01 实现为基础。文中的源码链接都指向同一版本。
+
+转动下方的黑色旋钮。看着橙色小标记沿边缘移动，再试着盯住旁边的一道凹槽。
+
+凹槽一直没动。
+
+我为[我的首页](/)做了 NL–01，这样你就能转动旋钮浏览我的项目。外壳、旋钮下方的阴影，以及每一道凹槽都在同一张 WebP 里。浏览器只移动一个橙色小矩形。
+
+<InstrumentLab lab='layers' />
+
+选择 **Case**，就只剩设备的图片。**Corners** 会显示我用来检查屏幕是否对齐的四个点。切回 **Live**，拖动旋钮。我把项目名称换成了旋钮选出的图案，这样你就能直接在文章里体验。点一下屏幕就能暂停。
+
+这段视频用 16 秒展示整个制作过程。看到四个橙点时可以暂停，一会儿就用得上。
+
+<Video
+  src='/videos/blog/blender-to-react/layers.mp4'
+  title='从 Blender 到 React'
+  shortTitle='NL–01 的内部结构'
+  number='01'
+  description='线框加上材质和灯光。四个点标出屏幕的位置，频谱填满画面，旋钮用来选择图案。'
+  silent
+/>
+
+## 哪些部分只渲染一次就够了
+
+我在 Blender 中做的最重要的决定，是把相机放在哪里。我希望能看见一点按键的侧面，好判断它大概能按下多深。我也想在屏幕上留出显示项目标题的空间。面板越往远离相机的方向倾斜，按键越容易看清，屏幕空间却越小。
+
+慢慢拖动滑块，让分隔线越过旋钮的左边缘。我喜欢旋钮和外壳交界处那一小条阴影。旋钮的高度感大半来自这里。
+
+<InstrumentLab lab='lighting' />
+
+找到满意的角度后，就可以把相机固定下来。浏览项目时，你可以转旋钮、按按键或切换光线，用不着把盒子拿起来看背面。
+
+所以我需要导出的东西不多。我有一张白天的渲染图、一张夜间的渲染图、按键按下时的状态，以及[一份测量数据](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/nl01.json)。浏览器用这些数据确定各个部件在图片中的位置。它们要和图片一起使用。如果移动相机，两者都得重新导出。
+
+旋钮特别适合用这招。它的轮廓是圆的，凹槽也重复排列。想象一下边缘有个小凹痕，每次旋转时，你就会看到标记滑过凹痕。那样我就得给旋钮做一个能动的表面，或者改用其他渲染方式。
+
+## 四个点和一个歪斜的矩形
+
+要从 Blender 取出一个点，我得先知道相机会把它投影到哪里。下面是针对整张渲染图的简化示例。传入世界坐标中的一个角点即可。Blender 从画面底部向上测量，浏览器则从顶部向下测量，所以我把第二个坐标反过来。
+
+```python
+from bpy_extras.object_utils import world_to_camera_view
+
+def image_point(scene, corner, width, height):
+    point = world_to_camera_view(scene, scene.camera, corner)
+    return (point.x * width, (1 - point.y) * height)
+```
+
+渲染图是 1,716 × 1,320 像素。如果只看屏幕中央，把中心放在大约 (625, 547)，效果已经相当像真的。
+
+试试 **Flat**，看看右侧白线与橙点之间的空隙。再切换到 **Projected**，把面板缩小。
+
+<InstrumentLab lab='projection' />
+
+这里有两个可以独立核对的结果。橙点直接来自导出的四个角，白色轮廓则从一个普通的 HTML 矩形开始。我先设置它的中心和大小，再用 CSS 做变换。如果它们在各种宽度下都能对齐，我就可以开始绘制屏幕内容了。
+
+我是这样读矩阵里那四个数字的。在玻璃上向右移动一个单位，相当于在图像中向右移动约 0.994 个单位、向下移动约 0.108 个单位。在玻璃上向下移动一个单位，则会在图像中稍微向左。这两步让我知道两个坐标轴各自的方向。
+
+```ts
+function project(dx: number, dy: number) {
+  const [a, b, c, d] = [0.993768, 0.107885, -0.086943, 0.907596] as const
+  return [624.920044 + a * dx + c * dy, 546.635986 + b * dx + d * dy]
+}
+
+project(-830.4 / 2, -492 / 2) // top left, about [234, 279]
+```
+
+我用屏幕中心作原点，所以左上角在左边半个屏幕宽、上方半个屏幕高的位置。改变正负号就能检查另外三个角。这也能发现矩阵里两个数值互换的错误。只检查中心点的话，就算矩阵完全错了也能通过。
+
+[定位函数](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/lib/projection.ts)把水平距离换成相对于 1,716 的百分比，把垂直距离换成相对于 1,320 的百分比。矩阵描述方向和缩放比例，所以在手机上也不用改这四个数。父容器需要保持渲染图的宽高比。如果在形状不同的容器里用 `object-fit: cover` 裁剪图片，位置就对不上了。
+
+这招也有局限。我在 Blender 中用的是正交相机，所以屏幕的上下两边保持平行。仿射变换能把一个矩形变成这样的平行四边形。如果相机让远端的边比近端短，第四个角就会露出破绽。这时候我会用透视变换。
+
+## 在一块平整的玻璃上绘图
+
+这是从外壳里取出来的屏幕。先试试 **Spectrum** 频谱，再切换到 **Clock** 香港时钟。频谱是用正弦波画出的图案，关闭声音也能运行。
+
+<InstrumentLab lab='display' />
+
+我在 900 × 534 的 Canvas 上绘图，中心始终是 (450, 267)。一行文字、一个时钟、一排柱形都用同一套平面坐标。放进页面之后，CSS 再把整块屏幕倾斜。
+
+排查问题时，这种分工很好用。如果时钟在这里看起来正常，放进设备后却碰到边框，我会先检查外层容器。如果两处的数字都被截断，我就会打开[绘图代码](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/display.ts)。
+
+面板缩小时，底层绘图缓冲区的大小不变。这是我为首页的小设备做的取舍。如果要把它放大到填满高像素密度的桌面显示器，我会重新评估缓冲区大小，再缩放绘图上下文，沿用原来的布局坐标。
+
+## 让旋钮只用一个值
+
+试着从旋钮中心向上拖，再沿着边缘画一个圈。第一种手势能沿直线依次浏览选项，第二种会让旋钮跟着手指转动。
+
+<InstrumentLab lab='dial' />
+
+[旋钮组件](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/components/rotary-dial.tsx)在指针按下时决定使用哪种手势。它会捕获指针，这样即使滑出边缘，手势也不会中断。沿圆周拖动时，跨过 180° 和 −180° 的交界会遇到一个小问题。明明只转了一点点，数值却好像跳了将近一整圈。
+
+```ts
+function turn(previous: number, current: number) {
+  const delta = current - previous
+  return Math.atan2(Math.sin(delta), Math.cos(delta))
+}
+```
+
+两个输入都以弧度为单位。从 179° 转到 −179°，函数会返回正向两度的变化量。把这些小步累加起来，跨过交界时，选项就不会突然向后跳。
+
+屏幕和指示标记都读取选中项的索引。这个示例里的三个档位分别是 −78°、0° 和 78°。在[首页](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/instrument.tsx)上，橙色按键也用同一个选中值来打开屏幕上显示的项目。
+
+我把这个控件留在 DOM 里。按 Tab 将焦点移到旋钮，再试试方向键、Home 和 End。滑块会将图案名称作为可读取的值。如果你用的是触摸屏，觉得旋钮太小不好点，下方三个按钮也会切换到相同的档位。
+
+## 哪些操作仍然耗时
+
+[这个版本](https://github.com/nelsonlaidev/nelsonlai.dev/tree/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/public/images/devices)的白天图片是 341,546 字节，夜间图片是 304,936 字节。这是文件大小。浏览器还得解码图片、合成图层并重新绘制屏幕。
+
+我不需要让时钟跟着高刷新率的显示器跑。[显示 hook](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/use-instrument-display.ts) 会把时钟的更新安排在下一秒刚开始之后。对于动态的图案，两次常规绘制之间至少要间隔 42 毫秒。实际间隔取决于浏览器什么时候提供下一帧。
+
+让图案继续运行，再把面板滚出可见范围。屏幕离开视野时，hook 会取消已安排的工作，也会检查标签页是否隐藏。启用减少动态效果后，仍然可以选择并看到新的图案，画面会保持静止。
+
+我通过统计第一个示例的 Canvas 调用 `clearRect` 的次数来确认这些行为。绘图函数每帧会清除 Canvas 一次。我在本地用 Chromium 测试，宽度为 1,360 和 390 像素时，都是 1.05 秒内绘制 21 次。把面板滚出视野后，接下来半秒内一次也没画。在宽度 320 像素、启用减少动态效果时，初始画面留在屏幕上，接下来 1.05 秒没有额外绘制。统计这些次数可以知道绘制循环何时运行。单帧开销需要另外测量。
+
+## 用一个按钮试一试
+
+你可以用一个 React 组件验证这个思路。编辑代码，预览就会立即更新。虚线边框代表屏幕边框。点击玻璃就会改变数字。
+
+<Sandpack example='canvas-counter' />
+
+做自己的面板时，把灰色背景换成你的渲染图，再让父容器保持同样的宽高比。从四个点开始。在你支持的最窄宽度下，把它们对准四个角，然后把屏幕放进开口。
+
+我用 Codex 协助构建 Blender 模型和 React 实现。文章里的互动面板和首页共用同一份投影数据与绘图函数。
+
+如果你试用[做好的设备](/)，我很好奇你最先注意到哪一部分。是橙色标记在动，还是那些凹槽留在原地？
+
+<LinkCard repository='nelsonlaidev/nelsonlai.dev' />

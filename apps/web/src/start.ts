@@ -2,6 +2,7 @@ import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/r
 import { setResponseHeader } from '@tanstack/react-start/server'
 
 import { ENV } from './env'
+import { SANDPACK_BUNDLER_URL, SANDPACK_EXPORT_URL } from './lib/sandpack'
 
 function getContentSecurityPolicy() {
   // WebKit upgrades even loopback assets, but the local production preview serves plain HTTP.
@@ -29,11 +30,11 @@ function getContentSecurityPolicy() {
     `connect-src ${connectSources}`,
     "media-src 'self'",
     "worker-src 'none'",
-    "frame-src 'none'",
+    `frame-src ${SANDPACK_BUNDLER_URL}`,
     "object-src 'none'",
     "manifest-src 'self'",
     "base-uri 'none'",
-    "form-action 'self'",
+    `form-action 'self' ${SANDPACK_EXPORT_URL}`,
     "frame-ancestors 'none'",
     ...(localPreview ? [] : ['upgrade-insecure-requests']),
   ].join('; ')

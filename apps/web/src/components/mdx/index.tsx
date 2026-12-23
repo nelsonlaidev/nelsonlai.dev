@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types'
 
 import { useMDXComponent } from '@content-collections/mdx/react'
 import { cn } from 'cn'
+import { lazy, Suspense } from 'react'
 
 import { CodeBlock } from './code-block'
 import { Heading } from './heading'
@@ -23,6 +24,9 @@ type MdxProps = {
 
 type MdxHeadingProps = Omit<React.ComponentProps<typeof Heading>, 'as'>
 
+const InstrumentLab = lazy(async () => import('./instrument-lab'))
+const Sandpack = lazy(async () => import('./sandpack'))
+
 const MDX_COMPONENTS = {
   h2: (props: MdxHeadingProps) => <Heading as='h2' {...props} />,
   h3: (props: MdxHeadingProps) => <Heading as='h3' {...props} />,
@@ -37,6 +41,24 @@ const MDX_COMPONENTS = {
   TreeView,
   Video,
   LinkCard,
+  Sandpack: (props: React.ComponentProps<typeof Sandpack>) => (
+    <Suspense
+      fallback={
+        <div className='[container-type:inline-size] my-7 rounded-[14px] border border-(--edge) bg-panel'>
+          <div className='h-[28.5rem] @max-[35rem]:h-[43rem]' />
+        </div>
+      }
+    >
+      <Sandpack {...props} />
+    </Suspense>
+  ),
+  InstrumentLab: (props: React.ComponentProps<typeof InstrumentLab>) => (
+    <Suspense
+      fallback={<div className='my-7 aspect-3/2 animate-pulse rounded-xl bg-panel motion-reduce:animate-none' />}
+    >
+      <InstrumentLab {...props} />
+    </Suspense>
+  ),
 }
 
 export function Mdx(props: MdxProps) {

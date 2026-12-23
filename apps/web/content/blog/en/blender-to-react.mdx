@@ -1,0 +1,145 @@
+---
+title: How I built a 3D dial without WebGL
+description: I rendered the case in Blender, lined up a Canvas with four points, and wired the dial to React. Try each layer of NL–01.
+topic: dev
+cartridge:
+  serial: NL02-0005
+  lines: ['Blender to React', 'Inside NL–01']
+  color: '#ff6321'
+publishedAt: '2026-12-23T10:45:00.000Z'
+updatedAt: '2026-12-23T10:45:00.000Z'
+lead: 'Turn the dial and watch the shadow under its rim.'
+summary: 'How a still image, a Canvas and a keyboard-accessible dial fit together.'
+keywords: ['Blender', 'React', 'Canvas', 'TypeScript', 'CSS transforms', 'WebGL']
+---
+
+This article is based on the NL–01 implementation at commit [`2f61cc5a`](https://github.com/nelsonlaidev/nelsonlai.dev/commit/2f61cc5ac2be2911d423b95836d46ee07fd5cdac). The source links below point to that revision.
+
+Turn the black dial below. Watch the little orange mark travel around the rim, then try to follow one of the grooves next to it.
+
+The groove stays put.
+
+I built NL–01 for [my homepage](/) so you could browse my projects with a dial. The case, the shadow under the knob and every one of those grooves are in a WebP. The browser moves a tiny orange rectangle.
+
+<InstrumentLab lab='layers' />
+
+Choose **Case** to strip the device down to the image. **Corners** shows the four points I use to check the fit of the display. Switch back to **Live** and drag the dial. I've swapped the project names for the patterns they draw so you can play with it without leaving the article. Tap the screen to pause it.
+
+Here's the whole build in sixteen seconds. Pause when the four orange dots appear. They'll come in handy in a minute.
+
+<Video
+  src='/videos/blog/blender-to-react/layers.mp4'
+  title='From Blender to React'
+  shortTitle='Inside NL–01'
+  number='01'
+  description='A wireframe gains its materials and lighting. Four dots mark the display, a spectrum fills it, and the dial selects a pattern.'
+  silent
+/>
+
+## What I could get away with rendering once
+
+The most useful decision I made in Blender was where to put the camera. I wanted to see just enough of the side of each key to tell how far it might travel. I also wanted room on the display for a project title. Tipping the panel further away from the camera helps the first and hurts the second.
+
+Move the slider slowly past the left edge of the dial. I like that narrow strip of shadow where the knob meets the case. It gives the knob most of its height.
+
+<InstrumentLab lab='lighting' />
+
+Once I liked that angle, I could keep the camera there. Someone browsing projects can turn a knob, press a key or change the lighting. They never need to pick up the box and inspect the back.
+
+That distinction gave me a fairly short export list. I have a day render and a night render, pressed states for the keys, and [a file of measurements](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/nl01.json). The measurements tell the browser where the parts landed in the picture. They travel with the artwork. If I move the camera, I have to export both again.
+
+The dial is a particularly good cheat. Its outline is circular and the grooves repeat. Imagine putting a little dent in the rim. You'd see the mark slide past the dent every time you turned it. I'd have to give the knob its own moving surface or change how I rendered it.
+
+## Four points and a crooked rectangle
+
+To get a point out of Blender, I need to know where the camera sees it. Here's a small version of that step for a full-frame render. Pass in a corner in world space. Blender measures up from the bottom of the frame, while the browser measures down from the top. That's why I flip the second coordinate.
+
+```python
+from bpy_extras.object_utils import world_to_camera_view
+
+def image_point(scene, corner, width, height):
+    point = world_to_camera_view(scene, scene.camera, corner)
+    return (point.x * width, (1 - point.y) * height)
+```
+
+The render is 1,716 by 1,320 pixels. I can put the middle of the screen at roughly (625, 547) and get a surprisingly convincing result if I only look at the middle.
+
+Try **Flat**. Look at the gap between the white line and the orange dots on the right. Now switch to **Projected** and shrink the panel.
+
+<InstrumentLab lab='projection' />
+
+There are two independent things to check here. The dots come straight from the exported corners. The white outline starts as a normal HTML rectangle. I position it by its center and size, then let CSS transform it. If the two agree at every width, I can stop tweaking CSS and get on with drawing.
+
+Here's how I read the four numbers in the matrix. Moving one unit to the right on the glass moves you about 0.994 units right and 0.108 down in the image. Moving one unit down the glass takes you a little to the left. Those two steps give me directions for both axes.
+
+```ts
+function project(dx: number, dy: number) {
+  const [a, b, c, d] = [0.993768, 0.107885, -0.086943, 0.907596] as const
+  return [624.920044 + a * dx + c * dy, 546.635986 + b * dx + d * dy]
+}
+
+project(-830.4 / 2, -492 / 2) // top left, about [234, 279]
+```
+
+I use the center as the origin, so the top left is half a screen to the left and half a screen up. Flip the signs to check the other three corners. This is also a useful way to catch a swapped pair of matrix values. A single point at the center would pass that test even with a completely wrong matrix.
+
+The [placement helper](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/lib/projection.ts) turns horizontal distances into percentages of 1,716 and vertical distances into percentages of 1,320. The matrix describes directions and scale, so those four numbers can stay the same on a phone. The parent needs to keep the aspect ratio of the render. Cropping the image with `object-fit: cover` inside a differently shaped box would break that agreement.
+
+There's a limit to this trick. I used an orthographic camera in Blender, so the top and bottom edges of the screen stay parallel. An affine transform can take a rectangle to that parallelogram. If your camera makes the far edge shorter than the near one, the fourth corner will give you away. That's when I'd reach for a perspective transform.
+
+## Draw on a flat piece of glass
+
+Here's the display lifted out of the case. Try the spectrum, then switch to the Hong Kong clock. The spectrum is a pattern drawn with sine waves. You can run it with the sound off.
+
+<InstrumentLab lab='display' />
+
+I draw into a 900 × 534 Canvas. Its center is always (450, 267). A line of text, a clock and a row of bars all use the same flat coordinate system. CSS tilts the whole thing once it's in the page.
+
+That separation is handy when something looks wrong. If the clock looks right here but runs into the bezel on the device, I'd check the wrapper first. If a digit is clipped in both places, I'd open [the drawing code](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/display.ts).
+
+The backing buffer stays the same size as the panel shrinks. That's a trade I made for a small homepage device. If I wanted to blow this up to fill a high-density desktop display, I'd revisit the buffer size and scale the drawing context to keep the same layout coordinates.
+
+## Give the dial one value
+
+Try dragging up from the center of the knob. Then try tracing a circle near the rim. The first gesture gets you through the list in a straight line. The second follows your finger around the dial.
+
+<InstrumentLab lab='dial' />
+
+The [dial component](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/components/rotary-dial.tsx) chooses the gesture when the pointer goes down. It captures the pointer so you can slide off the edge without dropping the gesture. For a circular drag there's a small wrinkle when you cross the seam between 180 degrees and −180 degrees. A tiny turn can look like a jump of almost a full revolution.
+
+```ts
+function turn(previous: number, current: number) {
+  const delta = current - previous
+  return Math.atan2(Math.sin(delta), Math.cos(delta))
+}
+```
+
+Both inputs are in radians. From 179° to −179° this returns a positive two-degree step. Accumulate those small steps and you can turn through the seam without sending the selection flying backwards.
+
+The display and the indicator both read the selected index. In this example the three stops are −78°, 0° and 78°. On [the homepage](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/instrument.tsx), the orange key uses the same selection to open the project you see on screen.
+
+I kept the control in the DOM. Tab to the knob and try the arrow keys, Home and End. The slider exposes the pattern name as its readable value. If you're using a touchscreen and the dial is a small target, the three buttons underneath go to exactly the same stops.
+
+## What still costs time
+
+The day image weighs 341,546 bytes and the night image weighs 304,936 bytes in [this revision](https://github.com/nelsonlaidev/nelsonlai.dev/tree/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/public/images/devices). Those are file sizes. The browser still has to decode the image, composite the layers and redraw the glass.
+
+I don't want a clock keeping up with a high-refresh-rate display. The [display hook](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/use-instrument-display.ts) schedules the clock just after the next second starts. For moving patterns it checks for at least 42 milliseconds between regular draws. The actual interval depends on when the browser gives it a frame.
+
+Leave a pattern running and scroll the panel off screen. The hook tears down its scheduled work when the display leaves view. It also checks whether the tab is hidden. With reduced motion enabled you can still pick a new pattern and see the new selection without the continuous animation.
+
+I checked this by counting calls to `clearRect` on the first demo's Canvas. The drawing function clears it once per frame. In a local Chromium run I counted 21 draws in 1.05 seconds at both 1,360 and 390 pixels wide. After scrolling the panel away I counted zero in the next half second. At 320 pixels with reduced motion enabled, the initial drawing stayed on screen with zero extra draws over 1.05 seconds. Those counts tell me when the loop runs. They don't measure the cost of a frame.
+
+## Try it with one button
+
+You can test the idea with a single React component. Edit the code to see your changes in the preview. The dashed opening stands in for the bezel. Click the glass to change the number.
+
+<Sandpack example='canvas-counter' />
+
+For your own panel, replace the gray background with your render and match the parent's aspect ratio to it. Start with the four dots. Get them to sit on the corners at the narrowest width you support, then put your display in the opening.
+
+I used Codex to help build the Blender models and the React implementation. The interactive panels here share the homepage's projection data and drawing functions.
+
+If you try [the finished instrument](/), I'm curious which part you noticed first. Was it the orange mark moving, or the grooves standing still?
+
+<LinkCard repository='nelsonlaidev/nelsonlai.dev' />

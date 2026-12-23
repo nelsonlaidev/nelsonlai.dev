@@ -1,0 +1,138 @@
+---
+title: 'Cómo hice un dial 3D sin WebGL'
+description: 'Rendericé la carcasa en Blender, alineé un Canvas con cuatro puntos y conecté el dial a React. Prueba cada capa del NL–01.'
+lead: 'Gira el dial y fíjate en la sombra bajo el borde.'
+summary: 'Cómo encajan una imagen estática, un Canvas y un dial que se puede manejar con el teclado.'
+updatedAt: '2026-12-23T10:45:00.000Z'
+---
+
+Este artículo se basa en la implementación del NL–01 en el commit [`2f61cc5a`](https://github.com/nelsonlaidev/nelsonlai.dev/commit/2f61cc5ac2be2911d423b95836d46ee07fd5cdac). Los enlaces al código fuente apuntan a esa revisión.
+
+Gira el dial negro de abajo. Fíjate en cómo la pequeña marca naranja recorre el borde y luego intenta seguir con la vista una de las estrías que tiene al lado.
+
+La estría no se mueve.
+
+Construí el NL–01 para [mi página de inicio](/) para que pudieras explorar mis proyectos con un dial. La carcasa, la sombra bajo el mando y todas las estrías están en una imagen WebP. El navegador mueve un diminuto rectángulo naranja.
+
+<InstrumentLab lab='layers' />
+
+Elige **Case** para ver solo la imagen del dispositivo. **Corners** muestra los cuatro puntos con los que compruebo el encaje de la pantalla. Vuelve a **Live** y arrastra el dial. Cambié los nombres de los proyectos por los patrones que dibuja el dial para que puedas probarlo sin salir del artículo. Toca la pantalla para ponerla en pausa.
+
+Aquí está todo el proceso en dieciséis segundos. Pausa el vídeo cuando aparezcan los cuatro puntos naranjas. Nos vendrán bien enseguida.
+
+<Video
+  src='/videos/blog/blender-to-react/layers.mp4'
+  title='De Blender a React'
+  shortTitle='Por dentro del NL–01'
+  number='01'
+  description='El modelo de alambre recibe materiales e iluminación. Cuatro puntos marcan la pantalla, un espectro la llena y el dial selecciona un patrón.'
+  silent
+/>
+
+## Lo que podía renderizar una sola vez
+
+La decisión más importante que tomé en Blender fue dónde poner la cámara. Quería que se viera lo justo del lateral de cada tecla para apreciar cuánto podía hundirse. También quería dejar sitio en la pantalla para el título de un proyecto. Inclinar el panel alejándolo de la cámara ayuda con lo primero y reduce el espacio para lo segundo.
+
+Mueve el control deslizante despacio hasta pasar el borde izquierdo del dial. Me gusta esa franja estrecha de sombra donde el mando se une a la carcasa. De ahí viene buena parte de la sensación de altura.
+
+<InstrumentLab lab='lighting' />
+
+Cuando encontré un ángulo que me gustaba, pude dejar la cámara fija. Quien explore los proyectos puede girar el mando, pulsar una tecla o cambiar la iluminación. No necesita levantar la caja para mirar detrás.
+
+Así pude arreglármelas con pocas exportaciones. Tengo un render de día y otro de noche, las teclas en su estado pulsado y [un archivo con las medidas](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/nl01.json). Las medidas indican al navegador dónde quedaron las piezas en la imagen. Van junto con la imagen. Si muevo la cámara, tengo que volver a exportar ambas cosas.
+
+El truco funciona especialmente bien con el dial. Su contorno es circular y las estrías se repiten. Imagina que el borde tuviera una pequeña abolladura. Cada vez que giraras el dial verías cómo la marca pasa por delante de ella. Tendría que darle al mando su propia superficie móvil o cambiar la forma de renderizarlo.
+
+## Cuatro puntos y un rectángulo torcido
+
+Para sacar un punto de Blender, necesito saber dónde lo ve la cámara. Este ejemplo breve sirve para un render con el encuadre completo. Se le pasa una esquina en coordenadas del mundo. Blender mide hacia arriba desde la parte inferior del encuadre, mientras que el navegador mide hacia abajo desde arriba. Por eso invierto la segunda coordenada.
+
+```python
+from bpy_extras.object_utils import world_to_camera_view
+
+def image_point(scene, corner, width, height):
+    point = world_to_camera_view(scene, scene.camera, corner)
+    return (point.x * width, (1 - point.y) * height)
+```
+
+El render mide 1716 × 1320 píxeles. Puedo colocar el centro de la pantalla cerca de (625, 547) y conseguir un resultado sorprendentemente convincente si solo miro el centro.
+
+Prueba **Flat**. Fíjate en el hueco a la derecha entre la línea blanca y los puntos naranjas. Ahora cambia a **Projected** y reduce el tamaño del panel.
+
+<InstrumentLab lab='projection' />
+
+Aquí hay dos cosas que se pueden comprobar por separado. Los puntos salen directamente de las esquinas exportadas. El contorno blanco empieza siendo un rectángulo HTML normal. Lo coloco según su centro y sus dimensiones, y dejo que CSS lo transforme. Si ambos coinciden a cualquier anchura, puedo dejar de ajustar el CSS y ponerme a dibujar.
+
+Así leo los cuatro números de la matriz. Avanzar una unidad a la derecha sobre el cristal equivale a moverse unas 0,994 unidades a la derecha y 0,108 hacia abajo en la imagen. Avanzar una unidad hacia abajo sobre el cristal te lleva un poco a la izquierda en la imagen. Esos dos pasos me dan la dirección de ambos ejes.
+
+```ts
+function project(dx: number, dy: number) {
+  const [a, b, c, d] = [0.993768, 0.107885, -0.086943, 0.907596] as const
+  return [624.920044 + a * dx + c * dy, 546.635986 + b * dx + d * dy]
+}
+
+project(-830.4 / 2, -492 / 2) // top left, about [234, 279]
+```
+
+Uso el centro como origen, así que la esquina superior izquierda queda a media anchura de pantalla hacia la izquierda y media altura hacia arriba. Cambia los signos para comprobar las otras tres esquinas. Así también se detecta si se han intercambiado dos valores de la matriz. Un solo punto en el centro pasaría la prueba incluso con una matriz totalmente equivocada.
+
+[La función de posicionamiento](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/lib/projection.ts) convierte las distancias horizontales en porcentajes de 1716 y las verticales en porcentajes de 1320. La matriz describe direcciones y escala, de modo que esos cuatro números pueden mantenerse en un teléfono. El contenedor padre tiene que conservar la relación de aspecto del render. Recortar la imagen con `object-fit: cover` dentro de una caja con otras proporciones rompería la alineación.
+
+El truco tiene un límite. Usé una cámara ortográfica en Blender, de forma que los bordes superior e inferior de la pantalla se mantienen paralelos. Una transformación afín puede convertir un rectángulo en ese paralelogramo. Si la cámara hace que el borde lejano parezca más corto que el cercano, la cuarta esquina delatará el problema. Ahí recurriría a una transformación de perspectiva.
+
+## Dibujar sobre un cristal plano
+
+Aquí está la pantalla fuera de la carcasa. Prueba el espectro con **Spectrum** y luego cambia al reloj de Hong Kong con **Clock**. El espectro es un patrón dibujado con ondas sinusoidales. Puedes usarlo con el sonido desactivado.
+
+<InstrumentLab lab='display' />
+
+Dibujo en un Canvas de 900 × 534. Su centro siempre está en (450, 267). Una línea de texto, un reloj y una fila de barras usan el mismo sistema de coordenadas plano. CSS inclina el conjunto al colocarlo en la página.
+
+Esa separación ayuda cuando algo se ve mal. Si el reloj se ve bien aquí pero choca con el marco en el dispositivo, primero revisaría el contenedor. Si un dígito aparece cortado en ambos sitios, abriría [el código de dibujo](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/display.ts).
+
+El búfer de dibujo mantiene su tamaño cuando el panel se reduce. Es una decisión que tomé para un dispositivo pequeño en mi página de inicio. Si quisiera ampliarlo hasta ocupar una pantalla de escritorio de alta densidad, revisaría el tamaño del búfer y escalaría el contexto de dibujo para mantener las mismas coordenadas de diseño.
+
+## Un solo valor para el dial
+
+Prueba a arrastrar hacia arriba desde el centro del mando. Luego intenta trazar un círculo cerca del borde. El primer gesto recorre la lista en línea recta. El segundo sigue tu dedo alrededor del dial.
+
+<InstrumentLab lab='dial' />
+
+[El componente del dial](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/components/rotary-dial.tsx) decide qué gesto interpretar al presionar con el puntero. Captura el puntero para que puedas salir del borde sin interrumpir el gesto. En un arrastre circular hay un detalle al cruzar el límite entre 180° y −180°. Un giro diminuto puede parecer un salto de casi una vuelta completa.
+
+```ts
+function turn(previous: number, current: number) {
+  const delta = current - previous
+  return Math.atan2(Math.sin(delta), Math.cos(delta))
+}
+```
+
+Ambos valores se expresan en radianes. Pasar de 179° a −179° devuelve un incremento positivo de dos grados. Si acumulas esos pequeños pasos, puedes cruzar el límite sin que la selección dé un salto brusco hacia atrás.
+
+La pantalla y el indicador leen el índice seleccionado. En este ejemplo hay tres posiciones, en −78°, 0° y 78°. En [la página de inicio](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/instrument.tsx), la tecla naranja usa esa misma selección para abrir el proyecto que se ve en pantalla.
+
+Dejé el control en el DOM. Usa Tab para llevar el foco al mando y prueba las flechas, Home y End. El control deslizante expone el nombre del patrón como valor legible. Si usas una pantalla táctil y el dial te resulta difícil de pulsar, los tres botones de abajo llevan a las mismas posiciones.
+
+## Lo que todavía lleva tiempo
+
+La imagen de día pesa 341.546 bytes y la de noche, 304.936 bytes en [esta revisión](https://github.com/nelsonlaidev/nelsonlai.dev/tree/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/public/images/devices). Esos son los tamaños de los archivos. El navegador también tiene que decodificar la imagen, componer las capas y volver a dibujar el cristal.
+
+No quiero que el reloj siga el ritmo de una pantalla con alta frecuencia de actualización. [El hook de la pantalla](https://github.com/nelsonlaidev/nelsonlai.dev/blob/2f61cc5ac2be2911d423b95836d46ee07fd5cdac/apps/web/src/routes/_main/-components/home/use-instrument-display.ts) programa el dibujo del reloj justo después de que empiece el siguiente segundo. Para los patrones en movimiento, comprueba que haya al menos 42 milisegundos entre los dibujos normales. El intervalo real depende de cuándo el navegador entregue un fotograma.
+
+Deja un patrón en marcha y desplázate hasta que el panel quede fuera de la vista. El hook cancela el trabajo programado al dejar de verse la pantalla. También comprueba si la pestaña está oculta. Con la opción de reducir el movimiento activada, puedes elegir otro patrón y ver la nueva selección sin animación continua.
+
+Lo comprobé contando las llamadas a `clearRect` en el Canvas de la primera demostración. La función de dibujo lo limpia una vez por fotograma. En una prueba local con Chromium conté 21 dibujos en 1,05 segundos tanto a 1360 como a 390 píxeles de ancho. Después de desplazar el panel fuera de la vista no conté ninguno durante el siguiente medio segundo. A 320 píxeles, con la reducción de movimiento activada, el dibujo inicial se mantuvo en pantalla sin ningún dibujo adicional durante 1,05 segundos. El recuento me dice cuándo se ejecuta el bucle. El coste de cada fotograma se mide por separado.
+
+## Pruébalo con un solo botón
+
+Puedes probar la idea con un único componente de React. Edita el código para ver los cambios en la vista previa. El contorno discontinuo hace de marco. Haz clic en el cristal para cambiar el número.
+
+<Sandpack example='canvas-counter' />
+
+Para tu propio panel, sustituye el fondo gris por tu render y usa la misma relación de aspecto en el contenedor padre. Empieza con los cuatro puntos. Alinea cada uno con su esquina a la menor anchura que admitas y luego coloca la pantalla en la abertura.
+
+Usé Codex como ayuda para crear los modelos de Blender y la implementación en React. Los paneles interactivos de este artículo comparten los datos de proyección y las funciones de dibujo con la página de inicio.
+
+Si pruebas [el instrumento terminado](/), me da curiosidad saber qué viste primero. ¿La marca naranja al moverse o las estrías que seguían quietas?
+
+<LinkCard repository='nelsonlaidev/nelsonlai.dev' />

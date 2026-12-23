@@ -24,13 +24,23 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
 }
 
 type TooltipContentProps = TooltipPrimitive.Popup.Props &
-  Pick<TooltipPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>
+  Pick<TooltipPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'> &
+  Pick<TooltipPrimitive.Portal.Props, 'container'>
 
 export function TooltipContent(props: TooltipContentProps) {
-  const { className, side = 'top', sideOffset = 8, align = 'center', alignOffset = 0, children, ...rest } = props
+  const {
+    className,
+    side = 'top',
+    sideOffset = 8,
+    align = 'center',
+    alignOffset = 0,
+    container,
+    children,
+    ...rest
+  } = props
 
   return (
-    <TooltipPrimitive.Portal>
+    <TooltipPrimitive.Portal container={container}>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

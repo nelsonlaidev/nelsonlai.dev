@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { createDisplay } from './display'
 
@@ -6,12 +6,14 @@ type DisplayOptions = {
   screenRef: React.RefObject<HTMLCanvasElement | null>
   display: Parameters<typeof createDisplay>[1]
   visible: boolean
+  paused?: boolean
   still: boolean
   setMinute: (value: number) => void
 }
 
 export function useInstrumentDisplay(options: DisplayOptions) {
-  const { screenRef, display, visible, still, setMinute } = options
+  const { screenRef, display, visible, paused, still, setMinute } = options
+  const lastPaintedTimeRef = useRef<number | undefined>(undefined)
 
   const { mode, active, count, title, value, source, missing, playing, audioError, zone, hour12 } = display
   const trackTitle = display.track?.title
@@ -20,7 +22,7 @@ export function useInstrumentDisplay(options: DisplayOptions) {
   useEffect(() => {
     const canvas = screenRef.current
     const context = canvas?.getContext('2d')
-    if (!visible || !context || !canvas) return
+    if (!visible || paused || !context || !canvas) return
 
     const draw = createDisplay(context, {
       mode,
@@ -39,11 +41,14 @@ export function useInstrumentDisplay(options: DisplayOptions) {
     let frame = 0
     let clock: ReturnType<typeof setTimeout>
     let last = -100
+    let animationOffset = 0
 
     function paint(time: number) {
       if (document.hidden) return
       if (time - last >= 42 || !frame) {
-        draw(still ? 0 : time / 1000)
+        const animationTime = time - animationOffset
+        draw(still ? 0 : animationTime / 1000)
+        if (paused !== undefined && !still) lastPaintedTimeRef.current = animationTime
         last = time
       }
       if (mode === 'clock') setMinute(Math.floor(Date.now() / 60_000))
@@ -61,7 +66,9 @@ export function useInstrumentDisplay(options: DisplayOptions) {
       cancelAnimationFrame(frame)
       clearTimeout(clock)
       last = -100
-      paint(performance.now())
+      const now = performance.now()
+      animationOffset = now - (lastPaintedTimeRef.current ?? now)
+      paint(now)
     }
 
     refresh()
@@ -88,6 +95,7 @@ export function useInstrumentDisplay(options: DisplayOptions) {
     screenRef,
     still,
     visible,
+    paused,
     setMinute,
   ])
 }

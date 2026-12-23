@@ -24,6 +24,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@codesandbox/sandpack-react": "2.20.0",
     "@content-collections/mdx": "0.2.2",
     "@detent/api": "workspace:*",
     "@detent/auth": "workspace:*",

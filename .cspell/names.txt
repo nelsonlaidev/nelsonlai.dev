@@ -6,6 +6,7 @@ bradlc
 calleja
 cleanshot
 cobe
+codesandbox
 dmno
 facebook
 figma
@@ -33,6 +34,7 @@ paralleldrive
 planetscale
 reactquery
 ryzen
+sandpack
 scoutly
 shiki
 shikijs
