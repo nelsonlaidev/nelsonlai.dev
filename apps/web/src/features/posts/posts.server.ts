@@ -15,8 +15,10 @@ let published: Post[] = []
 let nextRelease = 0
 
 export function publishedPosts() {
+  if (import.meta.env.DEV) return allPosts
+
   const now = Date.now()
-  if (!import.meta.env.DEV && now < nextRelease) return published
+  if (now < nextRelease) return published
 
   nextRelease = Number.POSITIVE_INFINITY
   published = allPosts.filter((post) => {
