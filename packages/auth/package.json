@@ -13,9 +13,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@better-auth/drizzle-adapter": "1.7.30",
+    "@better-auth/drizzle-adapter": "1.7.31",
     "@detent/db": "workspace:*",
-    "better-auth": "1.7.30",
+    "better-auth": "1.7.31",
     "react": "catalog:",
     "zod": "catalog:"
   },

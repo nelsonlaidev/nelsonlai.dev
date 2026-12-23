@@ -32,7 +32,7 @@
     "@total-typescript/ts-reset": "catalog:",
     "@types/hast": "3.0.5",
     "@types/mdast": "4.0.4",
-    "tsdown": "0.23.10",
+    "tsdown": "0.23.11",
     "typescript": "catalog:"
   }
 }
