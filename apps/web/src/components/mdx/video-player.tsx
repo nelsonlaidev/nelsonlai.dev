@@ -1,6 +1,7 @@
 import type { VideoCoverProps } from './video-cover'
 
 import { NativeSelect } from '@detent/ui/components/native-select'
+import { css, cx } from '@detent/ui/css'
 import {
   BufferingIndicator,
   Container,
@@ -15,7 +16,6 @@ import {
 } from '@videojs/react'
 import { usePlayer, Video, VideoPlayer } from '@videojs/react/video'
 import { formatTime } from '@videojs/utils/time'
-import { cn } from 'cn'
 import { MaximizeIcon, MinimizeIcon, PauseIcon, PlayIcon, RotateCcwIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -23,18 +23,45 @@ import { m } from '@/paraglide/messages'
 
 import { VideoCover } from './video-cover'
 
-const focusClassName =
-  '[&:is(:focus-visible,:has(:focus-visible))]:outline-2 [&:is(:focus-visible,:has(:focus-visible))]:-outline-offset-3 [&:is(:focus-visible,:has(:focus-visible))]:outline-[#ff8c58]'
+const focusClassName = css({
+  '&:is(:focus-visible, :has(:focus-visible))': {
+    outlineOffset: '[-3px]',
+    outlineWidth: '2px',
+    outlineColor: 'video.focus',
+    outlineStyle: 'solid',
+  },
+})
 
-const controlClassName = cn(
-  'relative grid h-11 min-w-11 place-items-center rounded-lg text-white pointer-fine:hover:bg-[#ffffff20] [&>svg]:size-[1.28rem]',
+const controlClassName = cx(
+  css({
+    display: 'grid',
+    position: 'relative',
+    borderRadius: 'lg',
+    minWidth: '11',
+    height: '11',
+    color: 'white',
+    placeItems: 'center',
+    _pointerFine: { _hover: { backgroundColor: 'video.hover' } },
+    '& > svg': { boxSize: '[1.28rem]' },
+  }),
   focusClassName,
 )
 
-const noticeClassName = cn(
-  'pointer-events-none absolute bottom-[18%] left-1/2 transform-[translateX(-50%)] rounded-[6px] bg-[#19191ce3] px-4 py-[.63rem] text-[.9rem] whitespace-nowrap text-white',
-  '@max-[455px]:bottom-[4%] @max-[455px]:text-[.8rem]',
-)
+const noticeClassName = css({
+  position: 'absolute',
+  bottom: '[18%]',
+  left: '[50%]',
+  transform: 'translateX(-50%)',
+  borderRadius: '[6px]',
+  paddingInline: '4',
+  paddingBlock: '[.63rem]',
+  color: 'white',
+  fontSize: '[.9rem]',
+  backgroundColor: 'video.controls',
+  pointerEvents: 'none',
+  whiteSpace: 'nowrap',
+  '@container (width < 455px)': { bottom: '[4%]', fontSize: '[.8rem]' },
+})
 
 type PlayerProps = Omit<VideoCoverProps, 'duration' | 'artwork' | 'number'> &
   Pick<VideoCoverProps, 'artwork' | 'number'> & {
@@ -132,10 +159,25 @@ function VideoSkin(props: PlayerProps) {
         if (event.newState === 'closed') setExpanded(false)
       }}
       data-video-expanded={expanded ? '' : undefined}
-      className={cn(
-        '[&:fullscreen]:m-0 [&:fullscreen]:size-full [&:fullscreen]:rounded-none [&:fullscreen]:bg-black [&:fullscreen]:[&_video]:h-full',
-        expanded &&
-          'fixed inset-0 z-9999 m-0 size-full max-h-none max-w-none rounded-none border-0 bg-black p-0 [&_video]:h-full',
+      className={css(
+        {
+          '&:fullscreen': { borderRadius: 'none', boxSize: 'full', margin: '0', backgroundColor: 'black' },
+          '&:fullscreen video': { height: 'full' },
+        },
+        expanded && {
+          zIndex: '[9999]',
+          inset: '0',
+          position: 'fixed',
+          borderRadius: 'none',
+          borderWidth: '0px',
+          boxSize: 'full',
+          maxWidth: '[none]',
+          maxHeight: '[none]',
+          margin: '0',
+          padding: '0',
+          backgroundColor: 'black',
+          '& video': { height: 'full' },
+        },
       )}
     >
       <Video {...media} fallback={null} />
@@ -146,25 +188,61 @@ function VideoSkin(props: PlayerProps) {
           <Hotkey keys='ArrowRight' action='seekStep' value={1} />
 
           <Controls.Root>
-            <Controls.Content className='group/panel absolute inset-0'>
+            <Controls.Content className={cx('video-panel', css({ inset: '0', position: 'absolute' }))}>
               <PlayButton
-                className='absolute inset-0 size-full bg-transparent group-not-data-visible/panel:pointer-events-none group-not-data-visible/panel:opacity-0'
+                className={css({
+                  inset: '0',
+                  position: 'absolute',
+                  boxSize: 'full',
+                  backgroundColor: 'transparent',
+                  ':where(.video-panel):not([data-visible]) &': { opacity: 0, pointerEvents: 'none' },
+                })}
                 tabIndex={-1}
                 aria-hidden='true'
               />
               <div
-                className={cn(
-                  'absolute inset-x-0 bottom-0 flex items-center gap-0.75 px-2 pt-5.75 pb-0.75 font-mono text-sm leading-none font-[500] tracking-[-.045em] tabular-nums select-none',
-                  'bg-[linear-gradient(transparent,#1111158c_27%,#151518ee_64%,#151518fa)] [transition:opacity_180ms] motion-reduce:transition-none',
-                  'group-not-data-visible/panel:[&:not(:has(:focus-visible,:hover))]:pointer-events-none group-not-data-visible/panel:[&:not(:has(:focus-visible,:hover))]:opacity-0',
-                  '@max-[455px]:gap-0 @max-[455px]:bg-[linear-gradient(transparent,#101013e8_36%,#101013)] @max-[455px]:px-0.75 @max-[455px]:pt-3.25 @max-[455px]:pb-0 @max-[455px]:text-xs/none',
-                )}
+                className={css({
+                  display: 'flex',
+                  insetInline: '0',
+                  position: 'absolute',
+                  bottom: '0',
+                  gap: '0.75',
+                  alignItems: 'center',
+                  paddingInline: '2',
+                  paddingBottom: '0.75',
+                  paddingTop: '[1.4375rem]',
+                  fontFamily: 'mono',
+                  fontSize: 'sm',
+                  fontVariantNumeric: 'tabular-nums',
+                  fontWeight: 'emphasis',
+                  letterSpacing: '[-.045em]',
+                  lineHeight: 'none',
+                  backgroundImage: '[linear-gradient(transparent, #1111158c 27%, #151518ee 64%, #151518fa)]',
+                  userSelect: 'none',
+                  transition: '[opacity 180ms]',
+                  _motionReduce: { transitionProperty: 'none' },
+                  ':where(.video-panel):not([data-visible]) &': {
+                    '&:not(:has(:focus-visible, :hover))': {
+                      opacity: 0,
+                      pointerEvents: 'none',
+                    },
+                  },
+                  '@container (width < 455px)': {
+                    gap: '0',
+                    paddingInline: '0.75',
+                    paddingBottom: '0',
+                    paddingTop: '3.25',
+                    fontSize: 'xs',
+                    lineHeight: 'none',
+                    backgroundImage: '[linear-gradient(transparent, #101013e8 36%, #101013)]',
+                  },
+                })}
               >
                 <PlayButton ref={transportRef} className={controlClassName} label={playback} title={playback}>
                   {ended ? (
                     <RotateCcwIcon aria-hidden='true' />
                   ) : (
-                    <TransportIcon aria-hidden='true' className='fill-current' />
+                    <TransportIcon aria-hidden='true' className={css({ fill: 'currentColor' })} />
                   )}
                 </PlayButton>
                 {!silent && (
@@ -175,29 +253,89 @@ function VideoSkin(props: PlayerProps) {
 
                 {ended ? <span>{end}</span> : <Time.Value type='current' />}
                 <TimeSlider.Root
-                  className={cn(
-                    'group/rail relative mx-3 flex h-11 min-w-0 flex-1 cursor-pointer touch-pan-y items-center @max-[455px]:mx-2.25',
+                  className={cx(
+                    'video-rail',
+                    css({
+                      cursor: 'pointer',
+                      display: 'flex',
+                      position: 'relative',
+                      flex: '1',
+                      alignItems: 'center',
+                      minWidth: '0',
+                      height: '11',
+                      marginInline: '3',
+                      touchAction: 'pan-y',
+                      '@container (width < 455px)': { marginInline: '2.25' },
+                    }),
                     focusClassName,
                   )}
                   label={m.video_seek()}
                   step={1}
                   pauseOnDrag
                 >
-                  <TimeSlider.Track className='h-1 w-full rounded-xs bg-[linear-gradient(to_right,var(--vp-accent)_var(--media-slider-fill,0%),#ffffff4d_var(--media-slider-fill,0%))]' />
-                  <TimeSlider.Thumb className='absolute top-1/2 left-(--media-slider-fill,0%) size-3 transform-[translate(-50%,-50%)] rounded-full border border-[#ffa47b] bg-(--vp-accent) outline-none' />
+                  <TimeSlider.Track
+                    className={css({
+                      borderRadius: 'xs',
+                      width: 'full',
+                      height: '1',
+                      backgroundImage:
+                        '[linear-gradient(to right, var(--vp-accent) var(--media-slider-fill, 0%), #ffffff4d var(--media-slider-fill, 0%))]',
+                    })}
+                  />
+                  <TimeSlider.Thumb
+                    className={css({
+                      position: 'absolute',
+                      left: 'var(--media-slider-fill, 0%)',
+                      top: '[50%]',
+                      transform: 'translate(-50%, -50%)',
+                      borderColor: 'video.border',
+                      borderRadius: 'full',
+                      borderWidth: '1px',
+                      boxSize: '3',
+                      backgroundColor: 'var(--vp-accent)',
+                      outlineStyle: 'none',
+                    })}
+                  />
                   <TimeSlider.Value
-                    className='pointer-events-none absolute bottom-[94%] left-(--media-slider-pointer) transform-[translateX(-50%)] rounded-[5px] bg-[#1b1b1e] px-2 py-1.5 text-white group-[:not([data-pointing],[data-dragging])]/rail:hidden'
+                    className={css({
+                      position: 'absolute',
+                      bottom: '[94%]',
+                      left: 'var(--media-slider-pointer)',
+                      transform: 'translateX(-50%)',
+                      borderRadius: '[5px]',
+                      paddingInline: '2',
+                      paddingBlock: '1.5',
+                      color: 'white',
+                      backgroundColor: 'video.panel',
+                      pointerEvents: 'none',
+                      ':where(.video-rail):is(:not([data-pointing], [data-dragging])) &': { display: 'none' },
+                    })}
                     type='pointer'
                   />
                 </TimeSlider.Root>
-                <span className='@max-[345px]:hidden'>{end}</span>
+                <span className={css({ '@container (width < 345px)': { display: 'none' } })}>{end}</span>
 
                 {speed && (
-                  <label className={cn(controlClassName, 'ml-1 @max-[455px]:ml-0')}>
+                  <label
+                    className={cx(
+                      controlClassName,
+                      css({ marginLeft: '1', '@container (width < 455px)': { marginLeft: '0' } }),
+                    )}
+                  >
                     <span>{speed.rate}×</span>
                     <NativeSelect
                       bare
-                      className='absolute inset-0 size-full cursor-pointer bg-[Canvas] text-base/none text-[CanvasText] opacity-0'
+                      className={css({
+                        cursor: 'pointer',
+                        inset: '0',
+                        position: 'absolute',
+                        boxSize: 'full',
+                        color: 'system.canvasText',
+                        fontSize: 'md',
+                        lineHeight: 'none',
+                        backgroundColor: 'system.canvas',
+                        opacity: 0,
+                      })}
                       aria-label={m.video_speed()}
                       title={m.video_speed()}
                       value={speed.value}
@@ -228,7 +366,7 @@ function VideoSkin(props: PlayerProps) {
           </Controls.Root>
           <BufferingIndicator
             delay={350}
-            className={cn(noticeClassName, 'hidden data-visible:block')}
+            className={cx(noticeClassName, css({ display: 'none', '&[data-visible]': { display: 'block' } }))}
             render={<output />}
           >
             {m.video_loading()}

@@ -1,5 +1,6 @@
 import type { PostSummary } from '@/features/posts/types'
 
+import { css, cx } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
 
 import { postEdition } from '@/features/posts/cartridge'
@@ -20,20 +21,64 @@ export function LatestArticles(props: { posts: PostSummary[] }) {
             data-post-link={post.slug}
             to='/blog/$slug'
             params={{ slug: post.slug }}
-            className='group grid grid-cols-[1fr_auto] items-center gap-[5%] border-t py-[1.65rem] last:pb-0 max-[561px]:flex max-[561px]:flex-col-reverse max-[561px]:items-start max-[561px]:gap-2.5'
+            className={cx(
+              'group',
+              css({
+                display: 'grid',
+                gap: '[5%]',
+                alignItems: 'center',
+                gridTemplateColumns: '1fr auto',
+                borderTopWidth: '1px',
+                paddingBlock: '[1.65rem]',
+                _last: { paddingBottom: '0' },
+                '@media (width < 561px)': {
+                  display: 'flex',
+                  gap: '2.5',
+                  alignItems: 'flex-start',
+                  flexDirection: 'column-reverse',
+                },
+              }),
+            )}
           >
             <div>
               <h3
                 data-post-headline={post.slug}
-                className='text-[clamp(1.15rem,1.55vw,1.5rem)] font-medium tracking-[-.04em] group-hover:underline group-hover:decoration-(--orange) group-hover:decoration-1 group-hover:underline-offset-5'
+                className={css({
+                  fontSize: '[clamp(1.15rem, 1.55vw, 1.5rem)]',
+                  fontWeight: 'medium',
+                  letterSpacing: 'heading',
+                  _groupHover: {
+                    textDecorationColor: 'var(--orange)',
+                    textDecorationThickness: '1px',
+                    textUnderlineOffset: '5px',
+                    textDecorationLine: 'underline',
+                  },
+                })}
               >
                 {post.title}
               </h3>
-              <p className='mt-[.38rem] max-w-[62ch] text-[1.02rem]/[1.57] text-link max-[561px]:text-[.98rem]'>
+              <p
+                className={css({
+                  maxWidth: '[62ch]',
+                  marginTop: '[.38rem]',
+                  color: 'copy',
+                  fontSize: '[1.02rem]',
+                  lineHeight: '[1.57]',
+                  '@media (width < 561px)': { fontSize: '[.98rem]' },
+                })}
+              >
                 {summary}
               </p>
             </div>
-            <small className='font-mono text-[.84rem]/[normal] tracking-[-.02em] text-muted-foreground'>
+            <small
+              className={css({
+                color: 'muted-foreground',
+                fontFamily: 'mono',
+                fontSize: '[.84rem]',
+                letterSpacing: 'label',
+                lineHeight: 'normal',
+              })}
+            >
               {post.shortLabel ?? label}
             </small>
           </Link>

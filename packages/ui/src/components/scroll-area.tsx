@@ -1,16 +1,22 @@
-import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area'
-import { cn } from 'cn'
+import type { WithStringClassName } from '../types'
 
-type ScrollAreaProps = ScrollAreaPrimitive.Root.Props
+import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area'
+import { css, cx } from '@detent/ui/css'
+
+type ScrollAreaProps = WithStringClassName<ScrollAreaPrimitive.Root.Props>
 
 export function ScrollArea(props: ScrollAreaProps) {
   const { className, children, ...rest } = props
 
   return (
-    <ScrollAreaPrimitive.Root data-slot='scroll-area' className={cn('relative', className)} {...rest}>
+    <ScrollAreaPrimitive.Root
+      data-slot='scroll-area'
+      className={cx(css({ position: 'relative' }), className)}
+      {...rest}
+    >
       <ScrollAreaPrimitive.Viewport
         data-slot='scroll-area-viewport'
-        className='size-full rounded-[inherit] focus-visible:-outline-offset-2'
+        className={css({ borderRadius: 'inherit', boxSize: 'full', _focusVisible: { outlineOffset: '[-2px]' } })}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -20,7 +26,7 @@ export function ScrollArea(props: ScrollAreaProps) {
   )
 }
 
-type ScrollBarProps = ScrollAreaPrimitive.Scrollbar.Props
+type ScrollBarProps = WithStringClassName<ScrollAreaPrimitive.Scrollbar.Props>
 
 export function ScrollBar(props: ScrollBarProps) {
   const { className, orientation = 'vertical', ...rest } = props
@@ -30,17 +36,35 @@ export function ScrollBar(props: ScrollBarProps) {
       data-slot='scroll-area-scrollbar'
       data-orientation={orientation}
       orientation={orientation}
-      className={cn(
-        'flex touch-none p-0.5 transition-[background-color,border-color] select-none',
-        'data-horizontal:h-2.5 data-horizontal:flex-col data-horizontal:border-t data-horizontal:border-t-transparent',
-        'data-vertical:h-full data-vertical:w-2.5 data-vertical:border-l data-vertical:border-l-transparent',
+      className={cx(
+        css({
+          display: 'flex',
+          padding: '0.5',
+          touchAction: 'none',
+          userSelect: 'none',
+          transitionDuration: 'normal',
+          transitionProperty: 'background-color, border-color',
+          transitionTimingFunction: 'default',
+          _horizontal: { flexDirection: 'column', borderTopColor: 'transparent', borderTopWidth: '1px', height: '2.5' },
+          _vertical: { borderLeftColor: 'transparent', borderLeftWidth: '1px', width: '2.5', height: 'full' },
+        }),
         className,
       )}
       {...rest}
     >
       <ScrollAreaPrimitive.Thumb
         data-slot='scroll-area-thumb'
-        className='relative flex-1 rounded-full bg-foreground/25 transition-colors hover:bg-foreground/45'
+        className={css({
+          position: 'relative',
+          flex: '1',
+          borderRadius: 'full',
+          backgroundColor: 'foreground/25',
+          transitionDuration: 'normal',
+          transitionProperty:
+            'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
+          transitionTimingFunction: 'default',
+          _hover: { backgroundColor: 'foreground/45' },
+        })}
       />
     </ScrollAreaPrimitive.Scrollbar>
   )

@@ -1,8 +1,8 @@
-import tailwindcss from '@tailwindcss/vite'
+import pandacss from '@pandacss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  plugins: [tailwindcss(), react({ compiler: true })],
+  plugins: [pandacss(), react({ compiler: true })],
   build: { assetsInlineLimit: 0, reportCompressedSize: false },
 })

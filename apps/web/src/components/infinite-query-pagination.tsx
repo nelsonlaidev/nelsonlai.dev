@@ -1,6 +1,7 @@
 import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 
 import { Button } from '@detent/ui/components/button'
+import { css } from '@detent/ui/css'
 import { useEffect, useRef } from 'react'
 
 import { m } from '@/paraglide/messages'
@@ -54,7 +55,7 @@ export function InfiniteQueryPagination(props: InfiniteQueryPaginationProps) {
 
   return (
     <>
-      <span ref={sentinelRef} className='invisible' aria-hidden='true' />
+      <span ref={sentinelRef} className={css({ visibility: 'hidden' })} aria-hidden='true' />
       {hasNextPage && !query.isFetchingNextPage && (
         <Button
           type='button'

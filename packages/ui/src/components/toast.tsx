@@ -1,5 +1,7 @@
+import type { WithStringClassName } from '../types'
+
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import { useEffect } from 'react'
 
@@ -32,7 +34,7 @@ export function ToastPortal(props: ToastPortalProps) {
   return <ToastPrimitive.Portal data-slot='toast-portal' {...props} />
 }
 
-type ToastViewportProps = ToastPrimitive.Viewport.Props
+type ToastViewportProps = WithStringClassName<ToastPrimitive.Viewport.Props>
 
 export function ToastViewport(props: ToastViewportProps) {
   const { className, ...rest } = props
@@ -40,8 +42,18 @@ export function ToastViewport(props: ToastViewportProps) {
   return (
     <ToastPrimitive.Viewport
       data-slot='toast-viewport'
-      className={cn(
-        'pointer-events-none fixed inset-x-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-(--ui-toast-layer) mx-auto w-auto max-w-sm outline-none',
+      className={cx(
+        css({
+          zIndex: 'var(--ui-toast-layer)',
+          insetInline: '4',
+          position: 'fixed',
+          bottom: '[calc(1.5rem + env(safe-area-inset-bottom))]',
+          maxWidth: 'sm',
+          width: 'auto',
+          marginInline: 'auto',
+          pointerEvents: 'none',
+          outlineStyle: 'none',
+        }),
         className,
       )}
       {...rest}
@@ -49,7 +61,7 @@ export function ToastViewport(props: ToastViewportProps) {
   )
 }
 
-type ToastProps = ToastPrimitive.Root.Props
+type ToastProps = WithStringClassName<ToastPrimitive.Root.Props>
 
 export function Toast(props: ToastProps) {
   const { className, ...rest } = props
@@ -57,23 +69,74 @@ export function Toast(props: ToastProps) {
   return (
     <ToastPrimitive.Root
       data-slot='toast'
-      className={cn(
-        'group/toast pointer-events-auto absolute bottom-0 left-1/2 z-[calc(1000-var(--toast-index))] w-max max-w-full origin-bottom -translate-x-1/2 rounded-[11px] border bg-popover text-popover-foreground shadow-float will-change-transform select-none',
-        '[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]',
-        'h-(--height) transform-[translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))]',
-        '[transition:transform_330ms_cubic-bezier(0.22,1,0.36,1),opacity_330ms,height_150ms]',
-        'after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full',
-        'data-expanded:h-(--toast-height) data-expanded:transform-[translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]',
-        'data-limited:opacity-0 data-starting-style:transform-[translateY(150%)]',
-        '[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:transform-[translateY(150%)]',
-        'data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]',
-        'data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
-        'data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
-        'data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-150%))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+150%))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=left]:transform-[translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]',
-        'data-expanded:data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-150%))]',
+      className={cx(
+        css({
+          zIndex: '[calc(1000 - var(--toast-index))]',
+          position: 'absolute',
+          bottom: '0',
+          left: '[50%]',
+          transform:
+            'translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale))',
+          transformOrigin: 'bottom',
+          translate: '[-50% 0]',
+          borderRadius: '[11px]',
+          borderWidth: '1px',
+          maxWidth: 'full',
+          width: 'max',
+          height: 'var(--height)',
+          boxShadow: 'float',
+          userSelect: 'none',
+          transition: '[transform 330ms cubic-bezier(0.22, 1, 0.36,1), opacity 330ms, height 150ms]',
+          pointerEvents: 'auto',
+          willChange: 'transform',
+          '--gap': '0.75rem',
+          '--height': 'var(--toast-frontmost-height, var(--toast-height))',
+          '--offset-y':
+            'calc(var(--toast-offset-y) * -1 + calc(var(--toast-index) * var(--gap) * -1) + var(--toast-swipe-movement-y))',
+          '--peek': '0.75rem',
+          '--scale': 'calc(max(0, 1 - (var(--toast-index) * 0.1)))',
+          '--shrink': 'calc(1 - var(--scale))',
+          _lowSpecificity: { color: 'popover-foreground', backgroundColor: 'popover' },
+          _after: {
+            position: 'absolute',
+            left: '0',
+            top: '[100%]',
+            width: 'full',
+            height: '[calc(var(--gap) + 1px)]',
+            content: '""',
+          },
+          '&[data-expanded]': {
+            transform: 'translateX(var(--toast-swipe-movement-x)) translateY(var(--offset-y))',
+            height: 'var(--toast-height)',
+          },
+          '&[data-limited]': { opacity: 0 },
+          _startingStyle: { transform: 'translateY(150%)' },
+          '&[data-ending-style]:not([data-limited]):not([data-swipe-direction])': { transform: 'translateY(150%)' },
+          '&[data-ending-style][data-swipe-direction=down]': {
+            transform: 'translateY(calc(var(--toast-swipe-movement-y) + 150%))',
+          },
+          '&[data-ending-style][data-swipe-direction=left]': {
+            transform: 'translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--offset-y))',
+          },
+          '&[data-ending-style][data-swipe-direction=right]': {
+            transform: 'translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--offset-y))',
+          },
+          '&[data-ending-style][data-swipe-direction=up]': {
+            transform: 'translateY(calc(var(--toast-swipe-movement-y) - 150%))',
+          },
+          '&[data-expanded][data-ending-style][data-swipe-direction=down]': {
+            transform: 'translateY(calc(var(--toast-swipe-movement-y) + 150%))',
+          },
+          '&[data-expanded][data-ending-style][data-swipe-direction=left]': {
+            transform: 'translateX(calc(var(--toast-swipe-movement-x) - 150%)) translateY(var(--offset-y))',
+          },
+          '&[data-expanded][data-ending-style][data-swipe-direction=right]': {
+            transform: 'translateX(calc(var(--toast-swipe-movement-x) + 150%)) translateY(var(--offset-y))',
+          },
+          '&[data-expanded][data-ending-style][data-swipe-direction=up]': {
+            transform: 'translateY(calc(var(--toast-swipe-movement-y) - 150%))',
+          },
+        }),
         className,
       )}
       {...rest}
@@ -81,7 +144,7 @@ export function Toast(props: ToastProps) {
   )
 }
 
-type ToastContentProps = ToastPrimitive.Content.Props
+type ToastContentProps = WithStringClassName<ToastPrimitive.Content.Props>
 
 export function ToastContent(props: ToastContentProps) {
   const { className, ...rest } = props
@@ -89,10 +152,21 @@ export function ToastContent(props: ToastContentProps) {
   return (
     <ToastPrimitive.Content
       data-slot='toast-content'
-      className={cn(
-        'flex h-full items-center gap-2.5 overflow-hidden p-3 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] sm:gap-3 sm:px-4',
-        'data-behind:opacity-0',
-        'data-expanded:opacity-100',
+      className={cx(
+        css({
+          display: 'flex',
+          gap: '2.5',
+          alignItems: 'center',
+          height: 'full',
+          padding: '3',
+          overflow: 'hidden',
+          transitionDuration: '[250ms]',
+          transitionProperty: 'opacity',
+          transitionTimingFunction: '[cubic-bezier(0.22, 1, 0.36,1)]',
+          sm: { gap: '3', paddingInline: '4' },
+          '&[data-behind]': { opacity: 0 },
+          '&[data-expanded]': { opacity: 1 },
+        }),
         className,
       )}
       {...rest}
@@ -100,7 +174,7 @@ export function ToastContent(props: ToastContentProps) {
   )
 }
 
-type ToastTitleProps = ToastPrimitive.Title.Props
+type ToastTitleProps = WithStringClassName<ToastPrimitive.Title.Props>
 
 export function ToastTitle(props: ToastTitleProps) {
   const { className, ...rest } = props
@@ -108,13 +182,22 @@ export function ToastTitle(props: ToastTitleProps) {
   return (
     <ToastPrimitive.Title
       data-slot='toast-title'
-      className={cn('text-sm font-semibold tracking-[-.012em] wrap-anywhere', className)}
+      className={cx(
+        css({
+          fontSize: 'sm',
+          fontWeight: 'semibold',
+          letterSpacing: 'control',
+          lineHeight: 'sm',
+          overflowWrap: 'anywhere',
+        }),
+        className,
+      )}
       {...rest}
     />
   )
 }
 
-type ToastDescriptionProps = ToastPrimitive.Description.Props
+type ToastDescriptionProps = WithStringClassName<ToastPrimitive.Description.Props>
 
 export function ToastDescription(props: ToastDescriptionProps) {
   const { className, ...rest } = props
@@ -122,13 +205,16 @@ export function ToastDescription(props: ToastDescriptionProps) {
   return (
     <ToastPrimitive.Description
       data-slot='toast-description'
-      className={cn('text-[.8125rem]/5 wrap-anywhere text-copy', className)}
+      className={cx(
+        css({ color: 'copy', fontSize: 'caption', lineHeight: '[1.25rem]', overflowWrap: 'anywhere' }),
+        className,
+      )}
       {...rest}
     />
   )
 }
 
-type ToastActionProps = ToastPrimitive.Action.Props
+type ToastActionProps = WithStringClassName<ToastPrimitive.Action.Props>
 
 export function ToastAction(props: ToastActionProps) {
   const { className, render, ...rest } = props
@@ -137,13 +223,13 @@ export function ToastAction(props: ToastActionProps) {
     <ToastPrimitive.Action
       data-slot='toast-action'
       render={render ?? <Button variant='outline' size='sm' />}
-      className={cn('shrink-0', className)}
+      className={cx(css({ flexShrink: '0' }), className)}
       {...rest}
     />
   )
 }
 
-type ToastCloseProps = ToastPrimitive.Close.Props
+type ToastCloseProps = WithStringClassName<ToastPrimitive.Close.Props>
 
 export function ToastClose(props: ToastCloseProps) {
   const { className, children, render, 'aria-label': ariaLabel, ...rest } = props
@@ -154,8 +240,14 @@ export function ToastClose(props: ToastCloseProps) {
       data-slot='toast-close'
       aria-label={label}
       render={render ?? <Button variant='ghost' size='icon-sm' />}
-      className={cn(
-        'relative shrink-0 text-muted-foreground after:absolute after:-inset-2 hover:text-foreground',
+      className={cx(
+        css({
+          position: 'relative',
+          flexShrink: '0',
+          color: 'muted-foreground',
+          _after: { inset: '-2', position: 'absolute', content: '""' },
+          _hover: { color: 'foreground' },
+        }),
         className,
       )}
       {...rest}
@@ -175,19 +267,19 @@ function ToastIcon(props: ToastIconProps) {
   let icon: React.ReactNode = null
 
   if (type === 'success') {
-    icon = <CircleCheckIcon className='text-positive' aria-hidden='true' />
+    icon = <CircleCheckIcon className={css({ color: 'positive' })} aria-hidden='true' />
   }
 
   if (type === 'info') {
-    icon = <InfoIcon className='text-signal-ink' aria-hidden='true' />
+    icon = <InfoIcon className={css({ color: 'signal-ink' })} aria-hidden='true' />
   }
 
   if (type === 'warning') {
-    icon = <TriangleAlertIcon className='text-warning' aria-hidden='true' />
+    icon = <TriangleAlertIcon className={css({ color: 'warning' })} aria-hidden='true' />
   }
 
   if (type === 'error') {
-    icon = <OctagonXIcon className='text-destructive' aria-hidden='true' />
+    icon = <OctagonXIcon className={css({ color: 'destructive' })} aria-hidden='true' />
   }
 
   if (type === 'loading') {
@@ -199,7 +291,14 @@ function ToastIcon(props: ToastIconProps) {
   }
 
   return (
-    <span data-slot='toast-icon' className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4">
+    <span
+      data-slot='toast-icon'
+      className={css({
+        flexShrink: '0',
+        '& svg': { pointerEvents: 'none' },
+        '& :where(svg)': { boxSize: '4' },
+      })}
+    >
       {icon}
     </span>
   )
@@ -220,17 +319,24 @@ function ToastList() {
       toastItem.type === 'success' && !toastItem.description && !toastItem.actionProps && toastItem.timeout !== 0
     return (
       <Toast
-        className={cn(
-          compact &&
-            'border-transparent bg-foreground text-background **:data-[slot=toast-title]:font-medium **:data-[slot=toast-icon]:[&_svg]:text-current',
-        )}
+        className={
+          compact
+            ? css({
+                borderColor: 'transparent',
+                color: 'background',
+                backgroundColor: 'foreground',
+                '& [data-slot=toast-title]': { fontWeight: 'medium' },
+                '& [data-slot=toast-icon] svg': { color: 'currentColor' },
+              })
+            : undefined
+        }
         key={toastItem.id}
         toast={toastItem}
         swipeDirection={['left', 'right']}
       >
         <ToastContent>
           <ToastIcon type={toastItem.type} />
-          <div className='flex min-w-0 flex-1 flex-col gap-1'>
+          <div className={css({ display: 'flex', flex: '1', gap: '1', flexDirection: 'column', minWidth: '0' })}>
             <ToastTitle />
             <ToastDescription />
           </div>

@@ -1,6 +1,6 @@
 import { COMMENT_MAX_LENGTH } from '@detent/api/schema/comments'
 import { InputGroupTextarea } from '@detent/ui/components/input-group'
-import { cn } from 'cn'
+import { css } from '@detent/ui/css'
 
 import { useCommentEditor } from '@/hooks/use-comment-editor'
 import { m } from '@/paraglide/messages'
@@ -40,9 +40,31 @@ export function CommentEditor(props: CommentEditorProps) {
       onKeyDown={editor.handleKeyDown}
       onCompositionStart={editor.handleCompositionStart}
       onCompositionEnd={editor.handleCompositionEnd}
-      className={cn(
-        'block field-sizing-fixed min-h-20 flex-none resize-y rounded-none border-0 bg-transparent! px-[1.05rem] py-[.9rem] font-sans text-base! leading-[1.55] font-normal tracking-[-.012em] text-foreground shadow-none outline-none! disabled:opacity-100 aria-invalid:ring-0 max-[561px]:p-3',
-        isReply && 'pt-[.52rem]!',
+      className={css(
+        {
+          display: 'block',
+          flex: 'none',
+          borderRadius: 'none',
+          borderWidth: '0px',
+          minHeight: '20',
+          paddingInline: '[1.05rem]',
+          paddingBottom: '[.9rem]',
+          color: 'foreground',
+          fontFamily: 'sans',
+          fontSize: 'md',
+          fontWeight: 'normal',
+          letterSpacing: 'control',
+          lineHeight: 'copy',
+          backgroundColor: 'transparent',
+          boxShadow: 'none',
+          fieldSizing: 'fixed',
+          resize: 'vertical',
+          outlineStyle: 'none',
+          _disabled: { color: 'copy', opacity: 1 },
+          _ariaInvalid: { boxShadow: 'none' },
+          '@media (width < 561px)': { paddingInline: '3', paddingBottom: '3' },
+        },
+        isReply ? { paddingTop: '[.52rem]' } : { paddingTop: '[.9rem]', '@media (width < 561px)': { paddingTop: '3' } },
       )}
     />
   )

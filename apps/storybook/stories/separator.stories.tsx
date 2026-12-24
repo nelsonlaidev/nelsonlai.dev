@@ -1,4 +1,5 @@
 import { Separator } from '@detent/ui/components/separator'
+import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -18,7 +19,9 @@ const meta = preview.meta({
 
 export const Playground = meta.story({
   render: (args) => (
-    <div className='flex h-24 max-w-60 items-center justify-center'>
+    <div
+      className={css({ display: 'flex', alignItems: 'center', justifyContent: 'center', maxWidth: '60', height: '24' })}
+    >
       <Separator {...args} />
     </div>
   ),
@@ -26,11 +29,11 @@ export const Playground = meta.story({
 
 export const Orientations = meta.story({
   render: () => (
-    <div className='max-w-md space-y-6'>
+    <div className={css({ maxWidth: 'md', '& > :where(:not(:last-child))': { marginBlockEnd: '6' } })}>
       <p>First section</p>
       <Separator />
       <p>Second section</p>
-      <div className='flex h-8 items-center gap-4'>
+      <div className={css({ display: 'flex', gap: '4', alignItems: 'center', height: '8' })}>
         <span>Overview</span>
         <Separator orientation='vertical' />
         <span>Details</span>

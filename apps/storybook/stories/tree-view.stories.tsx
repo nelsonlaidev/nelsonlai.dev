@@ -1,6 +1,7 @@
 import type { Node } from '@detent/ui/components/tree-view'
 
 import { createTreeCollection, TreeView } from '@detent/ui/components/tree-view'
+import { css } from '@detent/ui/css'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
@@ -52,7 +53,13 @@ function TreeExample(props: { narrow?: boolean }) {
   const [selected, setSelected] = useState<string[]>([])
 
   return (
-    <div className={props.narrow ? 'max-w-72 space-y-4' : 'max-w-md space-y-4'}>
+    <div
+      className={
+        props.narrow
+          ? css({ maxWidth: '72', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })
+          : css({ maxWidth: 'md', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })
+      }
+    >
       <TreeView
         collection={collection}
         selectedValue={selected}
@@ -79,9 +86,9 @@ const emptyCollection = createTreeCollection<Node>({
 
 export const Empty = meta.story({
   render: () => (
-    <div className='max-w-md space-y-3'>
+    <div className={css({ maxWidth: 'md', '& > :where(:not(:last-child))': { marginBlockEnd: '3' } })}>
       <TreeView collection={emptyCollection} label='Empty file tree' />
-      <p className='text-sm text-muted-foreground'>
+      <p className={css({ color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' })}>
         The component has no built-in empty message; the caller supplies this explanation.
       </p>
     </div>

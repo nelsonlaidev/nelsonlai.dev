@@ -1,10 +1,10 @@
+import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { MessageSquareIcon } from 'lucide-react'
 import { useInView } from 'motion/react'
 import { use, useEffect, useRef } from 'react'
 
-import { actionStyle, primaryStyle } from '@/components/action-styles'
+import { actionStyle, primaryActionStyle } from '@/components/action-styles'
 import { SiteControlsContext } from '@/components/main-layout'
 import { infoHeading } from '@/features/pages/info-layout'
 import { m } from '@/paraglide/messages'
@@ -42,22 +42,55 @@ export function AboutMe() {
     <Section id='about' title={m.about_title()}>
       <div>
         <h2 className={infoHeading}>{m.about_title()}</h2>
-        <p className='mt-[1.4rem] mb-[2.04rem] max-w-[46ch] text-[1.16rem]/[1.55] tracking-[-.019em] text-pretty text-link max-[801px]:max-w-full max-[561px]:text-[1.06rem]'>
+        <p
+          className={css({
+            maxWidth: '[46ch]',
+            marginBottom: '[2.04rem]',
+            marginTop: '[1.4rem]',
+            color: 'copy',
+            textWrap: 'pretty',
+            fontSize: '[1.16rem]',
+            letterSpacing: '[-.019em]',
+            lineHeight: 'copy',
+            _mobile: { maxWidth: 'full' },
+            '@media (width < 561px)': { fontSize: '[1.06rem]' },
+          })}
+        >
           {m.command_about()}
         </p>
-        <div className='flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '[.82rem]',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            '@media (width < 921px)': { gap: '2.5' },
+          })}
+        >
           <Link to='/about' className={actionStyle}>
             {m.studio_story_link()}
           </Link>
-          <Link to='/guestbook' className={cn(actionStyle, primaryStyle)}>
+          <Link to='/guestbook' className={primaryActionStyle}>
             <MessageSquareIcon aria-hidden='true' />
             {m.home_site_guestbook()}
           </Link>
         </div>
       </div>
-      <figure className='mx-auto w-full max-[801px]:max-w-md'>
-        <canvas aria-hidden='true' width='920' height='410' ref={canvasRef} className='w-full' />
-        <figcaption className='mt-4 flex justify-between gap-2 font-mono text-[.84rem]/[normal] tracking-[-.02em] text-muted-foreground'>
+      <figure className={css({ width: 'full', marginInline: 'auto', _mobile: { maxWidth: 'md' } })}>
+        <canvas aria-hidden='true' width='920' height='410' ref={canvasRef} className={css({ width: 'full' })} />
+        <figcaption
+          className={css({
+            display: 'flex',
+            gap: '2',
+            justifyContent: 'space-between',
+            marginTop: '4',
+            color: 'muted-foreground',
+            fontFamily: 'mono',
+            fontSize: '[.84rem]',
+            letterSpacing: 'label',
+            lineHeight: 'normal',
+          })}
+        >
           <span>{m.common_hong_kong()}</span>
           <span>22°19′ N &nbsp; 114°10′ E</span>
         </figcaption>

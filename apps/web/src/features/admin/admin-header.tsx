@@ -1,4 +1,5 @@
 import { SidebarHeader, useSidebar } from '@detent/ui/components/sidebar'
+import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
 import { MenuIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -32,13 +33,44 @@ export function AdminHeader() {
   }, [openMobile, setOpenMobile])
 
   return (
-    <SidebarHeader className='flex-row items-center justify-between px-7.5 pt-10.75 pb-10 max-[1121px]:px-6 max-[961px]:px-0 max-[961px]:py-3.5'>
+    <SidebarHeader
+      className={css({
+        alignItems: 'center',
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        paddingInline: '[1.875rem]',
+        paddingBottom: '10',
+        paddingTop: '[2.6875rem]',
+        '@media (width < 1121px)': { paddingInline: '6' },
+        '@media (width < 961px)': { paddingInline: '0', paddingBlock: '3.5' },
+      })}
+    >
       <Link
         to='/admin'
-        className='flex items-center gap-4 text-[19px] font-[600] tracking-[-.045em] max-[1121px]:gap-2.75 max-[961px]:text-[17px] [&_svg]:h-7! [&_svg]:w-9.75! max-[961px]:[&_svg]:w-8.25!'
+        className={css({
+          display: 'flex',
+          gap: '4',
+          alignItems: 'center',
+          fontSize: '[19px]',
+          fontWeight: 'strong',
+          letterSpacing: '[-.045em]',
+          '@media (width < 1121px)': { gap: '2.75' },
+          '@media (width < 961px)': { fontSize: '[17px]', '& svg': { width: '[2.0625rem]' } },
+          '& svg': { width: '[2.4375rem]', height: '7' },
+        })}
       >
         <SiteLogo />
-        <span className='border-l border-[#9998] pl-4 leading-5.5 max-[1121px]:pl-2.75'>{m.admin_admin()}</span>
+        <span
+          className={css({
+            borderColor: 'foreground/25',
+            borderLeftWidth: '1px',
+            paddingLeft: '4',
+            lineHeight: '[1.375rem]',
+            '@media (width < 1121px)': { paddingLeft: '2.75' },
+          })}
+        >
+          {m.admin_admin()}
+        </span>
       </Link>
       <button
         type='button'
@@ -49,12 +81,19 @@ export function AdminHeader() {
           setOpenMobile(!openMobile)
         }}
         aria-label={m.common_aria_labels_toggle_sidebar()}
-        className='grid size-9 place-items-center rounded-[9px] hover:bg-sidebar-accent min-[961px]:hidden'
+        className={css({
+          display: 'grid',
+          borderRadius: 'control',
+          boxSize: '9',
+          placeItems: 'center',
+          _hover: { backgroundColor: 'sidebar-accent' },
+          '@media (width >= 961px)': { display: 'none' },
+        })}
       >
         {openMobile ? (
-          <XIcon aria-hidden='true' className='size-4.75' />
+          <XIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />
         ) : (
-          <MenuIcon aria-hidden='true' className='size-4.75' />
+          <MenuIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />
         )}
       </button>
     </SidebarHeader>

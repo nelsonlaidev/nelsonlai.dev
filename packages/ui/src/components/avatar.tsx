@@ -1,29 +1,24 @@
+import type { WithStringClassName } from '../types'
+
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
+import { avatar } from '@detent/ui/recipes'
+
+const avatarStyles = avatar()
 
 type AvatarProps = {
   size?: 'default' | 'sm' | 'lg'
-} & AvatarPrimitive.Root.Props
+} & WithStringClassName<AvatarPrimitive.Root.Props>
 
 export function Avatar(props: AvatarProps) {
   const { className, size = 'default', ...rest } = props
 
   return (
-    <AvatarPrimitive.Root
-      data-slot='avatar'
-      data-size={size}
-      className={cn(
-        'group/avatar relative flex size-8 shrink-0 rounded-full select-none',
-        'after:pointer-events-none after:absolute after:inset-0 after:rounded-full after:border after:border-foreground/10',
-        'data-[size=lg]:size-10 data-[size=sm]:size-6',
-        className,
-      )}
-      {...rest}
-    />
+    <AvatarPrimitive.Root data-slot='avatar' data-size={size} className={cx(avatarStyles.root, className)} {...rest} />
   )
 }
 
-type AvatarImageProps = AvatarPrimitive.Image.Props
+type AvatarImageProps = WithStringClassName<AvatarPrimitive.Image.Props>
 
 export function AvatarImage(props: AvatarImageProps) {
   const { className, ...rest } = props
@@ -31,27 +26,22 @@ export function AvatarImage(props: AvatarImageProps) {
   return (
     <AvatarPrimitive.Image
       data-slot='avatar-image'
-      className={cn('aspect-square size-full rounded-full object-cover', className)}
+      className={cx(
+        css({ aspectRatio: 'square', objectFit: 'cover', borderRadius: 'full', boxSize: 'full' }),
+        className,
+      )}
       {...rest}
     />
   )
 }
 
-type AvatarFallbackProps = AvatarPrimitive.Fallback.Props
+type AvatarFallbackProps = WithStringClassName<AvatarPrimitive.Fallback.Props>
 
 export function AvatarFallback(props: AvatarFallbackProps) {
   const { className, ...rest } = props
 
   return (
-    <AvatarPrimitive.Fallback
-      data-slot='avatar-fallback'
-      className={cn(
-        'flex size-full items-center justify-center rounded-full bg-card font-mono text-xs font-medium text-copy',
-        'group-data-[size=sm]/avatar:text-[.625rem]',
-        className,
-      )}
-      {...rest}
-    />
+    <AvatarPrimitive.Fallback data-slot='avatar-fallback' className={cx(avatarStyles.fallback, className)} {...rest} />
   )
 }
 
@@ -63,11 +53,24 @@ export function AvatarBadge(props: AvatarBadgeProps) {
   return (
     <span
       data-slot='avatar-badge'
-      className={cn(
-        'absolute right-0 bottom-0 z-10 inline-flex items-center justify-center rounded-full bg-signal text-black ring-2 ring-background select-none',
-        'group-data-[size=sm]/avatar:size-2 group-data-[size=sm]/avatar:[&>svg]:hidden',
-        'group-data-[size=default]/avatar:size-2.5 group-data-[size=default]/avatar:[&>svg]:size-2',
-        'group-data-[size=lg]/avatar:size-3 group-data-[size=lg]/avatar:[&>svg]:size-2',
+      className={cx(
+        css({
+          display: 'inline-flex',
+          zIndex: '[10]',
+          position: 'absolute',
+          bottom: '0',
+          right: '0',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 'full',
+          color: 'black',
+          backgroundColor: 'signal',
+          boxShadow: '[0 0 0 2px {colors.background}]',
+          userSelect: 'none',
+          ':where([data-slot=avatar])[data-size=default] &': { boxSize: '2.5', '& > svg': { boxSize: '2' } },
+          ':where([data-slot=avatar])[data-size=lg] &': { boxSize: '3', '& > svg': { boxSize: '2' } },
+          ':where([data-slot=avatar])[data-size=sm] &': { boxSize: '2', '& > svg': { display: 'none' } },
+        }),
         className,
       )}
       {...rest}
@@ -83,8 +86,12 @@ export function AvatarGroup(props: AvatarGroupProps) {
   return (
     <div
       data-slot='avatar-group'
-      className={cn(
-        'group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background',
+      className={cx(
+        css({
+          display: 'flex',
+          '& > :where(:not(:last-child))': { marginInlineEnd: '-2' },
+          '& > [data-slot=avatar]': { boxShadow: '[0 0 0 2px {colors.background}]' },
+        }),
         className,
       )}
       {...rest}
@@ -100,13 +107,26 @@ export function AvatarGroupCount(props: AvatarGroupCountProps) {
   return (
     <div
       data-slot='avatar-group-count'
-      className={cn(
-        'relative flex size-8 shrink-0 items-center justify-center rounded-full bg-card font-mono text-xs font-medium text-copy ring-2 ring-background',
-        'group-has-data-[size=lg]/avatar-group:size-10',
-        'group-has-data-[size=sm]/avatar-group:size-6',
-        '[&>svg]:size-4',
-        'group-has-data-[size=lg]/avatar-group:[&>svg]:size-5',
-        'group-has-data-[size=sm]/avatar-group:[&>svg]:size-3',
+      className={cx(
+        css({
+          display: 'flex',
+          position: 'relative',
+          alignItems: 'center',
+          flexShrink: '0',
+          justifyContent: 'center',
+          borderRadius: 'full',
+          boxSize: '8',
+          color: 'copy',
+          fontFamily: 'mono',
+          fontSize: 'xs',
+          fontWeight: 'medium',
+          lineHeight: 'xs',
+          backgroundColor: 'card',
+          boxShadow: '[0 0 0 2px {colors.background}]',
+          ':where([data-slot=avatar-group]):has([data-size=lg]) &': { boxSize: '10', '& > svg': { boxSize: '5' } },
+          ':where([data-slot=avatar-group]):has([data-size=sm]) &': { boxSize: '6', '& > svg': { boxSize: '3' } },
+          '& > svg': { boxSize: '4' },
+        }),
         className,
       )}
       {...rest}

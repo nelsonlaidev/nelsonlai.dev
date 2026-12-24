@@ -14,6 +14,7 @@ import {
   useSidebar,
 } from '@detent/ui/components/sidebar'
 import { Skeleton } from '@detent/ui/components/skeleton'
+import { css } from '@detent/ui/css'
 import { LayoutDashboardIcon, MessagesSquareIcon, SettingsIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 
@@ -47,18 +48,38 @@ function Workspace(props: { loading?: boolean }) {
   return (
     <>
       <Sidebar>
-        <SidebarHeader className='h-20 shrink-0 flex-row items-center gap-3 px-5 group-data-collapsed/sidebar:justify-center'>
+        <SidebarHeader
+          className={css({
+            gap: '3',
+            alignItems: 'center',
+            flexDirection: 'row',
+            flexShrink: '0',
+            height: '20',
+            paddingInline: '5',
+            ':where([data-slot=sidebar])[data-collapsed] &': { justifyContent: 'center' },
+          })}
+        >
           <img src='./index-mark.svg' width={24} height={24} alt='' />
-          <span className='text-lg font-[580] tracking-tight group-data-collapsed/sidebar:sr-only'>Detent</span>
+          <span
+            className={css({
+              fontSize: 'lg',
+              fontWeight: '[580]',
+              letterSpacing: 'tight',
+              lineHeight: 'lg',
+              ':where([data-slot=sidebar])[data-collapsed] &': { srOnly: true },
+            })}
+          >
+            Detent
+          </span>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup className='px-3'>
+          <SidebarGroup className={css({ paddingInline: '3' })}>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
               {sections.map(({ icon: Icon, label, count }) => (
                 <SidebarMenuItem key={label}>
                   {props.loading ? (
-                    <Skeleton className='h-10 w-full' />
+                    <Skeleton className={css({ width: 'full', height: '10' })} />
                   ) : (
                     <SidebarMenuButton
                       isActive={selected === label}
@@ -78,16 +99,38 @@ function Workspace(props: { loading?: boolean }) {
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
-        <SidebarFooter className='mx-4 border-t px-0 py-4 text-sm text-muted-foreground group-data-collapsed/sidebar:hidden'>
+        <SidebarFooter
+          className={css({
+            borderTopWidth: '1px',
+            marginInline: '4',
+            paddingInline: '0',
+            paddingBlock: '4',
+            color: 'muted-foreground',
+            fontSize: 'sm',
+            lineHeight: 'sm',
+            ':where([data-slot=sidebar])[data-collapsed] &': { display: 'none' },
+          })}
+        >
           Design workspace
         </SidebarFooter>
       </Sidebar>
-      <main className='min-w-0 flex-1'>
-        <header className='flex h-20 items-center gap-3 border-b px-5'>
+      <main className={css({ flex: '1', minWidth: '0' })}>
+        <header
+          className={css({
+            display: 'flex',
+            gap: '3',
+            alignItems: 'center',
+            borderBottomWidth: '1px',
+            height: '20',
+            paddingInline: '5',
+          })}
+        >
           <SidebarTrigger />
-          <h1 className='text-xl font-[570] tracking-tight'>{selected}</h1>
+          <h1 className={css({ fontSize: 'xl', fontWeight: 'heading', letterSpacing: 'tight', lineHeight: 'xl' })}>
+            {selected}
+          </h1>
         </header>
-        <p className='p-8 text-sm text-muted-foreground'>
+        <p className={css({ padding: '8', color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' })}>
           {props.loading ? 'Loading navigation…' : `Viewing ${selected.toLowerCase()}`}
         </p>
       </main>

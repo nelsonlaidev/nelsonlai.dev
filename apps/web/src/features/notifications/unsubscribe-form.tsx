@@ -2,6 +2,7 @@ import { Button } from '@detent/ui/components/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@detent/ui/components/card'
 import { Skeleton } from '@detent/ui/components/skeleton'
 import { Spinner } from '@detent/ui/components/spinner'
+import { css } from '@detent/ui/css'
 import { ORPCError } from '@orpc/client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
@@ -53,12 +54,12 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
     content = null
   } else if (query.isLoadingError) {
     content = (
-      <CardContent className='px-0'>
+      <CardContent className={css({ paddingInline: '0' })}>
         <QueryErrorMessage
           role='alert'
           query={query}
           message={m.error_something_went_wrong()}
-          className='justify-center'
+          className={css({ justifyContent: 'center' })}
         />
       </CardContent>
     )
@@ -68,16 +69,20 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
     content = null
   } else if (data) {
     content = (
-      <CardContent className='gap-6 border-t px-0 pt-6'>
-        <blockquote aria-label={m.common_labels_comment()} dir='auto' className='border-s-2 ps-4'>
-          <CommentMarkdown className='ml-0 py-0 text-base'>
+      <CardContent className={css({ gap: '6', borderTopWidth: '1px', paddingInline: '0', paddingTop: '6' })}>
+        <blockquote
+          aria-label={m.common_labels_comment()}
+          dir='auto'
+          className={css({ borderInlineStartWidth: '2px', paddingInlineStart: '4' })}
+        >
+          <CommentMarkdown className={css({ marginLeft: '0', paddingBlock: '0', fontSize: 'md' })}>
             {data.comment ?? m.blog_comments_this_comment_has_been_deleted()}
           </CommentMarkdown>
         </blockquote>
-        <div className='space-y-3'>
+        <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '3' } })}>
           <Button
             disabled={mutation.isPending}
-            className='w-full'
+            className={css({ width: 'full' })}
             onClick={() => {
               if (token && !mutation.isPending) mutation.mutate({ token })
             }}
@@ -85,8 +90,18 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
             {mutation.isPending && <Spinner aria-hidden='true' data-icon='inline-start' />}
             {m.common_labels_unsubscribe()}
           </Button>
-          <p className='text-center text-xs text-balance text-muted-foreground'>
-            <span className='sr-only'>{m.unsubscribe_you_are_unsubscribing_as({ email: data.userEmail })}</span>
+          <p
+            className={css({
+              color: 'muted-foreground',
+              textWrap: 'balance',
+              fontSize: 'xs',
+              lineHeight: 'xs',
+              textAlign: 'center',
+            })}
+          >
+            <span className={css({ srOnly: true })}>
+              {m.unsubscribe_you_are_unsubscribing_as({ email: data.userEmail })}
+            </span>
             <span aria-hidden='true'>{data.userEmail}</span>
           </p>
         </div>
@@ -95,26 +110,64 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
   }
 
   return (
-    <div className='mx-auto grid min-h-[70svh] max-w-lg content-center px-6 py-16 wrap-anywhere'>
+    <div
+      className={css({
+        display: 'grid',
+        alignContent: 'center',
+        maxWidth: 'lg',
+        minHeight: '[70svh]',
+        marginInline: 'auto',
+        paddingInline: '6',
+        paddingBlock: '16',
+        overflowWrap: 'anywhere',
+      })}
+    >
       {isLoading ? (
-        <Skeleton aria-busy='true' className='h-80 w-full rounded-xl'>
+        <Skeleton aria-busy='true' className={css({ borderRadius: 'xl', width: 'full', height: '80' })}>
           <LoadingStatus />
         </Skeleton>
       ) : (
-        <Card className='mx-auto w-full max-w-160 bg-panel p-6 sm:p-8' aria-busy={mutation.isPending}>
-          <CardHeader className='gap-2 px-0 text-center' aria-live='polite'>
-            <CardTitle className='text-[1.85rem]/[1.22] font-[570] tracking-[-.04em] in-[:is(:lang(zh),:lang(ja))]:tracking-normal'>
+        <Card
+          className={css({
+            maxWidth: '[40rem]',
+            width: 'full',
+            marginInline: 'auto',
+            padding: '6',
+            backgroundColor: 'panel',
+            sm: { padding: '8' },
+          })}
+          aria-busy={mutation.isPending}
+        >
+          <CardHeader className={css({ gap: '2', paddingInline: '0', textAlign: 'center' })} aria-live='polite'>
+            <CardTitle
+              className={css({
+                fontSize: '[1.85rem]',
+                fontWeight: 'heading',
+                letterSpacing: 'heading',
+                lineHeight: 'heading',
+                _cjk: { letterSpacing: 'normal' },
+              })}
+            >
               <h1>{title}</h1>
             </CardTitle>
             {description && (
-              <CardDescription className='mx-auto max-w-[34ch] text-base/normal text-balance text-link'>
+              <CardDescription
+                className={css({
+                  maxWidth: '[34ch]',
+                  marginInline: 'auto',
+                  color: 'copy',
+                  textWrap: 'balance',
+                  fontSize: 'md',
+                  lineHeight: 'body',
+                })}
+              >
                 {description}
               </CardDescription>
             )}
           </CardHeader>
           {content}
           {!isInvalid && mutation.isError && (
-            <CardContent className='px-0'>
+            <CardContent className={css({ paddingInline: '0' })}>
               <p role='alert'>{getMutationErrorMessage(mutation.error, m.error_something_went_wrong())}</p>
             </CardContent>
           )}

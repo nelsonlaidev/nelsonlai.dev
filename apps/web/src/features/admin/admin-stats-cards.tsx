@@ -1,3 +1,4 @@
+import { css } from '@detent/ui/css'
 import { useQuery } from '@tanstack/react-query'
 import { EyeIcon, HeartIcon, MessageSquareIcon, MessagesSquareIcon, UsersIcon } from 'lucide-react'
 
@@ -22,26 +23,69 @@ export function AdminStatsCards() {
       <QueryErrorMessage
         query={query}
         message={m.error_failed_to_fetch_dashboard_data()}
-        className='text-sm text-destructive'
+        className={css({ color: 'destructive', fontSize: 'sm', lineHeight: 'sm' })}
       />
     )
   }
 
   return (
     <dl
-      className='mb-[clamp(28px,2.75vw,44px)] grid grid-cols-5 max-[701px]:mb-6 max-[701px]:grid-cols-3 max-[701px]:gap-y-4.25'
+      className={css({
+        display: 'grid',
+        gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+        marginBottom: '[clamp(28px, 2.75vw, 44px)]',
+        '@media (width < 701px)': {
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          rowGap: '4.25',
+          marginBottom: '6',
+        },
+      })}
       aria-busy={query.isPending}
     >
       {STAT_ITEMS.map((item) => (
         <div
           key={item.field}
-          className='min-w-0 border-l pl-[clamp(20px,2.8vw,48px)] first:border-0 first:pl-0 max-[1121px]:pl-[1.9vw] max-[701px]:pl-[3vw] max-[701px]:nth-4:border-0 max-[701px]:nth-4:pl-0 max-[386px]:pl-[2vw]'
+          className={css({
+            borderLeftWidth: '1px',
+            minWidth: '0',
+            paddingLeft: '[clamp(20px, 2.8vw, 48px)]',
+            _first: { borderWidth: '0px', paddingLeft: '0' },
+            '@media (width < 1121px)': { paddingLeft: '[1.9vw]' },
+            '@media (width < 701px)': {
+              paddingLeft: '[3vw]',
+              '&:nth-child(4)': { borderWidth: '0px', paddingLeft: '0' },
+            },
+            '@media (width < 386px)': { paddingLeft: '[2vw]' },
+          })}
         >
-          <dt className='flex items-center gap-2 font-[465] text-muted-foreground max-[1121px]:text-[14px] max-[701px]:gap-1.25 max-[701px]:text-[clamp(12px,3vw,14px)] max-[386px]:gap-0.75 max-[386px]:text-[11px]'>
-            <item.icon aria-hidden='true' className='size-4.75 shrink-0 max-[701px]:size-4' />
+          <dt
+            className={css({
+              display: 'flex',
+              gap: '2',
+              alignItems: 'center',
+              color: 'muted-foreground',
+              fontWeight: '[465]',
+              '@media (width < 1121px)': { fontSize: 'admin.md' },
+              '@media (width < 701px)': { gap: '1.25', fontSize: '[clamp(12px, 3vw, 14px)]' },
+              '@media (width < 386px)': { gap: '0.75', fontSize: '[11px]' },
+            })}
+          >
+            <item.icon
+              aria-hidden='true'
+              className={css({ flexShrink: '0', boxSize: '4.75', '@media (width < 701px)': { boxSize: '4' } })}
+            />
             {item.label()}
           </dt>
-          <dd className='mt-2.25 text-[clamp(31px,2.68vw,44px)] leading-[1.12] font-[565] tracking-[-.054em] max-[701px]:mt-1 max-[701px]:text-[clamp(23px,6.4vw,30px)]'>
+          <dd
+            className={css({
+              marginTop: '2.25',
+              fontSize: '[clamp(31px, 2.68vw, 44px)]',
+              fontWeight: '[565]',
+              letterSpacing: '[-.054em]',
+              lineHeight: '[1.12]',
+              '@media (width < 701px)': { marginTop: '1', fontSize: '[clamp(23px, 6.4vw, 30px)]' },
+            })}
+          >
             {query.data?.[item.field].toLocaleString(getLocale()) ?? '—'}
           </dd>
         </div>

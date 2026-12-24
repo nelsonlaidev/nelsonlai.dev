@@ -1,4 +1,5 @@
 import { DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@detent/ui/components/dropdown-menu'
+import { css } from '@detent/ui/css'
 import { GlobeIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 
@@ -38,7 +39,17 @@ export function LocaleSwitcher() {
       >
         <GlobeIcon aria-hidden='true' />
         {m.nav_change_language()}
-        <small className='ml-auto max-w-[45%] truncate text-[.81rem]/[1.5] font-[420] text-muted-foreground'>
+        <small
+          className={css({
+            maxWidth: '[45%]',
+            marginLeft: 'auto',
+            color: 'muted-foreground',
+            fontSize: '[.81rem]',
+            fontWeight: '[420]',
+            lineHeight: '[1.5]',
+            truncate: true,
+          })}
+        >
           {LOCALE_LABELS[locale]}
         </small>
       </DropdownMenuItem>
@@ -46,7 +57,12 @@ export function LocaleSwitcher() {
         <DropdownMenuRadioGroup
           ref={listRef}
           id={listId}
-          className='rounded-lg pb-1 pl-[1.7rem] shadow-(--ui-float)'
+          className={css({
+            borderRadius: 'lg',
+            paddingBottom: '1',
+            paddingLeft: '[1.7rem]',
+            boxShadow: 'var(--ui-float)',
+          })}
           aria-label={m.nav_change_language()}
           value={locale}
           onValueChange={changeLocale}
@@ -80,7 +96,7 @@ export function LocaleSwitcher() {
             <DropdownMenuRadioItem
               key={value}
               value={value}
-              className='min-h-[2.7rem] pl-3 text-[.89rem]'
+              className={css({ minHeight: '[2.7rem]', paddingLeft: '3', fontSize: '[.89rem]' })}
               closeOnClick
               lang={value}
               indicator='dot'

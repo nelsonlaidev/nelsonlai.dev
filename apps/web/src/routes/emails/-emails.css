@@ -26,7 +26,7 @@
   }
 }
 
-@layer components {
+@layer base {
   :is(#email-preview, [data-email-dialog]) {
     font:
       450 15px/1.48 'Geist Variable',

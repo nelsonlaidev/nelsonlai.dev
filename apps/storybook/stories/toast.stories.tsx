@@ -1,5 +1,6 @@
 import { Button } from '@detent/ui/components/button'
 import { createToastManager, toast, Toaster } from '@detent/ui/components/toast'
+import { css } from '@detent/ui/css'
 import { useEffect, useState } from 'react'
 
 import preview from '../.storybook/preview'
@@ -30,8 +31,8 @@ function ToastExample() {
   )
 
   return (
-    <div className='space-y-4'>
-      <div className='flex flex-wrap gap-3'>
+    <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+      <div className={css({ display: 'flex', gap: '3', flexWrap: 'wrap' })}>
         <Button variant='outline' onClick={() => manager.add({ type: 'success', title: 'Path copied' })}>
           Compact success
         </Button>
@@ -74,7 +75,7 @@ function ToastExample() {
           Dismiss all
         </Button>
       </div>
-      <p className='text-sm text-muted-foreground'>
+      <p className={css({ color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' })}>
         Add several toasts, hover or focus the stack, and try the close button.
       </p>
       <Toaster toastManager={manager} limit={3} timeout={5000} />
@@ -123,7 +124,7 @@ function UpdateExample() {
   )
 
   return (
-    <div className='flex gap-3'>
+    <div className={css({ display: 'flex', gap: '3' })}>
       <Button
         onClick={() => {
           setId(manager.add({ type: 'loading', title: 'Preparing local preview', timeout: 0 }))

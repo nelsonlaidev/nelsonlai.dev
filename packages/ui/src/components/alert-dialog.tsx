@@ -1,5 +1,7 @@
+import type { WithStringClassName } from '../types'
+
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 
 import { Button } from './button'
 
@@ -21,7 +23,7 @@ export function AlertDialogPortal(props: AlertDialogPortalProps) {
   return <AlertDialogPrimitive.Portal data-slot='alert-dialog-portal' {...props} />
 }
 
-type AlertDialogOverlayProps = AlertDialogPrimitive.Backdrop.Props
+type AlertDialogOverlayProps = WithStringClassName<AlertDialogPrimitive.Backdrop.Props>
 
 export function AlertDialogOverlay(props: AlertDialogOverlayProps) {
   const { className, ...rest } = props
@@ -29,11 +31,20 @@ export function AlertDialogOverlay(props: AlertDialogOverlayProps) {
   return (
     <AlertDialogPrimitive.Backdrop
       data-slot='alert-dialog-overlay'
-      className={cn(
-        'fixed inset-0 isolate z-50 bg-backdrop/35 duration-(--control) ease-detent dark:bg-backdrop/65',
-        'supports-backdrop-filter:backdrop-blur-xs',
-        'data-open:animate-in data-open:fade-in-0',
-        'data-closed:animate-out data-closed:fade-out-0',
+      className={cx(
+        css({
+          zIndex: 'overlay',
+          inset: '0',
+          position: 'fixed',
+          backgroundColor: 'backdrop/35',
+          transitionDuration: 'control',
+          transitionTimingFunction: 'detent',
+          isolation: 'isolate',
+          _dark: { backgroundColor: 'backdrop/65' },
+          '@supports (backdrop-filter: blur(1px))': { backdropFilter: '[blur(4px)]' },
+          _closed: { animation: 'exit' },
+          _open: { animation: 'enter' },
+        }),
         className,
       )}
       {...rest}
@@ -43,7 +54,7 @@ export function AlertDialogOverlay(props: AlertDialogOverlayProps) {
 
 type AlertDialogContentProps = {
   size?: 'default' | 'sm'
-} & AlertDialogPrimitive.Popup.Props
+} & WithStringClassName<AlertDialogPrimitive.Popup.Props>
 
 export function AlertDialogContent(props: AlertDialogContentProps) {
   const { className, size = 'default', ...rest } = props
@@ -54,13 +65,33 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
       <AlertDialogPrimitive.Popup
         data-slot='alert-dialog-content'
         data-size={size}
-        className={cn(
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full -translate-1/2 gap-6 overflow-y-auto overscroll-contain rounded-2xl bg-popover p-5 text-popover-foreground shadow-modal ring-1 ring-border duration-(--control) ease-detent outline-none sm:p-6',
-          'data-[size=default]:max-w-xs',
-          'data-[size=sm]:max-w-xs',
-          'sm:data-[size=default]:max-w-lg',
-          'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98',
-          'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98',
+        className={cx(
+          css({
+            display: 'grid',
+            zIndex: 'overlay',
+            position: 'fixed',
+            left: '[50%]',
+            top: '[50%]',
+            translate: '[-50% -50%]',
+            gap: '6',
+            borderRadius: '2xl',
+            width: 'full',
+            maxHeight: '[calc(100dvh - 2rem)]',
+            padding: '5',
+            color: 'popover-foreground',
+            backgroundColor: 'popover',
+            boxShadow: 'dialog',
+            overscrollBehavior: 'contain',
+            overflowY: 'auto',
+            transitionDuration: 'control',
+            transitionTimingFunction: 'detent',
+            outlineStyle: 'none',
+            sm: { padding: '6', '&[data-size=default]': { maxWidth: 'lg' } },
+            '&[data-size=default]': { maxWidth: 'xs' },
+            '&[data-size=sm]': { maxWidth: 'xs' },
+            _closed: { animation: 'exit', '--exit-scale': '0.98' },
+            _open: { animation: 'enter', '--enter-scale': '0.98' },
+          }),
           className,
         )}
         {...rest}
@@ -77,11 +108,24 @@ export function AlertDialogHeader(props: AlertDialogHeaderProps) {
   return (
     <div
       data-slot='alert-dialog-header'
-      className={cn(
-        'grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center',
-        'has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6',
-        'sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left',
-        'sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
+      className={cx(
+        css({
+          display: 'grid',
+          gap: '1.5',
+          gridTemplateRows: 'auto 1fr',
+          textAlign: 'center',
+          placeItems: 'center',
+          '&:has([data-slot=alert-dialog-media])': { columnGap: '6', gridTemplateRows: 'auto auto 1fr' },
+          sm: {
+            ':where([data-slot=alert-dialog-content])[data-size=default] &': {
+              textAlign: 'left',
+              placeItems: 'start',
+              '&:has([data-slot=alert-dialog-media])': {
+                gridTemplateRows: 'auto 1fr',
+              },
+            },
+          },
+        }),
         className,
       )}
       {...rest}
@@ -97,10 +141,17 @@ export function AlertDialogFooter(props: AlertDialogFooterProps) {
   return (
     <div
       data-slot='alert-dialog-footer'
-      className={cn(
-        'flex flex-col-reverse gap-2',
-        'group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2',
-        'sm:flex-row sm:justify-end',
+      className={cx(
+        css({
+          display: 'flex',
+          gap: '2',
+          flexDirection: 'column-reverse',
+          ':where([data-slot=alert-dialog-content])[data-size=sm] &': {
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          },
+          sm: { flexDirection: 'row', justifyContent: 'flex-end' },
+        }),
         className,
       )}
       {...rest}
@@ -116,10 +167,19 @@ export function AlertDialogMedia(props: AlertDialogMediaProps) {
   return (
     <div
       data-slot='alert-dialog-media'
-      className={cn(
-        'mb-2 inline-flex size-12 items-center justify-center rounded-xl border bg-surface',
-        'sm:group-data-[size=default]/alert-dialog-content:row-span-2',
-        "*:[svg:not([class*='size-'])]:size-8",
+      className={cx(
+        css({
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 'xl',
+          borderWidth: '1px',
+          boxSize: '12',
+          marginBottom: '2',
+          backgroundColor: 'surface',
+          sm: { ':where([data-slot=alert-dialog-content])[data-size=default] &': { gridRow: 'span 2 / span 2' } },
+          '& > :where(svg)': { boxSize: '8' },
+        }),
         className,
       )}
       {...rest}
@@ -127,7 +187,7 @@ export function AlertDialogMedia(props: AlertDialogMediaProps) {
   )
 }
 
-type AlertDialogTitleProps = React.ComponentProps<typeof AlertDialogPrimitive.Title>
+type AlertDialogTitleProps = WithStringClassName<React.ComponentProps<typeof AlertDialogPrimitive.Title>>
 
 export function AlertDialogTitle(props: AlertDialogTitleProps) {
   const { className, ...rest } = props
@@ -135,9 +195,20 @@ export function AlertDialogTitle(props: AlertDialogTitleProps) {
   return (
     <AlertDialogPrimitive.Title
       data-slot='alert-dialog-title'
-      className={cn(
-        'font-heading text-lg font-semibold tracking-tight text-balance',
-        'sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+      className={cx(
+        css({
+          textWrap: 'balance',
+          fontFamily: 'heading',
+          fontSize: 'lg',
+          fontWeight: 'semibold',
+          letterSpacing: 'tight',
+          lineHeight: 'lg',
+          sm: {
+            '[data-slot=alert-dialog-content][data-size=default]:has([data-slot=alert-dialog-media]) &': {
+              gridColumnStart: '2',
+            },
+          },
+        }),
         className,
       )}
       {...rest}
@@ -145,7 +216,7 @@ export function AlertDialogTitle(props: AlertDialogTitleProps) {
   )
 }
 
-type AlertDialogDescriptionProps = React.ComponentProps<typeof AlertDialogPrimitive.Description>
+type AlertDialogDescriptionProps = WithStringClassName<React.ComponentProps<typeof AlertDialogPrimitive.Description>>
 
 export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
   const { className, ...rest } = props
@@ -153,11 +224,16 @@ export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
   return (
     <AlertDialogPrimitive.Description
       data-slot='alert-dialog-description'
-      className={cn(
-        'text-sm text-balance text-muted-foreground',
-        'md:text-pretty',
-        '*:[a]:underline *:[a]:underline-offset-3',
-        '*:[a]:hover:text-foreground',
+      className={cx(
+        css({
+          color: 'muted-foreground',
+          textWrap: 'balance',
+          fontSize: 'sm',
+          lineHeight: 'sm',
+          md: { textWrap: 'pretty' },
+          '& a': { textUnderlineOffset: '3px', textDecorationLine: 'underline' },
+          '@media (hover: hover)': { '& a:hover': { color: 'foreground' } },
+        }),
         className,
       )}
       {...rest}
@@ -170,7 +246,7 @@ type AlertDialogActionProps = React.ComponentProps<typeof Button>
 export function AlertDialogAction(props: AlertDialogActionProps) {
   const { className, ...rest } = props
 
-  return <Button data-slot='alert-dialog-action' className={cn(className)} {...rest} />
+  return <Button data-slot='alert-dialog-action' className={className} {...rest} />
 }
 
 type AlertDialogCancelProps = AlertDialogPrimitive.Close.Props &
@@ -182,7 +258,7 @@ export function AlertDialogCancel(props: AlertDialogCancelProps) {
   return (
     <AlertDialogPrimitive.Close
       data-slot='alert-dialog-cancel'
-      className={cn(className)}
+      className={className}
       render={<Button variant={variant} size={size} />}
       {...rest}
     />

@@ -10,6 +10,8 @@ domcontentloaded
 dotwebp
 doublestar
 evenodd
+extname
+feff
 framenavigated
 frontmatter
 haspopup
@@ -26,6 +28,9 @@ menuitemradio
 nextval
 nonnulls
 nosniff
+oklab
+oklch
+peeker
 pgoptions
 prefs
 preinit

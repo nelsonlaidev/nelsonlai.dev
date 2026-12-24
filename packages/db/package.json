@@ -19,18 +19,18 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@paralleldrive/cuid2": "3.3.0",
+    "@paralleldrive/cuid2": "catalog:",
     "drizzle-orm": "catalog:",
-    "pg": "8.23.1"
+    "pg": "catalog:"
   },
   "devDependencies": {
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
-    "@types/pg": "8.23.1",
-    "consola": "3.4.2",
-    "drizzle-kit": "1.0.0-rc.6",
-    "execa": "10.2.1",
-    "tsx": "4.23.15",
+    "@types/pg": "catalog:",
+    "consola": "catalog:",
+    "drizzle-kit": "catalog:",
+    "execa": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "varlock": "catalog:"
   }

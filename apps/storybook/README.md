@@ -4,7 +4,7 @@
 
 ## Preview
 
-Run `pnpm --filter @detent/storybook storybook` from the repository root to open the catalog on port 6006. Run `pnpm --filter @detent/storybook storybook:build` to generate a static preview.
+Run `pnpm storybook` from the repository root to open the catalog on port 6006. Run `pnpm storybook:build` to generate a static preview. The static build compiles Detent first. The dev command expects the Detent helpers and design-system manifest to already exist.
 
 ## Review a component
 

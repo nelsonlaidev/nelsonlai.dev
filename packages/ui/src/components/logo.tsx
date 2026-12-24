@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 
 import mark from '../../../../apps/web/public/mark.svg?raw'
 
@@ -21,7 +21,7 @@ export function Logo(props: LogoProps) {
       xmlns='http://www.w3.org/2000/svg'
       viewBox={viewBox}
       fill={fill ?? (variant === 'dark' ? 'white' : ink)}
-      className={cn(variant === 'auto' && fill === undefined && 'dark:fill-white', className)}
+      className={cx(variant === 'auto' && fill === undefined && css({ _dark: { fill: 'white' } }), className)}
       role={labelled ? 'img' : undefined}
       aria-hidden={labelled ? undefined : true}
       {...rest}

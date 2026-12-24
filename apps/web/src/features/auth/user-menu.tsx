@@ -10,8 +10,8 @@ import {
   DropdownMenuTrigger,
 } from '@detent/ui/components/dropdown-menu'
 import { Skeleton } from '@detent/ui/components/skeleton'
+import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from 'lucide-react'
 
 import { LoadingStatus } from '@/components/loading-status'
@@ -37,7 +37,7 @@ export function UserMenu(
   if (onMobileAccount || isPending || !session) {
     if (isPending)
       return (
-        <Skeleton className='h-9 w-16'>
+        <Skeleton className={css({ width: '16', height: '9' })}>
           <LoadingStatus />
         </Skeleton>
       )
@@ -48,11 +48,19 @@ export function UserMenu(
         aria-label={session ? `${m.common_labels_account()} · ${session.user.name}` : undefined}
         className={
           session
-            ? 'p-1'
-            : cn(
-                'min-h-[2.8rem] rounded-[10px] bg-foreground px-[.65rem] py-2.25 text-[.95rem] font-medium text-background hover:underline hover:underline-offset-4',
-                'max-[371px]:px-[.45rem] max-[371px]:leading-[1.15]',
-              )
+            ? css({ padding: '1' })
+            : css({
+                borderRadius: '[10px]',
+                minHeight: '[2.8rem]',
+                paddingInline: '[.65rem]',
+                paddingBlock: '2.25',
+                color: 'background',
+                fontSize: '[.95rem]',
+                fontWeight: 'medium',
+                backgroundColor: 'foreground',
+                _hover: { textUnderlineOffset: '4px', textDecorationLine: 'underline' },
+                '@media (width < 371px)': { paddingInline: '[.45rem]', lineHeight: '[1.15]' },
+              })
         }
         onClick={() => {
           onMobileAccount(() => {
@@ -94,23 +102,61 @@ export function UserMenu(
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className='block p-1' aria-label={`${m.common_labels_account()} · ${user.name}`}>
+      <DropdownMenuTrigger
+        className={css({ display: 'block', padding: '1' })}
+        aria-label={`${m.common_labels_account()} · ${user.name}`}
+      >
         {avatar}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align='end'
         sideOffset={8.8}
-        className={cn(
-          'max-h-[min(var(--available-height),100dvh-var(--bar)-1rem)] w-68 max-w-[94vw] rounded-[14px]',
-          '**:data-[slot=dropdown-menu-item]:min-h-[2.7rem] **:data-[slot=dropdown-menu-item]:gap-[.8rem] **:data-[slot=dropdown-menu-item]:px-3 **:data-[slot=dropdown-menu-item]:text-[.95rem] **:data-[slot=dropdown-menu-item]:font-[480] [&_[role=menuitem]_svg]:size-4.25',
-          'shadow-[0_16px_36px_#0001,0_3px_5px_#0000000a] motion-safe:data-open:animate-[control-tip_var(--small)_var(--motion-out)]! motion-safe:data-closed:animate-none!',
-        )}
+        className={css({
+          borderRadius: 'panel',
+          maxWidth: '[94vw]',
+          width: '[17rem]',
+          maxHeight: '[min(var(--available-height), 100dvh - var(--bar) - 1rem)]',
+          '& [data-slot=dropdown-menu-item]': {
+            gap: '[.8rem]',
+            minHeight: '[2.7rem]',
+            paddingInline: '3',
+            fontSize: '[.95rem]',
+            fontWeight: '[480]',
+          },
+          _motionSafe: {
+            _closed: { animation: '[none]' },
+            _open: { animation: '[control-tip var(--small) var(--motion-out)]' },
+          },
+        })}
       >
-        <div className='mb-[.35rem] flex items-center gap-2.75 border-b px-3 pt-[.85rem] pb-4 *:data-[slot=avatar]:size-10'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '2.75',
+            alignItems: 'center',
+            borderBottomWidth: '1px',
+            marginBottom: '[.35rem]',
+            paddingInline: '3',
+            paddingBottom: '4',
+            paddingTop: '[.85rem]',
+            '& > [data-slot=avatar]': { boxSize: '10' },
+          })}
+        >
           {avatar}
-          <div className='min-w-0'>
-            <strong className='block truncate'>{user.name}</strong>
-            <small className='block truncate text-[.81rem]/[1.5] font-[420] text-muted-foreground'>{user.email}</small>
+          <div className={css({ minWidth: '0' })}>
+            <strong className={css({ display: 'block', truncate: true })}>{user.name}</strong>
+            <small
+              className={css({
+                display: 'block',
+                color: 'muted-foreground',
+                fontSize: '[.81rem]',
+                fontWeight: '[420]',
+                lineHeight: '[1.5]',
+                truncate: true,
+              })}
+            >
+              {user.email}
+            </small>
           </div>
         </div>
 
@@ -133,7 +179,7 @@ export function UserMenu(
             </DropdownMenuItem>
           )}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator className='mx-2.5 my-0.5' />
+        <DropdownMenuSeparator className={css({ marginInline: '2.5', marginBlock: '0.5' })} />
         <DropdownMenuGroup>
           <DropdownMenuItem
             disabled={isSigningOut}

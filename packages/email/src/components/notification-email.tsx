@@ -1,5 +1,3 @@
-// Email clients use the embedded stylesheet without Tailwind.
-/* oxlint-disable better-tailwindcss/no-unknown-classes */
 // Presentation tables keep the layout intact in email clients without modern CSS layout support.
 /* oxlint-disable sonarjs/no-table-as-layout */
 

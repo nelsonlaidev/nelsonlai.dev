@@ -1,9 +1,11 @@
+import type { WithStringClassName } from '../types'
+
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 
 type SwitchProps = {
   size?: 'sm' | 'default'
-} & SwitchPrimitive.Root.Props
+} & WithStringClassName<SwitchPrimitive.Root.Props>
 
 export function Switch(props: SwitchProps) {
   const { className, size = 'default', ...rest } = props
@@ -12,29 +14,48 @@ export function Switch(props: SwitchProps) {
     <SwitchPrimitive.Root
       data-slot='switch'
       data-size={size}
-      className={cn(
-        'peer group/switch relative inline-flex shrink-0 items-center rounded-full border-2 border-transparent detent-control',
-        'after:absolute after:-inset-x-1 after:-inset-y-2 pointer-coarse:after:-inset-y-3.5',
-        'aria-invalid:ring-2',
-        'data-[size=default]:h-5 data-[size=default]:w-9 data-[size=sm]:h-4 data-[size=sm]:w-7',
-        'aria-invalid:border-destructive/50 aria-invalid:ring-destructive/40',
-        'data-checked:bg-primary data-unchecked:bg-muted-foreground/75',
-        'data-disabled:cursor-not-allowed data-disabled:opacity-50',
+      className={cx(
+        css({
+          display: 'inline-flex',
+          position: 'relative',
+          alignItems: 'center',
+          flexShrink: '0',
+          borderColor: 'transparent',
+          borderRadius: 'full',
+          borderWidth: '2px',
+          detentControl: true,
+          _after: { insetInline: '-1', insetBlock: '-2', position: 'absolute', content: '""' },
+          _pointerCoarse: { _after: { insetBlock: '-3.5', content: '""' } },
+          _ariaInvalid: {
+            borderColor: 'destructive/50',
+            boxShadow: '[0 0 0 2px color-mix(in oklab, {colors.destructive} 40%, transparent)]',
+          },
+          '&[data-size=default]': { width: '9', height: '5' },
+          '&[data-size=sm]': { width: '7', height: '4' },
+          _dataChecked: { backgroundColor: 'primary' },
+          _dataUnchecked: { backgroundColor: 'muted-foreground/75' },
+          _dataDisabled: { cursor: 'not-allowed', opacity: 0.5 },
+        }),
         className,
       )}
       {...rest}
     >
       <SwitchPrimitive.Thumb
         data-slot='switch-thumb'
-        className={cn(
-          'pointer-events-none block rounded-full bg-white shadow-key transition-transform duration-(--control) ease-detent',
-          'group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3',
-          'data-checked:translate-x-full',
-          'rtl:data-checked:-translate-x-full',
-          'data-checked:bg-primary-foreground',
-          'group-data-[size=default]/switch:data-unchecked:translate-x-0',
-          'group-data-[size=sm]/switch:data-unchecked:translate-x-0',
-        )}
+        className={css({
+          display: 'block',
+          borderRadius: 'full',
+          backgroundColor: 'white',
+          boxShadow: 'key',
+          transitionDuration: 'control',
+          transitionProperty: 'transform, translate, scale, rotate',
+          transitionTimingFunction: 'detent',
+          pointerEvents: 'none',
+          ':where([data-slot=switch])[data-size=default] &': { boxSize: '4', _dataUnchecked: { translate: '[0px 0]' } },
+          ':where([data-slot=switch])[data-size=sm] &': { boxSize: '3', _dataUnchecked: { translate: '[0px 0]' } },
+          _dataChecked: { translate: '[100% 0]', backgroundColor: 'primary-foreground' },
+          '&:where(:dir(rtl), [dir=rtl], [dir=rtl] *)': { _dataChecked: { translate: '[-100% 0]' } },
+        })}
       />
     </SwitchPrimitive.Root>
   )

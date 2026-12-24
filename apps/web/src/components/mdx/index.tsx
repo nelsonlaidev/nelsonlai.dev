@@ -1,7 +1,7 @@
 import type { MDXComponents } from 'mdx/types'
 
 import { useMDXComponent } from '@content-collections/mdx/react'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { lazy, Suspense } from 'react'
 
 import { CodeBlock } from './code-block'
@@ -44,8 +44,17 @@ const MDX_COMPONENTS = {
   Sandpack: (props: React.ComponentProps<typeof Sandpack>) => (
     <Suspense
       fallback={
-        <div className='[container-type:inline-size] my-7 rounded-[14px] border border-(--edge) bg-panel'>
-          <div className='h-[28.5rem] @max-[35rem]:h-[43rem]' />
+        <div
+          className={css({
+            containerType: 'inline-size',
+            borderColor: 'var(--edge)',
+            borderRadius: 'panel',
+            borderWidth: '1px',
+            marginBlock: '7',
+            backgroundColor: 'panel',
+          })}
+        >
+          <div className={css({ height: '[28.5rem]', '@container (width < 35rem)': { height: '[43rem]' } })} />
         </div>
       }
     >
@@ -54,7 +63,18 @@ const MDX_COMPONENTS = {
   ),
   InstrumentLab: (props: React.ComponentProps<typeof InstrumentLab>) => (
     <Suspense
-      fallback={<div className='my-7 aspect-3/2 animate-pulse rounded-xl bg-panel motion-reduce:animate-none' />}
+      fallback={
+        <div
+          className={css({
+            aspectRatio: '[3/2]',
+            borderRadius: 'xl',
+            marginBlock: '7',
+            backgroundColor: 'panel',
+            animation: 'pulse',
+            _motionReduce: { animation: '[none]' },
+          })}
+        />
+      }
     >
       <InstrumentLab {...props} />
     </Suspense>
@@ -66,7 +86,7 @@ export function Mdx(props: MdxProps) {
   const Content = useMDXComponent(code)
 
   return (
-    <div className={cn(!unstyled && 'prose w-full', className)}>
+    <div className={cx(!unstyled && cx('prose', css({ width: 'full' })), className)}>
       <MdxGallery key={code}>
         <Content components={{ ...MDX_COMPONENTS, ...components }} />
       </MdxGallery>

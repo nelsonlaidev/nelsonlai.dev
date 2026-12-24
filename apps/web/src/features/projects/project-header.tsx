@@ -2,13 +2,13 @@ import type { ProjectSummary, ProjectTransition } from './types'
 
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
 import { ExternalLink } from '@detent/ui/components/external-link'
+import { css, cx } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { Link, useRouter } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, MaximizeIcon, XIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
-import { actionStyle, primaryStyle } from '@/components/action-styles'
+import { actionStyle, primaryActionStyle } from '@/components/action-styles'
 import { adjacent, infoHeading, stepControls } from '@/features/pages/info-layout'
 import { trackEvent } from '@/lib/analytics'
 import { socialTitle } from '@/lib/seo'
@@ -112,16 +112,48 @@ export function ProjectPreview(props: {
         showCloseButton={false}
         data-project-preview=''
         data-shared={transferred && shared ? shared : undefined}
-        className={cn(
-          'inset-0 m-auto block h-fit max-h-[92dvh] w-[min(92vw,100vw-38px)] max-w-148 translate-none overflow-auto overscroll-contain sm:max-w-148',
-          'rounded-[1.25rem] border bg-background p-0 text-base text-foreground ring-0 data-shared:animate-none!',
-        )}
+        className={css({
+          display: 'block',
+          inset: '0',
+          translate: 'none',
+          borderRadius: '[1.25rem]',
+          borderWidth: '1px',
+          maxWidth: '[37rem]',
+          width: '[min(92vw, 100vw - 38px)]',
+          height: 'fit',
+          maxHeight: '[92dvh]',
+          margin: 'auto',
+          padding: '0',
+          color: 'foreground',
+          fontSize: 'md',
+          lineHeight: 'body',
+          backgroundColor: 'background',
+          overflow: 'auto',
+          overscrollBehavior: 'contain',
+          sm: { maxWidth: '[37rem]' },
+          '&[data-shared]': { animation: '[none]' },
+        })}
       >
         <DialogClose
           aria-label={m.common_labels_close()}
-          className='sticky top-3 right-3.25 z-10 mt-3 mr-3 -mb-13 ml-auto grid size-10 place-items-center rounded-full border bg-background'
+          className={css({
+            display: 'grid',
+            zIndex: '[10]',
+            position: 'sticky',
+            right: '3.25',
+            top: '3',
+            borderRadius: 'full',
+            borderWidth: '1px',
+            boxSize: '10',
+            marginBottom: '[-3.25rem]',
+            marginLeft: 'auto',
+            marginRight: '3',
+            marginTop: '3',
+            backgroundColor: 'background',
+            placeItems: 'center',
+          })}
         >
-          <XIcon aria-hidden='true' className='size-[1.2rem] stroke-[1.7]' />
+          <XIcon aria-hidden='true' className={css({ strokeWidth: '1.7', boxSize: '[1.2rem]' })} />
         </DialogClose>
 
         {current && (
@@ -148,79 +180,121 @@ export function ProjectHeader(props: DetailProps) {
     new Date(dateCreated),
   )
   const Heading = from ? DialogTitle : 'h1'
-  const action = cn(
-    actionStyle,
-    from && 'h-[2.65rem] min-h-[2.65rem]! min-[521px]:px-4! min-[521px]:text-[.94rem]!',
-    'max-[521px]:px-[.72rem]! max-[521px]:text-[.9rem]!',
+  const action = css(
+    from && {
+      height: '[2.65rem]',
+      minHeight: '[2.65rem]',
+      '@media (width >= 521px)': { paddingInline: '4', fontSize: '[.94rem]' },
+    },
+    { '@media (width < 521px)': { paddingInline: '[.72rem]', fontSize: '[.9rem]' } },
   )
 
   return (
     <>
       <article
         data-project-detail=''
-        className={cn(
-          !from &&
-            'grid items-center gap-8 min-[761px]:grid-cols-[44%_1fr] min-[761px]:gap-[4%] min-[961px]:grid-cols-[49%_1fr] min-[961px]:gap-[6%]',
-        )}
+        className={
+          from
+            ? undefined
+            : css({
+                display: 'grid',
+                gap: '8',
+                alignItems: 'center',
+                '@media (width >= 761px)': { gap: '[4%]', gridTemplateColumns: '44% 1fr' },
+                '@media (width >= 961px)': { gap: '[6%]', gridTemplateColumns: '49% 1fr' },
+              })
+        }
       >
         <div
-          className={cn(
+          className={cx(
             displayCase,
             stripe,
-            'grid place-items-center',
+            css({ display: 'grid', placeItems: 'center' }),
             from
-              ? 'rounded-none border-0 border-b border-border'
-              : 'h-full min-[761px]:min-h-[clamp(22rem,35vw,32rem)]',
+              ? css({
+                  borderInlineWidth: '0px',
+                  borderColor: 'border',
+                  borderBottomWidth: '1px',
+                  borderTopWidth: '0px',
+                  borderRadius: 'none',
+                })
+              : css({ height: 'full', '@media (width >= 761px)': { minHeight: '[clamp(22rem, 35vw, 32rem)]' } }),
           )}
           style={project.featured ? { '--model-name': `var(--transfer-${project.featured}, none)` } : undefined}
         >
           <ProjectArt
             project={project}
-            className={cn(
+            className={css(
               from
-                ? 'w-[min(75%,44vh)] [@media(max-height:500px)]:w-[min(70%,46dvh)]'
-                : 'w-[95%] max-[761px]:w-[90%] max-[761px]:max-w-100',
-              shared && '[view-transition-name:var(--model-name)]',
+                ? { width: '[min(75%, 44vh)]', '@media (max-height:500px)': { width: '[min(70%, 46dvh)]' } }
+                : { width: '[95%]', '@media (width < 761px)': { maxWidth: '[25rem]', width: '[90%]' } },
+              !!shared && { viewTransitionName: 'var(--model-name)' },
             )}
           />
         </div>
         <div
-          className={cn(
-            'min-w-0 wrap-anywhere',
-            from && 'px-[1.85rem] py-[1.6rem] max-[521px]:p-5 short-screen:px-[1.4rem] short-screen:py-4',
+          className={css(
+            { minWidth: '0', overflowWrap: 'anywhere' },
+            from && {
+              paddingInline: '[1.85rem]',
+              paddingBlock: '[1.6rem]',
+              '@media (width < 521px)': { padding: '5' },
+              _shortScreen: { paddingInline: '[1.4rem]', paddingBlock: '4' },
+            },
           )}
         >
           <Heading
             className={
               from
                 ? infoHeading
-                : 'ml-[-.056em] text-[clamp(3rem,5vw,4.65rem)] leading-[1.04] font-[570] tracking-[-.052em]'
+                : css({
+                    marginLeft: '[-.056em]',
+                    fontSize: '[clamp(3rem, 5vw, 4.65rem)]',
+                    fontWeight: 'heading',
+                    letterSpacing: 'display',
+                    lineHeight: 'display',
+                  })
             }
           >
             {title}
           </Heading>
           <p
-            className={cn(
-              'font-[500] text-pretty',
-              from ? 'my-1 text-[1.08rem]/[1.62] tracking-[-.019em]' : 'mt-[.65rem] mb-[.8rem] text-[1.22rem]/[1.62]',
+            className={css(
+              { textWrap: 'pretty', fontWeight: 'emphasis' },
+              from
+                ? { marginBlock: '1', fontSize: '[1.08rem]', letterSpacing: '[-.019em]', lineHeight: '[1.62]' }
+                : { marginBottom: '[.8rem]', marginTop: '[.65rem]', fontSize: '[1.22rem]', lineHeight: '[1.62]' },
             )}
           >
             {summary}
           </p>
           {note && (
             <p
-              className={cn(
-                'text-pretty text-link',
-                from ? 'my-[.7rem] leading-[1.62] tracking-[-.019em]' : 'my-4 text-[1.05rem]/[1.62]',
+              className={css(
+                { color: 'copy', textWrap: 'pretty' },
+                from
+                  ? { marginBlock: '[.7rem]', letterSpacing: '[-.019em]', lineHeight: '[1.62]' }
+                  : { marginBlock: '4', fontSize: '[1.05rem]', lineHeight: '[1.62]' },
               )}
             >
               {note}
             </p>
           )}
           <dl
-            className={cn(
-              'border-b text-[.915rem] text-link [&_dd]:text-right [&_dd]:text-foreground [&_dt]:shrink-0 [&>div]:flex [&>div]:justify-between [&>div]:gap-6 [&>div]:border-t max-[521px]:[&>div]:gap-[.7rem] max-[481px]:[&>div]:flex-wrap',
-              from ? 'mt-[.95rem] mb-[1.2rem] [&>div]:py-[.45rem]' : 'mt-[1.4rem] mb-[1.6rem] [&>div]:py-[.72rem]',
+            className={css(
+              {
+                borderBottomWidth: '1px',
+                color: 'copy',
+                fontSize: '[.915rem]',
+                '& dd': { color: 'foreground', textAlign: 'right' },
+                '& dt': { flexShrink: '0' },
+                '& > div': { display: 'flex', gap: '6', justifyContent: 'space-between', borderTopWidth: '1px' },
+                '@media (width < 521px)': { '& > div': { gap: '[.7rem]' } },
+                '@media (width < 481px)': { '& > div': { flexWrap: 'wrap' } },
+              },
+              from
+                ? { marginBottom: '[1.2rem]', marginTop: '[.95rem]', '& > div': { paddingBlock: '[.45rem]' } }
+                : { marginBottom: '[1.6rem]', marginTop: '[1.4rem]', '& > div': { paddingBlock: '[.72rem]' } },
             )}
           >
             <div>
@@ -232,14 +306,23 @@ export function ProjectHeader(props: DetailProps) {
               <dd>{techstack.join(' · ')}</dd>
             </div>
           </dl>
-          <div className='flex flex-wrap items-center gap-[.65rem] max-[521px]:gap-[.45rem] min-[521px]:max-[801px]:justify-center'>
+          <div
+            className={css({
+              display: 'flex',
+              gap: '[.65rem]',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              '@media (width < 521px)': { gap: '[.45rem]' },
+              '@media (width >= 521px)': { _mobile: { justifyContent: 'center' } },
+            })}
+          >
             {github && (
-              <ExternalLink className={cn(action, primaryStyle)} href={github}>
+              <ExternalLink className={cx(primaryActionStyle, action)} href={github}>
                 <SiGithub aria-hidden='true' /> GitHub
               </ExternalLink>
             )}
             {homepage && (
-              <ExternalLink className={action} href={homepage}>
+              <ExternalLink className={cx(actionStyle, action)} href={homepage}>
                 <ArrowUpRightIcon aria-hidden='true' />
                 {m.studio_visit()}
               </ExternalLink>
@@ -248,14 +331,33 @@ export function ProjectHeader(props: DetailProps) {
         </div>
       </article>
       {from ? (
-        <div className='flex items-center justify-between gap-2 border-t px-[1.85rem] py-[.65rem] text-[.94rem] text-link max-[521px]:px-5 max-[521px]:text-[.87rem]'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '2',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            borderTopWidth: '1px',
+            paddingInline: '[1.85rem]',
+            paddingBlock: '[.65rem]',
+            color: 'copy',
+            fontSize: '[.94rem]',
+            '@media (width < 521px)': { paddingInline: '5', fontSize: '[.87rem]' },
+          })}
+        >
           <Link
             to='/projects/$slug'
             params={{ slug }}
             replace
-            className='flex min-h-11 items-center gap-2 hover:text-foreground'
+            className={css({
+              display: 'flex',
+              gap: '2',
+              alignItems: 'center',
+              minHeight: '11',
+              _hover: { color: 'foreground' },
+            })}
           >
-            <MaximizeIcon aria-hidden='true' className='size-[1.1rem]' />
+            <MaximizeIcon aria-hidden='true' className={css({ boxSize: '[1.1rem]' })} />
             {m.studio_full_page()}
           </Link>
           <div className={stepControls}>
@@ -288,7 +390,18 @@ export function ProjectHeader(props: DetailProps) {
         </div>
       ) : (
         (previous ?? next) && (
-          <nav aria-label={m.nav_projects()} className='mt-14 grid grid-cols-2 gap-4 border-t pt-6 max-[761px]:mt-8'>
+          <nav
+            aria-label={m.nav_projects()}
+            className={css({
+              display: 'grid',
+              gap: '4',
+              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+              borderTopWidth: '1px',
+              marginTop: '14',
+              paddingTop: '6',
+              '@media (width < 761px)': { marginTop: '8' },
+            })}
+          >
             {previous && (
               <Link to='/projects/$slug' params={{ slug: previous.slug }} rel='prev' className={adjacent}>
                 <small>{m.studio_prev()}</small>
@@ -300,7 +413,7 @@ export function ProjectHeader(props: DetailProps) {
                 to='/projects/$slug'
                 params={{ slug: next.slug }}
                 rel='next'
-                className={cn(adjacent, 'col-start-2 ml-auto text-right')}
+                className={cx(adjacent, css({ gridColumnStart: '2', marginLeft: 'auto', textAlign: 'right' }))}
               >
                 <small>{m.studio_next()}</small>
                 <strong>{next.title}</strong>

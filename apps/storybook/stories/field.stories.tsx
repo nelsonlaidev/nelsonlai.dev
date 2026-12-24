@@ -13,6 +13,7 @@ import {
 } from '@detent/ui/components/field'
 import { Input } from '@detent/ui/components/input'
 import { Switch } from '@detent/ui/components/switch'
+import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -29,7 +30,7 @@ const meta = preview.meta({
 
 export const FormAnatomy = meta.story({
   render: () => (
-    <FieldSet className='max-w-xl'>
+    <FieldSet className={css({ maxWidth: 'xl' })}>
       <FieldLegend>Local preferences</FieldLegend>
       <FieldDescription>All values stay in this example.</FieldDescription>
       <FieldGroup>
@@ -60,7 +61,7 @@ export const FormAnatomy = meta.story({
 
 export const Validation = meta.story({
   render: () => (
-    <FieldGroup className='max-w-md'>
+    <FieldGroup className={css({ maxWidth: 'md' })}>
       <Field data-invalid='true'>
         <FieldLabel htmlFor='field-error-input'>Email</FieldLabel>
         <Input id='field-error-input' aria-invalid='true' aria-describedby='field-errors' defaultValue='invalid' />
@@ -88,7 +89,7 @@ export const Validation = meta.story({
 
 export const AutomaticAssociation = meta.story({
   render: () => (
-    <Field className='max-w-sm' name='displayName' validationMode='onBlur'>
+    <Field className={css({ maxWidth: 'sm' })} name='displayName' validationMode='onBlur'>
       <FieldLabel>Display name</FieldLabel>
       <Input required minLength={2} placeholder='Nelson Lai' />
       <FieldDescription>Used beside your comments.</FieldDescription>

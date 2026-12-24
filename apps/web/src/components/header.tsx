@@ -3,9 +3,9 @@ import type { SitePanel } from '@/features/account/use-site-panels'
 import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@detent/ui/components/dialog'
 import { NativeSelect } from '@detent/ui/components/native-select'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
+import { css, cx } from '@detent/ui/css'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useHydrated, useRouter, useRouterState } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { ChevronDownIcon, GlobeIcon, SearchIcon, SettingsIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
@@ -24,8 +24,29 @@ import { dismissMenu, menuOverlayClassName, menuPanelClassName } from './menu-mo
 import { NavigationArt } from './navigation-art'
 import { SiteLogo } from './site-logo'
 
-const iconButton =
-  'flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
+const iconButton = css({
+  display: 'flex',
+  alignItems: 'center',
+  flexShrink: '0',
+  justifyContent: 'center',
+  boxSize: '10',
+  _lowSpecificity: { borderRadius: 'lg' },
+  _hover: { backgroundColor: 'muted' },
+  _motionSafe: {
+    transitionDuration: 'normal',
+    transitionProperty: 'transform, translate, scale, rotate',
+    transitionTimingFunction: 'default',
+    _active: { transform: 'translateY(1px)' },
+  },
+  '& > svg': {
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    strokeWidth: '1.7',
+    boxSize: '[1.2rem]',
+    fill: 'none',
+    stroke: 'currentColor',
+  },
+})
 
 type HeaderProps = {
   panel: SitePanel
@@ -103,18 +124,18 @@ export function Header(props: HeaderProps) {
     <Tooltip>
       <TooltipTrigger
         type='button'
-        className={cn(iconButton, 'max-[801px]:hidden')}
+        className={cx(iconButton, css({ _mobile: { display: 'none' } }))}
         aria-label={m.nav_theme()}
         aria-pressed={dark}
         onClick={toggleTheme}
       >
         <svg viewBox='0 0 24 24' aria-hidden='true'>
-          <g className='in-data-[theme=dark]:hidden'>
+          <g className={css({ _dark: { display: 'none' } })}>
             <circle cx='12' cy='12' r='4.4' />
             <path d='M12 1v2.3M12 20.7V23M1 12h2.3M20.7 12H23M4.2 4.2l1.65 1.65m12.3 12.3 1.65 1.65m0-15.6-1.65 1.65m-12.3 12.3L4.2 19.8' />
           </g>
           <path
-            className='hidden in-data-[theme=dark]:block'
+            className={css({ display: 'none', _dark: { display: 'block' } })}
             d='M20.8 14.1A9.3 9.3 0 0 1 9.9 3.2a9.25 9.25 0 1 0 10.9 10.9Z'
           />
         </svg>
@@ -126,30 +147,71 @@ export function Header(props: HeaderProps) {
   return (
     <>
       <SkipNav />
-      <header className='sticky top-0 z-30 h-(--bar) shrink-0 border-b bg-background/92 backdrop-blur-[18px] motion-safe:[view-transition-name:masthead]'>
+      <header
+        className={css({
+          zIndex: '[30]',
+          position: 'sticky',
+          top: '0',
+          flexShrink: '0',
+          borderBottomWidth: '1px',
+          height: 'var(--bar)',
+          backgroundColor: 'background/92',
+          backdropFilter: '[blur(18px)]',
+          _motionSafe: { viewTransitionName: 'masthead' },
+        })}
+      >
         <div
-          className={cn(
-            'mx-auto flex h-full w-[min(84%,1180px)] items-center gap-[clamp(2rem,4.5vw,4.8rem)] text-[.94rem]',
-            'font-[500] tracking-[-.022em] whitespace-nowrap in-[:is(:lang(zh),:lang(ja))]:tracking-normal',
-            'max-[1250px]:gap-[clamp(.9rem,7vw-43px,2.5rem)]',
-            'max-[1101px]:w-[89%] max-[971px]:w-[94%] max-[971px]:gap-[1.1rem] max-[971px]:text-[.875rem]',
-            'min-[801px]:max-[1361px]:in-[:is(:lang(es),:lang(pt))]:gap-[clamp(.7rem,2.4vw-9px,1.35rem)]',
-            'max-[871px]:gap-[.8rem] max-[801px]:w-[91%] max-[801px]:gap-0',
-            'max-[561px]:w-[89.5%]',
-          )}
+          className={css({
+            display: 'flex',
+            gap: '[clamp(2rem, 4.5vw, 4.8rem)]',
+            alignItems: 'center',
+            width: '[min(84%, 1180px)]',
+            height: 'full',
+            marginInline: 'auto',
+            fontSize: '[.94rem]',
+            fontWeight: 'emphasis',
+            letterSpacing: '[-.022em]',
+            whiteSpace: 'nowrap',
+            _cjk: { letterSpacing: 'normal' },
+            '@media (width < 1250px)': { gap: '[clamp(.9rem, 7vw - 43px, 2.5rem)]' },
+            '@media (width < 1101px)': { width: '[89%]' },
+            '@media (width < 971px)': { gap: '[1.1rem]', width: '[94%]', fontSize: '[.875rem]' },
+            _desktop: {
+              '@media (width < 1361px)': {
+                '&:is(:lang(es), :lang(pt))': { gap: '[clamp(.7rem, 2.4vw - 9px, 1.35rem)]' },
+              },
+            },
+            '@media (width < 871px)': { gap: '[.8rem]' },
+            _mobile: { gap: '0', width: '[91%]' },
+            '@media (width < 561px)': { width: '[89.5%]' },
+          })}
         >
-          <Link to='/' className='block shrink-0 py-2' aria-label={SITE.author}>
+          <Link
+            to='/'
+            className={css({ display: 'block', flexShrink: '0', paddingBlock: '2' })}
+            aria-label={SITE.author}
+          >
             <SiteLogo />
           </Link>
 
           <nav
-            className={cn(
-              'flex items-center gap-[clamp(1.1rem,2.12vw,2.1rem)] text-link',
-              'max-[1250px]:gap-[clamp(.74rem,3vw-12px,1.55rem)]',
-              'max-[871px]:gap-[.68rem] min-[801px]:max-[851px]:in-[:lang(es)]:text-[.84rem] min-[801px]:max-[851px]:in-[:lang(es)]:tracking-[-.022em]',
-              'min-[801px]:max-[1361px]:in-[:is(:lang(es),:lang(pt))]:gap-[clamp(.55rem,2.75vw-14px,1.25rem)]',
-              'max-[801px]:hidden',
-            )}
+            className={css({
+              display: 'flex',
+              gap: '[clamp(1.1rem, 2.12vw, 2.1rem)]',
+              alignItems: 'center',
+              color: 'copy',
+              '@media (width < 1250px)': { gap: '[clamp(.74rem, 3vw - 12px, 1.55rem)]' },
+              '@media (width < 871px)': { gap: '[.68rem]' },
+              _desktop: {
+                '@media (width < 851px)': {
+                  '&:lang(es)': { fontSize: '[.84rem]', letterSpacing: '[-.022em]' },
+                },
+                '@media (width < 1361px)': {
+                  '&:is(:lang(es), :lang(pt))': { gap: '[clamp(.55rem, 2.75vw - 14px, 1.25rem)]' },
+                },
+              },
+              _mobile: { display: 'none' },
+            })}
             aria-label={m.nav_primary()}
           >
             {HEADER_LINKS.map((link) => (
@@ -158,29 +220,56 @@ export function Header(props: HeaderProps) {
                 to={link.to}
                 activeOptions={{ exact: true }}
                 aria-current={current === link ? 'page' : undefined}
-                className='group relative py-3 hover:text-foreground aria-[current=page]:text-foreground'
+                className={cx(
+                  'group',
+                  css({
+                    position: 'relative',
+                    paddingBlock: '3',
+                    _hover: { color: 'foreground' },
+                    '&[aria-current=page]': { color: 'foreground' },
+                  }),
+                )}
               >
                 {link.label()}
                 <span
                   aria-hidden='true'
-                  className='absolute inset-x-0 bottom-1.25 hidden h-0.5 rounded-sm bg-(--orange) motion-safe:[view-transition-name:indicator] min-[801px]:group-aria-[current=page]:block'
+                  className={css({
+                    display: 'none',
+                    insetInline: '0',
+                    position: 'absolute',
+                    bottom: '1.25',
+                    borderRadius: 'sm',
+                    height: '0.5',
+                    backgroundColor: 'var(--orange)',
+                    _motionSafe: { viewTransitionName: 'indicator' },
+                    _desktop: { ':where(.group)[aria-current=page] &': { display: 'block' } },
+                  })}
                 />
               </Link>
             ))}
           </nav>
 
           <div
-            className={cn(
-              'ml-auto flex items-center gap-1.25 max-[1101px]:gap-px',
-              'min-[801px]:max-[1361px]:in-[:is(:lang(es),:lang(pt))]:gap-px max-[971px]:[&>button]:w-9',
-            )}
+            className={css({
+              display: 'flex',
+              gap: '1.25',
+              alignItems: 'center',
+              marginLeft: 'auto',
+              '@media (width < 1101px)': { gap: 'px' },
+              _desktop: { '@media (width < 1361px)': { '&:is(:lang(es), :lang(pt))': { gap: 'px' } } },
+              '@media (801px <= width < 971px)': { '& > button': { width: '9' } },
+            })}
           >
             <Tooltip>
               <TooltipTrigger
                 type='button'
-                className={cn(
+                className={cx(
                   iconButton,
-                  'gap-[.52rem] max-[801px]:size-11! min-[1250px]:mr-[.32rem] min-[1250px]:w-auto min-[1250px]:px-[.6rem]',
+                  css({
+                    gap: '[.52rem]',
+                    _mobile: { boxSize: '11' },
+                    '@media (width >= 1250px)': { width: 'auto', marginRight: '[.32rem]', paddingInline: '[.6rem]' },
+                  }),
                 )}
                 aria-haspopup='dialog'
                 aria-keyshortcuts='Meta+k Control+k'
@@ -190,12 +279,25 @@ export function Header(props: HeaderProps) {
                   setPanel('search')
                 }}
               >
-                <span className='sr-only'>{m.command_search()}</span>
+                <span className={css({ srOnly: true })}>{m.command_search()}</span>
                 <svg viewBox='0 0 24 24' aria-hidden='true'>
                   <circle cx='10.5' cy='10.5' r='7.7' />
                   <path d='m16.5 16.5 5 5' />
                 </svg>
-                <kbd className='hidden rounded-[5px] border px-1.25 font-mono text-[.79rem]/[1.6] font-[450] text-muted-foreground min-[1250px]:block'>
+                <kbd
+                  className={css({
+                    display: 'none',
+                    borderRadius: '[5px]',
+                    borderWidth: '1px',
+                    paddingInline: '1.25',
+                    color: 'muted-foreground',
+                    fontFamily: 'mono',
+                    fontSize: '[.79rem]',
+                    fontWeight: 'book',
+                    lineHeight: '[1.6]',
+                    '@media (width >= 1250px)': { display: 'block' },
+                  })}
+                >
                   {shortcut}
                 </kbd>
               </TooltipTrigger>
@@ -206,7 +308,7 @@ export function Header(props: HeaderProps) {
             <Tooltip>
               <TooltipTrigger
                 id='settings-trigger'
-                className={cn(iconButton, 'max-[801px]:hidden')}
+                className={cx(iconButton, css({ _mobile: { display: 'none' } }))}
                 aria-label={m.common_labels_settings()}
                 aria-haspopup='dialog'
                 render={<button type='button' disabled={!hydrated} />}
@@ -218,7 +320,7 @@ export function Header(props: HeaderProps) {
               </TooltipTrigger>
               <TooltipContent side='bottom'>{m.common_labels_settings()}</TooltipContent>
             </Tooltip>
-            <div className='ml-[.38rem] max-[801px]:hidden'>
+            <div className={css({ marginLeft: '[.38rem]', _mobile: { display: 'none' } })}>
               <UserMenu
                 onProfile={() => {
                   setPanel('profile')
@@ -237,7 +339,7 @@ export function Header(props: HeaderProps) {
               }}
             >
               <DialogTrigger
-                className={cn(iconButton, 'ml-0.5 size-11! min-[801px]:hidden')}
+                className={cx(iconButton, css({ boxSize: '11', marginLeft: '0.5', _desktop: { display: 'none' } }))}
                 aria-label={m.nav_toggle()}
                 disabled={!hydrated}
               >
@@ -252,21 +354,57 @@ export function Header(props: HeaderProps) {
                 overlayClassName={menuOverlayClassName}
                 showCloseButton={false}
 
-                className={cn(
+                className={cx(
                   menuPanelClassName,
-                  'inset-x-0! top-auto! bottom-0! mx-auto! flex max-h-[94dvh] w-[min(100%,36rem)]! max-w-full! translate-none flex-col gap-0 overflow-auto overscroll-contain rounded-t-3xl! border',
-                  'border-b-0 border-(--edge) bg-background px-[1.15rem] pt-0 pb-[max(1.05rem,env(safe-area-inset-bottom))]',
-                  'text-base shadow-[0_28px_90px_#0c0a0a36,0_4px_18px_#0001] ring-0',
-                  '[@media(height<=680px)]:max-h-dvh! [@media(width>=560px)_and_(height<=500px)]:w-[min(95%,42rem)]!',
+                  css({
+                    display: 'flex',
+                    insetInline: '0',
+                    bottom: '0',
+                    top: 'auto',
+                    translate: 'none',
+                    gap: '0',
+                    flexDirection: 'column',
+                    borderInlineWidth: '1px',
+                    borderColor: 'var(--edge)',
+                    borderBottomWidth: '0px',
+                    borderTopWidth: '1px',
+                    borderTopLeftRadius: '3xl',
+                    borderTopRightRadius: '3xl',
+                    maxWidth: 'full',
+                    width: '[min(100%, 36rem)]',
+                    maxHeight: '[94dvh]',
+                    marginInline: 'auto',
+                    paddingInline: '[1.15rem]',
+                    paddingBottom: '[max(1.05rem, env(safe-area-inset-bottom))]',
+                    paddingTop: '0',
+                    fontSize: 'md',
+                    lineHeight: 'body',
+                    backgroundColor: 'background',
+                    overflow: 'auto',
+                    overscrollBehavior: 'contain',
+                    '@media (height<=680px)': { maxHeight: '[100dvh]' },
+                    '@media (width>=560px) and (height<=500px)': { width: '[min(95%, 42rem)]' },
+                  }),
                 )}
                 aria-label={m.nav_toggle()}
               >
                 <div
-                  className={cn(
-                    'mx-[-1.15rem] grid min-h-[2.1rem] shrink-0 cursor-grab touch-none place-items-center',
-                    '[&>div]:h-1.25 [&>div]:w-[2.6rem] [&>div]:rounded-sm [&>div]:bg-(--edge-hover)',
-                    '[@media(height<=680px)]:min-h-[1.65rem]',
-                  )}
+                  className={css({
+                    cursor: 'grab',
+                    display: 'grid',
+                    flexShrink: '0',
+                    minHeight: '[2.1rem]',
+                    marginInline: '[-1.15rem]',
+                    touchAction: 'none',
+                    placeItems: 'center',
+                    '& > div': {
+                      borderRadius: 'sm',
+                      width: '[2.6rem]',
+                      height: '1.25',
+                      backgroundColor: 'var(--edge-hover)',
+                    },
+                    '@media (height<=680px)': { minHeight: '[1.65rem]' },
+                  })}
                   aria-hidden='true'
                   onPointerDown={(event) => {
                     const drawer = panelRef.current
@@ -293,14 +431,25 @@ export function Header(props: HeaderProps) {
                 >
                   <div />
                 </div>
-                <div className='flex shrink-0 items-center gap-[.55rem]'>
+                <div className={css({ display: 'flex', gap: '[.55rem]', alignItems: 'center', flexShrink: '0' })}>
                   <button
                     type='button'
-                    className={cn(
-                      'flex min-h-[2.85rem] min-w-0 flex-1 items-center gap-[.68rem] rounded-xl border border-(--rim)',
-                      'bg-muted px-[.92rem] text-link [&>span]:truncate [&>span]:text-[.98rem]',
-                      '[&>svg]:size-[1.2rem] [&>svg]:shrink-0',
-                    )}
+                    className={css({
+                      display: 'flex',
+                      flex: '1',
+                      gap: '[.68rem]',
+                      alignItems: 'center',
+                      borderColor: 'var(--rim)',
+                      borderRadius: 'xl',
+                      borderWidth: '1px',
+                      minWidth: '0',
+                      minHeight: '[2.85rem]',
+                      paddingInline: '[.92rem]',
+                      color: 'copy',
+                      backgroundColor: 'muted',
+                      '& > span': { fontSize: '[.98rem]', truncate: true },
+                      '& > svg': { flexShrink: '0', boxSize: '[1.2rem]' },
+                    })}
                     onClick={() => {
                       dismissMenu(panelRef.current, () => {
                         setPanel('search')
@@ -311,7 +460,7 @@ export function Header(props: HeaderProps) {
                     <span>{m.command_search()}</span>
                   </button>
                   <DialogClose
-                    className={cn(iconButton, 'size-11 rounded-full bg-muted')}
+                    className={cx(iconButton, css({ borderRadius: 'full', boxSize: '11', backgroundColor: 'muted' }))}
                     aria-label={m.common_labels_close()}
                   >
                     <XIcon aria-hidden='true' />
@@ -319,7 +468,15 @@ export function Header(props: HeaderProps) {
                 </div>
 
                 <nav
-                  className='my-4 grid shrink-0 grid-cols-1 gap-px [@media(height<=680px)]:my-[.55rem] [@media(width>=560px)_and_(height<=500px)]:grid-cols-2'
+                  className={css({
+                    display: 'grid',
+                    gap: 'px',
+                    flexShrink: '0',
+                    gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
+                    marginBlock: '4',
+                    '@media (height<=680px)': { marginBlock: '[.55rem]' },
+                    '@media (width>=560px) and (height<=500px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+                  })}
                   aria-label={m.nav_primary()}
                 >
                   {HEADER_LINKS.map((link) => (
@@ -336,57 +493,127 @@ export function Header(props: HeaderProps) {
                           void router.navigate({ to: link.to })
                         })
                       }}
-                      className={cn(
-                        'relative flex min-h-[clamp(3.1rem,7.2dvh,4rem)] min-w-0 items-center gap-4 rounded-[11px] py-0.75',
-                        'pr-[.86rem] pl-[.6rem] active:bg-muted aria-[current=page]:bg-muted',
-                        'aria-[current=page]:before:absolute aria-[current=page]:before:left-0',
-                        'aria-[current=page]:before:h-[1.4rem] aria-[current=page]:before:w-0.75',
-                        'aria-[current=page]:before:rounded-sm aria-[current=page]:before:bg-(--orange)',
-                        'nth-5:mt-4 nth-5:after:absolute nth-5:after:inset-x-[.86rem] nth-5:after:top-[-0.55rem]',
-                        'nth-5:after:h-px nth-5:after:bg-border [@media(height<=680px)]:min-h-11 [@media(height<=680px)]:py-0',
-                        '[@media(width>=560px)_and_(height<=500px)]:nth-5:mt-0',
-                        '[@media(width>=560px)_and_(height<=500px)]:nth-5:after:hidden',
-                      )}
+                      className={css({
+                        display: 'flex',
+                        position: 'relative',
+                        gap: '4',
+                        alignItems: 'center',
+                        borderRadius: '[11px]',
+                        minWidth: '0',
+                        minHeight: '[clamp(3.1rem, 7.2dvh, 4rem)]',
+                        paddingBlock: '0.75',
+                        paddingLeft: '[.6rem]',
+                        paddingRight: '[.86rem]',
+                        _active: { backgroundColor: 'muted' },
+                        '&[aria-current=page]': {
+                          backgroundColor: 'muted',
+                          _before: {
+                            position: 'absolute',
+                            left: '0',
+                            borderRadius: 'sm',
+                            width: '0.75',
+                            height: '[1.4rem]',
+                            backgroundColor: 'var(--orange)',
+                            content: '""',
+                          },
+                        },
+                        '&:nth-child(5)': {
+                          marginTop: '4',
+                          _after: {
+                            insetInline: '[.86rem]',
+                            position: 'absolute',
+                            top: '[-0.55rem]',
+                            height: 'px',
+                            backgroundColor: 'border',
+                            content: '""',
+                          },
+                        },
+                        '@media (height<=680px)': { minHeight: '11', paddingBlock: '0' },
+                        '@media (width>=560px) and (height<=500px)': {
+                          '&:nth-child(5)': { marginTop: '0', _after: { display: 'none', content: '""' } },
+                        },
+                      })}
                     >
                       <span
-                        className={cn(
-                          'grid h-[2.92rem] w-[3.48rem] shrink-0 place-items-center',
-                          '[&>span]:w-[94%]! [&>span]:drop-shadow-[0_2px_2px_#0003]',
-                          '[&>span[data-art=nl05]]:w-[84%]! [@media(height<=680px)]:h-10.5 [@media(height<=680px)]:w-12',
-                        )}
+                        className={css({
+                          display: 'grid',
+                          flexShrink: '0',
+                          width: '[3.48rem]',
+                          height: '[2.92rem]',
+                          placeItems: 'center',
+                          '& > span': { width: '[94%]', filter: '[drop-shadow(0 2px 2px #0003)]' },
+                          '& > span[data-art=nl05]': { width: '[84%]' },
+                          '@media (height<=680px)': { width: '12', height: '[2.625rem]' },
+                        })}
                       >
                         <NavigationArt art={link.art} dark={dark} thumbnail />
                       </span>
-                      <strong className='text-[1.1rem] font-[535] tracking-tight wrap-anywhere'>{link.label()}</strong>
+                      <strong
+                        className={css({
+                          fontSize: '[1.1rem]',
+                          fontWeight: '[535]',
+                          letterSpacing: 'tight',
+                          overflowWrap: 'anywhere',
+                        })}
+                      >
+                        {link.label()}
+                      </strong>
                     </a>
                   ))}
                 </nav>
 
                 <div
-                  className={cn(
-                    'flex shrink-0 items-center gap-[.42rem] border-t pt-[.95rem]',
-                    '[&>button:not([aria-haspopup])]:size-11 [&>button:not([aria-haspopup])]:rounded-[10px]',
-                    '[&>button:not([aria-haspopup])]:border [&>button:not([aria-haspopup])]:border-(--rim)',
-                    '[&>button:not([aria-haspopup])]:bg-muted',
-                    '[@media(height<=680px)]:pt-[.6rem]',
-                  )}
+                  className={css({
+                    display: 'flex',
+                    gap: '[.42rem]',
+                    alignItems: 'center',
+                    flexShrink: '0',
+                    borderTopWidth: '1px',
+                    paddingTop: '[.95rem]',
+                    '& > button:not([aria-haspopup])': {
+                      borderColor: 'var(--rim)',
+                      borderRadius: '[10px]',
+                      borderWidth: '1px',
+                      boxSize: '11',
+                      backgroundColor: 'muted',
+                    },
+                    '@media (height<=680px)': { paddingTop: '[.6rem]' },
+                  })}
                 >
                   <label
-                    className={cn(
-                      'relative flex h-[2.8rem] max-w-[38%] min-w-0 items-center gap-[.34rem] rounded-[10px] border',
-                      'border-(--rim) bg-muted px-2 focus-within:outline-2',
-                      'max-[371px]:flex-1 [&>svg]:size-[1.2rem] [&>svg]:shrink-0',
-                      'max-[371px]:[&>svg]:hidden [&>svg:last-of-type]:size-3.5',
-                    )}
+                    className={css({
+                      display: 'flex',
+                      position: 'relative',
+                      gap: '[.34rem]',
+                      alignItems: 'center',
+                      borderColor: 'var(--rim)',
+                      borderRadius: '[10px]',
+                      borderWidth: '1px',
+                      maxWidth: '[38%]',
+                      minWidth: '0',
+                      height: '[2.8rem]',
+                      paddingInline: '2',
+                      backgroundColor: 'muted',
+                      _focusWithin: { outlineWidth: '2px', outlineStyle: 'solid' },
+                      '@media (width < 371px)': { flex: '1', '& > svg': { display: 'none' } },
+                      '& > svg': { flexShrink: '0', boxSize: '[1.2rem]' },
+                      '& > svg:last-of-type': { boxSize: '3.5' },
+                    })}
                   >
                     <GlobeIcon aria-hidden='true' />
-                    <span className='truncate text-[.938rem] max-[371px]:text-[.855rem]'>
+                    <span
+                      className={css({
+                        fontSize: '[.938rem]',
+                        truncate: true,
+                        '@media (width < 371px)': { fontSize: '[.855rem]' },
+                      })}
+                    >
                       {SHORT_LOCALE_LABELS[locale]}
                     </span>
                     <ChevronDownIcon aria-hidden='true' />
                     <NativeSelect
                       bare
-                      className='absolute inset-0 w-full opacity-0'
+                      className={css({ inset: '0', position: 'absolute', width: 'full', opacity: 0 })}
                       aria-label={m.nav_change_language()}
                       value={locale}
                       onChange={(event) => {
@@ -404,7 +631,16 @@ export function Header(props: HeaderProps) {
                   {themeButton}
                   <button
                     type='button'
-                    className={cn(iconButton, 'size-11 rounded-[10px] border border-(--rim) bg-muted')}
+                    className={cx(
+                      iconButton,
+                      css({
+                        borderColor: 'var(--rim)',
+                        borderRadius: '[10px]',
+                        borderWidth: '1px',
+                        boxSize: '11',
+                        backgroundColor: 'muted',
+                      }),
+                    )}
                     aria-label={m.common_labels_settings()}
                     aria-haspopup='dialog'
                     onClick={() => {
@@ -416,7 +652,7 @@ export function Header(props: HeaderProps) {
                     <SettingsIcon aria-hidden='true' />
                   </button>
 
-                  <div className='ml-auto max-[371px]:max-w-[36%]'>
+                  <div className={css({ marginLeft: 'auto', '@media (width < 371px)': { maxWidth: '[36%]' } })}>
                     <UserMenu
                       onMobileAccount={(open) => {
                         dismissMenu(panelRef.current, () => {

@@ -2,6 +2,7 @@ import type { BundledLanguage } from 'shiki'
 import type { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
 import { DEFAULT_SHIKI_THEME } from '@detent/mdx/theme'
+import { css } from '@detent/ui/css'
 import { Fragment, useEffect, useState } from 'react'
 
 import { CodeBlock } from '@/components/mdx/code-block'
@@ -68,7 +69,6 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
             <Fragment key={offset}>
               {lineIndex > 0 ? '\n' : null}
               {/* Shiki's line selector is also used for wrapped indentation in CodeBlock. */}
-              {/* oxlint-disable-next-line better-tailwindcss/no-unknown-classes */}
               <span className='line'>
                 {line.map((token) => {
                   const style = getTokenStyleObject(token)
@@ -111,9 +111,9 @@ export function CommentCodeBlock(props: CommentCodeBlockProps) {
       data-lang={lang}
       title={title ?? (highlighted?.lang === lang ? highlighted.name : undefined)}
       className='shiki'
-      scrollAreaClassName='[&>[data-slot=scroll-area-viewport]]:max-h-120'
+      scrollAreaClassName={css({ '& > [data-slot=scroll-area-viewport]': { maxHeight: '[30rem]' } })}
       style={highlighted?.style}
-      figureClassName='mt-6 mb-9'
+      figureClassName={css({ marginBottom: '9', marginTop: '6' })}
     >
       {highlighted?.code === code && highlighted.lang === lang ? <code>{highlighted.lines}</code> : <code>{code}</code>}
     </CodeBlock>

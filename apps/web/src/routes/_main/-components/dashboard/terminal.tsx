@@ -1,5 +1,6 @@
 import './terminal.css'
 
+import { css } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
@@ -113,7 +114,14 @@ function History(props: { days: Day[]; status: string | undefined; hours: boolea
               aria-label={`${m.dashboard_graph()} · ${props.label}`}
               aria-valuetext={text}
               value={index + 1}
-              className='absolute inset-0 size-full cursor-crosshair touch-pan-y opacity-0'
+              className={css({
+                cursor: 'crosshair',
+                inset: '0',
+                position: 'absolute',
+                boxSize: 'full',
+                opacity: 0,
+                touchAction: 'pan-y',
+              })}
               onChange={(event) => {
                 setCursor(event.currentTarget.valueAsNumber - 1)
               }}
@@ -170,7 +178,7 @@ export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
   const icons = [GlobeIcon, CodeXmlIcon, SiGithub, MusicIcon]
 
   return (
-    <fieldset ref={panelRef} className='min-w-0' id='nl04' aria-label={devices.nl04.code}>
+    <fieldset ref={panelRef} className={css({ minWidth: '0' })} id='nl04' aria-label={devices.nl04.code}>
       <picture>
         <source media='(max-width:740px)' srcSet='/images/devices/nl04-compact.webp' />
         <img width={wide.size[0]} height={wide.size[1]} fetchPriority='high' alt='' src={devices.nl04.src} />
@@ -221,7 +229,15 @@ export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
           min={0}
           max={2}
           value={range}
-          className='absolute inset-0 size-full cursor-grab touch-none opacity-0 active:cursor-grabbing'
+          className={css({
+            cursor: 'grab',
+            inset: '0',
+            position: 'absolute',
+            boxSize: 'full',
+            opacity: 0,
+            touchAction: 'none',
+            _active: { cursor: 'grabbing' },
+          })}
           title={m.dashboard_dial_help()}
           aria-label={m.dashboard_dial_help()}
           aria-valuetext={m.dashboard_time_span({ days: span })}
@@ -279,7 +295,13 @@ export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
           }}
         />
         <i
-          className='motion-safe:transition-transform motion-safe:duration-210 motion-safe:ease-[cubic-bezier(.28,.72,.34,1.3)]'
+          className={css({
+            _motionSafe: {
+              transitionDuration: '[210ms]',
+              transitionProperty: 'transform, translate, scale, rotate',
+              transitionTimingFunction: '[cubic-bezier(.28, .72, .34, 1.3)]',
+            },
+          })}
           style={{ transform: `rotate(${((range - 1) * 180 * 10) / 28}deg)` }}
         />
       </div>

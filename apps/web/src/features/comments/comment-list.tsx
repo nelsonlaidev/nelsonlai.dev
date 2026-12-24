@@ -11,10 +11,10 @@ import {
   DropdownMenuTrigger,
 } from '@detent/ui/components/dropdown-menu'
 import { toast } from '@detent/ui/components/toast'
+import { css, cx } from '@detent/ui/css'
 import NumberFlow from '@number-flow/react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { CopyIcon, CornerUpLeftIcon, EllipsisIcon, HeartIcon, TrashIcon } from 'lucide-react'
 import { useReducedMotion } from 'motion/react'
 import { use, useEffect, useId, useRef, useState } from 'react'
@@ -81,8 +81,15 @@ export function CommentList(props: CommentListProps) {
       data-replies={parent ? '' : undefined}
       className={
         parent
-          ? 'mt-[.85rem] ml-[1.2rem] space-y-[1.2rem] border-l pl-[2.15rem] max-[561px]:ml-4 max-[561px]:pl-4'
-          : 'mt-[1.9rem]'
+          ? css({
+              borderLeftWidth: '1px',
+              marginLeft: '[1.2rem]',
+              marginTop: '[.85rem]',
+              paddingLeft: '[2.15rem]',
+              '& > :where(:not(:last-child))': { marginBlockEnd: '[1.2rem]' },
+              '@media (width < 561px)': { marginLeft: '4', paddingLeft: '4' },
+            })
+          : css({ marginTop: '[1.9rem]' })
       }
     >
       {comments.map((comment) => (
@@ -100,7 +107,14 @@ export function CommentList(props: CommentListProps) {
         <InfiniteQueryPagination
           query={query}
           errorMessage={parent ? m.error_failed_to_load_replies() : m.error_failed_to_load_comments()}
-          errorClassName='space-y-4 py-6 text-center text-sm text-muted-foreground'
+          errorClassName={css({
+            paddingBlock: '6',
+            color: 'muted-foreground',
+            fontSize: 'sm',
+            lineHeight: 'sm',
+            textAlign: 'center',
+            '& > :where(:not(:last-child))': { marginBlockEnd: '4' },
+          })}
         />
       )}
       {parent && !parent.isDeleted && recipient && !recipient.isDeleted && (
@@ -180,7 +194,7 @@ function CommentItem(props: CommentItemProps) {
 
   const heart = (
     <>
-      <span className='sr-only' id={likeDescriptionId}>
+      <span className={css({ srOnly: true })} id={likeDescriptionId}>
         {m.admin_dashboard_stats_likes()} {likeCount}
       </span>
       <HeartIcon aria-hidden='true' />
@@ -189,13 +203,24 @@ function CommentItem(props: CommentItemProps) {
   )
 
   return (
-    <div className={cn(!parent && 'border-t py-[1.65rem]')}>
+    <div className={parent ? undefined : css({ borderTopWidth: '1px', paddingBlock: '[1.65rem]' })}>
       <div
         ref={elementRef}
         id={`comment-${comment.id}`}
         tabIndex={-1}
         data-testid={`comment-${comment.id}`}
-        className='grid scroll-mt-6 grid-cols-[2.4rem_minmax(0,1fr)] items-start gap-x-[.95rem] rounded-xl outline-offset-[.4rem] focus:bg-(--orange)/5 in-data-replies:grid-cols-[2rem_minmax(0,1fr)] in-data-replies:gap-x-[.78rem] max-[561px]:grid-cols-[2rem_minmax(0,1fr)] max-[561px]:gap-x-[.68rem]!'
+        className={css({
+          display: 'grid',
+          alignItems: 'flex-start',
+          columnGap: '[.95rem]',
+          gridTemplateColumns: '2.4rem minmax(0, 1fr)',
+          outlineOffset: '[.4rem]',
+          borderRadius: 'xl',
+          scrollMarginTop: '6',
+          _focus: { backgroundColor: 'signal/5' },
+          ':where([data-replies]) &': { columnGap: '[.78rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
+          '@media (width < 561px)': { columnGap: '[.68rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
+        })}
       >
         <UserAvatar
           aria-hidden='true'
@@ -203,21 +228,46 @@ function CommentItem(props: CommentItemProps) {
           name={userName}
           avatarSeed={comment.user?.avatarSeed}
           author={comment.user?.role === 'admin'}
-          className='aspect-square size-auto w-full rounded-[9px]'
+          className={css({ aspectRatio: 'square', borderRadius: 'control', boxSize: 'auto', width: 'full' })}
         />
-        <div className='min-w-0'>
-          <div className='flex min-h-[1.6rem] flex-wrap items-center gap-x-[.6rem] gap-y-1'>
-            <strong dir='auto' className='font-[580] wrap-anywhere'>
+        <div className={css({ minWidth: '0' })}>
+          <div
+            className={css({
+              display: 'flex',
+              alignItems: 'center',
+              columnGap: '[.6rem]',
+              rowGap: '1',
+              minHeight: '[1.6rem]',
+              flexWrap: 'wrap',
+            })}
+          >
+            <strong dir='auto' className={css({ fontWeight: '[580]', overflowWrap: 'anywhere' })}>
               {userName}
             </strong>
             {comment.user?.role === 'admin' && (
-              <span className='flex items-center gap-[.38rem] text-[.83rem] font-[530] before:size-[.45rem] before:rounded-xs before:bg-(--orange)'>
+              <span
+                className={css({
+                  display: 'flex',
+                  gap: '[.38rem]',
+                  alignItems: 'center',
+                  fontSize: '[.83rem]',
+                  fontWeight: '[530]',
+                  _before: { borderRadius: 'xs', boxSize: '[.45rem]', backgroundColor: 'var(--orange)', content: '""' },
+                })}
+              >
                 {m.blog_comments_author()}
               </span>
             )}
             <time
               dateTime={comment.createdAt.toISOString()}
-              className='font-mono text-[.81rem]/[normal] tracking-tight text-muted-foreground max-[561px]:basis-full max-[561px]:text-[.8rem]'
+              className={css({
+                color: 'muted-foreground',
+                fontFamily: 'mono',
+                fontSize: '[.81rem]',
+                letterSpacing: 'tight',
+                lineHeight: 'normal',
+                '@media (width < 561px)': { flexBasis: 'full', fontSize: '[.8rem]' },
+              })}
             >
               {formattedDate ?? '–'}
             </time>
@@ -234,7 +284,22 @@ function CommentItem(props: CommentItemProps) {
                 to='/blog/$slug'
                 params={{ slug }}
                 search={{ comment: comment.parentId, reply: comment.replyToId }}
-                className='group mt-[.23rem] flex min-h-8 max-w-full min-w-0 items-center gap-[.4rem] text-sm leading-[1.4] text-muted-foreground pointer-coarse:min-h-11'
+                className={cx(
+                  'group',
+                  css({
+                    display: 'flex',
+                    gap: '[.4rem]',
+                    alignItems: 'center',
+                    maxWidth: 'full',
+                    minWidth: '0',
+                    minHeight: '8',
+                    marginTop: '[.23rem]',
+                    color: 'muted-foreground',
+                    fontSize: 'sm',
+                    lineHeight: 'control',
+                    _pointerCoarse: { minHeight: '11' },
+                  }),
+                )}
                 onClickCapture={(event) => {
                   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
                   const target = document.querySelector<HTMLElement>(`#comment-${CSS.escape(comment.replyToId ?? '')}`)
@@ -248,41 +313,100 @@ function CommentItem(props: CommentItemProps) {
                   target.animate([highlight, highlight], { duration: 1900 })
                 }}
               >
-                <CornerUpLeftIcon aria-hidden='true' className='size-[1.02rem] shrink-0' />
+                <CornerUpLeftIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '[1.02rem]' })} />
                 <strong
                   dir='auto'
-                  className='max-w-[44%] shrink-0 truncate font-[540] text-link underline-offset-3 group-hover:underline group-focus-visible:underline'
+                  className={css({
+                    flexShrink: '0',
+                    maxWidth: '[44%]',
+                    color: 'copy',
+                    fontWeight: '[540]',
+                    textUnderlineOffset: '3px',
+                    truncate: true,
+                    _groupHover: { textDecorationLine: 'underline' },
+                    ':where(.group):focus-visible &': { textDecorationLine: 'underline' },
+                  })}
                 >
                   {comment.quote.name ?? m.common_labels_deleted_user()}
                 </strong>
-                <span dir='auto' className='truncate'>
+                <span dir='auto' className={css({ truncate: true })}>
                   {quotePreview(comment.quote.body)}
                 </span>
               </Link>
             ) : (
-              <p className='mt-[.23rem] flex min-h-8 items-center gap-[.4rem] text-sm text-muted-foreground'>
-                <CornerUpLeftIcon aria-hidden='true' className='size-[1.02rem] shrink-0' />
+              <p
+                className={css({
+                  display: 'flex',
+                  gap: '[.4rem]',
+                  alignItems: 'center',
+                  minHeight: '8',
+                  marginTop: '[.23rem]',
+                  color: 'muted-foreground',
+                  fontSize: 'sm',
+                  lineHeight: 'sm',
+                })}
+              >
+                <CornerUpLeftIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '[1.02rem]' })} />
                 {m.blog_original_comment_deleted()}
               </p>
             ))}
           {comment.isDeleted ? (
-            <p className='my-[.37rem] text-[1.02rem]/[1.65] text-muted-foreground'>
+            <p
+              className={css({
+                marginBlock: '[.37rem]',
+                color: 'muted-foreground',
+                fontSize: '[1.02rem]',
+                lineHeight: '[1.65]',
+              })}
+            >
               {m.blog_comments_this_comment_has_been_deleted()}
             </p>
           ) : (
             <CommentMarkdown
               dir='auto'
-              className='my-[.37rem] ml-0 py-0 text-[1.02rem]/[1.65] wrap-anywhere text-[color-mix(in_srgb,var(--ink)_82%,var(--bg))] [&_p]:my-[.37rem] [&_p]:whitespace-pre-wrap'
+              className={css({
+                marginBlock: '[.37rem]',
+                marginLeft: '0',
+                paddingBlock: '0',
+                color: '[color-mix(in srgb, {colors.foreground} 82%, {colors.background})]',
+                fontSize: '[1.02rem]',
+                lineHeight: '[1.65]',
+                overflowWrap: 'anywhere',
+                '& p': { marginBlock: '[.37rem]', whiteSpace: 'pre-wrap' },
+              })}
             >
               {comment.body}
             </CommentMarkdown>
           )}
-          <div className='flex items-center gap-4 text-[.9rem] font-[480] text-link max-[801px]:-ml-3 max-[801px]:gap-2 [&>button]:flex [&>button]:min-h-[2.2rem] [&>button]:items-center [&>button]:gap-[.4rem] [&>button]:underline-offset-3 [&>button]:hover:text-foreground [&>button]:hover:underline max-[801px]:[&>button]:min-h-11 max-[801px]:[&>button]:min-w-11 max-[801px]:[&>button]:justify-center [&>button>svg]:size-[1.05rem]'>
+          <div
+            className={css({
+              display: 'flex',
+              gap: '4',
+              alignItems: 'center',
+              color: 'copy',
+              fontSize: '[.9rem]',
+              fontWeight: '[480]',
+              _mobile: {
+                gap: '2',
+                marginLeft: '-3',
+                '& > button': { justifyContent: 'center', minWidth: '11', minHeight: '11' },
+              },
+              '& > button': {
+                display: 'flex',
+                gap: '[.4rem]',
+                alignItems: 'center',
+                minHeight: '[2.2rem]',
+                textUnderlineOffset: '3px',
+              },
+              '@media (hover: hover)': { '& > button:hover': { color: 'foreground', textDecorationLine: 'underline' } },
+              '& > button > svg': { boxSize: '[1.05rem]' },
+            })}
+          >
             {!comment.isDeleted &&
               (session.data ? (
                 <button
                   type='button'
-                  className='aria-pressed:[&>svg]:fill-(--orange) aria-pressed:[&>svg]:stroke-(--orange)'
+                  className={css({ '&[aria-pressed=true] > svg': { fill: 'var(--orange)', stroke: 'var(--orange)' } })}
                   aria-label={m.common_like()}
                   aria-describedby={likeDescriptionId}
                   aria-pressed={liked}
@@ -322,7 +446,7 @@ function CommentItem(props: CommentItemProps) {
               ))}
             <DropdownMenu>
               <DropdownMenuTrigger
-                className='ml-auto aspect-square justify-center'
+                className={css({ justifyContent: 'center', aspectRatio: 'square', marginLeft: 'auto' })}
                 aria-label={m.blog_comments_open_menu()}
               >
                 <EllipsisIcon aria-hidden='true' />

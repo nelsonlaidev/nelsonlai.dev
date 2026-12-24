@@ -1,7 +1,7 @@
 import type { AdminTrendsOutput } from './types'
 
+import { css, cx } from '@detent/ui/css'
 import { useQuery } from '@tanstack/react-query'
-import { cn } from 'cn'
 import { useId, useMemo, useRef, useState } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
@@ -35,8 +35,14 @@ function monitorPart(part: keyof typeof desktop) {
   } as React.CSSProperties
 }
 
-const positioned =
-  'absolute left-(--x) top-(--y) w-(--w) h-(--h) max-[701px]:left-(--mx) max-[701px]:top-(--my) max-[701px]:w-(--mw) max-[701px]:h-(--mh)'
+const positioned = css({
+  position: 'absolute',
+  left: 'var(--x)',
+  top: 'var(--y)',
+  width: 'var(--w)',
+  height: 'var(--h)',
+  '@media (width < 701px)': { left: 'var(--mx)', top: 'var(--my)', width: 'var(--mw)', height: 'var(--mh)' },
+})
 
 export function AdminTrendChart() {
   const [range, setRange] = useState(1)
@@ -64,14 +70,35 @@ export function AdminTrendChart() {
       onAnimationEnd={(event) => {
         if (event.animationName === 'monitor-draw') setDrawn(true)
       }}
-      className='@container relative isolate mx-[-0.2%] text-white select-none before:absolute before:inset-[2.4%_1%_1.5%] before:-z-10 before:rounded-[2cqw] before:bg-[#222] before:shadow-[0_2px_6px_#16151445,0_9px_13px_-5px_#211b1444,0_24px_34px_-15px_#1a17134a] max-[701px]:before:rounded-[4.3cqw]'
+      className={css({
+        containerType: 'inline-size',
+        position: 'relative',
+        marginInline: '[-0.2%]',
+        color: 'white',
+        userSelect: 'none',
+        isolation: 'isolate',
+        _before: {
+          zIndex: '[calc(10 * -1)]',
+          inset: '[2.4% 1% 1.5%]',
+          position: 'absolute',
+          borderRadius: '[2cqw]',
+          backgroundColor: 'neutral.charcoal',
+          boxShadow: '[0 2px 6px #16151445, 0 9px 13px -5px #211b1444, 0 24px 34px -15px #1a17134a]',
+          content: '""',
+        },
+        '@media (width < 701px)': { _before: { borderRadius: '[4.3cqw]', content: '""' } },
+      })}
     >
-      <picture className='pointer-events-none block'>
+      <picture className={css({ display: 'block', pointerEvents: 'none' })}>
         <source media='(max-width:700px)' srcSet={devices.nl09.compact} width='832' height='816' />
         <img
           src={devices.nl09.src}
           alt=''
-          className='aspect-1760/536 w-full max-[701px]:aspect-832/816'
+          className={css({
+            aspectRatio: '[1760/536]',
+            width: 'full',
+            '@media (width < 701px)': { aspectRatio: '[832/816]' },
+          })}
           width='1760'
           height='536'
           fetchPriority='high'
@@ -80,34 +107,105 @@ export function AdminTrendChart() {
 
       <div
         style={monitorPart('screen')}
-        className={cn(
+        className={cx(
           positioned,
-          'shadow-[inset_0_0_6px_#000,0_0_0_1px_#0b0b0b] after:pointer-events-none after:absolute after:inset-0 after:bg-[radial-gradient(#ffffff09_.6px,transparent_.8px)] after:bg-size-[3px_3px]',
-          'overflow-hidden rounded-[1.2cqw] bg-[radial-gradient(ellipse_at_0_0,#262729,transparent_61%),linear-gradient(162deg,#101113,#0a0a0a_89%)] max-[701px]:rounded-[2.6cqw]',
+          css({
+            borderRadius: '[1.2cqw]',
+            backgroundImage:
+              '[radial-gradient(ellipse at 0 0, #262729, transparent 61%), linear-gradient(162deg, #101113, #0a0a0a 89%)]',
+            boxShadow: '[inset 0 0 6px #000, 0 0 0 1px #0b0b0b]',
+            overflow: 'hidden',
+            _after: {
+              inset: '0',
+              position: 'absolute',
+              backgroundImage: '[radial-gradient(#ffffff09 .6px, transparent .8px)]',
+              backgroundSize: '3px 3px',
+              content: '""',
+              pointerEvents: 'none',
+            },
+            '@media (width < 701px)': { borderRadius: '[2.6cqw]' },
+          }),
         )}
       >
-        <div className='flex items-center gap-[1.35cqw] px-[2.55cqw] pt-[1.9cqw] max-[701px]:flex-wrap max-[701px]:gap-[3cqw] max-[701px]:px-[5cqw] max-[701px]:pt-[3.6cqw]'>
-          <h2 className='text-[clamp(15px,2.04cqw,24px)] leading-[1.2] font-[535] tracking-[-.03em] max-[701px]:text-[clamp(14px,4.2cqw,19px)]'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '[1.35cqw]',
+            alignItems: 'center',
+            paddingInline: '[2.55cqw]',
+            paddingTop: '[1.9cqw]',
+            '@media (width < 701px)': {
+              gap: '[3cqw]',
+              paddingInline: '[5cqw]',
+              paddingTop: '[3.6cqw]',
+              flexWrap: 'wrap',
+            },
+          })}
+        >
+          <h2
+            className={css({
+              fontSize: '[clamp(15px, 2.04cqw, 24px)]',
+              fontWeight: '[535]',
+              letterSpacing: 'subheading',
+              lineHeight: '[1.2]',
+              '@media (width < 701px)': { fontSize: '[clamp(14px, 4.2cqw, 19px)]' },
+            })}
+          >
             {m.admin_dashboard_trends_title()}
           </h2>
-          <span className='border-l border-[#ffffff40] pl-[1.3cqw] font-mono text-[clamp(11px,1.28cqw,16px)] leading-[normal] whitespace-nowrap text-[#b7b7b6] max-[701px]:pl-[3cqw] max-[701px]:text-[3.2cqw]'>
+          <span
+            className={css({
+              borderColor: 'trendChart.border',
+              borderLeftWidth: '1px',
+              paddingLeft: '[1.3cqw]',
+              color: 'trendChart.label',
+              fontFamily: 'mono',
+              fontSize: '[clamp(11px, 1.28cqw, 16px)]',
+              lineHeight: 'normal',
+              whiteSpace: 'nowrap',
+              '@media (width < 701px)': { paddingLeft: '[3cqw]', fontSize: '[3.2cqw]' },
+            })}
+          >
             {period}
           </span>
-          <div className='ml-auto flex gap-[1.6cqw] max-[701px]:absolute max-[701px]:top-[19%] max-[701px]:left-[5cqw] max-[701px]:gap-[3cqw]'>
+          <div
+            className={css({
+              display: 'flex',
+              gap: '[1.6cqw]',
+              marginLeft: 'auto',
+              '@media (width < 701px)': { position: 'absolute', left: '[5cqw]', top: '[19%]', gap: '[3cqw]' },
+            })}
+          >
             {series.map((key) => (
               <button
                 type='button'
                 key={key}
                 aria-pressed={!solo || solo === key}
-                className='flex min-h-6 items-center gap-[.65cqw] rounded-[9px] text-[clamp(12px,1.42cqw,16px)] font-[445] aria-[pressed=false]:line-through aria-[pressed=false]:opacity-62 max-[701px]:gap-[1.4cqw] max-[701px]:text-[clamp(11px,3.35cqw,15px)]'
+                className={css({
+                  display: 'flex',
+                  gap: '[.65cqw]',
+                  alignItems: 'center',
+                  borderRadius: 'control',
+                  minHeight: '6',
+                  fontSize: '[clamp(12px, 1.42cqw, 16px)]',
+                  fontWeight: '[445]',
+                  '&[aria-pressed=false]': { opacity: 0.62, textDecorationLine: 'line-through' },
+                  '@media (width < 701px)': { gap: '[1.4cqw]', fontSize: '[clamp(11px, 3.35cqw, 15px)]' },
+                })}
                 onClick={() => {
                   setSolo(solo && solo !== key ? null : (series.find((value) => value !== key) ?? null))
                 }}
               >
                 <i
-                  className={cn(
-                    'size-[.77cqw] rounded-full max-[701px]:size-[1.65cqw]',
-                    key === 'comments' ? 'bg-[#ff6428] shadow-[0_0_8px_#ff64284a]' : 'bg-[#eee]',
+                  className={css(
+                    {
+                      borderRadius: 'full',
+                      boxSize: '[.77cqw]',
+                      '@media (width < 701px)': { boxSize: '[1.65cqw]' },
+                    },
+                    key === 'comments'
+                      ? { backgroundColor: 'trendChart.comments', boxShadow: '[0 0 8px #ff64284a]' }
+                      : { backgroundColor: 'neutral.pearl' },
                   )}
                 />
                 {labels[key].label}
@@ -116,7 +214,19 @@ export function AdminTrendChart() {
           </div>
         </div>
 
-        <div className='absolute inset-[27.5%_5.5%_17%_8.7%] grid place-items-center font-mono text-[clamp(10px,1.2cqw,14px)] leading-[normal] text-[#b4b5b7] max-[701px]:inset-[39%_10%_18%_12%] max-[701px]:text-[clamp(9px,2.82cqw,13px)]'>
+        <div
+          className={css({
+            display: 'grid',
+            inset: '[27.5% 5.5% 17% 8.7%]',
+            position: 'absolute',
+            color: 'trendChart.axis',
+            fontFamily: 'mono',
+            fontSize: '[clamp(10px, 1.2cqw, 14px)]',
+            lineHeight: 'normal',
+            placeItems: 'center',
+            '@media (width < 701px)': { inset: '[39% 10% 18% 12%]', fontSize: '[clamp(9px, 2.82cqw, 13px)]' },
+          })}
+        >
           {query.isPending && <LoadingStatus />}
           {query.isLoadingError && (
             <QueryErrorMessage query={query} message={m.error_failed_to_fetch_dashboard_data()} />
@@ -139,9 +249,20 @@ export function AdminTrendChart() {
         style={{ ...monitorPart('dial'), transform: `rotate(${String((range - 1) * 60)}deg)` }}
         aria-label={`${m.admin_range()} · ${period}`}
         title={m.admin_hint()}
-        className={cn(
+        className={cx(
           positioned,
-          'translate-none cursor-grab touch-none rounded-full active:cursor-grabbing active:transition-none motion-safe:transition-transform motion-safe:duration-290 motion-safe:ease-[cubic-bezier(.23,.81,.33,1.21)]',
+          css({
+            cursor: 'grab',
+            translate: 'none',
+            borderRadius: 'full',
+            touchAction: 'none',
+            _active: { cursor: 'grabbing', transitionProperty: 'none' },
+            _motionSafe: {
+              transitionDuration: '[290ms]',
+              transitionProperty: 'transform, translate, scale, rotate',
+              transitionTimingFunction: '[cubic-bezier(.23, .81, .33, 1.21)]',
+            },
+          }),
         )}
         onPointerDown={(event) => {
           if (event.button !== 0 || !event.isPrimary) return
@@ -184,7 +305,18 @@ export function AdminTrendChart() {
           setRange(Math.min(2, Math.max(0, next)))
         }}
       >
-        <i className='absolute top-[9%] left-[47.9%] h-[24%] w-[4.2%] rounded-full bg-[#ff621e] shadow-[0_0_0_1px_#16161677,inset_0_1px_2px_#fff5,0_0_6px_#ec43062b]' />
+        <i
+          className={css({
+            position: 'absolute',
+            left: '[47.9%]',
+            top: '[9%]',
+            borderRadius: 'full',
+            width: '[4.2%]',
+            height: '[24%]',
+            backgroundColor: 'trendChart.marker',
+            boxShadow: '[0 0 0 1px #16161677, inset 0 1px 2px #fff5, 0 0 6px #ec43062b]',
+          })}
+        />
       </button>
 
       {(['line', 'bar'] as const).map((key) => (
@@ -193,11 +325,32 @@ export function AdminTrendChart() {
           type='button'
           aria-pressed={mode === key}
           aria-label={key === 'line' ? m.admin_line() : m.admin_bar()}
-          className={cn(
+          className={cx(
             positioned,
-            'translate-none rounded-[1cqw] hover:bg-[#ffffff12] active:bg-[#0002] active:shadow-[inset_0_4px_5px_#0006] max-[701px]:rounded-[2.4cqw]',
-            'aria-pressed:before:absolute aria-pressed:before:top-[12%] aria-pressed:before:right-[11%] aria-pressed:before:size-[.48cqw] aria-pressed:before:rounded-full aria-pressed:before:shadow-[0_0_3px_#fff7,0_0_0_1px_#0002] max-[701px]:aria-pressed:before:size-[1cqw]',
-            key === 'line' ? 'before:bg-[#ff591e]' : 'before:bg-white',
+            css({
+              translate: 'none',
+              borderRadius: '[1cqw]',
+              _hover: { backgroundColor: 'trendChart.hover' },
+              _active: { backgroundColor: 'overlay.shadow', boxShadow: '[inset 0 4px 5px #0006]' },
+              '@media (width < 701px)': {
+                borderRadius: '[2.4cqw]',
+                _pressed: { _before: { boxSize: '[1cqw]', content: '""' } },
+              },
+              _pressed: {
+                _before: {
+                  position: 'absolute',
+                  right: '[11%]',
+                  top: '[12%]',
+                  borderRadius: 'full',
+                  boxSize: '[.48cqw]',
+                  boxShadow: '[0 0 3px #fff7, 0 0 0 1px #0002]',
+                  content: '""',
+                },
+              },
+            }),
+            key === 'line'
+              ? css({ _before: { backgroundColor: 'trendChart.indicator', content: '""' } })
+              : css({ _before: { backgroundColor: 'white', content: '""' } }),
           )}
           style={monitorPart(key)}
           onClick={() => {
@@ -205,7 +358,7 @@ export function AdminTrendChart() {
           }}
         />
       ))}
-      <output className='sr-only'>
+      <output className={css({ srOnly: true })}>
         {period}, {mode === 'line' ? m.admin_line() : m.admin_bar()}
       </output>
     </section>
@@ -256,18 +409,26 @@ function ActivityPlot(props: ActivityPlotProps) {
 
   return (
     <>
-      <div className='pointer-events-none absolute inset-0' aria-hidden='true'>
+      <div className={css({ inset: '0', position: 'absolute', pointerEvents: 'none' })} aria-hidden='true'>
         {[0, 1, 2, 3, 4].map((tick) => (
           <span
             key={tick}
-            className='absolute left-[-2.2%] -translate-x-full -translate-y-1/2 max-[701px]:left-[-3%]'
+            className={css({
+              position: 'absolute',
+              left: '[-2.2%]',
+              translate: '[-100% -50%]',
+              '@media (width < 701px)': { left: '[-3%]' },
+            })}
             style={{ top: `${tick * 25}%` }}
           >
             {((maximum * (4 - tick)) / 4).toLocaleString(locale)}
           </span>
         ))}
       </div>
-      <div aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-full'>
+      <div
+        aria-hidden='true'
+        className={css({ insetInline: '0', position: 'absolute', top: '[100%]', pointerEvents: 'none' })}
+      >
         {[0, 1, 2, 3, 4, 5, 6].map((tick) => {
           const index = Math.round((last * tick) / 6)
           const day = days[index]
@@ -275,7 +436,18 @@ function ActivityPlot(props: ActivityPlotProps) {
             day && (
               <span
                 key={tick}
-                className='absolute top-[1.1cqw] -translate-x-1/2 whitespace-nowrap max-[701px]:top-[2.1cqw] max-[701px]:first:translate-x-[-33%] max-[701px]:last:translate-x-[-65%] max-[701px]:even:hidden'
+                className={css({
+                  position: 'absolute',
+                  top: '[1.1cqw]',
+                  translate: '[-50% 0]',
+                  whiteSpace: 'nowrap',
+                  '@media (width < 701px)': {
+                    top: '[2.1cqw]',
+                    _first: { translate: '[-33% 0]' },
+                    _last: { translate: '[-65% 0]' },
+                    _even: { display: 'none' },
+                  },
+                })}
                 style={{ left: `${x(index)}%` }}
               >
                 {date.format(new Date(day.date))}
@@ -285,9 +457,30 @@ function ActivityPlot(props: ActivityPlotProps) {
         })}
       </div>
 
-      <div className='absolute inset-0 bg-[linear-gradient(#ffffff27_1px,transparent_1px),radial-gradient(#ffffff25_.7px,transparent_.98px)] bg-size-[100%_25%,.94cqw_.94cqw] bg-position-[0_0,50%_0] shadow-[0_1px_#ffffff27] has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus) max-[701px]:bg-size-[100%_25%,2cqw_2cqw]'>
-        <div data-monitor-trace='' className='absolute inset-0' aria-hidden='true'>
-          <svg viewBox='0 0 100 100' preserveAspectRatio='none' className='size-full overflow-visible'>
+      <div
+        className={css({
+          inset: '0',
+          position: 'absolute',
+          backgroundPosition: '0 0, 50% 0',
+          backgroundImage:
+            '[linear-gradient(#ffffff27 1px, transparent 1px), radial-gradient(#ffffff25 .7px, transparent .98px)]',
+          backgroundSize: '100% 25%, .94cqw .94cqw',
+          boxShadow: '[0 1px #ffffff27]',
+          '&:has(:focus-visible)': {
+            outlineOffset: '[3px]',
+            outlineWidth: '3px',
+            outlineColor: 'var(--focus)',
+            outlineStyle: 'solid',
+          },
+          '@media (width < 701px)': { backgroundSize: '100% 25%, 2cqw 2cqw' },
+        })}
+      >
+        <div data-monitor-trace='' className={css({ inset: '0', position: 'absolute' })} aria-hidden='true'>
+          <svg
+            viewBox='0 0 100 100'
+            preserveAspectRatio='none'
+            className={css({ boxSize: 'full', overflow: 'visible' })}
+          >
             <defs>
               <linearGradient id={gradientId} x2='0' y2='1'>
                 <stop stopColor='#ff5f1d' stopOpacity='.32' />
@@ -332,25 +525,64 @@ function ActivityPlot(props: ActivityPlotProps) {
             visible.map((key) => (
               <b
                 key={key}
-                className='absolute aspect-square w-[.78cqw] -translate-1/2 rounded-full shadow-[0_0_0_3px_#ffffff17] first-of-type:shadow-[0_0_0_4px_#ff642837,0_0_12px_#ff642850] max-[701px]:w-[1.65cqw]'
+                className={css({
+                  position: 'absolute',
+                  translate: '[-50% -50%]',
+                  aspectRatio: 'square',
+                  borderRadius: 'full',
+                  width: '[.78cqw]',
+                  boxShadow: '[0 0 0 3px #ffffff17]',
+                  _firstOfType: { boxShadow: '[0 0 0 4px #ff642837, 0 0 12px #ff642850]' },
+                  '@media (width < 701px)': { width: '[1.65cqw]' },
+                })}
                 style={{ left: `${x(last)}%`, top: `${y(end[key])}%`, background: labels[key].color }}
               />
             ))}
         </div>
         {inspecting && (
           <>
-            <div className='absolute inset-y-0 w-px bg-[#ffffff80]' style={{ left: `${x(cursor)}%` }}>
+            <div
+              className={css({
+                insetBlock: '0',
+                position: 'absolute',
+                width: 'px',
+                backgroundColor: 'trendChart.cursor',
+              })}
+              style={{ left: `${x(cursor)}%` }}
+            >
               {visible.map((key) => (
                 <b
                   key={key}
-                  className='absolute aspect-square w-[.78cqw] -translate-1/2 rounded-full shadow-[0_0_0_3px_#ffffff17] max-[701px]:w-[1.65cqw]'
+                  className={css({
+                    position: 'absolute',
+                    translate: '[-50% -50%]',
+                    aspectRatio: 'square',
+                    borderRadius: 'full',
+                    width: '[.78cqw]',
+                    boxShadow: '[0 0 0 3px #ffffff17]',
+                    '@media (width < 701px)': { width: '[1.65cqw]' },
+                  })}
                   style={{ top: `${y(reading[key])}%`, background: labels[key].color }}
                 />
               ))}
             </div>
             <div
               aria-hidden='true'
-              className='absolute top-[5%] rounded-lg border border-[#ffffff35] bg-[#262626f7] px-3 py-2.25 leading-[1.6] whitespace-nowrap text-white shadow-[0_4px_15px_#0006] max-[701px]:px-1.75 max-[701px]:py-1'
+              className={css({
+                position: 'absolute',
+                top: '[5%]',
+                borderColor: 'trendChart.tooltipBorder',
+                borderRadius: 'lg',
+                borderWidth: '1px',
+                paddingInline: '3',
+                paddingBlock: '2.25',
+                color: 'white',
+                lineHeight: '[1.6]',
+                backgroundColor: 'trendChart.tooltip',
+                boxShadow: '[0 4px 15px #0006]',
+                whiteSpace: 'nowrap',
+                '@media (width < 701px)': { paddingInline: '1.75', paddingBlock: '1' },
+              })}
               style={{
                 left: `${x(cursor)}%`,
                 transform: x(cursor) > 50 ? 'translateX(calc(-100% - 9px))' : 'translateX(9px)',
@@ -358,7 +590,7 @@ function ActivityPlot(props: ActivityPlotProps) {
             >
               {text}
               {visible.map((key) => (
-                <span key={key} className='flex justify-between gap-2.5'>
+                <span key={key} className={css({ display: 'flex', gap: '2.5', justifyContent: 'space-between' })}>
                   {labels[key].label}
                   <b>{reading[key].toLocaleString(locale)}</b>
                 </span>
@@ -373,7 +605,14 @@ function ActivityPlot(props: ActivityPlotProps) {
           max={days.length}
           value={cursor + 1}
           aria-label={m.admin_daily()}
-          className='absolute inset-0 size-full cursor-crosshair touch-pan-y opacity-0'
+          className={css({
+            cursor: 'crosshair',
+            inset: '0',
+            position: 'absolute',
+            boxSize: 'full',
+            opacity: 0,
+            touchAction: 'pan-y',
+          })}
           aria-valuetext={`${text}, ${values}`}
           onFocus={() => {
             setInspecting(true)

@@ -44,26 +44,26 @@
       border-radius: 10px;
     }
     &[data-variant='default'] {
-      background: var(--ink);
-      color: var(--bg);
+      background: var(--detent-colors-foreground);
+      color: var(--detent-colors-background);
       box-shadow: var(--lift);
     }
     &[data-variant='secondary'] {
-      background: var(--wash);
+      background: var(--detent-colors-muted);
       box-shadow: var(--lift);
-      color: var(--ink);
+      color: var(--detent-colors-foreground);
     }
     &[data-variant='outline'] {
-      background: var(--white);
+      background: var(--detent-colors-panel);
       border-color: var(--edge);
       box-shadow: var(--lift);
     }
     &[data-variant='destructive'] {
-      background: color-mix(in srgb, var(--destructive) 10%, var(--white));
-      color: var(--destructive);
+      background: color-mix(in srgb, var(--detent-colors-destructive) 10%, var(--detent-colors-panel));
+      color: var(--detent-colors-destructive);
     }
     &:is([data-variant='ghost'], [data-variant='link']) {
-      color: var(--ink);
+      color: var(--detent-colors-foreground);
       background: transparent;
       text-decoration-thickness: auto;
     }
@@ -91,7 +91,7 @@
     padding: 0 12px;
     border-radius: 9px;
     border-color: var(--edge);
-    background: var(--white);
+    background: var(--detent-colors-panel);
     font: inherit;
     letter-spacing: normal;
     box-shadow: none;
@@ -132,44 +132,44 @@
     border: 0;
     padding: 3px;
     box-shadow: none;
-    background: var(--subtle);
+    background: var(--detent-colors-muted-foreground);
     transition: none;
 
     & [data-slot='switch-thumb'] {
       width: 18px;
       height: 18px;
-      background: var(--bg);
+      background: var(--detent-colors-background);
       transition: none;
     }
 
     &[data-checked] {
-      background: var(--ink);
+      background: var(--detent-colors-foreground);
     }
   }
 }
 
 #components {
   & [data-tone] {
-    --tone: var(--text);
+    --tone: var(--detent-colors-copy);
     font: 540 0.875rem/1.45 var(--font-sans);
     padding: 4px 10px;
     min-height: auto;
     border: none;
     gap: 0.5em;
     color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 9%, var(--bg));
+    background: color-mix(in srgb, var(--tone) 9%, var(--detent-colors-background));
 
     &[data-tone='info'] {
-      --tone: var(--nl-info);
+      --tone: var(--detent-colors-info);
     }
     &[data-tone='success'] {
-      --tone: var(--nl-success);
+      --tone: var(--detent-colors-positive);
     }
     &[data-tone='warning'] {
-      --tone: var(--nl-warning);
+      --tone: var(--detent-colors-warning);
     }
     &[data-tone='danger'] {
-      --tone: var(--destructive);
+      --tone: var(--detent-colors-destructive);
     }
   }
 
@@ -193,23 +193,29 @@
 
 #components progress {
   appearance: none;
-  background: var(--wash);
+  background: var(--detent-colors-muted);
   border: 0;
 
   &::-webkit-progress-bar {
-    background: var(--wash);
+    background: var(--detent-colors-muted);
   }
 
   &::-webkit-progress-value {
-    background: var(--ink);
+    background: var(--detent-colors-foreground);
   }
 
   &::-moz-progress-bar {
-    background: var(--ink);
+    background: var(--detent-colors-foreground);
   }
 
   &:indeterminate {
-    background: linear-gradient(90deg, var(--wash) 30%, var(--orange) 50%, var(--wash) 70%) 0 0 / 300% 100%;
+    background: linear-gradient(
+        90deg,
+        var(--detent-colors-muted) 30%,
+        var(--orange) 50%,
+        var(--detent-colors-muted) 70%
+      )
+      0 0 / 300% 100%;
 
     &::-webkit-progress-bar {
       background: transparent;

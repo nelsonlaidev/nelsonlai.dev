@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 
 type LabelProps = React.ComponentProps<'label'>
 
@@ -9,11 +9,20 @@ export function Label(props: LabelProps) {
     <label
       data-slot='label'
       htmlFor={htmlFor}
-      className={cn(
-        'flex items-center gap-2 text-sm/5 font-medium tracking-[-.008em] select-none',
-        'group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
-        'peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
-        'peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-50',
+      className={cx(
+        css({
+          display: 'flex',
+          gap: '2',
+          alignItems: 'center',
+          fontSize: 'sm',
+          fontWeight: 'medium',
+          letterSpacing: '[-.008em]',
+          lineHeight: '[1.25rem]',
+          userSelect: 'none',
+          '[data-slot=field][data-disabled=true] &': { opacity: 0.5, pointerEvents: 'none' },
+          '[data-slot=switch]:disabled ~ &': { cursor: 'not-allowed', opacity: 0.5 },
+          '[data-slot=switch][data-disabled]:not([data-disabled=false]) ~ &': { cursor: 'not-allowed', opacity: 0.5 },
+        }),
         className,
       )}
       {...rest}

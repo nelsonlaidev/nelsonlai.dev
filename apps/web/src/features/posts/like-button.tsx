@@ -1,7 +1,7 @@
 import { toast } from '@detent/ui/components/toast'
+import { css } from '@detent/ui/css'
 import { ORPCError } from '@orpc/client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { cn } from 'cn'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
@@ -10,6 +10,18 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
+
+const bubble = css.raw({
+  position: 'absolute',
+  borderColor: 'signal-ink',
+  borderRadius: 'full',
+  borderWidth: '1px',
+  boxSize: '1',
+  opacity: 0,
+  animationDuration: '[650ms]',
+  animationName: '[like-bubble]',
+  animationTimingFunction: '[ease-out]',
+})
 
 export function usePostLike(slug: string) {
   const queryClient = useQueryClient()
@@ -118,9 +130,19 @@ export function LikeButton(props: LikeButtonProps) {
         aria-label={m.blog_like_this_post()}
         data-tip={m.blog_like_this_post()}
         aria-describedby={`${clipId}-status`}
-        className='relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-muted [&_svg]:size-[1.32rem]'
+        className={css({
+          display: 'inline-flex',
+          position: 'relative',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: 'lg',
+          minWidth: '11',
+          minHeight: '11',
+          _hover: { backgroundColor: 'muted' },
+          '& svg': { boxSize: '[1.32rem]' },
+        })}
       >
-        <span className={cn('relative flex', count > 0 && 'text-(--orange)')}>
+        <span className={css({ display: 'flex', position: 'relative' }, count > 0 && { color: 'var(--orange)' })}>
           <svg width='26' height='26' viewBox='0 0 24 24' aria-hidden='true'>
             <defs>
               <clipPath id={clipId}>
@@ -130,31 +152,54 @@ export function LikeButton(props: LikeButtonProps) {
             <g clipPath={`url(#${clipId})`}>
               <g
                 style={{ transform: `translateY(${[24, 15, 10, 2][count]}px)` }}
-                className='transition-transform duration-400 ease-out motion-reduce:transition-none'
+                className={css({
+                  transitionDuration: '[400ms]',
+                  transitionProperty: 'transform, translate, scale, rotate',
+                  transitionTimingFunction: 'out',
+                  _motionReduce: { transitionProperty: 'none' },
+                })}
               >
                 <path
                   key={pulse}
                   d='M-12 0Q-6-2 0 0T12 0T24 0T36 0V30H-12Z'
                   fill='currentColor'
-                  className={cn('motion-reduce:animate-none', pulse > 0 && 'animate-like-settle')}
+                  className={css({ _motionReduce: { animation: '[none]' } }, pulse > 0 && { animation: 'like-settle' })}
                 />
               </g>
             </g>
             <path d={heart} fill='none' stroke='currentColor' strokeWidth='1.5' strokeLinejoin='round' />
           </svg>
           {pulse > 0 && (
-            <span key={pulse} aria-hidden='true' className='pointer-events-none absolute inset-0 motion-reduce:hidden'>
-              <i className='absolute top-1.75 left-0.75 size-1 animate-like-bubble rounded-full border border-signal-ink opacity-0' />
-              <i className='absolute top-0.75 left-3.25 size-1 animate-like-bubble rounded-full border border-signal-ink opacity-0 delay-50' />
-              <i className='absolute top-2.25 left-5.5 size-1 animate-like-bubble rounded-full border border-signal-ink opacity-0 delay-100' />
+            <span
+              key={pulse}
+              aria-hidden='true'
+              className={css({
+                inset: '0',
+                position: 'absolute',
+                pointerEvents: 'none',
+                _motionReduce: { display: 'none' },
+              })}
+            >
+              <i className={css(bubble, { left: '0.75', top: '1.75' })} />
+              <i className={css(bubble, { left: '3.25', top: '0.75', animationDelay: '[50ms]' })} />
+              <i className={css(bubble, { left: '5.5', top: '2.25', animationDelay: '[100ms]' })} />
               {count === 3 && (
-                <b className='absolute -inset-1 animate-like-ripple rounded-full border border-signal-ink' />
+                <b
+                  className={css({
+                    inset: '-1',
+                    position: 'absolute',
+                    borderColor: 'signal-ink',
+                    borderRadius: 'full',
+                    borderWidth: '1px',
+                    animation: 'like-ripple',
+                  })}
+                />
               )}
             </span>
           )}
         </span>
       </button>
-      <span id={`${clipId}-status`} aria-live='polite' aria-atomic='true' className='sr-only'>
+      <span id={`${clipId}-status`} aria-live='polite' aria-atomic='true' className={css({ srOnly: true })}>
         {count} / 3
       </span>
     </div>

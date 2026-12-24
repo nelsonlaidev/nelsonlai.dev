@@ -3,8 +3,8 @@ import './reading.css'
 import type { PostDetail, PostSummary } from './types'
 
 import { Dialog, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
+import { css, cx } from '@detent/ui/css'
 import { useHydrated } from '@tanstack/react-router'
-import { cn } from 'cn'
 import {
   ArrowUpIcon,
   CheckIcon,
@@ -37,15 +37,30 @@ type ArticleDetailProps = {
   reply?: string
 }
 
-const readerGrid = cn(
-  'mx-auto grid w-[min(90%,calc(var(--measure)+26.5rem))] items-start justify-center',
-  'grid-cols-[clamp(3rem,5.2vw,5.5rem)_minmax(0,var(--measure))_clamp(13rem,18.5vw,16rem)] gap-x-[clamp(1.8rem,3.9vw,4rem)]',
-  'max-[1251px]:w-[89%] max-[1041px]:grid-cols-[3rem_minmax(0,var(--measure))] max-[1041px]:gap-x-[4vw]',
-  'max-[801px]:w-[90%] max-[801px]:grid-cols-1',
-)
+const readerGrid = css({
+  display: 'grid',
+  alignItems: 'flex-start',
+  justifyContent: 'center',
+  columnGap: '[clamp(1.8rem, 3.9vw, 4rem)]',
+  gridTemplateColumns: 'clamp(3rem, 5.2vw, 5.5rem) minmax(0, var(--measure)) clamp(13rem, 18.5vw, 16rem)',
+  width: '[min(90%, calc(var(--measure) + 26.5rem))]',
+  marginInline: 'auto',
+  '@media (width < 1251px)': { width: '[89%]' },
+  '@media (width < 1041px)': { columnGap: '[4vw]', gridTemplateColumns: '3rem minmax(0, var(--measure))' },
+  _mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))', width: '[90%]' },
+})
 
-const control =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-link hover:bg-muted hover:text-foreground [&>svg]:size-[1.32rem]'
+const control = css({
+  display: 'inline-flex',
+  alignItems: 'center',
+  flexShrink: '0',
+  justifyContent: 'center',
+  borderRadius: 'lg',
+  boxSize: '11',
+  color: 'copy',
+  _hover: { color: 'foreground', backgroundColor: 'muted' },
+  '& > svg': { boxSize: '[1.32rem]' },
+})
 
 export function ArticleDetail(props: ArticleDetailProps) {
   const { post, next, previous, comment, reply } = props
@@ -281,10 +296,24 @@ export function ArticleDetail(props: ArticleDetailProps) {
   )
   const focusAction = (
     <button
-      className={cn(
+      className={cx(
         control,
         focus &&
-          'min-[801px]:h-[2.4rem] min-[801px]:w-auto min-[801px]:gap-2 min-[801px]:border min-[801px]:border-(--edge) min-[801px]:bg-panel min-[801px]:px-[.8rem] min-[801px]:text-[.9rem] min-[801px]:font-medium min-[801px]:tracking-[-.02em] min-[801px]:[&>svg]:size-[1.12rem]',
+          css({
+            _desktop: {
+              gap: '2',
+              borderColor: 'var(--edge)',
+              borderWidth: '1px',
+              width: 'auto',
+              height: '[2.4rem]',
+              paddingInline: '[.8rem]',
+              fontSize: '[.9rem]',
+              fontWeight: 'medium',
+              letterSpacing: 'label',
+              backgroundColor: 'panel',
+              '& > svg': { boxSize: '[1.12rem]' },
+            },
+          }),
       )}
       type='button'
       data-tip={focus ? undefined : m.blog_focus_mode()}
@@ -298,8 +327,21 @@ export function ArticleDetail(props: ArticleDetailProps) {
       {focus ? (
         <>
           <MinimizeIcon aria-hidden='true' />
-          <span className='max-[801px]:hidden'>{m.blog_exit_focus()}</span>
-          <kbd className='rounded-sm border px-[.3rem] py-[.1rem] font-mono text-[.8rem]/[normal] font-normal text-muted-foreground max-[801px]:hidden'>
+          <span className={css({ _mobile: { display: 'none' } })}>{m.blog_exit_focus()}</span>
+          <kbd
+            className={css({
+              borderRadius: 'sm',
+              borderWidth: '1px',
+              paddingInline: '[.3rem]',
+              paddingBlock: '[.1rem]',
+              color: 'muted-foreground',
+              fontFamily: 'mono',
+              fontSize: '[.8rem]',
+              fontWeight: 'normal',
+              lineHeight: 'normal',
+              _mobile: { display: 'none' },
+            })}
+          >
             Esc
           </kbd>
         </>
@@ -310,7 +352,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
   )
   const preferences = (
     <button
-      className={cn(control, 'text-[1.05rem] font-[500] tracking-tight')}
+      className={cx(control, css({ fontSize: '[1.05rem]', fontWeight: 'emphasis', letterSpacing: 'tight' }))}
       type='button'
       data-tip={m.blog_preferences()}
       aria-haspopup='dialog'
@@ -329,12 +371,36 @@ export function ArticleDetail(props: ArticleDetailProps) {
         header &&
         createPortal(
           <div
-            className={cn(
-              'absolute inset-x-0 top-0 mx-auto flex h-full min-w-0 items-center gap-0.5 px-[5%] text-link',
-              !focus &&
-                'max-[801px]:right-[calc(5%+46px)] max-[801px]:pr-0 min-[801px]:top-full min-[801px]:h-15.25 min-[801px]:border-b min-[801px]:bg-background min-[1041px]:hidden',
-              !reading && !focus && 'max-[801px]:hidden',
-              'min-[801px]:w-[min(84%,1180px)] min-[801px]:gap-[.45rem] min-[801px]:px-0 min-[801px]:max-[1251px]:w-[89%]',
+            className={css(
+              {
+                display: 'flex',
+                insetInline: '0',
+                position: 'absolute',
+                top: '0',
+                gap: '0.5',
+                alignItems: 'center',
+                minWidth: '0',
+                height: 'full',
+                marginInline: 'auto',
+                paddingInline: '[5%]',
+                color: 'copy',
+              },
+              !focus && {
+                _mobile: { right: '[calc(5% + 46px)]', paddingRight: '0' },
+                _desktop: {
+                  top: '[100%]',
+                  borderBottomWidth: '1px',
+                  height: '[3.8125rem]',
+                  backgroundColor: 'background',
+                },
+                '@media (width >= 1041px)': { display: 'none' },
+              },
+              !reading && !focus && { _mobile: { display: 'none' } },
+              {
+                _desktop: { gap: '[.45rem]', paddingInline: '0' },
+                '@media (801px <= width < 1251px)': { width: '[89%]' },
+                '@media (width >= 1251px)': { width: '[min(84%, 1180px)]' },
+              },
             )}
             id='reader-bar'
             data-reading={focus || reading}
@@ -345,18 +411,39 @@ export function ArticleDetail(props: ArticleDetailProps) {
               type='button'
               aria-label={current ? `${m.blog_outline()} · ${current.title}` : m.blog_outline()}
               aria-haspopup='dialog'
-              className='mr-[.38rem] flex h-11 min-w-0 flex-1 items-center gap-[.62rem] text-[.95rem] font-[500] tracking-[-.026em] text-foreground min-[801px]:tracking-[-.018em] min-[801px]:text-link'
+              className={css({
+                display: 'flex',
+                flex: '1',
+                gap: '[.62rem]',
+                alignItems: 'center',
+                minWidth: '0',
+                height: '11',
+                marginRight: '[.38rem]',
+                color: 'foreground',
+                fontSize: '[.95rem]',
+                fontWeight: 'emphasis',
+                letterSpacing: '[-.026em]',
+                _desktop: { color: 'copy', letterSpacing: 'interface' },
+              })}
               onClick={() => {
                 setPanel({ kind: 'outline', open: true })
               }}
             >
-              <ListIcon aria-hidden='true' className='size-[1.23rem] shrink-0 text-link' />
-              <span className='max-[801px]:hidden'>{m.blog_outline()}</span>
-              <span className='truncate min-[801px]:hidden'>{current?.title ?? m.blog_outline()}</span>
+              <ListIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '[1.23rem]', color: 'copy' })} />
+              <span className={css({ _mobile: { display: 'none' } })}>{m.blog_outline()}</span>
+              <span className={css({ truncate: true, _desktop: { display: 'none' } })}>
+                {current?.title ?? m.blog_outline()}
+              </span>
             </button>
-            <span className='font-mono text-sm max-[801px]:hidden'>{percent}%</span>
-            {!focus && <div className='contents min-[801px]:hidden'>{focusAction}</div>}
-            <div className={cn('contents', !focus && 'min-[801px]:hidden')}>{preferences}</div>
+            <span
+              className={css({ fontFamily: 'mono', fontSize: 'sm', lineHeight: 'sm', _mobile: { display: 'none' } })}
+            >
+              {percent}%
+            </span>
+            {!focus && <div className={css({ display: 'contents', _desktop: { display: 'none' } })}>{focusAction}</div>}
+            <div className={css({ display: 'contents' }, !focus && { _desktop: { display: 'none' } })}>
+              {preferences}
+            </div>
             {focus && focusAction}
           </div>,
           header,
@@ -367,12 +454,33 @@ export function ArticleDetail(props: ArticleDetailProps) {
       <div
         id='reader-grid'
         data-wide={width === 51}
-        className={cn(readerGrid, 'pt-[clamp(2.75rem,4.15vw,4rem)] max-[801px]:pt-[.8rem]')}
+        className={cx(
+          readerGrid,
+          css({ paddingTop: '[clamp(2.75rem, 4.15vw, 4rem)]', _mobile: { paddingTop: '[.8rem]' } }),
+        )}
       >
         <aside
           id='reader-rail'
           data-docked={reading || focus}
-          className='sticky top-[calc(var(--bar)+2.25rem)] flex flex-col items-center gap-[.32rem] justify-self-start text-link max-[1041px]:top-[calc(var(--bar)+6rem)] max-[801px]:static max-[801px]:mb-[1.38rem] max-[801px]:w-[calc(100%+1.25rem)] max-[801px]:flex-row max-[801px]:gap-[1vw] max-[801px]:justify-self-center'
+          className={css({
+            display: 'flex',
+            position: 'sticky',
+            top: '[calc(var(--bar) + 2.25rem)]',
+            gap: '[.32rem]',
+            alignItems: 'center',
+            flexDirection: 'column',
+            color: 'copy',
+            justifySelf: 'flex-start',
+            '@media (width < 1041px)': { top: '[calc(var(--bar) + 6rem)]' },
+            _mobile: {
+              position: 'static',
+              gap: '[1vw]',
+              flexDirection: 'row',
+              width: '[calc(100% + 1.25rem)]',
+              marginBottom: '[1.38rem]',
+              justifySelf: 'center',
+            },
+          })}
         >
           <LikeButton state={likes} />
           <a
@@ -384,10 +492,18 @@ export function ArticleDetail(props: ArticleDetailProps) {
             <MessageSquareTextIcon aria-hidden='true' />
           </a>
           {copyAction}
-          <span className='my-[.55rem] h-px w-[1.4rem] bg-(--edge) max-[801px]:hidden' />
+          <span
+            className={css({
+              width: '[1.4rem]',
+              height: 'px',
+              marginBlock: '[.55rem]',
+              backgroundColor: 'var(--edge)',
+              _mobile: { display: 'none' },
+            })}
+          />
           <button
             type='button'
-            className={cn(control, 'ml-auto min-[801px]:hidden')}
+            className={cx(control, css({ marginLeft: 'auto', _desktop: { display: 'none' } }))}
             aria-label={m.blog_outline()}
             aria-haspopup='dialog'
             data-tip={m.blog_outline()}
@@ -401,20 +517,38 @@ export function ArticleDetail(props: ArticleDetailProps) {
           {preferences}
         </aside>
 
-        <article lang={post.locale} id='post-body' ref={articleRef} className='min-w-0'>
+        <article lang={post.locale} id='post-body' ref={articleRef} className={css({ minWidth: '0' })}>
           <Mdx code={post.code} />
         </article>
 
         <aside
           id='reader-outline'
-          className='sticky top-[calc(var(--bar)+2.25rem)] mx-[-0.38rem] my-[-0.35rem] max-h-[calc(100dvh-var(--bar)-3.5rem)] scrollbar-thin overflow-auto px-[.38rem] py-[.35rem] max-[1041px]:hidden'
+          className={css({
+            position: 'sticky',
+            top: '[calc(var(--bar) + 2.25rem)]',
+            maxHeight: '[calc(100dvh - var(--bar) - 3.5rem)]',
+            marginInline: '[-0.38rem]',
+            marginBlock: '[-0.35rem]',
+            paddingInline: '[.38rem]',
+            paddingBlock: '[.35rem]',
+            overflow: 'auto',
+            scrollbarWidth: 'thin',
+            '@media (width < 1041px)': { display: 'none' },
+          })}
         >
           <TableOfContents toc={post.toc} active={active} percent={percent} />
         </aside>
       </div>
 
       <div id='reader-ending' data-wide={width === 51} className={readerGrid}>
-        <div className='col-start-2 min-w-0 pb-20 max-[801px]:col-start-1 max-[801px]:pb-14'>
+        <div
+          className={css({
+            gridColumnStart: '2',
+            minWidth: '0',
+            paddingBottom: '20',
+            _mobile: { gridColumnStart: '1', paddingBottom: '14' },
+          })}
+        >
           <BlogFooter
             post={post}
             next={next}
@@ -426,13 +560,33 @@ export function ArticleDetail(props: ArticleDetailProps) {
             }}
           />
           <CommentSection slug={post.slug} highlightedCommentId={comment} highlightedReplyId={reply} />
-          <div className='flex justify-end border-t pt-[1.35rem] text-[.94rem] text-link'>
+          <div
+            className={css({
+              display: 'flex',
+              justifyContent: 'flex-end',
+              borderTopWidth: '1px',
+              paddingTop: '[1.35rem]',
+              color: 'copy',
+              fontSize: '[.94rem]',
+            })}
+          >
             <a
               href='#main-content'
-              className='flex items-center gap-2 hover:text-foreground hover:underline hover:decoration-(--orange) hover:underline-offset-[.23em] max-[801px]:my-[min(0px,calc(.5lh-1.375rem))] max-[801px]:min-h-11'
+              className={css({
+                display: 'flex',
+                gap: '2',
+                alignItems: 'center',
+                _hover: {
+                  color: 'foreground',
+                  textDecorationColor: 'var(--orange)',
+                  textUnderlineOffset: '.23em',
+                  textDecorationLine: 'underline',
+                },
+                _mobile: { minHeight: '11', marginBlock: '[min(0px, calc(.5lh - 1.375rem))]' },
+              })}
             >
               {m.blog_back_top()}
-              <ArrowUpIcon aria-hidden='true' className='size-[1.15rem]' />
+              <ArrowUpIcon aria-hidden='true' className={css({ boxSize: '[1.15rem]' })} />
             </a>
           </div>
         </div>
@@ -457,9 +611,53 @@ export function ArticleDetail(props: ArticleDetailProps) {
         <DialogContent
           variant='panel'
           id='reader-panel'
-          className='max-h-[88dvh] w-[min(92%,25rem)] max-w-none gap-[1.1rem] overflow-auto overscroll-contain rounded-2xl border bg-background px-[1.55rem] pt-[1.45rem] pb-[1.6rem] text-base ring-0 max-[801px]:top-auto max-[801px]:bottom-0 max-[801px]:max-h-[85dvh] max-[801px]:w-[min(100%,36rem)] max-[801px]:translate-y-0 max-[801px]:gap-4 max-[801px]:rounded-t-[22px] max-[801px]:rounded-b-none max-[801px]:px-[5vw] max-[801px]:pt-[1.3rem] max-[801px]:pb-[calc(1.4rem+env(safe-area-inset-bottom))] sm:max-w-none'
+          className={css({
+            gap: '[1.1rem]',
+            borderRadius: '2xl',
+            borderWidth: '1px',
+            maxWidth: '[none]',
+            width: '[min(92%, 25rem)]',
+            maxHeight: '[88dvh]',
+            paddingInline: '[1.55rem]',
+            paddingBottom: '[1.6rem]',
+            paddingTop: '[1.45rem]',
+            fontSize: 'md',
+            lineHeight: 'body',
+            backgroundColor: 'background',
+            overflow: 'auto',
+            overscrollBehavior: 'contain',
+            _mobile: {
+              bottom: '0',
+              top: 'auto',
+              translate: '[-50% 0]',
+              gap: '4',
+              borderBottomLeftRadius: 'none',
+              borderBottomRightRadius: 'none',
+              borderTopLeftRadius: '[22px]',
+              borderTopRightRadius: '[22px]',
+              width: '[min(100%, 36rem)]',
+              maxHeight: '[85dvh]',
+              paddingInline: '[5vw]',
+              paddingBottom: '[calc(1.4rem + env(safe-area-inset-bottom))]',
+              paddingTop: '[1.3rem]',
+            },
+            sm: { maxWidth: '[none]' },
+          })}
         >
-          <DialogTitle className='mt-[-0.3rem] flex min-h-10 items-center pr-10 text-[1.35rem] font-[570] tracking-[-.04em] max-[801px]:mt-[-0.1rem] max-[801px]:min-h-11 max-[801px]:text-[1.22rem] max-[801px]:tracking-[-.03em]'>
+          <DialogTitle
+            className={css({
+              display: 'flex',
+              alignItems: 'center',
+              minHeight: '10',
+              marginTop: '[-0.3rem]',
+              paddingRight: '10',
+              fontSize: '[1.35rem]',
+              fontWeight: 'heading',
+              letterSpacing: 'heading',
+              lineHeight: 'body',
+              _mobile: { minHeight: '11', marginTop: '[-0.1rem]', fontSize: '[1.22rem]', letterSpacing: 'subheading' },
+            })}
+          >
             {{ outline: m.blog_outline, preferences: m.blog_preferences }[panel.kind]()}
           </DialogTitle>
           {panel.kind === 'outline' && (

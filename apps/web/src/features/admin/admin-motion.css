@@ -1,35 +1,14 @@
-/* Scope the admin palette to the document so portaled dialogs share it. */
 :root:has(#site-shell[data-slot='sidebar-wrapper']) {
-  --background: #fcfcfb;
-  --foreground: #191919;
-  --muted: #f6f6f4;
-  --muted-foreground: #626261;
-  --border: #e2e2de;
-  --sidebar-accent: #e9e9e6;
-  --sidebar-accent-foreground: var(--ink);
-  --copy: var(--muted-foreground);
-  --orange: #ff581a;
-  --focus: #3776db;
-  --edge: color-mix(in srgb, var(--ink) 16%, var(--bg));
   --dialog-enter: popup-in 180ms ease-out;
   scroll-padding-top: 0;
-
-  &[data-theme='dark'] {
-    --background: #141414;
-    --foreground: #f9f9f7;
-    --muted: #191919;
-    --muted-foreground: #b2b2af;
-    --border: #343432;
-    --sidebar-accent: #2d2d2b;
-  }
-
-  & :is(button, a, input, select):focus-visible {
-    outline-offset: 3px;
-  }
 }
 
 @layer base {
   :root:has(#site-shell[data-slot='sidebar-wrapper']) {
+    & :is(button, a, input, select):focus-visible {
+      outline-offset: 3px;
+    }
+
     & :is(:lang(zh), :lang(ja)) {
       letter-spacing: inherit;
     }

@@ -1,4 +1,5 @@
 import { ScrollArea, ScrollBar } from '@detent/ui/components/scroll-area'
+import { css } from '@detent/ui/css'
 import { createRange } from '@detent/utils'
 
 import preview from '../.storybook/preview'
@@ -12,8 +13,12 @@ const meta = preview.meta({
 
 export const BothAxes = meta.story({
   render: () => (
-    <ScrollArea className='h-64 w-full max-w-md rounded-lg border'>
-      <div className='w-160 space-y-4 p-4'>
+    <ScrollArea
+      className={css({ borderRadius: 'lg', borderWidth: '1px', maxWidth: 'md', width: 'full', height: '64' })}
+    >
+      <div
+        className={css({ width: '[40rem]', padding: '4', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}
+      >
         {createRange(15).map((index) => (
           <p key={index}>
             Row {index + 1} — This intentionally wide text demonstrates horizontal and vertical overflow.

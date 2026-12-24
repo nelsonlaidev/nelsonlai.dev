@@ -12,6 +12,7 @@ import {
 } from '@detent/ui/components/dialog'
 import { Input } from '@detent/ui/components/input'
 import { Label } from '@detent/ui/components/label'
+import { css } from '@detent/ui/css'
 import { createRange } from '@detent/utils'
 import { useState } from 'react'
 
@@ -41,17 +42,17 @@ function DialogExample(props: DialogExampleProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button />}>Open dialog</DialogTrigger>
-      <DialogContent showCloseButton={closeIcon} className='max-h-[85dvh] overflow-y-auto'>
+      <DialogContent showCloseButton={closeIcon} className={css({ maxHeight: '[85dvh]', overflowY: 'auto' })}>
         <DialogHeader>
           <DialogTitle>Edit a local draft</DialogTitle>
           <DialogDescription>This form never submits or saves to a server.</DialogDescription>
         </DialogHeader>
-        <div className='space-y-2'>
+        <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
           <Label htmlFor='dialog-title'>Draft title</Label>
           <Input id='dialog-title' defaultValue='A dial study' />
         </div>
         {long && (
-          <div className='space-y-4'>
+          <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
             {createRange(12).map((index) => (
               <p key={index}>
                 Section {index + 1}: Longer content should scroll inside the dialog while remaining readable on mobile.

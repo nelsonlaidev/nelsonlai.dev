@@ -1,5 +1,6 @@
 import { Input } from '@detent/ui/components/input'
 import { Label } from '@detent/ui/components/label'
+import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -20,7 +21,7 @@ const meta = preview.meta({
     disabled: false,
     readOnly: false,
     'aria-invalid': false,
-    className: 'max-w-md',
+    className: css({ maxWidth: 'md' }),
   },
 })
 
@@ -28,20 +29,27 @@ export const Playground = meta.story({})
 
 export const States = meta.story({
   render: () => (
-    <div className='grid max-w-xl gap-4 sm:grid-cols-2'>
-      <div className='space-y-2'>
+    <div
+      className={css({
+        display: 'grid',
+        gap: '4',
+        maxWidth: 'xl',
+        sm: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+      })}
+    >
+      <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
         <Label htmlFor='input-default'>Editable</Label>
         <Input id='input-default' placeholder='Write locally' />
       </div>
-      <div className='space-y-2'>
+      <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
         <Label htmlFor='input-disabled'>Disabled</Label>
         <Input id='input-disabled' disabled defaultValue='Unavailable' />
       </div>
-      <div className='space-y-2'>
+      <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
         <Label htmlFor='input-readonly'>Read only</Label>
         <Input id='input-readonly' readOnly value='Copyable value' />
       </div>
-      <div className='space-y-2'>
+      <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
         <Label htmlFor='input-invalid'>Email</Label>
         <Input
           id='input-invalid'
@@ -50,7 +58,7 @@ export const States = meta.story({
           aria-describedby='input-error'
           defaultValue='invalid'
         />
-        <p id='input-error' className='text-sm text-destructive'>
+        <p id='input-error' className={css({ color: 'destructive', fontSize: 'sm', lineHeight: 'sm' })}>
           Enter a valid email address.
         </p>
       </div>
@@ -60,7 +68,7 @@ export const States = meta.story({
 
 export const Types = meta.story({
   render: () => (
-    <div className='max-w-sm space-y-4'>
+    <div className={css({ maxWidth: 'sm', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
       <Input type='search' aria-label='Search locally' placeholder='Search' />
       <Input type='number' aria-label='Quantity' defaultValue={3} min={0} />
       <Input type='file' aria-label='Choose a local file' />
