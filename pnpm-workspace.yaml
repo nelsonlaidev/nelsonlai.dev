@@ -3,40 +3,162 @@ packages:
   - packages/*
 
 saveExact: true
+catalogMode: strict
 
 allowBuilds:
   '@sentry/cli': false
   es5-ext: false
   esbuild: true
   lefthook: true
+  lightningcss: true
+  '@parcel/watcher': false
 
 catalog:
-  '@nelsonlaidev/typescript-config': 3.0.0
-  '@orpc/server': 2.0.0-beta.55
-  '@playwright/test': 1.66.0
-  '@tailwindcss/vite': 4.3.5
-  '@total-typescript/ts-reset': 0.6.1
-  '@types/node': 26.6.12
-  '@types/react': 19.3.3
-  '@types/react-dom': 19.3.0
-  cn: 0.5.2
-  drizzle-orm: 1.0.0-rc.6
-  lucide-react: 1.90.0
-  react: 19.3.1
-  react-dom: 19.3.1
-  react-email: 6.11.20
-  recharts: 3.11.3
-  sharp: 0.35.6
-  tailwindcss: 4.3.5
-  typescript: 6.0.3
-  varlock: 1.26.0
-  vite: 8.4.2
-  vitest: 5.1.2
-  zod: 4.6.7
+  unused: prune
+  entries:
+    '@ark-ui/react': 5.40.3
+    '@axe-core/playwright': 4.14.1
+    '@base-ui/react': 1.9.0
+    '@better-auth/drizzle-adapter': 1.7.30
+    '@codesandbox/sandpack-react': 2.20.0
+    '@content-collections/core': 0.15.5
+    '@content-collections/mdx': 0.2.2
+    '@content-collections/vite': 0.3.2
+    '@cspell/dict-es-es': 3.0.9
+    '@cspell/dict-pt-br': 2.4.4
+    '@eslint-react/eslint-plugin': 5.30.8
+    '@fontsource-variable/geist': 5.3.1
+    '@fontsource-variable/geist-mono': 5.3.1
+    '@fontsource-variable/noto-sans-jp': 5.3.2
+    '@fontsource-variable/noto-sans-sc': 5.3.2
+    '@fontsource-variable/noto-sans-tc': 5.3.2
+    '@icons-pack/react-simple-icons': 13.16.0
+    '@inlang/cli': 3.9.1
+    '@inlang/paraglide-js': 3.5.1
+    '@inlang/paraglide-js-react': 1.0.5
+    '@nelsonlaidev/oxfmt-config': 0.3.1
+    '@nelsonlaidev/oxlint-config': 1.4.0
+    '@nelsonlaidev/typescript-config': 3.0.0
+    '@number-flow/react': 0.6.2
+    '@octokit/rest': 22.0.1
+    '@orpc/client': 2.0.0-beta.55
+    '@orpc/server': 2.0.0-beta.55
+    '@orpc/tanstack-query': 2.0.0-beta.55
+    '@pandacss/dev': 2.8.0
+    '@pandacss/eslint-plugin': 2.8.0
+    '@pandacss/preset-base': 2.8.0
+    '@pandacss/preset-panda': 2.8.0
+    '@pandacss/vite': 2.8.0
+    '@paralleldrive/cuid2': 3.3.0
+    '@playwright/test': 1.66.0
+    '@react-email/ui': 6.11.20
+    '@sentry/cli': 3.8.4
+    '@sentry/tanstackstart-react': 11.27.0
+    '@shikijs/rehype': 4.6.1
+    '@shikijs/transformers': 4.6.1
+    '@storybook/addon-docs': 11.0.4
+    '@storybook/react-vite': 11.0.4
+    '@tanstack/devtools-vite': 0.8.7
+    '@tanstack/react-devtools': 0.10.15
+    '@tanstack/react-form': 1.33.6
+    '@tanstack/react-query': 5.108.7
+    '@tanstack/react-query-devtools': 5.108.7
+    '@tanstack/react-router': 1.171.0
+    '@tanstack/react-router-devtools': 1.167.5
+    '@tanstack/react-router-ssr-query': 1.167.3
+    '@tanstack/react-start': 1.170.1
+    '@tanstack/react-table': 9.3.1
+    '@testing-library/jest-dom': 8.0.0
+    '@testing-library/react': 16.3.3
+    '@total-typescript/ts-reset': 0.6.1
+    '@types/hast': 3.0.5
+    '@types/mdast': 4.0.4
+    '@types/mdx': 2.0.14
+    '@types/node': 26.6.12
+    '@types/pg': 8.23.1
+    '@types/react': 19.3.3
+    '@types/react-dom': 19.3.0
+    '@upstash/ratelimit': 2.2.4
+    '@upstash/redis': 1.41.1
+    '@varlock/vite-integration': 1.5.7
+    '@videojs/react': 10.10.0
+    '@videojs/utils': 10.10.0
+    '@vitejs/plugin-react': 6.3.1
+    '@vitest/coverage-v8': 5.1.2
+    '@vitest/ui': 5.1.2
+    better-auth: 1.7.30
+    bowser: 2.15.1
+    consola: 3.4.2
+    cspell: 10.7.0
+    drizzle-kit: 1.0.0-rc.6
+    drizzle-orm: 1.0.0-rc.6
+    eslint-plugin-playwright: 2.12.2
+    eslint-plugin-react-hooks: 7.1.1
+    execa: 10.2.1
+    fast-xml-validator: 1.4.4
+    github-slugger: 2.0.0
+    jose: 6.3.1
+    jsdom: 31.2.0
+    knip: 6.58.0
+    lefthook: 2.3.2
+    lucide-react: 1.90.0
+    markdown-to-jsx: 9.11.0
+    material-icon-theme: 5.41.0
+    mdast-util-to-hast: 13.2.2
+    mdast-util-to-string: 4.0.0
+    mediabunny: 1.66.8
+    merge-refs: 2.0.1
+    motion: 15.0.2
+    nitro: 3.0.261211-rc
+    oxc-transform-react: 0.158.0
+    oxfmt: 0.82.0
+    oxlint-tsgolint: 7.0.2009
+    oxlint: 1.97.0
+    pg: 8.23.1
+    playwright: 1.66.0
+    react-dom: 19.3.1
+    react-email: 6.11.20
+    react: 19.3.1
+    recharts: 3.11.3
+    remark-gfm: 4.0.1
+    remark-mdx: 3.1.1
+    remark-parse: 11.0.0
+    resend: 6.43.2
+    schema-dts: 2.1.0
+    sharp: 0.35.6
+    shiki: 4.6.1
+    sitemap: 10.0.0
+    storybook: 11.0.4
+    takumi-js: 2.22.1
+    tsdown: 0.23.10
+    tsx: 4.23.15
+    turbo: 2.11.17
+    typescript: 6.0.3
+    unified: 11.0.5
+    unist-util-visit: 5.2.0
+    use-debounce: 10.1.1
+    use-intl: 4.16.2
+    varlock: 1.26.0
+    vite: 8.4.2
+    vitest: 5.1.2
+    xmlbuilder2: 5.1.1
+    yet-another-react-lightbox: 3.33.1
+    zod: 4.6.7
+
+catalogs:
+  peers:
+    '@pandacss/dev': ^2.0.0
 
 minimumReleaseAgeExclude:
-  - '@upstash/ratelimit@2.2.4'
-  - h3@2.1.1
-  - nitro@3.0.261211-rc
-  - srvx@1.0.10
-  - '@nelsonlaidev/oxlint-config@1.3.3'
+  - '@nelsonlaidev/oxlint-config@1.4.0'
+  - knip@6.58.0
+
+packageExtensions:
+  '@pandacss/eslint-plugin@2.8.0':
+    dependencies:
+      tinyglobby: 0.2.17
+      yaml: 2.9.0
+
+patchedDependencies:
+  '@pandacss/eslint-plugin@2.8.0': patches/@pandacss__eslint-plugin@2.8.0.patch
+  knip@6.58.0: patches/knip@6.58.0.patch

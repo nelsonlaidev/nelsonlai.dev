@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { ArrowRightIcon } from 'lucide-react'
 
 type ExternalLinkProps = React.ComponentProps<'a'> & {
@@ -12,8 +12,13 @@ export function ExternalLink(props: ExternalLinkProps) {
   return (
     <a
       data-slot='external-link'
-      className={cn(
-        'group/external-link rounded-sm decoration-input underline-offset-4 hover:decoration-signal',
+      className={cx(
+        css({
+          textDecorationColor: 'input',
+          textUnderlineOffset: '4px',
+          _lowSpecificity: { borderRadius: 'sm' },
+          _hover: { textDecorationColor: 'signal' },
+        }),
         className,
       )}
       target={target}
@@ -29,8 +34,18 @@ export function ExternalLinkArrow(props: { className?: string }) {
   return (
     <ArrowRightIcon
       aria-hidden='true'
-      className={cn(
-        'shrink-0 -rotate-45 transition-transform duration-(--control) ease-detent motion-safe:group-hover/external-link:translate-x-px motion-safe:group-hover/external-link:-translate-y-px motion-safe:group-focus-visible/external-link:translate-x-px motion-safe:group-focus-visible/external-link:-translate-y-px',
+      className={cx(
+        css({
+          rotate: '[calc(45deg * -1)]',
+          flexShrink: '0',
+          transitionDuration: 'control',
+          transitionProperty: 'transform, translate, scale, rotate',
+          transitionTimingFunction: 'detent',
+          _motionSafe: {
+            '@media (hover: hover)': { ':where([data-slot=external-link]):hover &': { translate: '[1px -1px]' } },
+            ':where([data-slot=external-link]):focus-visible &': { translate: '[1px -1px]' },
+          },
+        }),
         props.className,
       )}
     />

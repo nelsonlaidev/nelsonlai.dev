@@ -1,0 +1,106 @@
+diff --git a/dist/oxlint.js b/dist/oxlint.js
+index 18f5d5da0d5f9f49853bf4c0f9144ccd36492fce..787ea6330b04b87d36bab3826a8246d2eb8249af 100644
+--- a/dist/oxlint.js
++++ b/dist/oxlint.js
+@@ -1,10 +1,97 @@
+ import {
+-  createPandaPlugin
++  createPandaPlugin,
++  getContextFilename
+ } from "./chunk-I4QK5V4D.js";
+ 
++// src/workspace.ts
++import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
++import { basename, dirname, join, resolve } from "node:path";
++import { glob } from "tinyglobby";
++import { parse } from "yaml";
++function hasPandaConfig(dir) {
++  return readdirSync(dir).some((file) => /^panda\.config\.[cm]?[jt]s$/.test(file));
++}
++function loadError(path, cause) {
++  return new Error(`Failed to load ${path}. ${cause instanceof Error ? cause.message : cause}`, { cause });
++}
++function readManifest(path, parseText) {
++  if (!existsSync(path)) return;
++  try {
++    return parseText(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
++  } catch (cause) {
++    throw loadError(path, cause);
++  }
++}
++function workspacePatterns(root) {
++  const pnpm = readManifest(join(root, "pnpm-workspace.yaml"), parse);
++  const workspaces = readManifest(join(root, "package.json"), JSON.parse)?.workspaces;
++  return [pnpm?.packages ?? workspaces?.packages ?? workspaces].flat().filter((pattern) => typeof pattern === "string").map((pattern) => pattern.replace(/^(!?)(?:\.?\/)+/, "$1").replace(/\/+$/, ""));
++}
++async function findPackageProjects(root) {
++  const manifests = await glob(
++    workspacePatterns(root).map((pattern) => `${pattern}/package.json`),
++    { cwd: root, expandDirectories: false, followSymbolicLinks: false, ignore: ["**/node_modules/**", "**/.git/**"] }
++  );
++  const dirs = new Set(manifests.map((manifest) => realpathSync.native(dirname(join(root, manifest)))));
++  return [...dirs].filter((dir) => dir !== root && hasPandaConfig(dir));
++}
++async function loadProject(dir) {
++  try {
++    return [dir, await createPandaPlugin({ cwd: dir })];
++  } catch (cause) {
++    throw loadError(`the Panda config in ${dir}`, cause);
++  }
++}
++function createRealDirResolver() {
++  const cache = /* @__PURE__ */ new Map();
++  return function realDir(dir) {
++    const cached = cache.get(dir);
++    if (cached) return cached;
++    if (!existsSync(dir) && dir !== dirname(dir)) return join(realDir(dirname(dir)), basename(dir));
++    const real = realpathSync.native(dir);
++    cache.set(dir, real);
++    return real;
++  };
++}
++async function workspacePlugin(cwd) {
++  const root = realpathSync.native(cwd);
++  const packages = await findPackageProjects(root);
++  if (!packages.length) return createPandaPlugin({ cwd });
++  const dirs = hasPandaConfig(root) ? [...packages, root] : packages;
++  const projects = new Map(await Promise.all(dirs.map(loadProject)));
++  const realDir = createRealDirResolver();
++  function closestProject(dir) {
++    const project = projects.get(dir);
++    const parent = dirname(dir);
++    return project || parent === dir ? project : closestProject(parent);
++  }
++  const [{ rules: rules2 }] = projects.values();
++  return {
++    rules: Object.fromEntries(
++      Object.entries(rules2).map(([name, { meta }]) => [
++        name,
++        {
++          meta,
++          create(context) {
++            const filename = getContextFilename(context);
++            const path = resolve(context.cwd ?? cwd, filename);
++            const dir = realDir(dirname(path));
++            const project = closestProject(dir);
++            if (!project) return {};
++            const physicalFilename = join(dir, basename(path));
++            return project.rules[name].create(
++              physicalFilename === filename ? context : Object.create(context, { physicalFilename: { value: physicalFilename } })
++            );
++          }
++        }
++      ])
++    )
++  };
++}
++
+ // src/oxlint.ts
+ var configPath = process.env.PANDA_CONFIG_PATH;
+-var { rules } = await createPandaPlugin(configPath ? { configPath } : {});
++var { rules } = configPath ? await createPandaPlugin({ configPath }) : await workspacePlugin(process.cwd());
+ var oxlint_default = { meta: { name: "@pandacss" }, rules };
+ export {
+   oxlint_default as default
+ };
+

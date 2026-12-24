@@ -1,5 +1,6 @@
 import { Input } from '@detent/ui/components/input'
 import { Label } from '@detent/ui/components/label'
+import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -10,7 +11,7 @@ const meta = preview.meta({
 
 export const AssociatedControl = meta.story({
   render: () => (
-    <div className='max-w-sm space-y-2'>
+    <div className={css({ maxWidth: 'sm', '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
       <Label htmlFor='label-name'>Display name</Label>
       <Input id='label-name' placeholder='Enter a display name' />
     </div>

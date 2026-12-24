@@ -1,2 +1,27 @@
-export const hintPopupClassName =
-  'z-50 inline-flex w-max max-w-[min(18rem,90vw)] items-center gap-1.5 rounded-[.48rem] bg-foreground px-[.68rem] py-[.42rem] text-[.82rem]/[1.4] tracking-[-.01em] wrap-anywhere text-background shadow-[0_4px_12px_#0001] motion-safe:transition-[opacity,translate] motion-safe:duration-(--control) motion-safe:ease-detent data-starting-style:translate-y-[3px] data-starting-style:opacity-0 data-ending-style:opacity-0'
+import { css } from '@detent/ui/css'
+
+export const hintPopupClassName = css({
+  display: 'inline-flex',
+  zIndex: 'overlay',
+  gap: '1.5',
+  alignItems: 'center',
+  borderRadius: '[.48rem]',
+  width: 'max',
+  paddingInline: '[.68rem]',
+  paddingBlock: '[.42rem]',
+  color: 'background',
+  fontSize: '[.82rem]',
+  letterSpacing: '[-.01em]',
+  lineHeight: 'control',
+  backgroundColor: 'foreground',
+  boxShadow: '[0 4px 12px #0001]',
+  overflowWrap: 'anywhere',
+  _lowSpecificity: { maxWidth: '[min(18rem, 90vw)]' },
+  _motionSafe: {
+    transitionDuration: 'control',
+    transitionProperty: 'opacity, translate',
+    transitionTimingFunction: 'detent',
+  },
+  _endingStyle: { opacity: 0 },
+  _startingStyle: { translate: '[0 3px]', opacity: 0 },
+})

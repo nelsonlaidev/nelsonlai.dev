@@ -1,82 +1,260 @@
-@plugin '@tailwindcss/typography';
-
-.prose {
-  --tw-prose-body: var(--copy);
-  --tw-prose-headings: var(--color-foreground);
-  --tw-prose-lead: var(--color-foreground);
-  --tw-prose-links: var(--color-link);
-  --tw-prose-bold: var(--color-foreground);
-  --tw-prose-counters: var(--color-muted-foreground);
-  --tw-prose-bullets: var(--color-muted-foreground);
-  --tw-prose-hr: var(--color-border);
-  --tw-prose-quotes: var(--color-foreground);
-  --tw-prose-quote-borders: var(--color-border);
-  --tw-prose-captions: var(--color-foreground);
-  --tw-prose-code: var(--color-foreground);
-  --tw-prose-pre-code: var(--color-foreground);
-  --tw-prose-pre-bg: var(--color-muted);
-  --tw-prose-th-borders: var(--color-border);
-  --tw-prose-td-borders: var(--color-border);
-
-  max-width: none;
-  line-height: 1.72;
-  overflow-wrap: anywhere;
-  :where(h1, h2, h3):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    font-weight: 585;
-    line-height: 1.2;
-    letter-spacing: -0.036em;
-    text-wrap: balance;
-  }
-
-  :where(figure):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    margin: 0;
-  }
-
-  :where(img):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    margin: 0 auto;
-  }
-
-  :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    @apply px-1 py-0.5 font-mono text-[.88em];
-    border-radius: var(--radius-sm);
-    background: color-mix(in oklab, var(--color-secondary) 90%, transparent);
-    border: 1px solid var(--color-border);
-
-    &::before,
-    &::after {
-      display: none;
-    }
-  }
-
-  :where(blockquote):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    font-style: normal;
-
-    p {
-      &:first-of-type::before,
-      &:last-of-type::after {
-        content: none;
-      }
-    }
-  }
-
-  :where(video):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
-    margin-block: --spacing(4);
-  }
-
-  :where(a):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+/* Keep embedded controls, code viewers, and media outside the document rhythm. */
+@layer base {
+  .prose {
+    font-size: 1rem;
+    line-height: 1.72;
     overflow-wrap: anywhere;
-    text-underline-offset: --spacing(1);
+    color: var(--detent-colors-copy);
   }
 
-  :is(:where(h1, h2, h3, h4, h5, h6, th):not(:where([class~='not-prose'], [class~='not-prose'] *))) {
-    & a {
+  @scope (.prose) to (.not-prose) {
+    :where(p, ul, ol, dl) {
+      margin-block: 1.25em;
+    }
+
+    :where(.lead) {
+      color: var(--detent-colors-foreground);
+      font-size: 1.25em;
+      line-height: 1.6;
+      margin-block: 1.2em;
+    }
+
+    :where(a) {
+      color: var(--detent-colors-link);
+      text-decoration: underline;
+      text-underline-offset: 0.25rem;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    :where(strong, dt, thead th, code) {
+      color: var(--detent-colors-foreground);
+      font-weight: 600;
+    }
+
+    :where(a, blockquote, thead th, h1, h2, h3, h4) :where(strong, code) {
+      color: inherit;
+    }
+
+    :where(ol) {
+      list-style-type: decimal;
+    }
+
+    :where(ul) {
+      list-style-type: disc;
+    }
+
+    :where(ol, ul, dd) {
+      padding-inline-start: 1.625em;
+    }
+
+    :where(li)::marker {
+      color: var(--detent-colors-muted-foreground);
+    }
+
+    :where(ol > li)::marker {
+      font-weight: 400;
+    }
+
+    :where(li) {
+      padding-inline-start: 0.375em;
+      margin-block: 0.5em;
+    }
+
+    :where(li ul, li ol, .prose > ul > li p) {
+      margin-block: 0.75em;
+    }
+
+    :where(.prose > ul > li > p:first-child) {
+      margin-top: 1.25em;
+    }
+
+    :where(.prose > ul > li > p:last-child) {
+      margin-bottom: 1.25em;
+    }
+
+    :where(dt) {
+      margin-top: 1.25em;
+    }
+
+    :where(dd) {
+      margin-top: 0.5em;
+    }
+
+    :where(hr) {
+      border-color: var(--detent-colors-border);
+      margin-block: 3em;
+    }
+
+    :where(blockquote) {
+      font-style: normal;
+      font-weight: 500;
+      color: var(--detent-colors-foreground);
+      border-inline-start: 0.25rem solid var(--detent-colors-border);
+      margin-block: 1.6em;
+      padding-inline-start: 1em;
+    }
+
+    :where(h1, h2, h3, h4) {
+      color: var(--detent-colors-foreground);
+      font-weight: 585;
+      line-height: 1.2;
+      letter-spacing: -0.036em;
+      text-wrap: balance;
+    }
+
+    :where(h1) {
+      font-size: 2.25em;
+      margin-bottom: 0.8888889em;
+    }
+
+    :where(h2) {
+      font-size: 1.5em;
+      margin-block: 2em 1em;
+    }
+
+    :where(h3) {
+      font-size: 1.25em;
+      margin-block: 1.6em 0.6em;
+    }
+
+    :where(h4) {
+      font-weight: 600;
+      letter-spacing: inherit;
+      line-height: 1.5;
+      margin-block: 1.5em 0.5em;
+    }
+
+    :where(h1 strong) {
+      font-weight: 900;
+    }
+    :where(h2 strong) {
+      font-weight: 800;
+    }
+    :where(h3 strong, h4 strong) {
+      font-weight: 700;
+    }
+
+    :where(h1, h2, h3, h4, h5, h6, th) a {
       text-decoration: none;
       font-weight: inherit;
       color: inherit;
     }
 
-    & code {
+    :where(video) {
+      margin-block: 1rem;
+    }
+
+    :where(picture) {
+      display: block;
+      margin-block: 2em;
+    }
+
+    :where(img) {
+      margin-inline: auto;
+    }
+
+    :where(figure > *) {
+      margin-block: 0;
+    }
+
+    :where(figcaption) {
+      color: var(--detent-colors-foreground);
+      font-size: 0.875em;
+      line-height: 1.4285714;
+      margin-top: 0.8571429em;
+    }
+
+    :where(kbd) {
+      font: inherit;
+      font-weight: 500;
+      font-size: 0.875em;
+      color: var(--detent-colors-foreground);
+      box-shadow:
+        0 0 0 1px var(--detent-colors-border),
+        0 3px var(--detent-colors-border);
+      border-radius: 0.3125rem;
+      padding: 0.1875em 0.375em;
+    }
+
+    :where(code) {
+      padding: 0.125rem 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      border-radius: var(--detent-radii-sm);
+      background: color-mix(in oklab, var(--detent-colors-secondary) 90%, transparent);
+      border: 1px solid var(--detent-colors-border);
+    }
+
+    :where(h1, h2, h3, h4, h5, h6, th) code {
       font-size: inherit;
+    }
+
+    :where(pre, table) {
+      font-size: 0.875em;
+      line-height: 1.7142857;
+    }
+
+    :where(pre) {
+      color: var(--detent-colors-foreground);
+      background-color: var(--detent-colors-muted);
+      overflow-x: auto;
+      font-weight: 400;
+      margin-block: 1.7142857em;
+      border-radius: 0.375rem;
+      padding: 0.8571429em 1.1428571em;
+    }
+
+    :where(pre code) {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+    }
+
+    :where(table) {
+      width: 100%;
+      margin-block: 2em;
+    }
+
+    :where(thead, tbody tr:not(:last-child)) {
+      border-bottom: 1px solid var(--detent-colors-border);
+    }
+
+    :where(tfoot) {
+      border-top: 1px solid var(--detent-colors-border);
+    }
+
+    :where(th, td) {
+      text-align: start;
+      padding: 0.5714286em;
+    }
+
+    :where(thead th) {
+      vertical-align: bottom;
+      padding-top: 0;
+    }
+
+    :where(tbody td) {
+      vertical-align: baseline;
+    }
+    :where(tfoot td) {
+      vertical-align: top;
+    }
+    :where(th, td):first-child {
+      padding-inline-start: 0;
+    }
+    :where(th, td):last-child {
+      padding-inline-end: 0;
+    }
+
+    :where(hr + *, h2 + *, h3 + *, h4 + *, :scope > :first-child) {
+      margin-top: 0;
+    }
+
+    :where(:scope > :last-child) {
+      margin-bottom: 0;
     }
   }
 }

@@ -1,5 +1,7 @@
+import type { WithStringClassName } from '../types'
+
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 
 import { hintPopupClassName } from './tooltip-styles'
 
@@ -23,7 +25,7 @@ export function TooltipTrigger(props: TooltipTriggerProps) {
   return <TooltipPrimitive.Trigger data-slot='tooltip-trigger' {...props} />
 }
 
-type TooltipContentProps = TooltipPrimitive.Popup.Props &
+type TooltipContentProps = WithStringClassName<TooltipPrimitive.Popup.Props> &
   Pick<TooltipPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'> &
   Pick<TooltipPrimitive.Portal.Props, 'container'>
 
@@ -46,15 +48,24 @@ export function TooltipContent(props: TooltipContentProps) {
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className='isolate z-(--ui-tooltip-layer)'
+        className={css({ zIndex: 'var(--ui-tooltip-layer)', isolation: 'isolate' })}
       >
         <TooltipPrimitive.Popup
           data-slot='tooltip-content'
-          className={cn(
+          className={cx(
             hintPopupClassName,
-            'motion-safe:data-[instant=focus]:data-open:delay-[80ms]',
-            'has-data-[slot=kbd]:pr-1.5',
-            '**:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
+            css({
+              _motionSafe: {
+                '&[data-instant=focus]': { _open: { transitionDelay: '[80ms]', animationDelay: '[80ms]' } },
+              },
+              '&:has([data-slot=kbd])': { paddingRight: '1.5' },
+              '& [data-slot=kbd]': {
+                zIndex: 'overlay',
+                position: 'relative',
+                borderRadius: 'sm',
+                isolation: 'isolate',
+              },
+            }),
             className,
           )}
           {...rest}

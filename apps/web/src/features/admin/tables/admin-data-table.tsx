@@ -2,6 +2,7 @@ import type { ReactTable, RowData } from '@tanstack/react-table'
 import type { features } from './table-features'
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
+import { css } from '@detent/ui/css'
 import { flexRender } from '@tanstack/react-table'
 import { MoreHorizontalIcon, SearchIcon } from 'lucide-react'
 
@@ -29,47 +30,138 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
 
   return (
     <div
-      className='flex min-w-0 flex-col gap-4.75 **:data-[slot=table-container]:rounded-none **:data-[slot=table-container]:border-x-0 **:data-[slot=table-container]:bg-transparent min-[701px]:**:data-[slot=table-container]:border-t-0'
+      className={css({
+        display: 'flex',
+        gap: '4.75',
+        flexDirection: 'column',
+        minWidth: '0',
+        '& [data-slot=table-container]': {
+          borderInlineWidth: '0px',
+          borderRadius: 'none',
+          backgroundColor: 'transparent',
+        },
+        '@media (width >= 701px)': { '& [data-slot=table-container]': { borderTopWidth: '0px' } },
+      })}
       aria-busy={isFetching}
     >
       <Table
         role='table'
-        className='table-fixed leading-[1.45] max-[1151px]:text-[13px] max-[701px]:block'
+        className={css({
+          lineHeight: 'compact',
+          tableLayout: 'fixed',
+          '@media (width < 1151px)': { fontSize: 'admin.sm' },
+          '@media (width < 701px)': { display: 'block' },
+        })}
         aria-label={label}
       >
-        <TableHeader role='rowgroup' hidden={rows.length === 0} className='max-[701px]:sr-only'>
+        <TableHeader
+          role='rowgroup'
+          hidden={rows.length === 0}
+          className={css({ '@media (width < 701px)': { srOnly: true } })}
+        >
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow role='row' key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
                 <TableHead
                   role='columnheader'
                   key={header.id}
-                  className='truncate border-t text-link first:w-[37%] first:rounded-l-[9px] first:pl-3.75! in-data-[directory=comments]:first:w-[40%] nth-2:w-[19%] in-data-[directory=comments]:nth-2:w-[22%] nth-3:w-[19%] in-data-[directory=comments]:nth-3:w-[16%] max-[1151px]:px-1.75! max-[1151px]:first:pl-2.25!'
+                  className={css({
+                    borderTopWidth: '1px',
+                    color: 'copy',
+                    truncate: true,
+                    _first: {
+                      borderBottomLeftRadius: '[9px]',
+                      borderTopLeftRadius: '[9px]',
+                      width: '[37%]',
+                      paddingLeft: '3.75',
+                    },
+                    '[data-directory=comments] &': {
+                      '&:first-child': { width: '[40%]' },
+                      '&:nth-child(2)': { width: '[22%]' },
+                      '&:nth-child(3)': { width: '[16%]' },
+                    },
+                    '&:nth-child(2)': { width: '[19%]' },
+                    '&:nth-child(3)': { width: '[19%]' },
+                    '@media (width < 1151px)': {
+                      paddingInline: '1.75',
+                      _first: { paddingLeft: '2.25' },
+                    },
+                  })}
                 >
                   {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                 </TableHead>
               ))}
               <TableHead
                 role='columnheader'
-                className='w-13.5 rounded-r-[9px] border-t'
+                className={css({
+                  borderTopWidth: '1px',
+                  borderBottomRightRadius: '[9px]',
+                  borderTopRightRadius: '[9px]',
+                  width: '[3.375rem]',
+                })}
                 aria-label={props.detailLabel}
               />
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody role='rowgroup' className='max-[701px]:block'>
+        <TableBody role='rowgroup' className={css({ '@media (width < 701px)': { display: 'block' } })}>
           {rows.length > 0 ? (
             rows.map((row) => (
               <TableRow
                 role='row'
                 key={row.id}
-                className='relative cursor-pointer focus-within:bg-muted max-[701px]:grid max-[701px]:grid-cols-[minmax(0,1fr)_auto_auto] max-[701px]:items-center max-[701px]:gap-x-2.75 max-[701px]:py-3.75 max-[431px]:gap-x-1.75'
+                className={css({
+                  cursor: 'pointer',
+                  position: 'relative',
+                  _focusWithin: { backgroundColor: 'muted' },
+                  '@media (width < 701px)': {
+                    display: 'grid',
+                    alignItems: 'center',
+                    columnGap: '2.75',
+                    gridTemplateColumns: 'minmax(0, 1fr) auto auto',
+                    paddingBlock: '3.75',
+                  },
+                  '@media (width < 431px)': { columnGap: '1.75' },
+                })}
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     role='cell'
                     key={cell.id}
-                    className='max-w-full min-w-0 truncate py-0 leading-[1.45] font-[435] nth-2:text-link nth-4:text-link max-[1151px]:px-1.75! max-[701px]:px-0! max-[701px]:not-first:mt-1.75 max-[701px]:first:col-span-full max-[701px]:first:pr-8.75! max-[701px]:nth-2:text-[12px] max-[701px]:nth-4:text-[12px] max-[431px]:nth-2:text-[11px] max-[431px]:nth-4:text-[11px] min-[361px]:max-[701px]:nth-2:ml-12 min-[701px]:h-18.5 min-[701px]:in-data-[directory=comments]:h-21 min-[701px]:max-[1151px]:first:pl-2.25! min-[1151px]:px-3! min-[1151px]:first:pl-3.75!'
+                    className={css({
+                      maxWidth: 'full',
+                      minWidth: '0',
+                      paddingBlock: '0',
+                      fontWeight: '[435]',
+                      lineHeight: 'compact',
+                      truncate: true,
+                      '&:nth-child(2)': { color: 'copy' },
+                      '&:nth-child(4)': { color: 'copy' },
+                      '@media (width < 1151px)': { paddingInline: '1.75' },
+                      '@media (width < 701px)': {
+                        paddingInline: '0',
+                        '&:not(:first-child)': { marginTop: '1.75' },
+                        _first: { gridColumn: '1 / -1', paddingRight: '[2.1875rem]' },
+                        '&:nth-child(2)': { fontSize: 'admin.xs' },
+                        '&:nth-child(4)': { fontSize: 'admin.xs' },
+                      },
+                      '@media (width < 431px)': {
+                        '&:nth-child(2)': { fontSize: '[11px]' },
+                        '&:nth-child(4)': { fontSize: '[11px]' },
+                      },
+                      '@media (width >= 361px)': {
+                        '@media (width < 701px)': { '&:nth-child(2)': { marginLeft: '12' } },
+                      },
+                      '@media (width >= 701px)': {
+                        height: '[4.625rem]',
+                        '[data-directory=comments] &': { height: '[5.25rem]' },
+                        '@media (width < 1151px)': { _first: { paddingLeft: '2.25' } },
+                      },
+                      '@media (width >= 1151px)': {
+                        paddingInline: '3',
+                        _first: { paddingLeft: '3.75' },
+                      },
+                    })}
                   >
                     {cell.column.id === table.getVisibleLeafColumns()[0]?.id ? (
                       <button
@@ -77,9 +169,14 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                         onClick={() => {
                           props.onOpen(row.original)
                         }}
-                        className='block w-full text-left after:absolute after:inset-0'
+                        className={css({
+                          display: 'block',
+                          width: 'full',
+                          textAlign: 'left',
+                          _after: { inset: '0', position: 'absolute', content: '""' },
+                        })}
                       >
-                        <span className='sr-only'>{props.detailLabel}</span>
+                        <span className={css({ srOnly: true })}>{props.detailLabel}</span>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </button>
                     ) : (
@@ -89,31 +186,69 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                 ))}
                 <TableCell
                   role='cell'
-                  className='pointer-events-none min-w-0 px-2.5! py-0 max-[701px]:absolute max-[701px]:top-4 max-[701px]:right-0 max-[701px]:px-0!'
+                  className={css({
+                    minWidth: '0',
+                    paddingInline: '2.5',
+                    paddingBlock: '0',
+                    pointerEvents: 'none',
+                    '@media (width < 701px)': {
+                      position: 'absolute',
+                      right: '0',
+                      top: '4',
+                      paddingInline: '0',
+                    },
+                  })}
                 >
                   <MoreHorizontalIcon
                     aria-hidden='true'
-                    className='size-8.5 rounded-[9px] stroke-[3.1] p-1.75 text-link'
+                    className={css({
+                      strokeWidth: '3.1',
+                      borderRadius: 'control',
+                      boxSize: '[2.125rem]',
+                      padding: '1.75',
+                      color: 'copy',
+                    })}
                   />
                 </TableCell>
               </TableRow>
             ))
           ) : (
-            <TableRow role='row' data-state='empty' className='max-[701px]:block'>
+            <TableRow role='row' data-state='empty' className={css({ '@media (width < 701px)': { display: 'block' } })}>
               <TableCell
                 role='cell'
                 colSpan={table.getAllLeafColumns().length + 1}
-                className='px-2 py-17.5 text-center max-[701px]:block min-[701px]:border-t'
+                className={css({
+                  paddingInline: '2',
+                  paddingBlock: '[4.375rem]',
+                  textAlign: 'center',
+                  '@media (width < 701px)': { display: 'block' },
+                  '@media (width >= 701px)': { borderTopWidth: '1px' },
+                })}
               >
-                <div className='grid justify-items-center gap-3.5 text-[15px] leading-[1.45]'>
-                  <SearchIcon aria-hidden='true' className='size-7 text-link' />
+                <div
+                  className={css({
+                    display: 'grid',
+                    gap: '3.5',
+                    fontSize: 'admin.lg',
+                    lineHeight: 'compact',
+                    justifyItems: 'center',
+                  })}
+                >
+                  <SearchIcon aria-hidden='true' className={css({ boxSize: '7', color: 'copy' })} />
                   <strong>{m.admin_empty()}</strong>
-                  <span className='sr-only'>{emptyMessage}</span>
+                  <span className={css({ srOnly: true })}>{emptyMessage}</span>
                   {props.onClear && (
                     <button
                       type='button'
                       onClick={props.onClear}
-                      className='rounded-[9px] bg-sidebar-accent px-4 py-2.25 text-[14px] font-[500]'
+                      className={css({
+                        borderRadius: 'control',
+                        paddingInline: '4',
+                        paddingBlock: '2.25',
+                        fontSize: 'admin.md',
+                        fontWeight: 'emphasis',
+                        backgroundColor: 'sidebar-accent',
+                      })}
                     >
                       {m.admin_clear()}
                     </button>

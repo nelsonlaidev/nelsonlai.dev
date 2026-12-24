@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query'
 
 import { Button } from '@detent/ui/components/button'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 
 import { m } from '@/paraglide/messages'
 
@@ -19,7 +19,13 @@ export function QueryErrorMessage(props: QueryErrorMessageProps) {
   const Message = inline ? 'span' : 'p'
 
   return (
-    <Container className={cn('flex-wrap items-center gap-2', inline ? 'inline-flex' : 'flex', className)}>
+    <Container
+      className={cx(
+        css({ gap: '2', alignItems: 'center', flexWrap: 'wrap' }),
+        inline ? css({ display: 'inline-flex' }) : css({ display: 'flex' }),
+        className,
+      )}
+    >
       <Message role={role}>{message ?? m.common_error()}</Message>
       <Button
         type='button'

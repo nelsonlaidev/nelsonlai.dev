@@ -1,3 +1,4 @@
+import { css } from '@detent/ui/css'
 import { createFileRoute, Outlet, redirect, useHydrated } from '@tanstack/react-router'
 
 import { LoadingStatus } from '@/components/loading-status'
@@ -22,9 +23,11 @@ function AccountRoute() {
   return (
     <>
       {!hydrated && (
-        <section className='mx-auto max-w-lg px-6 py-16'>
-          <h1 className='text-2xl font-medium'>{m.common_labels_account()}</h1>
-          <p dir='auto' className='mt-3'>
+        <section className={css({ maxWidth: 'lg', marginInline: 'auto', paddingInline: '6', paddingBlock: '16' })}>
+          <h1 className={css({ fontSize: '2xl', fontWeight: 'medium', lineHeight: '2xl' })}>
+            {m.common_labels_account()}
+          </h1>
+          <p dir='auto' className={css({ marginTop: '3' })}>
             {user.name}
           </p>
           <LoadingStatus />

@@ -1,5 +1,5 @@
+import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 
 export function Section(props: {
   id: 'projects' | 'blog' | 'about'
@@ -12,20 +12,72 @@ export function Section(props: {
   return (
     <section
       id={id}
-      className={cn(
-        'relative border-t pt-14 pb-[5.4rem] before:absolute before:-top-1 before:left-0 before:h-1.75 before:w-px before:bg-(--detail) max-[1101px]:pt-12 max-[1101px]:pb-16 max-[801px]:pt-10 max-[801px]:pb-14',
-        id === 'about' &&
-          'grid grid-cols-[50%_40%] items-center justify-between max-[801px]:grid-cols-1 max-[801px]:gap-8',
+      className={css(
+        {
+          position: 'relative',
+          borderTopWidth: '1px',
+          paddingBottom: '[5.4rem]',
+          paddingTop: '14',
+          _before: {
+            position: 'absolute',
+            left: '0',
+            top: '-1',
+            width: 'px',
+            height: '1.75',
+            backgroundColor: 'var(--detail)',
+            content: '""',
+          },
+          '@media (width < 1101px)': { paddingBottom: '16', paddingTop: '12' },
+          _mobile: { paddingBottom: '14', paddingTop: '10' },
+        },
+        id === 'about' && {
+          display: 'grid',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gridTemplateColumns: '50% 40%',
+          _mobile: { gap: '8', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+        },
       )}
     >
       {link && (
-        <div className='mb-8 flex items-center justify-between gap-4 max-[801px]:mb-6 max-[561px]:gap-1.75'>
-          <h2 className='text-[clamp(1.8rem,2.45vw,2.35rem)] leading-[1.22] font-[570] tracking-[-.04em] text-balance max-[561px]:text-[1.58rem] max-[376px]:text-[1.38rem]'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '4',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            marginBottom: '8',
+            _mobile: { marginBottom: '6' },
+            '@media (width < 561px)': { gap: '1.75' },
+          })}
+        >
+          <h2
+            className={css({
+              textWrap: 'balance',
+              fontSize: '[clamp(1.8rem, 2.45vw, 2.35rem)]',
+              fontWeight: 'heading',
+              letterSpacing: 'heading',
+              lineHeight: 'heading',
+              '@media (width < 561px)': { fontSize: '[1.58rem]' },
+              '@media (width < 376px)': { fontSize: '[1.38rem]' },
+            })}
+          >
             {title}
           </h2>
           <Link
             to={id === 'projects' ? '/projects' : '/blog'}
-            className='shrink-0 border-b pt-1 text-[.94rem] font-[500] text-balance text-link hover:border-(--orange) hover:text-foreground max-[801px]:max-w-[40%] max-[561px]:text-[.88rem]'
+            className={css({
+              flexShrink: '0',
+              borderBottomWidth: '1px',
+              paddingTop: '1',
+              color: 'copy',
+              textWrap: 'balance',
+              fontSize: '[.94rem]',
+              fontWeight: 'emphasis',
+              _hover: { borderColor: 'var(--orange)', color: 'foreground' },
+              _mobile: { maxWidth: '[40%]' },
+              '@media (width < 561px)': { fontSize: '[.88rem]' },
+            })}
           >
             {link}
           </Link>

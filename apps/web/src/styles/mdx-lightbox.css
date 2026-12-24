@@ -1,39 +1,47 @@
-@reference './index.css';
-
 .mdx-lightbox {
-  --yarl__color_button: var(--copy);
-  --yarl__color_button_active: var(--foreground);
+  --yarl__color_button: var(--detent-colors-copy);
+  --yarl__color_button_active: var(--detent-colors-foreground);
   --yarl__color_button_disabled: var(--yarl__color_button);
 }
 
 .mdx-lightbox .yarl__container {
-  background: radial-gradient(ellipse at 50% 0, var(--card), var(--bg) 75%);
+  background: radial-gradient(ellipse at 50% 0, var(--detent-colors-card), var(--detent-colors-background) 75%);
 }
 
 .mdx-lightbox .yarl__slide {
-  padding: --spacing(20) --spacing(4) --spacing(24);
+  padding: 5rem 1rem 6rem;
 
-  @variant md {
-    padding: --spacing(20);
+  @media (width >= 48rem) {
+    padding: 5rem;
   }
 }
 
+.mdx-lightbox .yarl__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
 .mdx-lightbox .yarl__button {
-  @apply transition-[background-color,color] ease-linear motion-reduce:transition-none;
+  transition:
+    background-color 150ms linear,
+    color 150ms linear;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   display: grid;
   place-items: center;
-  width: --spacing(12);
-  height: --spacing(12);
+  width: 3rem;
+  height: 3rem;
   padding: 0;
   border: 1px solid var(--edge);
-  border-radius: var(--radius-lg);
-  background: --alpha(var(--panel) / 88%);
+  border-radius: var(--detent-radii-lg);
+  background: color-mix(in oklab, var(--detent-colors-panel) 88%, transparent);
   filter: none;
 }
 
 .mdx-lightbox .yarl__button:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--detent-colors-accent);
 }
 
 .mdx-lightbox .yarl__button:active:not(:disabled) {
@@ -41,7 +49,7 @@
 }
 
 .mdx-lightbox .yarl__button:focus-visible {
-  @apply focus-outline;
+  outline: 2px solid var(--detent-colors-ring);
   outline-offset: 3px;
 }
 
@@ -50,36 +58,36 @@
 }
 
 .mdx-lightbox .yarl__toolbar {
-  gap: --spacing(2.5);
-  padding: max(--spacing(4), env(safe-area-inset-top)) max(--spacing(4), env(safe-area-inset-right)) --spacing(3)
-    max(--spacing(5), env(safe-area-inset-left));
+  gap: 0.625rem;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.75rem
+    max(1.25rem, env(safe-area-inset-left));
 
-  @variant md {
-    padding-right: max(--spacing(5), env(safe-area-inset-right));
+  @media (width >= 48rem) {
+    padding-right: max(1.25rem, env(safe-area-inset-right));
   }
 }
 
-@variant max-md {
+@media (width < 48rem) {
   .mdx-lightbox .yarl__navigation_prev,
   .mdx-lightbox .yarl__navigation_next {
     top: auto;
-    bottom: max(--spacing(4), env(safe-area-inset-bottom));
+    bottom: max(1rem, env(safe-area-inset-bottom));
     transform: none;
   }
 }
 
 .mdx-lightbox .yarl__navigation_prev {
-  left: max(--spacing(4), env(safe-area-inset-left));
+  left: max(1rem, env(safe-area-inset-left));
 
-  @variant md {
-    left: max(--spacing(5), env(safe-area-inset-left));
+  @media (width >= 48rem) {
+    left: max(1.25rem, env(safe-area-inset-left));
   }
 }
 
 .mdx-lightbox .yarl__navigation_next {
-  right: max(--spacing(4), env(safe-area-inset-right));
+  right: max(1rem, env(safe-area-inset-right));
 
-  @variant md {
-    right: max(--spacing(5), env(safe-area-inset-right));
+  @media (width >= 48rem) {
+    right: max(1.25rem, env(safe-area-inset-right));
   }
 }

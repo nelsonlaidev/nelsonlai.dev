@@ -14,9 +14,9 @@
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
-    "playwright": "1.66.0",
+    "playwright": "catalog:",
     "sharp": "catalog:",
-    "tsx": "4.23.15",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
   }

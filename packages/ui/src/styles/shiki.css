@@ -1,4 +1,4 @@
-@theme {
+:root {
   --color-diff-remove: rgba(244, 63, 94, 0.16);
   --color-diff-add: rgba(16, 185, 129, 0.16);
   --color-diff-remove-symbol: rgb(203, 118, 118);
@@ -17,7 +17,7 @@ pre.shiki {
   tab-size: 2;
   width: max-content;
   min-width: 100%;
-  padding: --spacing(4);
+  padding: 1rem;
   line-height: 1.65;
 }
 
@@ -33,15 +33,15 @@ pre.shiki > code {
 
 pre.shiki .highlighted,
 pre.shiki .diff {
-  margin: 0 calc(--spacing(4) * -1);
-  padding: 0 --spacing(4);
+  margin: 0 calc(1rem * -1);
+  padding: 0 1rem;
   display: inline-block;
-  min-width: calc(100% + --spacing(8));
+  min-width: calc(100% + 2rem);
   line-height: 1.65;
 }
 
 pre.shiki .highlighted {
-  background-color: color-mix(in oklab, var(--signal) 12%, transparent);
+  background-color: color-mix(in oklab, var(--detent-colors-signal) 12%, transparent);
 }
 
 .shiki code .diff.remove {
@@ -50,7 +50,7 @@ pre.shiki .highlighted {
 
 .shiki code .diff::before {
   position: absolute;
-  left: --spacing(1);
+  left: 0.25rem;
 }
 
 .shiki code .diff.remove::before {
@@ -71,8 +71,8 @@ pre.shiki .highlighted {
   padding: 1px 2px;
   margin: -1px -3px;
   border: 1px solid color-mix(in oklab, currentColor 50%, transparent);
-  background-color: color-mix(in oklab, var(--signal) 12%, transparent);
-  border-radius: var(--radius-xs);
+  background-color: color-mix(in oklab, var(--detent-colors-signal) 12%, transparent);
+  border-radius: var(--detent-radii-xs);
 }
 
 .shiki.has-focused .line:not(.focused) {

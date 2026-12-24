@@ -1,7 +1,7 @@
 import { ExternalLink } from '@detent/ui/components/external-link'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
+import { css, cx } from '@detent/ui/css'
 import { createFileRoute, notFound, useHydrated, useRouterState } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { CpuIcon, EyeIcon, EyeOffIcon, LinkIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { use, useRef, useState } from 'react'
 
@@ -55,17 +55,47 @@ const deviceMap = new Map<string, (typeof projection.devices)[keyof typeof proje
   Object.entries(projection.devices).map(([key, item]) => [`gear-${key}`, item] as const),
 )
 const markerPreference = 'nl.uses.markers'
-const sourceLink = cn(
-  'grid size-[2.6rem] shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground min-[801px]:max-[1101px]:w-8',
-  'motion-safe:[&_svg]:transition-[translate,color] motion-safe:[&_svg]:duration-(--surface-duration) motion-safe:[&_svg]:ease-(--motion-out)',
-  'motion-safe:hover:[&_svg]:translate-x-0.5 motion-safe:hover:[&_svg]:-translate-y-0.5 motion-safe:focus-visible:[&_svg]:translate-x-0.5 motion-safe:focus-visible:[&_svg]:-translate-y-0.5',
-)
+const sourceLink = css({
+  display: 'grid',
+  flexShrink: '0',
+  borderRadius: 'lg',
+  boxSize: '[2.6rem]',
+  color: 'muted-foreground',
+  placeItems: 'center',
+  _hover: { color: 'foreground', backgroundColor: 'muted' },
+  _desktop: { '@media (width < 1101px)': { width: '8' } },
+  _motionSafe: {
+    '& svg': {
+      transitionDuration: 'var(--surface-duration)',
+      transitionProperty: 'translate, color',
+      transitionTimingFunction: 'var(--motion-out)',
+    },
+    _hover: { '& svg': { translate: '[0.125rem -0.125rem]' } },
+    '&:focus-visible svg': { translate: '[0.125rem -0.125rem]' },
+  },
+})
 
-const text = cn(
-  'min-w-0 text-foreground [&_strong]:block [&_strong]:text-[1.075rem]/[1.33] [&_strong]:font-[560] [&_strong]:tracking-[-.026em]',
-  '[&_small]:mt-[.2rem] [&_small]:block [&_small]:text-[.925rem]/[1.35] [&_small]:tracking-[-.012em] [&_small]:text-muted-foreground',
-  'min-[801px]:max-[1101px]:[&_small]:text-[.88rem] max-[801px]:[&_strong]:text-[1.02rem] min-[801px]:max-[1101px]:[&_strong]:text-[1rem]',
-)
+const text = css({
+  minWidth: '0',
+  color: 'foreground',
+  '& small': {
+    display: 'block',
+    marginTop: '[.2rem]',
+    color: 'muted-foreground',
+    fontSize: '[.925rem]',
+    letterSpacing: 'control',
+    lineHeight: '[1.35]',
+  },
+  '& strong': {
+    display: 'block',
+    fontSize: '[1.075rem]',
+    fontWeight: '[560]',
+    letterSpacing: '[-.026em]',
+    lineHeight: '[1.33]',
+  },
+  _desktop: { '@media (width < 1101px)': { '& small': { fontSize: '[.88rem]' }, '& strong': { fontSize: '[1rem]' } } },
+  _mobile: { '& strong': { fontSize: '[1.02rem]' } },
+})
 
 function RouteComponent() {
   const gear = getEquipment()
@@ -123,20 +153,50 @@ function RouteComponent() {
 
   return (
     <div className={infoPage}>
-      <div className='mb-(--page-gap) flex items-end justify-between gap-4 max-[801px]:mb-4 max-[801px]:block'>
+      <div
+        className={css({
+          display: 'flex',
+          gap: '4',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          marginBottom: 'var(--page-gap)',
+          _mobile: { display: 'block', marginBottom: '4' },
+        })}
+      >
         <div>
-          <h1 className={cn(deviceTitle, 'max-[801px]:[&:lang(pt)]:text-[clamp(2.25rem,12.2vw,4.35rem)]')}>
+          <h1
+            className={css(deviceTitle, {
+              _mobile: { '&:lang(pt)': { fontSize: '[clamp(2.25rem, 12.2vw, 4.35rem)]' } },
+            })}
+          >
             {m.nav_uses()}
           </h1>
-          <p className={cn(infoIntro, 'max-[801px]:max-w-[30em]')}>{m.uses_intro()}</p>
+          <p className={cx(infoIntro, css({ _mobile: { maxWidth: '[30em]' } }))}>{m.uses_intro()}</p>
         </div>
-        <div className='flex shrink-0 items-center gap-[.8rem] max-[801px]:mt-[1.3rem] max-[801px]:flex-row-reverse max-[801px]:justify-end'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '[.8rem]',
+            alignItems: 'center',
+            flexShrink: '0',
+            _mobile: { flexDirection: 'row-reverse', justifyContent: 'flex-end', marginTop: '[1.3rem]' },
+          })}
+        >
           <Tooltip>
             <TooltipTrigger
               type='button'
               aria-label={m.dashboard_markers()}
               aria-pressed={markers}
-              className='grid size-[2.8rem] shrink-0 place-items-center rounded-[11px] border bg-popover hover:bg-muted'
+              className={css({
+                display: 'grid',
+                flexShrink: '0',
+                borderRadius: '[11px]',
+                borderWidth: '1px',
+                boxSize: '[2.8rem]',
+                backgroundColor: 'popover',
+                placeItems: 'center',
+                _hover: { backgroundColor: 'muted' },
+              })}
               onClick={() => {
                 if (markers && selected) select('', false)
                 setSavedMarkers(!markers)
@@ -151,7 +211,17 @@ function RouteComponent() {
             </TooltipTrigger>
             <TooltipContent side='bottom'>{m.dashboard_markers()}</TooltipContent>
           </Tooltip>
-          <fieldset aria-label={m.uses_light()} className='flex gap-0.5 rounded-[11px] border bg-muted p-0.75'>
+          <fieldset
+            aria-label={m.uses_light()}
+            className={css({
+              display: 'flex',
+              gap: '0.5',
+              borderRadius: '[11px]',
+              borderWidth: '1px',
+              padding: '0.75',
+              backgroundColor: 'muted',
+            })}
+          >
             {[false, true].map((value) => (
               <button
                 key={String(value)}
@@ -160,11 +230,31 @@ function RouteComponent() {
                 onClick={() => {
                   setManual(value)
                 }}
-                className={cn(
-                  'flex items-center gap-2 rounded-lg px-3.75 py-2 text-[.915rem] font-[520] text-muted-foreground',
-                  'hover:text-foreground aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-[0_0_0_1px_var(--rim),0_1px_3px_#0001] motion-safe:transition-colors',
-                  'max-[801px]:px-[.8rem] max-[801px]:py-[.43rem] aria-pressed:[&_svg]:text-signal-ink',
-                )}
+                className={css({
+                  display: 'flex',
+                  gap: '2',
+                  alignItems: 'center',
+                  borderRadius: 'lg',
+                  paddingInline: '3.75',
+                  paddingBlock: '2',
+                  color: 'muted-foreground',
+                  fontSize: '[.915rem]',
+                  fontWeight: '[520]',
+                  _hover: { color: 'foreground' },
+                  _pressed: {
+                    color: 'foreground',
+                    backgroundColor: 'popover',
+                    boxShadow: '[0 0 0 1px var(--rim), 0 1px 3px #0001]',
+                  },
+                  _motionSafe: {
+                    transitionDuration: 'normal',
+                    transitionProperty:
+                      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
+                    transitionTimingFunction: 'default',
+                  },
+                  _mobile: { paddingInline: '[.8rem]', paddingBlock: '[.43rem]' },
+                  '&[aria-pressed=true] svg': { color: 'signal-ink' },
+                })}
               >
                 {value ? <MoonIcon aria-hidden='true' size={17} /> : <SunIcon aria-hidden='true' size={17} />}
                 {value ? m.uses_night() : m.uses_day()}
@@ -174,26 +264,63 @@ function RouteComponent() {
         </div>
       </div>
       <section
-        className='grid grid-cols-[62%_minmax(0,1fr)] items-start gap-[5%] pb-[clamp(3.8rem,6vw,6rem)] max-[1101px]:grid-cols-[57%_minmax(0,1fr)] max-[1101px]:gap-[4.5%] max-[801px]:block max-[801px]:pb-[2.6rem]'
+        className={css({
+          display: 'grid',
+          gap: '[5%]',
+          alignItems: 'flex-start',
+          gridTemplateColumns: '62% minmax(0, 1fr)',
+          paddingBottom: '[clamp(3.8rem, 6vw, 6rem)]',
+          '@media (width < 1101px)': { gap: '[4.5%]', gridTemplateColumns: '57% minmax(0, 1fr)' },
+          _mobile: { display: 'block', paddingBottom: '[2.6rem]' },
+        })}
         aria-label={m.uses_setup()}
       >
         <fieldset
           ref={stageRef}
           id='nl06'
           aria-label={devices.nl06.code}
-          className={cn(
-            infoStage,
-            'group @container sticky! top-[calc(var(--bar)+1.8rem)] mt-[1.4%] ml-[-3%] w-[106%] select-none before:inset-y-[-1%] before:-z-2 after:pointer-events-none after:absolute after:inset-[64%_6%_9%_10%] after:-z-1 after:transform-[skewY(-10deg)_skewX(18deg)] after:rounded-[14%] after:bg-[#1b15144d] after:blur-[22px] max-[1101px]:mt-[6%] max-[801px]:relative! max-[801px]:top-0 max-[801px]:mt-0 max-[801px]:mb-[1.45rem] [@media(height<=540px)]:relative! [@media(height<=540px)]:top-0',
+          className={cx(
+            'group',
+            css(infoStage, {
+              containerType: 'inline-size',
+              position: 'sticky',
+              top: '[calc(var(--bar) + 1.8rem)]',
+              width: '[106%]',
+              marginLeft: '[-3%]',
+              marginTop: '[1.4%]',
+              userSelect: 'none',
+              _before: { zIndex: '[calc(2 * -1)]', insetBlock: '[-1%]', content: '""' },
+              _after: {
+                zIndex: '[calc(1 * -1)]',
+                inset: '[64% 6% 9% 10%]',
+                position: 'absolute',
+                transform: 'skewY(-10deg) skewX(18deg)',
+                borderRadius: '[14%]',
+                backgroundColor: 'desk.shadow',
+                filter: '[blur(22px)]',
+                content: '""',
+                pointerEvents: 'none',
+              },
+              '@media (width < 1101px)': { marginTop: '[6%]' },
+              _mobile: { position: 'relative', top: '0', marginBottom: '[1.45rem]', marginTop: '0' },
+              '@media (height<=540px)': { position: 'relative', top: '0' },
+            }),
           )}
         >
           <img
             src={devices.nl06.src}
             alt=''
             data-visible={!night}
-            className={cn(
-              'pointer-events-none w-full drop-shadow-[0_8px_6px_#0f06041a]',
-              manual !== undefined && 'motion-safe:transition-opacity motion-safe:duration-420 motion-safe:ease-[ease]',
-              night && 'opacity-0',
+            className={css(
+              { width: 'full', filter: '[drop-shadow(0 8px 6px #0f06041a)]', pointerEvents: 'none' },
+              manual !== undefined && {
+                _motionSafe: {
+                  transitionDuration: '[420ms]',
+                  transitionProperty: 'opacity',
+                  transitionTimingFunction: '[ease]',
+                },
+              },
+              night && { opacity: 0 },
             )}
             width={width}
             height={height}
@@ -204,10 +331,22 @@ function RouteComponent() {
             src={devices.nl06.dark}
             data-visible={night}
             alt=''
-            className={cn(
-              'pointer-events-none absolute inset-0 w-full drop-shadow-[0_8px_6px_#0f06041a]',
-              manual !== undefined && 'motion-safe:transition-opacity motion-safe:duration-420 motion-safe:ease-[ease]',
-              !night && 'opacity-0',
+            className={css(
+              {
+                inset: '0',
+                position: 'absolute',
+                width: 'full',
+                filter: '[drop-shadow(0 8px 6px #0f06041a)]',
+                pointerEvents: 'none',
+              },
+              manual !== undefined && {
+                _motionSafe: {
+                  transitionDuration: '[420ms]',
+                  transitionProperty: 'opacity',
+                  transitionTimingFunction: '[ease]',
+                },
+              },
+              !night && { opacity: 0 },
             )}
             width={width}
             height={height}
@@ -225,7 +364,7 @@ function RouteComponent() {
                 tabIndex={-1}
                 key={item.id}
                 style={{ clipPath: `polygon(${shape})` }}
-                className='absolute inset-0'
+                className={css({ inset: '0', position: 'absolute' })}
                 onKeyDown={(event) => {
                   if (event.key === 'Escape') select('', false)
                 }}
@@ -253,7 +392,16 @@ function RouteComponent() {
                 key={item.id}
                 data-pin={item.id}
                 type='button'
-                className='absolute grid size-9 -translate-1/2 place-items-center rounded-full focus-visible:**:opacity-100 max-[801px]:size-[clamp(26px,8.5vw,36px)]'
+                className={css({
+                  display: 'grid',
+                  position: 'absolute',
+                  translate: '[-50% -50%]',
+                  borderRadius: 'full',
+                  boxSize: '9',
+                  placeItems: 'center',
+                  '&:focus-visible *': { opacity: 1 },
+                  _mobile: { boxSize: '[clamp(26px, 8.5vw, 36px)]' },
+                })}
                 style={{ left, top }}
                 aria-label={item.name}
                 aria-pressed={item.id === selected}
@@ -286,12 +434,29 @@ function RouteComponent() {
                 }}
               >
                 <span
-                  className={cn(
-                    'pointer-events-none size-3.25 rounded-full border-[2.5px] border-white bg-(--orange) shadow-[0_1px_5px_#0007,0_0_0_5px_#ffffff30] motion-safe:transition-[scale,box-shadow] motion-safe:duration-180 motion-safe:ease-[ease] max-[801px]:size-2.75 max-[801px]:border-2',
-                    active !== item.id && 'max-[801px]:shadow-[0_1px_3px_#0006,0_0_0_3px_#ffffff30]',
+                  className={css(
+                    {
+                      borderColor: 'white',
+                      borderRadius: 'full',
+                      borderWidth: '2.5px',
+                      boxSize: '3.25',
+                      backgroundColor: 'var(--orange)',
+                      boxShadow: '[0 1px 5px #0007, 0 0 0 5px #ffffff30]',
+                      pointerEvents: 'none',
+                      _motionSafe: {
+                        transitionDuration: '[180ms]',
+                        transitionProperty: 'scale, box-shadow',
+                        transitionTimingFunction: '[ease]',
+                      },
+                      _mobile: { borderWidth: '2px', boxSize: '2.75' },
+                    },
+                    active !== item.id && { _mobile: { boxShadow: '[0 1px 3px #0006, 0 0 0 3px #ffffff30]' } },
                     active === item.id
-                      ? 'scale-[1.28] shadow-[0_0_0_4px_#ff531f66,0_0_0_9px_#ff5e243b,0_1px_6px_#0006]'
-                      : !markers && 'opacity-0 group-hover:opacity-100',
+                      ? {
+                          scale: '[1.28]',
+                          boxShadow: '[0 0 0 4px #ff531f66, 0 0 0 9px #ff5e243b, 0 1px 6px #0006]',
+                        }
+                      : !markers && { opacity: 0, _groupHover: { opacity: 1 } },
                   )}
                 />
               </button>
@@ -313,7 +478,28 @@ function RouteComponent() {
                   top: `${(y * 100) / height}%`,
                   transform: `translateX(clamp(-${left}cqw,-50%,calc(${100 - left}cqw - 100%)))`,
                 }}
-                className='pointer-events-none absolute -translate-y-[calc(100%+1.55rem)] rounded-[7px] bg-[#191919] px-[.74rem] py-[.43rem] text-[.9rem] font-[510] tracking-[-.01em] whitespace-nowrap text-white shadow-[0_4px_14px_#0002] motion-safe:transition-[margin-top,opacity] motion-safe:duration-(--small) motion-safe:ease-(--motion-out) max-[561px]:text-[.83rem] starting:motion-safe:mt-0.75 starting:motion-safe:opacity-0'
+                className={css({
+                  position: 'absolute',
+                  translate: '[0 calc(calc(100% + 1.55rem) * -1)]',
+                  borderRadius: '[7px]',
+                  paddingInline: '[.74rem]',
+                  paddingBlock: '[.43rem]',
+                  color: 'white',
+                  fontSize: '[.9rem]',
+                  fontWeight: '[510]',
+                  letterSpacing: '[-.01em]',
+                  backgroundColor: 'desk.tooltip',
+                  boxShadow: '[0 4px 14px #0002]',
+                  pointerEvents: 'none',
+                  whiteSpace: 'nowrap',
+                  _motionSafe: {
+                    transitionDuration: 'var(--small)',
+                    transitionProperty: 'margin-top, opacity',
+                    transitionTimingFunction: 'var(--motion-out)',
+                  },
+                  '@media (width < 561px)': { fontSize: '[.83rem]' },
+                  '@starting-style': { _motionSafe: { marginTop: '0.75', opacity: 0 } },
+                })}
               >
                 {item.name}
               </span>
@@ -325,15 +511,52 @@ function RouteComponent() {
             <li
               key={item.id}
               id={item.id}
-              className={cn(
-                'relative isolate flex scroll-my-[1.1rem] items-center gap-2 not-first:border-t min-[801px]:max-[1101px]:gap-0',
-                'before:absolute before:inset-x-[-.86rem] before:inset-y-1 before:-z-1 before:rounded-[10px] motion-safe:before:transition-colors motion-safe:before:duration-140',
-                active === item.id && 'before:bg-[#ff561c]/7',
+              className={css(
+                {
+                  display: 'flex',
+                  position: 'relative',
+                  gap: '2',
+                  alignItems: 'center',
+                  scrollMarginBlock: '[1.1rem]',
+                  isolation: 'isolate',
+                  '&:not(:first-child)': { borderTopWidth: '1px' },
+                  _desktop: { '@media (width < 1101px)': { gap: '0' } },
+                  _before: {
+                    zIndex: '[calc(1 * -1)]',
+                    insetInline: '[-.86rem]',
+                    insetBlock: '1',
+                    position: 'absolute',
+                    borderRadius: '[10px]',
+                    content: '""',
+                  },
+                  _motionSafe: {
+                    _before: {
+                      transitionDuration: '[140ms]',
+                      transitionProperty:
+                        'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
+                      transitionTimingFunction: 'default',
+                      content: '""',
+                    },
+                  },
+                },
+                active === item.id && {
+                  _before: { backgroundColor: 'signal/7', content: '""' },
+                },
               )}
             >
               <button
                 type='button'
-                className='flex min-h-[clamp(4.1rem,5.67vw,4.86rem)] flex-1 items-center gap-4 py-[.72rem] text-left max-[801px]:min-h-[4.65rem] min-[801px]:max-[1101px]:gap-3'
+                className={css({
+                  display: 'flex',
+                  flex: '1',
+                  gap: '4',
+                  alignItems: 'center',
+                  minHeight: '[clamp(4.1rem, 5.67vw, 4.86rem)]',
+                  paddingBlock: '[.72rem]',
+                  textAlign: 'left',
+                  _mobile: { minHeight: '[4.65rem]' },
+                  _desktop: { '@media (width < 1101px)': { gap: '3' } },
+                })}
                 aria-pressed={selected === item.id}
                 onPointerMove={(event) => {
                   preview(event, item.id)
@@ -378,14 +601,34 @@ function RouteComponent() {
         </ul>
       </section>
       {groups.map((group) => (
-        <section className={cn(infoSection, 'py-[clamp(2.6rem,4vw,4.4rem)]')} key={group.id} id={group.id}>
+        <section
+          className={cx(infoSection, css({ paddingBlock: '[clamp(2.6rem, 4vw, 4.4rem)]' }))}
+          key={group.id}
+          id={group.id}
+        >
           <h2 className={infoHeading}>{group.title}</h2>
           <ul
-            className={cn(
-              'mt-[1.85rem] grid grid-cols-2 gap-x-[4%] max-[801px]:mt-[1.1rem] max-[561px]:grid-cols-1 max-[561px]:[&>li+li]:border-t',
+            className={css(
+              {
+                display: 'grid',
+                columnGap: '[4%]',
+                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                marginTop: '[1.85rem]',
+                _mobile: { marginTop: '[1.1rem]' },
+                '@media (width < 561px)': {
+                  gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
+                  '& > li + li': { borderTopWidth: '1px' },
+                },
+              },
               group.key === 'hardware'
-                ? '[&>li:nth-child(n+3)]:border-t'
-                : 'min-[801px]:grid-cols-3 max-[801px]:[&>li:nth-child(n+3)]:border-t min-[801px]:[&>li:nth-child(n+4)]:border-t',
+                ? { '& > li:nth-child(n+3)': { borderTopWidth: '1px' } }
+                : {
+                    _desktop: {
+                      gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                      '& > li:nth-child(n+4)': { borderTopWidth: '1px' },
+                    },
+                    _mobile: { '& > li:nth-child(n+3)': { borderTopWidth: '1px' } },
+                  },
             )}
           >
             {gear
@@ -394,10 +637,31 @@ function RouteComponent() {
                 <li
                   id={item.id}
                   key={item.id}
-                  className='scroll-my-[1.1rem] target:rounded-[10px] target:bg-[#ff561c]/8'
+                  className={css({
+                    scrollMarginBlock: '[1.1rem]',
+                    _target: {
+                      borderRadius: '[10px]',
+                      backgroundColor: 'signal/8',
+                    },
+                  })}
                 >
                   <ExternalLink
-                    className='flex h-full items-center gap-[1.12rem] py-[1.14rem] max-[801px]:gap-[.82rem] max-[561px]:gap-4 max-[561px]:py-[.94rem] hover:[&_strong]:underline hover:[&_strong]:decoration-(--orange) hover:[&_strong]:underline-offset-[.25em]'
+                    className={css({
+                      display: 'flex',
+                      gap: '[1.12rem]',
+                      alignItems: 'center',
+                      height: 'full',
+                      paddingBlock: '[1.14rem]',
+                      _mobile: { gap: '[.82rem]' },
+                      '@media (width < 561px)': { gap: '4', paddingBlock: '[.94rem]' },
+                      _hover: {
+                        '& strong': {
+                          textDecorationColor: 'var(--orange)',
+                          textUnderlineOffset: '.25em',
+                          textDecorationLine: 'underline',
+                        },
+                      },
+                    })}
                     href={item.url}
                   >
                     <EquipmentIcon src={item.image} />

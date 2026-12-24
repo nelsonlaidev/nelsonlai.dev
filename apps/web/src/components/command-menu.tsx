@@ -7,10 +7,10 @@ import type { NavigationArtName } from './navigation-art'
 import { authClient } from '@detent/auth/client'
 import { Dialog, DialogClose, DialogContent } from '@detent/ui/components/dialog'
 import { toast } from '@detent/ui/components/toast'
+import { css, cx } from '@detent/ui/css'
 import { SiFacebook, SiGithub, SiInstagram, SiX } from '@icons-pack/react-simple-icons'
 import { useQuery } from '@tanstack/react-query'
 import { useMatch, useRouter, useSearch } from '@tanstack/react-router'
-import { cn } from 'cn'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -463,7 +463,11 @@ export function CommandMenu(props: CommandMenuProps) {
     </>
   ) : (
     <>
-      <img src='/mark.svg' alt='' className='size-[1.55rem] object-contain in-data-[theme=dark]:invert' />
+      <img
+        src='/mark.svg'
+        alt=''
+        className={css({ objectFit: 'contain', boxSize: '[1.55rem]', _dark: { filter: '[invert(100%)]' } })}
+      />
       {SITE.author}
     </>
   )
@@ -499,17 +503,53 @@ export function CommandMenu(props: CommandMenuProps) {
           }}
           ref={panelRef}
           overlayClassName={menuOverlayClassName}
-          className={cn(
+          className={cx(
             menuPanelClassName,
-            'flex h-[min(78dvh,32rem)] max-h-[90dvh] w-[min(94vw,36rem)] max-w-none flex-col gap-0 overflow-hidden short-screen:h-[95dvh] short-screen:max-h-dvh',
-            'overscroll-contain rounded-[19px] border bg-background p-0 text-base ring-0',
-            'motion-safe:min-[801px]:[transition:width_190ms_cubic-bezier(.2,.74,.19,1)]',
-            'max-[801px]:top-(--visible-top,0px) max-[801px]:translate-y-0 max-[801px]:pt-[env(safe-area-inset-top)]',
-            'max-[801px]:h-[min(100dvh,var(--visible-height,95dvh))]! max-[801px]:max-h-dvh max-[801px]:w-full max-[801px]:rounded-none',
-            'max-[801px]:border-0 min-[801px]:data-[expanded=true]:w-[min(94vw,52rem)]',
-            'sm:max-w-none [&_kbd]:min-w-[1.45rem] [&_kbd]:rounded-[5px] [&_kbd]:border [&_kbd]:border-(--edge)',
-            '[&_kbd]:bg-popover [&_kbd]:px-1.25 [&_kbd]:py-px [&_kbd]:font-mono [&_kbd]:text-[.815rem]/[1.45]',
-            '[&_kbd]:font-[450] [&_kbd]:text-link',
+            css({
+              display: 'flex',
+              gap: '0',
+              flexDirection: 'column',
+              borderRadius: '[19px]',
+              borderWidth: '1px',
+              maxWidth: '[none]',
+              width: '[min(94vw, 36rem)]',
+              height: '[min(78dvh, 32rem)]',
+              maxHeight: '[90dvh]',
+              padding: '0',
+              fontSize: 'md',
+              lineHeight: 'body',
+              backgroundColor: 'background',
+              overflow: 'hidden',
+              overscrollBehavior: 'contain',
+              '@media (width >= 801px) and (height <= 500px)': { height: '[95dvh]', maxHeight: '[100dvh]' },
+              _motionSafe: { _desktop: { transition: '[width 190ms cubic-bezier(.2, .74, .19,1)]' } },
+              _mobile: {
+                top: 'var(--visible-top, 0px)',
+                translate: '[-50% 0]',
+                borderRadius: 'none',
+                borderWidth: '0px',
+                width: 'full',
+                height: '[min(100dvh, var(--visible-height, 95dvh))]',
+                maxHeight: '[100dvh]',
+                paddingTop: '[env(safe-area-inset-top)]',
+              },
+              _desktop: { '&[data-expanded=true]': { width: '[min(94vw, 52rem)]' } },
+              sm: { maxWidth: '[none]' },
+              '& kbd': {
+                borderColor: 'var(--edge)',
+                borderRadius: '[5px]',
+                borderWidth: '1px',
+                minWidth: '[1.45rem]',
+                paddingInline: '1.25',
+                paddingBlock: 'px',
+                color: 'copy',
+                fontFamily: 'mono',
+                fontSize: '[.815rem]',
+                fontWeight: 'book',
+                lineHeight: 'compact',
+                backgroundColor: 'popover',
+              },
+            }),
           )}
           showCloseButton={false}
           aria-label={m.command_search()}
@@ -517,26 +557,48 @@ export function CommandMenu(props: CommandMenuProps) {
           data-expanded={matches.some((item) => item.art ?? item.project ?? item.post)}
         >
           <div
-            className={cn(
-              'flex min-h-[4.45rem] items-center gap-[.9rem] border-b px-[1.3rem] short-screen:min-h-[3.2rem]!',
-              'max-[801px]:min-h-[4.1rem] max-[801px]:gap-[.6rem] max-[801px]:px-4',
-              '[&>svg]:size-[1.42rem] [&>svg]:text-link',
-            )}
+            className={css({
+              display: 'flex',
+              gap: '[.9rem]',
+              alignItems: 'center',
+              borderBottomWidth: '1px',
+              minHeight: '[4.45rem]',
+              paddingInline: '[1.3rem]',
+              _shortScreen: { minHeight: '[3.2rem]' },
+              _mobile: { gap: '[.6rem]', paddingInline: '4', '@media (height > 500px)': { minHeight: '[4.1rem]' } },
+              '& > svg': { boxSize: '[1.42rem]', color: 'copy' },
+            })}
           >
             {languageOnly ? (
               <button
                 type='button'
-                className='-mx-2 grid size-11 place-items-center rounded-lg hover:bg-muted'
+                className={css({
+                  display: 'grid',
+                  borderRadius: 'lg',
+                  boxSize: '11',
+                  marginInline: '-2',
+                  placeItems: 'center',
+                  _hover: { backgroundColor: 'muted' },
+                })}
                 onClick={returnToCommands}
                 aria-label={m.common_back()}
               >
-                <ChevronLeftIcon aria-hidden='true' className='size-5' />
+                <ChevronLeftIcon aria-hidden='true' className={css({ boxSize: '5' })} />
               </button>
             ) : (
               <SearchIcon aria-hidden='true' />
             )}
             <input
-              className='min-w-0 flex-1 py-[.92rem] text-[1.17rem] tracking-[-.024em] outline-none! placeholder:text-muted-foreground max-[801px]:text-base'
+              className={css({
+                flex: '1',
+                minWidth: '0',
+                paddingBlock: '[.92rem]',
+                fontSize: '[1.17rem]',
+                letterSpacing: '[-.024em]',
+                outlineStyle: 'none',
+                _placeholder: { color: 'muted-foreground' },
+                _mobile: { fontSize: 'md', lineHeight: 'body' },
+              })}
               ref={inputRef}
               value={value}
               onChange={(event) => {
@@ -558,7 +620,17 @@ export function CommandMenu(props: CommandMenuProps) {
             {value && (
               <button
                 type='button'
-                className='-mx-2 grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-foreground [&_svg]:size-4'
+                className={css({
+                  display: 'grid',
+                  flexShrink: '0',
+                  borderRadius: 'lg',
+                  boxSize: '10',
+                  marginInline: '-2',
+                  color: 'muted-foreground',
+                  placeItems: 'center',
+                  _hover: { color: 'foreground' },
+                  '& svg': { boxSize: '4' },
+                })}
                 aria-label={m.command_clear()}
                 onClick={() => {
                   update('')
@@ -569,7 +641,13 @@ export function CommandMenu(props: CommandMenuProps) {
               </button>
             )}
             <DialogClose
-              className='flex min-h-10 items-center max-[801px]:text-[.93rem] max-[801px]:[&>kbd]:hidden min-[801px]:[&>span]:hidden'
+              className={css({
+                display: 'flex',
+                alignItems: 'center',
+                minHeight: '10',
+                _mobile: { fontSize: '[.93rem]', '& > kbd': { display: 'none' } },
+                _desktop: { '& > span': { display: 'none' } },
+              })}
               aria-label={m.common_labels_close()}
             >
               <kbd>Esc</kbd>
@@ -577,7 +655,18 @@ export function CommandMenu(props: CommandMenuProps) {
             </DialogClose>
           </div>
           {failed && (
-            <div className='space-y-2 border-b px-5 py-3 text-sm text-muted-foreground' aria-live='polite'>
+            <div
+              className={css({
+                borderBottomWidth: '1px',
+                paddingInline: '5',
+                paddingBlock: '3',
+                color: 'muted-foreground',
+                fontSize: 'sm',
+                lineHeight: 'sm',
+                '& > :where(:not(:last-child))': { marginBlockEnd: '2' },
+              })}
+              aria-live='polite'
+            >
               {postQuery.isLoadingError && (
                 <QueryErrorMessage query={postQuery} message={`${m.nav_blog()} · ${m.nav_unavailable()}`} />
               )}
@@ -586,11 +675,21 @@ export function CommandMenu(props: CommandMenuProps) {
               )}
             </div>
           )}
-          <div className='flex min-h-0 flex-1'>
+          <div className={css({ display: 'flex', flex: '1', minHeight: '0' })}>
             <div
               id='cmd-list'
               aria-busy={loading}
-              className='min-w-0 flex-1 scroll-py-1.75 scrollbar-thin overflow-y-auto overscroll-contain px-[.66rem] pt-[.58rem] pb-[.9rem]'
+              className={css({
+                flex: '1',
+                minWidth: '0',
+                paddingInline: '[.66rem]',
+                paddingBottom: '[.9rem]',
+                paddingTop: '[.58rem]',
+                scrollPaddingBlock: '1.75',
+                overscrollBehavior: 'contain',
+                scrollbarWidth: 'thin',
+                overflowY: 'auto',
+              })}
               // A combobox needs a separate result list for the keyboard selection and visual previews.
               // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
               role='listbox'
@@ -601,7 +700,10 @@ export function CommandMenu(props: CommandMenuProps) {
                 <button
                   type='button'
                   tabIndex={-1}
-                  className='group block w-full scroll-mt-1 text-left'
+                  className={cx(
+                    'group',
+                    css({ display: 'block', width: 'full', textAlign: 'left', scrollMarginTop: '1' }),
+                  )}
                   key={item.group + (item.post?.slug ?? item.project?.slug ?? item.title)}
                   id={`choice-${index}`}
                   // Native options cannot contain the command icons and shortcut hints.
@@ -621,30 +723,71 @@ export function CommandMenu(props: CommandMenuProps) {
                 >
                   {(query ? index === 0 : matches[index - 1]?.group !== item.group) && (
                     <span
-                      className='block px-[.77rem] pt-[.95rem] pb-[.48rem] text-[.85rem] font-[520] text-muted-foreground group-first:pt-[.36rem]'
+                      className={css({
+                        display: 'block',
+                        paddingInline: '[.77rem]',
+                        paddingBottom: '[.48rem]',
+                        paddingTop: '[.95rem]',
+                        color: 'muted-foreground',
+                        fontSize: '[.85rem]',
+                        fontWeight: '[520]',
+                        ':where(.group):first-child &': { paddingTop: '[.36rem]' },
+                      })}
                       aria-hidden='true'
                     >
                       {query ? m.command_results() : item.group}
                     </span>
                   )}
                   <span
-                    className={cn(
-                      'relative flex min-h-[2.84rem] items-center gap-[.84rem] rounded-[9px] px-[.8rem] py-[.63rem] short-screen:min-h-11!',
-                      'group-aria-selected:bg-muted group-aria-selected:before:absolute group-aria-selected:before:left-0',
-                      'group-aria-selected:before:h-[1.1rem] group-aria-selected:before:w-0.75',
-                      'group-aria-selected:before:rounded-sm group-aria-selected:before:bg-(--orange)',
-                      'max-[801px]:min-h-13 [&_small]:ml-auto [&_small]:max-w-[38%] [&_small]:truncate [&_small]:font-mono',
-                      '[&_small]:text-[.805rem] [&_small]:text-muted-foreground',
-                      '[&_svg]:size-[1.16rem] [&_svg]:shrink-0 [&_svg]:text-link',
-                      'group-aria-selected:[&_svg]:text-signal-ink',
-                    )}
+                    className={css({
+                      display: 'flex',
+                      position: 'relative',
+                      gap: '[.84rem]',
+                      alignItems: 'center',
+                      borderRadius: 'control',
+                      minHeight: '[2.84rem]',
+                      paddingInline: '[.8rem]',
+                      paddingBlock: '[.63rem]',
+                      _shortScreen: { minHeight: '11' },
+                      ':where(.group)[aria-selected=true] &': {
+                        backgroundColor: 'muted',
+                        _before: {
+                          position: 'absolute',
+                          left: '0',
+                          borderRadius: 'sm',
+                          width: '0.75',
+                          height: '[1.1rem]',
+                          backgroundColor: 'var(--orange)',
+                          content: '""',
+                        },
+                        '& svg': { color: 'signal-ink' },
+                      },
+                      '@media (width < 801px) and (height > 500px)': { minHeight: '[3.25rem]' },
+                      '& small': {
+                        maxWidth: '[38%]',
+                        marginLeft: 'auto',
+                        color: 'muted-foreground',
+                        fontFamily: 'mono',
+                        fontSize: '[.805rem]',
+                        truncate: true,
+                      },
+                      '& svg': { flexShrink: '0', boxSize: '[1.16rem]', color: 'copy' },
+                    })}
                   >
                     {item.project ? (
                       <ProjectIcon aria-hidden='true' icon={item.project.icon} />
                     ) : (
                       <item.icon aria-hidden='true' />
                     )}
-                    <span className='text-[.99rem] font-[475] tracking-[-.019em] wrap-anywhere min-[801px]:truncate'>
+                    <span
+                      className={css({
+                        fontSize: '[.99rem]',
+                        fontWeight: '[475]',
+                        letterSpacing: '[-.019em]',
+                        overflowWrap: 'anywhere',
+                        _desktop: { truncate: true },
+                      })}
+                    >
                       {item.title}
                     </span>
                     {item.locale === locale ? (
@@ -658,13 +801,25 @@ export function CommandMenu(props: CommandMenuProps) {
                 </button>
               ))}
               {matches.length === 0 && !failed && (
-                <div className='flex h-full flex-col items-center justify-center gap-2 text-muted-foreground'>
+                <div
+                  className={css({
+                    display: 'flex',
+                    gap: '2',
+                    alignItems: 'center',
+                    flexDirection: 'column',
+                    justifyContent: 'center',
+                    height: 'full',
+                    color: 'muted-foreground',
+                  })}
+                >
                   {loading && <output>{m.common_loading()}</output>}
                   {!loading && (
                     <>
                       <SearchIcon aria-hidden='true' />
-                      <strong className='text-lg text-foreground'>{m.command_none()}</strong>
-                      <p className='text-center'>{m.command_suggestion()}</p>
+                      <strong className={css({ color: 'foreground', fontSize: 'lg', lineHeight: 'lg' })}>
+                        {m.command_none()}
+                      </strong>
+                      <p className={css({ textAlign: 'center' })}>{m.command_suggestion()}</p>
                     </>
                   )}
                 </div>
@@ -673,43 +828,82 @@ export function CommandMenu(props: CommandMenuProps) {
 
             <div
               id='command-preview'
-              className={cn(
-                'motion-safe:min-[801px]:[transition:width_180ms_cubic-bezier(.2,.74,.19,1),opacity_140ms,visibility_180ms]',
-                'motion-safe:**:data-ping:animate-[ping_2.4s_linear_infinite] motion-safe:**:data-sweep:animate-[sweep_2.4s_linear_infinite]',
-                'motion-safe:**:data-signal:animate-[carry_1.4s_ease-in-out_infinite]',
-                'hidden min-w-0 flex-col bg-[color-mix(in_srgb,var(--bg)_64%,var(--white))] min-[801px]:flex [&>div]:w-[min(40.42vw,22.36rem)] [&>div]:shrink-0',
+              className={css(
+                {
+                  display: 'none',
+                  flexDirection: 'column',
+                  minWidth: '0',
+                  backgroundColor: '[color-mix(in srgb, {colors.background} 64%, {colors.panel})]',
+                  _motionSafe: {
+                    _desktop: {
+                      transition: '[width 180ms cubic-bezier(.2, .74, .19,1), opacity 140ms, visibility 180ms]',
+                    },
+                    '& [data-ping]': { animation: '[ping 2.4s linear infinite]' },
+                    '& [data-signal]': { animation: '[carry 1.4s ease-in-out infinite]' },
+                    '& [data-sweep]': { animation: '[sweep 2.4s linear infinite]' },
+                  },
+                  _desktop: { display: 'flex' },
+                  '& > div': { flexShrink: '0', width: '[min(40.42vw, 22.36rem)]' },
+                },
                 (active?.art ?? active?.project ?? active?.post)
-                  ? 'w-[43%] overflow-y-auto border-l'
-                  : 'invisible w-0 overflow-hidden opacity-0',
+                  ? { borderLeftWidth: '1px', width: '[43%]', overflowY: 'auto' }
+                  : { visibility: 'hidden', width: '0', opacity: 0, overflowX: 'hidden', overflowY: 'hidden' },
               )}
             >
               {active && (active.art ?? active.project ?? active.post) && (
                 <>
                   <div
-                    className={cn(
-                      'relative isolate grid min-h-38 flex-auto place-items-center p-4',
-                      'before:absolute before:inset-0 before:-z-10',
-                      'before:bg-[radial-gradient(var(--edge-hover)_.8px,transparent_1px)] before:mask-b-from-55%',
-                      'before:bg-size-[13px_13px] before:bg-center before:opacity-40',
-                      'motion-safe:animate-in motion-safe:duration-230 motion-safe:fade-in-35 motion-safe:[animation-timing-function:cubic-bezier(.2,.74,.19,1)] motion-safe:slide-in-from-bottom-1',
-                    )}
+                    className={css({
+                      display: 'grid',
+                      position: 'relative',
+                      flex: 'auto',
+                      minHeight: '[9.5rem]',
+                      padding: '4',
+                      isolation: 'isolate',
+                      placeItems: 'center',
+                      _before: {
+                        zIndex: '[calc(10 * -1)]',
+                        inset: '0',
+                        position: 'absolute',
+                        backgroundPosition: 'center',
+                        backgroundImage: '[radial-gradient(var(--edge-hover) .8px, transparent 1px)]',
+                        backgroundSize: '13px 13px',
+                        opacity: 0.4,
+                        maskImage: '[linear-gradient(to bottom, black 55%, transparent)]',
+                        content: '""',
+                      },
+                      _motionSafe: {
+                        transitionDuration: '[230ms]',
+                        animation: '[enter 230ms cubic-bezier(.2, .74, .19,1)]',
+                        '--enter-opacity': '0.35',
+                        '--enter-y': '0.25rem',
+                      },
+                    })}
                     key={active.title}
                   >
                     {(active.project ?? active.art === 'projects') && (
-                      <ProjectArt project={active.project ?? projectCover} className='w-[89%]' />
+                      <ProjectArt project={active.project ?? projectCover} className={css({ width: '[89%]' })} />
                     )}
                     {active.post && (
-                      <div className='w-[86%]'>
+                      <div className={css({ width: '[86%]' })}>
                         <Cartridge post={active.post} />
                       </div>
                     )}
                     {active.pin && active.art ? (
-                      <div className='relative grid w-[95%] place-items-center [&>span]:w-full!'>
+                      <div
+                        className={css({
+                          display: 'grid',
+                          position: 'relative',
+                          width: '[95%]',
+                          placeItems: 'center',
+                          '& > span': { width: 'full' },
+                        })}
+                      >
                         <NavigationArt art={active.art} dark={dark} />
                         <svg
                           aria-hidden='true'
                           viewBox={`0 0 ${desk.size.join(' ')}`}
-                          className='pointer-events-none absolute inset-0 size-full'
+                          className={css({ inset: '0', position: 'absolute', boxSize: 'full', pointerEvents: 'none' })}
                         >
                           <g transform={`translate(${active.pin.join(' ')})`} fill='#ff561c'>
                             <circle r='101' opacity='.34' />
@@ -722,12 +916,22 @@ export function CommandMenu(props: CommandMenuProps) {
                     )}
                   </div>
                   <div
-                    className={cn(
-                      'px-[1.4rem] pt-[.64rem] pb-[1.48rem] [&_p]:line-clamp-3 [&_p]:text-[.98rem]/[1.48] [&_p]:text-link',
-                      '[&_small]:font-mono [&_small]:text-[.82rem] [&_small]:text-muted-foreground',
-                      '[&_strong]:mt-[.44rem] [&_strong]:mb-[.52rem] [&_strong]:line-clamp-2',
-                      '[&_strong]:text-[1.36rem]/[1.22] [&_strong]:font-[575] [&_strong]:tracking-[-.036em]',
-                    )}
+                    className={css({
+                      paddingInline: '[1.4rem]',
+                      paddingBottom: '[1.48rem]',
+                      paddingTop: '[.64rem]',
+                      '& p': { color: 'copy', fontSize: '[.98rem]', lineClamp: 3, lineHeight: '[1.48]' },
+                      '& small': { color: 'muted-foreground', fontFamily: 'mono', fontSize: '[.82rem]' },
+                      '& strong': {
+                        marginBottom: '[.52rem]',
+                        marginTop: '[.44rem]',
+                        fontSize: '[1.36rem]',
+                        fontWeight: '[575]',
+                        letterSpacing: '[-.036em]',
+                        lineClamp: 2,
+                        lineHeight: 'heading',
+                      },
+                    })}
                   >
                     <small>
                       {active.meta ??
@@ -741,8 +945,29 @@ export function CommandMenu(props: CommandMenuProps) {
             </div>
           </div>
 
-          <div className='flex min-h-[3.33rem] items-center gap-[.95rem] border-t px-[1.22rem] pb-[env(safe-area-inset-bottom)] text-[.84rem] text-link short-screen:min-h-[2.6rem]'>
-            <div className='flex items-center gap-[.56rem] font-[510] [&_svg]:size-[1.05rem]'>
+          <div
+            className={css({
+              display: 'flex',
+              gap: '[.95rem]',
+              alignItems: 'center',
+              borderTopWidth: '1px',
+              minHeight: '[3.33rem]',
+              paddingInline: '[1.22rem]',
+              paddingBottom: '[env(safe-area-inset-bottom)]',
+              color: 'copy',
+              fontSize: '[.84rem]',
+              _shortScreen: { minHeight: '[2.6rem]' },
+            })}
+          >
+            <div
+              className={css({
+                display: 'flex',
+                gap: '[.56rem]',
+                alignItems: 'center',
+                fontWeight: '[510]',
+                '& svg': { boxSize: '[1.05rem]' },
+              })}
+            >
               {languageOnly ? (
                 <>
                   <GlobeIcon aria-hidden='true' />
@@ -753,12 +978,15 @@ export function CommandMenu(props: CommandMenuProps) {
               )}
             </div>
             <div
-              className={cn(
-                'ml-auto hidden items-center gap-4',
-                active && 'min-[801px]:flex',
-                '[&_kbd]:grid [&_kbd]:aspect-square [&_kbd]:place-items-center',
-                '[&_kbd:last-of-type]:mr-1 [&_span]:flex [&_span]:items-center [&_span]:gap-1',
-                '[&_svg]:size-3',
+              className={css(
+                { display: 'none', gap: '4', alignItems: 'center', marginLeft: 'auto' },
+                active && { _desktop: { display: 'flex' } },
+                {
+                  '& kbd': { display: 'grid', aspectRatio: 'square', placeItems: 'center' },
+                  '& kbd:last-of-type': { marginRight: '1' },
+                  '& span': { display: 'flex', gap: '1', alignItems: 'center' },
+                  '& svg': { boxSize: '3' },
+                },
               )}
             >
               <span>

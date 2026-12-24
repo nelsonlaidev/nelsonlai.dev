@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { Skeleton } from './skeleton'
@@ -55,7 +55,18 @@ export function BlurImage(props: BlurImageProps) {
   return (
     <div
       ref={frameRef}
-      className={cn('group relative overflow-hidden rounded-lg bg-surface text-sm text-muted-foreground', className)}
+      className={cx(
+        css({
+          position: 'relative',
+          borderRadius: 'lg',
+          color: 'muted-foreground',
+          fontSize: 'sm',
+          lineHeight: 'sm',
+          backgroundColor: 'surface',
+          overflow: 'hidden',
+        }),
+        className,
+      )}
       data-loading={pending}
     >
       <img
@@ -65,14 +76,29 @@ export function BlurImage(props: BlurImageProps) {
         fetchPriority={fetchPriority}
         loading={loading}
         style={{ aspectRatio: ratio, ...style }}
-        className={cn(
-          'motion-safe:transition-[filter] motion-safe:duration-(--control) motion-safe:ease-detent',
-          pending && 'motion-safe:blur-sm',
+        className={cx(
+          css({
+            _motionSafe: {
+              transitionDuration: 'control',
+              transitionProperty: 'filter',
+              transitionTimingFunction: 'detent',
+            },
+          }),
+          pending && css({ _motionSafe: { filter: '[blur(8px)]' } }),
           imageClassName,
         )}
       />
       {pending && (
-        <Skeleton aria-hidden='true' className='pointer-events-none absolute inset-0 rounded-none bg-transparent' />
+        <Skeleton
+          aria-hidden='true'
+          className={css({
+            inset: '0',
+            position: 'absolute',
+            borderRadius: 'none',
+            backgroundColor: 'transparent',
+            pointerEvents: 'none',
+          })}
+        />
       )}
     </div>
   )

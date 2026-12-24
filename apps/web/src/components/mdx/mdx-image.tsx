@@ -1,5 +1,5 @@
 import { BlurImage } from '@detent/ui/components/blur-image'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { ImageOffIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -35,13 +35,34 @@ export function MdxImage(props: React.ComponentProps<typeof BlurImage>) {
   }, [failed, register, src, alt, width, height])
 
   return (
-    <figure className='mt-7! mb-5! max-[801px]:mt-6! max-[801px]:mb-4!'>
+    <figure
+      className={css({
+        marginBottom: '5',
+        marginTop: '7',
+        _mobile: { marginBottom: '4', marginTop: '6' },
+      })}
+    >
       {failed ? (
         <div
-          className='mb-4 flex min-h-28 items-center justify-center gap-2 rounded-[14px] border bg-muted px-4 text-sm text-muted-foreground max-[801px]:rounded-xl'
+          className={css({
+            display: 'flex',
+            gap: '2',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 'panel',
+            borderWidth: '1px',
+            minHeight: '28',
+            marginBottom: '4',
+            paddingInline: '4',
+            color: 'muted-foreground',
+            fontSize: 'sm',
+            lineHeight: 'sm',
+            backgroundColor: 'muted',
+            _mobile: { borderRadius: 'xl' },
+          })}
           style={{ aspectRatio: width && height ? `${width} / ${height}` : undefined }}
         >
-          <ImageOffIcon className='size-4 shrink-0' aria-hidden='true' />
+          <ImageOffIcon className={css({ flexShrink: '0', boxSize: '4' })} aria-hidden='true' />
           {m.blog_image_unavailable()}
         </div>
       ) : (
@@ -54,14 +75,26 @@ export function MdxImage(props: React.ComponentProps<typeof BlurImage>) {
           onClick={(event) => {
             open(event.currentTarget, captionRef.current ?? event.currentTarget)
           }}
-          className='relative mb-4 block w-full cursor-zoom-in rounded-[14px] focus-visible:outline-offset-5 max-[801px]:rounded-xl'
+          className={css({
+            cursor: 'zoom-in',
+            display: 'block',
+            position: 'relative',
+            borderRadius: 'panel',
+            width: 'full',
+            marginBottom: '4',
+            _focusVisible: { outlineOffset: '[5px]' },
+            _mobile: { borderRadius: 'xl' },
+          })}
         >
           <BlurImage
             src={src}
             alt={alt}
             width={width}
             height={height}
-            className={cn('rounded-[14px] border max-[801px]:rounded-xl', className)}
+            className={cx(
+              css({ borderRadius: 'panel', borderWidth: '1px', _mobile: { borderRadius: 'xl' } }),
+              className,
+            )}
             onError={(event) => {
               setFailedSource(src)
               onError?.(event)
@@ -71,7 +104,7 @@ export function MdxImage(props: React.ComponentProps<typeof BlurImage>) {
         </button>
       )}
       {alt && (
-        <figcaption ref={captionRef} className='text-center wrap-anywhere'>
+        <figcaption ref={captionRef} className={css({ textAlign: 'center', overflowWrap: 'anywhere' })}>
           <span>{alt}</span>
         </figcaption>
       )}

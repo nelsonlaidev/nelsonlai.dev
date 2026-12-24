@@ -5,9 +5,9 @@ import type { AdminCommentListOutput, AdminUserListOutput } from './types'
 
 import { Input } from '@detent/ui/components/input'
 import { ResponsiveSelect } from '@detent/ui/components/select'
+import { css, cx } from '@detent/ui/css'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 
@@ -26,8 +26,15 @@ import { UsersTable } from './tables/users/users-table'
 type Search = z.infer<typeof DirectorySearchSchema>
 type Entry = AdminCommentListOutput['comments'][number] | AdminUserListOutput['users'][number]
 
-const directorySelect =
-  'h-10.25 rounded-(--ui-radius) bg-background shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent min-[701px]:max-w-[26%] max-[361px]:[&>svg]:right-1.25 max-[361px]:[&_select]:pr-5.5 max-[361px]:[&_select]:pl-2'
+const directorySelect = css({
+  borderRadius: 'var(--ui-radius)',
+  height: '[2.5625rem]',
+  backgroundColor: 'background',
+  boxShadow: '[0 1px 2px #00000008]',
+  _hover: { backgroundColor: 'sidebar-accent' },
+  '@media (width >= 701px)': { maxWidth: '[26%]' },
+  '@media (width < 361px)': { '& > svg': { right: '1.25' }, '& select': { paddingLeft: '2', paddingRight: '5.5' } },
+})
 
 export function AdminDirectory(props: { users: boolean; search: Search }) {
   const { users, search } = props
@@ -131,49 +138,196 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   }
 
   return (
-    <div data-directory={users ? 'users' : 'comments'} className='flex min-w-0 flex-col'>
-      <div className='hidden text-muted-foreground max-[541px]:mb-5.5 max-[541px]:flex max-[541px]:min-h-5.5 max-[541px]:items-center max-[541px]:gap-1.25 max-[541px]:text-xs max-[541px]:font-[450] max-[541px]:before:size-1.75 max-[541px]:before:rounded-full max-[541px]:before:bg-(--orange)'>
+    <div
+      data-directory={users ? 'users' : 'comments'}
+      className={css({ display: 'flex', flexDirection: 'column', minWidth: '0' })}
+    >
+      <div
+        className={css({
+          display: 'none',
+          color: 'muted-foreground',
+          '@media (width < 541px)': {
+            display: 'flex',
+            gap: '1.25',
+            alignItems: 'center',
+            minHeight: '5.5',
+            marginBottom: '5.5',
+            fontSize: 'xs',
+            fontWeight: 'book',
+            lineHeight: 'xs',
+            _before: { borderRadius: 'full', boxSize: '1.75', backgroundColor: 'var(--orange)', content: '""' },
+          },
+        })}
+      >
         {data ? data.totalCount.toLocaleString(locale) : '—'} ·{' '}
         {users ? m.common_labels_users() : m.admin_dashboard_stats_comments()}
       </div>
       <div
-        className={cn(
-          'relative isolate grid grid-cols-3 rounded-[19px] border border-[#989897] p-2.25 text-[#fafaf8] min-[701px]:grid-cols-[repeat(3,minmax(0,1fr))_30%]',
-          'bg-[linear-gradient(110deg,#dededf,#b9b9b9_46%,#dededa_72%,#bcbcbc)] shadow-[inset_0_2px_2px_#fff9,inset_0_-2px_2px_#0004,0_2px_2px_#0002,0_9px_18px_-10px_#0005]',
-          'before:absolute before:inset-2 before:-z-10 before:rounded-xl before:border before:border-[#282828]',
-          'before:bg-[radial-gradient(circle,#ffffff0c_.8px,transparent_1px),linear-gradient(150deg,#28282a,#141415_42%,#0d0d0e)] before:bg-size-[4px_4px,100%_100%]',
-          'before:shadow-[0_0_0_1px_#0008,0_1px_1px_1px_#fff8,inset_0_3px_5px_#000b]',
-          'max-[701px]:rounded-[15px] max-[701px]:p-1.5 max-[701px]:before:inset-1.25 max-[701px]:before:rounded-[10px]',
-          '[&>*:not(:first-child)]:after:absolute [&>*:not(:first-child)]:after:inset-y-[23%] [&>*:not(:first-child)]:after:left-0 [&>*:not(:first-child)]:after:w-px [&>*:not(:first-child)]:after:bg-[#ffffff29]',
-        )}
+        className={css({
+          display: 'grid',
+          position: 'relative',
+          gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+          borderColor: 'directory.frame',
+          borderRadius: '[19px]',
+          borderWidth: '1px',
+          padding: '2.25',
+          color: 'directory.text',
+          backgroundImage: '[linear-gradient(110deg, #dededf, #b9b9b9 46%, #dededa 72%, #bcbcbc)]',
+          boxShadow: '[inset 0 2px 2px #fff9, inset 0 -2px 2px #0004, 0 2px 2px #0002, 0 9px 18px -10px #0005]',
+          isolation: 'isolate',
+          '@media (width >= 701px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr)) 30%' },
+          _before: {
+            zIndex: '[calc(10 * -1)]',
+            inset: '2',
+            position: 'absolute',
+            borderColor: 'directory.bezel',
+            borderRadius: 'xl',
+            borderWidth: '1px',
+            backgroundImage:
+              '[radial-gradient(circle, #ffffff0c .8px, transparent 1px), linear-gradient(150deg, #28282a, #141415 42%, #0d0d0e)]',
+            backgroundSize: '4px 4px, 100% 100%',
+            boxShadow: '[0 0 0 1px #0008, 0 1px 1px 1px #fff8, inset 0 3px 5px #000b]',
+            content: '""',
+          },
+          '@media (width < 701px)': {
+            borderRadius: '[15px]',
+            padding: '1.5',
+            _before: { inset: '1.25', borderRadius: '[10px]', content: '""' },
+          },
+          '& > :not(:first-child)': {
+            _after: {
+              insetBlock: '[23%]',
+              position: 'absolute',
+              left: '0',
+              width: 'px',
+              backgroundColor: 'directory.divider',
+              content: '""',
+            },
+          },
+        })}
       >
         {(['all', 'middle', 'flagged'] as const).map((key, index) => (
           <button
             type='button'
             key={key}
             aria-pressed={tab === key}
-            className='group relative flex min-w-0 flex-col items-start justify-between gap-2.25 rounded-[9px] px-[clamp(18px,2.4vw,38px)] py-5.25 text-left leading-[1.2] font-[445] wrap-anywhere hover:bg-[#ffffff0a] focus-visible:-outline-offset-5! max-[1151px]:px-[2vw] max-[1151px]:py-4.25 max-[701px]:gap-1.75 max-[701px]:px-[3vw] max-[701px]:py-4 max-[431px]:px-[2.4vw] max-[431px]:py-3.75'
+            className={cx(
+              'group',
+              css({
+                display: 'flex',
+                position: 'relative',
+                gap: '2.25',
+                alignItems: 'flex-start',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                borderRadius: 'control',
+                minWidth: '0',
+                paddingInline: '[clamp(18px, 2.4vw, 38px)]',
+                paddingBlock: '[1.3125rem]',
+                fontWeight: '[445]',
+                lineHeight: '[1.2]',
+                textAlign: 'left',
+                overflowWrap: 'anywhere',
+                _hover: { backgroundColor: 'directory.hover' },
+                _focusVisible: { outlineOffset: '[-5px]' },
+                '@media (width < 1151px)': { paddingInline: '[2vw]', paddingBlock: '4.25' },
+                '@media (width < 701px)': { gap: '1.75', paddingInline: '[3vw]', paddingBlock: '4' },
+                '@media (width < 431px)': { paddingInline: '[2.4vw]', paddingBlock: '3.75' },
+              }),
+            )}
             onClick={() => {
               navigate({ ...search, tab: key, scope: users ? 'all' : scope, page: 1, open: undefined })
             }}
           >
             <span
-              className={cn(
-                'flex items-center gap-2.25 text-[14px] text-[#c8c8c8] group-aria-pressed:text-white max-[1151px]:text-[13px] max-[821px]:gap-1.5 max-[701px]:gap-1.25 max-[701px]:text-[clamp(11px,3vw,14px)] max-[701px]:tracking-[-.03em] max-[431px]:text-[11px] max-[431px]:group-aria-pressed:text-[#ff8451] max-[361px]:text-[10px]',
-                'before:size-1.75 before:shrink-0 before:rounded-full before:bg-[#484849] before:shadow-[0_1px_1px_#fff3,inset_0_1px_3px_#0007] max-[701px]:before:size-1.25 max-[431px]:before:hidden',
-                'group-aria-pressed:before:bg-[#ff652d] group-aria-pressed:before:shadow-[0_0_7px_#ff5c1cad,inset_0_1px_#ffac77]',
-              )}
+              className={css({
+                display: 'flex',
+                gap: '2.25',
+                alignItems: 'center',
+                color: 'directory.label',
+                fontSize: 'admin.md',
+                ':where(.group)[aria-pressed=true] &': {
+                  color: 'white',
+                  _before: {
+                    backgroundColor: 'directory.indicator',
+                    boxShadow: '[0 0 7px #ff5c1cad, inset 0 1px #ffac77]',
+                    content: '""',
+                  },
+                },
+                '@media (width < 1151px)': { fontSize: 'admin.sm' },
+                '@media (width < 821px)': { gap: '1.5' },
+                '@media (width < 701px)': {
+                  gap: '1.25',
+                  fontSize: '[clamp(11px, 3vw, 14px)]',
+                  letterSpacing: 'subheading',
+                  _before: { boxSize: '1.25', content: '""' },
+                },
+                '@media (width < 431px)': {
+                  fontSize: '[11px]',
+                  ':where(.group)[aria-pressed=true] &': { color: 'directory.active' },
+                  _before: { display: 'none', content: '""' },
+                },
+                '@media (width < 361px)': { fontSize: '[10px]' },
+                _before: {
+                  flexShrink: '0',
+                  borderRadius: 'full',
+                  boxSize: '1.75',
+                  backgroundColor: 'directory.switch',
+                  boxShadow: '[0 1px 1px #fff3, inset 0 1px 3px #0007]',
+                  content: '""',
+                },
+              })}
             >
               {tabs[index]}
             </span>
-            <span className='text-[clamp(26px,2.45vw,39px)] font-[530] tracking-[-.04em] tabular-nums max-[701px]:text-[clamp(23px,6vw,30px)]'>
+            <span
+              className={css({
+                fontSize: '[clamp(26px, 2.45vw, 39px)]',
+                fontVariantNumeric: 'tabular-nums',
+                fontWeight: '[530]',
+                letterSpacing: 'heading',
+                '@media (width < 701px)': { fontSize: '[clamp(23px, 6vw, 30px)]' },
+              })}
+            >
               {data?.[key].toLocaleString(locale) ?? '—'}
             </span>
           </button>
         ))}
-        <div className='relative hidden flex-col items-start justify-between gap-2.25 rounded-[9px] px-[clamp(18px,2.4vw,38px)] py-5.25 max-[1151px]:px-[2vw] max-[1151px]:py-4.25 min-[701px]:flex'>
-          <span className='text-[14px]/[1.2] font-[445] text-[#c8c8c8] max-[1151px]:text-[13px]'>{m.admin_days()}</span>
-          <div className='flex h-[clamp(30px,2.8vw,42px)] w-full items-end gap-[3.5%]'>
+        <div
+          className={css({
+            display: 'none',
+            position: 'relative',
+            gap: '2.25',
+            alignItems: 'flex-start',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            borderRadius: 'control',
+            paddingInline: '[clamp(18px, 2.4vw, 38px)]',
+            paddingBlock: '[1.3125rem]',
+            '@media (width < 1151px)': { paddingInline: '[2vw]', paddingBlock: '4.25' },
+            '@media (width >= 701px)': { display: 'flex' },
+          })}
+        >
+          <span
+            className={css({
+              color: 'directory.label',
+              fontSize: 'admin.md',
+              fontWeight: '[445]',
+              lineHeight: '[1.2]',
+              '@media (width < 1151px)': { fontSize: 'admin.sm' },
+            })}
+          >
+            {m.admin_days()}
+          </span>
+          <div
+            className={css({
+              display: 'flex',
+              gap: '[3.5%]',
+              alignItems: 'flex-end',
+              width: 'full',
+              height: '[clamp(30px, 2.8vw, 42px)]',
+            })}
+          >
             {data?.days.map((value, index) => {
               const date = new Date(directory.dataUpdatedAt)
               date.setUTCDate(date.getUTCDate() + index + 1 - data.days.length)
@@ -184,10 +338,19 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
                   key={date.toISOString()}
                   data-daily-count=''
                   title={label}
-                  className='min-h-0.5 flex-1 rounded-t-[1px] bg-[linear-gradient(#ff733e,#fc521e)] opacity-93 shadow-[0_0_8px_#ff6d241f] hover:bg-white hover:bg-none'
+                  className={css({
+                    flex: '1',
+                    borderTopLeftRadius: '[1px]',
+                    borderTopRightRadius: '[1px]',
+                    minHeight: '0.5',
+                    backgroundImage: '[linear-gradient(#ff733e, #fc521e)]',
+                    opacity: 0.93,
+                    boxShadow: '[0 0 8px #ff6d241f]',
+                    _hover: { backgroundColor: 'white', backgroundImage: '[none]' },
+                  })}
                   style={{ height: `${(100 * value) / Math.max(1, ...data.days)}%` }}
                 >
-                  <span className='sr-only'>{label}</span>
+                  <span className={css({ srOnly: true })}>{label}</span>
                 </span>
               )
             })}
@@ -197,18 +360,71 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
 
       <div
         ref={toolbarRef}
-        className='mt-9 mb-5.5 flex scroll-mt-6 items-center gap-2.5 max-[821px]:gap-2 max-[701px]:mt-6.25 max-[701px]:mb-3.25 max-[701px]:grid max-[701px]:grid-cols-2 max-[701px]:gap-2.25 max-[381px]:in-[:is(:lang(es),:lang(pt))]:grid-cols-1'
+        className={css({
+          display: 'flex',
+          gap: '2.5',
+          alignItems: 'center',
+          marginBottom: '5.5',
+          marginTop: '9',
+          scrollMarginTop: '6',
+          '@media (width < 821px)': { gap: '2' },
+          '@media (width < 701px)': {
+            display: 'grid',
+            gap: '2.25',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            marginBottom: '3.25',
+            marginTop: '[1.5625rem]',
+          },
+          '@media (width < 381px)': {
+            ':where(:lang(es), :lang(pt)) &': { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+          },
+        })}
       >
-        <div className='relative col-span-full min-w-0 min-[701px]:mr-auto min-[701px]:w-[min(40%,380px)]'>
+        <div
+          className={css({
+            position: 'relative',
+            gridColumn: '1 / -1',
+            minWidth: '0',
+            '@media (width >= 701px)': { width: '[min(40%, 380px)]', marginRight: 'auto' },
+          })}
+        >
           <SearchIcon
             aria-hidden='true'
-            className='pointer-events-none absolute top-1/2 left-3.25 z-1 size-4.75 -translate-y-1/2 text-muted-foreground'
+            className={css({
+              zIndex: '[1]',
+              position: 'absolute',
+              left: '3.25',
+              top: '[50%]',
+              translate: '[0 -50%]',
+              boxSize: '4.75',
+              color: 'muted-foreground',
+              pointerEvents: 'none',
+            })}
           />
           <Input
             aria-label={searchLabel}
             type='search'
             maxLength={120}
-            className='min-h-10.25 rounded-(--ui-radius) border-border bg-background! pr-3 pl-10.5! text-[.875rem]/[1.45]! shadow-[0_1px_2px_#00000008] focus-visible:outline-2! focus-visible:outline-offset-[3px]! focus-visible:outline-(--ui-focus)! max-[841px]:text-[16px]! max-[701px]:min-h-10.75 pointer-coarse:text-[16px]!'
+            className={css({
+              borderColor: 'border',
+              borderRadius: 'var(--ui-radius)',
+              minHeight: '[2.5625rem]',
+              paddingLeft: '[2.625rem]',
+              paddingRight: '3',
+              fontSize: '[.875rem]',
+              lineHeight: 'compact',
+              backgroundColor: 'background',
+              boxShadow: '[0 1px 2px #00000008]',
+              _focusVisible: {
+                outlineOffset: '[3px]',
+                outlineWidth: '2px',
+                outlineColor: 'var(--ui-focus)',
+                outlineStyle: 'solid',
+              },
+              '@media (width < 841px)': { fontSize: '[16px]' },
+              '@media (width < 701px)': { minHeight: '[2.6875rem]' },
+              _pointerCoarse: { fontSize: '[16px]' },
+            })}
             placeholder={searchLabel}
             value={text}
             onChange={(event) => {
@@ -252,7 +468,24 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
         <button
           type='button'
           aria-label={`${m.admin_clear()} · ${author?.name ?? search.user}`}
-          className='mb-4 flex h-10.25 max-w-full items-center gap-2.25 self-start rounded-[9px] border border-(--edge) bg-background px-2.5 text-[14px] font-[500] shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent'
+          className={css({
+            display: 'flex',
+            gap: '2.25',
+            alignItems: 'center',
+            alignSelf: 'flex-start',
+            borderColor: 'var(--edge)',
+            borderRadius: 'control',
+            borderWidth: '1px',
+            maxWidth: 'full',
+            height: '[2.5625rem]',
+            marginBottom: '4',
+            paddingInline: '2.5',
+            fontSize: 'admin.md',
+            fontWeight: 'emphasis',
+            backgroundColor: 'background',
+            boxShadow: '[0 1px 2px #00000008]',
+            _hover: { backgroundColor: 'sidebar-accent' },
+          })}
           onClick={() => {
             navigate({ ...search, page: 1, user: undefined })
             toolbarRef.current?.querySelector('input')?.focus()
@@ -264,12 +497,12 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             avatarSeed={author?.avatarSeed}
             author={author?.role === 'admin'}
             aria-hidden='true'
-            className='size-6.25 rounded-[6px]'
+            className={css({ borderRadius: '[6px]', boxSize: '[1.5625rem]' })}
           />
-          <span dir='auto' className='truncate'>
+          <span dir='auto' className={css({ truncate: true })}>
             {author?.name ?? search.user}
           </span>
-          <XIcon aria-hidden='true' className='size-3.5 shrink-0' />
+          <XIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '3.5' })} />
         </button>
       )}
 

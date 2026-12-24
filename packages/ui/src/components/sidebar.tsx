@@ -1,6 +1,7 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
+import { sidebar } from '@detent/ui/recipes'
 import { PanelLeftIcon } from 'lucide-react'
 import { createContext, use, useMemo, useState } from 'react'
 
@@ -9,6 +10,8 @@ import { Button } from './button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './sheet'
 import { Tooltip, TooltipContent, TooltipTrigger } from './tooltip'
 import { useUITranslation } from './ui-provider'
+
+const sidebarStyles = sidebar()
 
 type SidebarContextProps = {
   state: 'expanded' | 'collapsed'
@@ -78,11 +81,7 @@ export function SidebarProvider(props: SidebarProviderProps) {
 
   return (
     <SidebarContext value={context}>
-      <div
-        data-slot='sidebar-wrapper'
-        className={cn('flex min-h-svh w-full [--sidebar-width:16rem]', className)}
-        {...rest}
-      >
+      <div data-slot='sidebar-wrapper' className={cx(sidebarStyles.wrapper, className)} {...rest}>
         {children}
       </div>
     </SidebarContext>
@@ -101,12 +100,19 @@ export function Sidebar(props: SidebarProps) {
   if (mobileSheet) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-        <SheetContent side='left' className='w-[min(88vw,19rem)] gap-0 bg-sidebar p-0'>
-          <SheetHeader className='sr-only'>
+        <SheetContent
+          side='left'
+          className={css({ gap: '0', width: '[min(88vw, 19rem)]', padding: '0', backgroundColor: 'sidebar' })}
+        >
+          <SheetHeader className={css({ srOnly: true })}>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>{description}</SheetDescription>
           </SheetHeader>
-          <div data-slot='sidebar' className={cn('flex min-h-0 flex-1 flex-col', className)} {...rest}>
+          <div
+            data-slot='sidebar'
+            className={cx(css({ display: 'flex', flex: '1', flexDirection: 'column', minHeight: '0' }), className)}
+            {...rest}
+          >
             {children}
           </div>
         </SheetContent>
@@ -118,10 +124,7 @@ export function Sidebar(props: SidebarProps) {
     <div
       data-slot='sidebar'
       data-collapsed={collapsible === 'icon' && !open ? '' : undefined}
-      className={cn(
-        'group/sidebar sticky top-0 flex h-svh w-(--sidebar-width) shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground data-collapsed:w-16 motion-safe:transition-[width] motion-safe:duration-(--popup) motion-safe:ease-detent',
-        className,
-      )}
+      className={cx(sidebarStyles.root, className)}
       {...rest}
     >
       {children}
@@ -157,12 +160,7 @@ export function SidebarHeader(props: SidebarHeaderProps) {
   const { className, ...rest } = props
 
   return (
-    <div
-      data-slot='sidebar-header'
-      data-sidebar='header'
-      className={cn('flex flex-col gap-2 p-2', className)}
-      {...rest}
-    />
+    <div data-slot='sidebar-header' data-sidebar='header' className={cx(sidebarStyles.header, className)} {...rest} />
   )
 }
 
@@ -172,12 +170,7 @@ export function SidebarFooter(props: SidebarFooterProps) {
   const { className, ...rest } = props
 
   return (
-    <div
-      data-slot='sidebar-footer'
-      data-sidebar='footer'
-      className={cn('flex flex-col gap-2 p-2', className)}
-      {...rest}
-    />
+    <div data-slot='sidebar-footer' data-sidebar='footer' className={cx(sidebarStyles.footer, className)} {...rest} />
   )
 }
 
@@ -190,7 +183,7 @@ export function SidebarContent(props: SidebarContentProps) {
     <div
       data-slot='sidebar-content'
       data-sidebar='content'
-      className={cn('no-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-auto', className)}
+      className={cx(sidebarStyles.content, className)}
       {...rest}
     />
   )
@@ -205,7 +198,17 @@ export function SidebarGroup(props: SidebarGroupProps) {
     <div
       data-slot='sidebar-group'
       data-sidebar='group'
-      className={cn('relative flex w-full min-w-0 flex-col p-2', className)}
+      className={cx(
+        css({
+          display: 'flex',
+          position: 'relative',
+          flexDirection: 'column',
+          minWidth: '0',
+          width: 'full',
+          padding: '2',
+        }),
+        className,
+      )}
       {...rest}
     />
   )
@@ -215,8 +218,16 @@ export function SidebarGroupLabel(props: React.ComponentProps<'div'>) {
   const { className, ...rest } = props
   return (
     <div
-      className={cn(
-        'mb-1.5 px-3 text-xs font-medium text-muted-foreground group-data-collapsed/sidebar:sr-only',
+      className={cx(
+        css({
+          marginBottom: '1.5',
+          paddingInline: '3',
+          color: 'muted-foreground',
+          fontSize: 'xs',
+          fontWeight: 'medium',
+          lineHeight: 'xs',
+          ':where([data-slot=sidebar])[data-collapsed] &': { srOnly: true },
+        }),
         className,
       )}
       {...rest}
@@ -229,14 +240,7 @@ type SidebarMenuProps = React.ComponentProps<'ul'>
 export function SidebarMenu(props: SidebarMenuProps) {
   const { className, ...rest } = props
 
-  return (
-    <ul
-      data-slot='sidebar-menu'
-      data-sidebar='menu'
-      className={cn('flex w-full min-w-0 flex-col gap-1', className)}
-      {...rest}
-    />
-  )
+  return <ul data-slot='sidebar-menu' data-sidebar='menu' className={cx(sidebarStyles.menu, className)} {...rest} />
 }
 
 type SidebarMenuItemProps = React.ComponentProps<'li'>
@@ -248,7 +252,7 @@ export function SidebarMenuItem(props: SidebarMenuItemProps) {
     <li
       data-slot='sidebar-menu-item'
       data-sidebar='menu-item'
-      className={cn('group/menu-item relative', className)}
+      className={cx(css({ position: 'relative' }), className)}
       {...rest}
     />
   )
@@ -270,15 +274,7 @@ export function SidebarMenuButton(props: SidebarMenuButtonProps) {
       {
         type: render ? undefined : 'button',
         'aria-current': isActive ? 'page' : undefined,
-        className: cn(
-          'relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-[9px] px-3 text-start text-sm font-medium tracking-[-.01em] detent-control',
-          'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:-outline-offset-2 focus-visible:outline-sidebar-ring',
-          'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
-          'data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground data-active:after:ml-auto data-active:after:size-1.75 data-active:after:shrink-0 data-active:after:rounded-full data-active:after:bg-signal',
-          'group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:px-0 group-data-collapsed/sidebar:after:absolute group-data-collapsed/sidebar:after:top-1 group-data-collapsed/sidebar:after:right-1',
-          '[&_svg]:size-4.5 [&_svg]:shrink-0 [&>span]:truncate group-data-collapsed/sidebar:[&>span]:sr-only',
-          className,
-        ),
+        className: cx(sidebarStyles.menuButton, className),
       },
       rest,
     ),
@@ -298,7 +294,18 @@ export function SidebarMenuBadge(props: React.ComponentProps<'span'>) {
   const { className, ...rest } = props
   return (
     <span
-      className={cn('ml-auto shrink-0 font-mono text-xs text-muted-foreground tabular-nums', className)}
+      className={cx(
+        css({
+          flexShrink: '0',
+          marginLeft: 'auto',
+          color: 'muted-foreground',
+          fontFamily: 'mono',
+          fontSize: 'xs',
+          fontVariantNumeric: 'tabular-nums',
+          lineHeight: 'xs',
+        }),
+        className,
+      )}
       {...rest}
     />
   )

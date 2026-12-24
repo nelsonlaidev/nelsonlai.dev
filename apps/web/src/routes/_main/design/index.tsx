@@ -1,8 +1,8 @@
 import { authClient } from '@detent/auth/client'
 import { initialPanel, PanelArtwork } from '@detent/ui/components/control-panel'
+import { css, cx } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router'
-import { cn } from 'cn'
 import {
   ArrowUpRightIcon,
   BookOpenIcon,
@@ -25,7 +25,7 @@ import {
 import { use, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
-import { actionStyle, primaryStyle } from '@/components/action-styles'
+import { actionStyle, primaryActionStyle } from '@/components/action-styles'
 import { copyText } from '@/components/clipboard'
 import { SiteControlsContext } from '@/components/main-layout'
 import { NavigationArt } from '@/components/navigation-art'
@@ -64,27 +64,41 @@ const panelSettings = z.object({
 })
 
 const sections = ['color', 'type', 'components', 'motion', 'devices']
-const palette = ['orange', 'ink', 'text', 'subtle', 'line', 'wash', 'bg']
-const timing = ['tap', 'small', 'surface-duration', 'travel', 'lighting']
+const palette = {
+  orange: 'orange',
+  ink: 'detent-colors-foreground',
+  text: 'detent-colors-copy',
+  muted: 'detent-colors-muted-foreground',
+  line: 'detent-colors-border',
+  wash: 'detent-colors-muted',
+  bg: 'detent-colors-background',
+}
+const timing = ['tap', 'small', 'surface', 'travel', 'lighting']
 const units = ['radius', 'control-height', 'page-gap', 'page-inset']
-const designKeys = [
+
+// Keep the public CSS export independent of the internal variable names.
+const designTokens = {
   ...palette,
-  'white',
-  'card',
-  'edge',
-  'focus',
-  'accent-ink',
-  'radius',
-  'control-height',
-  'page-inset-base',
-  'page-title',
-  'page-gap-base',
-  'studio-title',
-  ...timing,
-  'motion-out',
-  'motion-travel',
-  'motion-return',
-]
+  white: 'detent-colors-panel',
+  card: 'detent-colors-card',
+  edge: 'edge',
+  focus: 'focus',
+  'accent-ink': 'detent-colors-signal-ink',
+  radius: 'radius',
+  'control-height': 'control-height',
+  'page-inset': 'page-inset-base',
+  'page-title': 'page-title',
+  'page-gap': 'page-gap-base',
+  'studio-title': 'studio-title',
+  tap: 'tap',
+  small: 'small',
+  surface: 'surface-duration',
+  travel: 'travel',
+  lighting: 'lighting',
+  'ease-out': 'motion-out',
+  'ease-travel': 'motion-travel',
+  return: 'motion-return',
+}
 const icons = {
   search: SearchIcon,
   globe: GlobeIcon,
@@ -106,26 +120,52 @@ const icons = {
 const navigationDevices = HEADER_LINKS.filter((link) => link.art !== 'projects').toSorted((a, b) =>
   a.art.localeCompare(b.art),
 )
-const heading =
-  'mb-[1.8rem] flex flex-wrap items-center justify-between gap-4 max-[761px]:gap-[.6rem] max-[761px]:mb-[1.35rem]'
-const deviceStyle = cn(
-  '@container grid aspect-[1.52] place-items-center overflow-hidden rounded-[14px] border bg-[radial-gradient(ellipse_at_40%_0%,var(--bg),var(--card))] max-[761px]:aspect-[1.28]',
-  'motion-safe:*:transition-transform motion-safe:*:duration-(--surface-duration) motion-safe:*:ease-(--motion-out) motion-safe:group-hover:*:-translate-y-1',
-)
-const caption =
-  'flex flex-wrap items-center gap-[.6rem] pt-4 font-[530] [&_code]:whitespace-nowrap [&_svg]:ml-auto [&_svg]:w-4.25 [&_svg]:h-[1.2rem] [&_svg]:text-muted-foreground max-[761px]:text-[.9rem] max-[761px]:gap-[.2rem] max-[761px]:[&_code]:w-full'
-const actions = 'flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5'
-
-// These public token names predate the Tailwind theme aliases.
-const tokenNames: Record<string, string> = {
-  subtle: 'muted',
-  'page-inset-base': 'page-inset',
-  'page-gap-base': 'page-gap',
-  'surface-duration': 'surface',
-  'motion-out': 'ease-out',
-  'motion-travel': 'ease-travel',
-  'motion-return': 'return',
-}
+const heading = css({
+  display: 'flex',
+  gap: '4',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginBottom: '[1.8rem]',
+  flexWrap: 'wrap',
+  '@media (width < 761px)': { gap: '[.6rem]', marginBottom: '[1.35rem]' },
+})
+const deviceStyle = css({
+  containerType: 'inline-size',
+  display: 'grid',
+  aspectRatio: '[1.52]',
+  borderRadius: 'panel',
+  borderWidth: '1px',
+  backgroundImage: '[radial-gradient(ellipse at 40% 0%, {colors.background}, {colors.card})]',
+  overflow: 'hidden',
+  placeItems: 'center',
+  '@media (width < 761px)': { aspectRatio: '[1.28]' },
+  _motionSafe: {
+    '& > *': {
+      transitionDuration: 'var(--surface-duration)',
+      transitionProperty: 'transform, translate, scale, rotate',
+      transitionTimingFunction: 'var(--motion-out)',
+    },
+    _groupHover: { '& > *': { translate: '[0 -0.25rem]' } },
+  },
+})
+const caption = css({
+  display: 'flex',
+  gap: '[.6rem]',
+  alignItems: 'center',
+  paddingTop: '4',
+  fontWeight: '[530]',
+  flexWrap: 'wrap',
+  '& code': { whiteSpace: 'nowrap' },
+  '& svg': { width: '4.25', height: '[1.2rem]', marginLeft: 'auto', color: 'muted-foreground' },
+  '@media (width < 761px)': { gap: '[.2rem]', fontSize: '[.9rem]', '& code': { width: 'full' } },
+})
+const actions = css({
+  display: 'flex',
+  gap: '[.82rem]',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  '@media (width < 921px)': { gap: '2.5' },
+})
 
 function DesignPage() {
   const controls = use(SiteControlsContext)
@@ -143,7 +183,7 @@ function DesignPage() {
   }))
   const pathsRef = useRef<HTMLDivElement>(null)
   const dark = controls?.dark ?? false
-  const { pageRef, values } = useDesignTokens(designKeys, dark)
+  const { pageRef, values } = useDesignTokens(designTokens, dark)
   const { navRef, active } = useDesignNavigation(sections, 42)
   const [width = 1, height = 1] = specimen.size
   const labels = [m.design_color(), m.design_type(), m.design_components(), m.design_motion(), m.design_devices()]
@@ -183,11 +223,11 @@ function DesignPage() {
     <button
       disabled={Object.keys(values).length === 0}
       type='button'
-      className={cn(actionStyle, primaryStyle)}
+      className={primaryActionStyle}
       onClick={() => {
         void copyText(
           `:root {\n${Object.entries(values)
-            .map(([key, value]) => `  --${tokenNames[key] ?? key}: ${value};`)
+            .map(([key, value]) => `  --${key}: ${value};`)
             .join('\n')}\n}`,
           m.design_copied(),
         )
@@ -201,14 +241,22 @@ function DesignPage() {
   const consolePreview = (
     <>
       <div className={deviceStyle} aria-hidden='true'>
-        <div className='relative w-[84%]'>
-          <img className='block w-full' loading='lazy' src={devices.nl09.src} alt='' />
+        <div className={css({ position: 'relative', width: '[84%]' })}>
+          <img className={css({ display: 'block', width: 'full' })} loading='lazy' src={devices.nl09.src} alt='' />
           <svg
             viewBox='0 0 300 80'
             strokeWidth={1.7}
             strokeLinecap='round'
             strokeLinejoin='round'
-            className='absolute top-[12%] left-[5%] h-[76%] w-[66%] fill-none stroke-none'
+            className={css({
+              position: 'absolute',
+              left: '[5%]',
+              top: '[12%]',
+              width: '[66%]',
+              height: '[76%]',
+              fill: 'none',
+              stroke: 'none',
+            })}
           >
             <path d='M0 59H300M0 35H300M0 11H300' stroke='#37373a' />
             <path
@@ -217,13 +265,24 @@ function DesignPage() {
               strokeWidth={2}
             />
           </svg>
-          <i className='absolute top-[33%] left-[86%] h-[9%] w-[.5%] rotate-[-24deg] rounded-xs bg-(--orange)' />
+          <i
+            className={css({
+              position: 'absolute',
+              left: '[86%]',
+              top: '[33%]',
+              rotate: '[-24deg]',
+              borderRadius: 'xs',
+              width: '[.5%]',
+              height: '[9%]',
+              backgroundColor: 'var(--orange)',
+            })}
+          />
         </div>
       </div>
       <p className={caption}>
         <code>{devices.nl09.code}</code>
         {devices.nl09.label()}
-        <ArrowUpRightIcon aria-hidden='true' className={cn(!isAdmin && 'invisible')} />
+        <ArrowUpRightIcon aria-hidden='true' className={isAdmin ? undefined : css({ visibility: 'hidden' })} />
       </p>
     </>
   )
@@ -231,28 +290,112 @@ function DesignPage() {
   return (
     <div
       ref={pageRef}
-      className={cn(
+      className={cx(
         pageWidth,
-        'pb-24 [--rail:70px] max-[761px]:pb-8 max-[761px]:[--rail:56px] short-screen:[--rail:48px]',
-        '[--page-title:clamp(3.6rem,6.2vw,5.6rem)] [--studio-title:clamp(3rem,5.25vw,4.9rem)]',
-        '[&>section]:relative [&>section]:scroll-mt-(--rail) [&>section]:py-[clamp(2.5rem,4.45vw,4.5rem)] [&>section]:outline-none short-screen:[&>section]:py-[1.8rem] [&>section+section]:border-t',
-        '[&>section+section]:before:absolute [&>section+section]:before:-top-1.5 [&>section+section]:before:left-0 [&>section+section]:before:h-2.75 [&>section+section]:before:w-px [&>section+section]:before:bg-muted-foreground',
-        '[&_code]:font-mono [&_code]:text-[.875rem]/[1.45] [&_code]:font-normal [&_code]:tracking-[-.035em] [&_code]:text-muted-foreground',
+        css({
+          paddingBottom: '24',
+          '--rail': '70px',
+          '--page-title': 'clamp(3.6rem, 6.2vw, 5.6rem)',
+          '--studio-title': 'clamp(3rem, 5.25vw, 4.9rem)',
+          '@media (width < 761px)': { paddingBottom: '8', '--rail': '56px' },
+          _shortScreen: { '--rail': '48px', '& > section': { paddingBlock: '[1.8rem]' } },
+          '& > section': {
+            position: 'relative',
+            paddingBlock: '[clamp(2.5rem, 4.45vw, 4.5rem)]',
+            scrollMarginTop: 'var(--rail)',
+            outlineStyle: 'none',
+          },
+          '& > section + section': {
+            borderTopWidth: '1px',
+            _before: {
+              position: 'absolute',
+              left: '0',
+              top: '-1.5',
+              width: 'px',
+              height: '2.75',
+              backgroundColor: 'muted-foreground',
+              content: '""',
+            },
+          },
+          '& code': {
+            color: 'muted-foreground',
+            fontFamily: 'mono',
+            fontWeight: 'normal',
+            letterSpacing: '[-.035em]',
+            lineHeight: 'compact',
+            _lowSpecificity: { fontSize: '[.875rem]' },
+          },
+        }),
       )}
     >
-      <div className='grid grid-cols-[minmax(0,57fr)_minmax(0,43fr)] items-center gap-[2%] pt-[clamp(2rem,4vw,4rem)] pb-[clamp(3rem,5.2vw,5rem)] max-[761px]:grid-cols-1 max-[761px]:gap-[1.65rem] max-[761px]:pt-(--page-inset) max-[761px]:pb-8 short-screen:pt-[1.45rem] short-screen:pb-[1.85rem]'>
+      <div
+        className={css({
+          display: 'grid',
+          gap: '[2%]',
+          alignItems: 'center',
+          gridTemplateColumns: 'minmax(0, 57fr) minmax(0, 43fr)',
+          paddingBottom: '[clamp(3rem, 5.2vw, 5rem)]',
+          paddingTop: '[clamp(2rem, 4vw, 4rem)]',
+          '@media (width < 761px)': {
+            gap: '[1.65rem]',
+            gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
+            paddingBottom: '8',
+            paddingTop: 'var(--page-inset)',
+          },
+          _shortScreen: { paddingBottom: '[1.85rem]', paddingTop: '[1.45rem]' },
+        })}
+      >
         <div>
-          <h1 className='ml-[-0.056em] text-[clamp(3rem,5.65vw,5.22rem)] leading-[1.04] font-[570] tracking-[-.052em] text-balance wrap-anywhere max-[761px]:text-[clamp(2.45rem,10.6vw,3.65rem)]'>
+          <h1
+            className={css({
+              marginLeft: '[-0.056em]',
+              textWrap: 'balance',
+              fontSize: '[clamp(3rem, 5.65vw, 5.22rem)]',
+              fontWeight: 'heading',
+              letterSpacing: 'display',
+              lineHeight: 'display',
+              overflowWrap: 'anywhere',
+              '@media (width < 761px)': { fontSize: '[clamp(2.45rem, 10.6vw, 3.65rem)]' },
+            })}
+          >
             {m.nav_design()}
-            <span className='ml-[.063em] inline-block size-[.117em] rounded-[20%] bg-(--orange)' />
+            <span
+              className={css({
+                display: 'inline-block',
+                borderRadius: '[20%]',
+                boxSize: '[.117em]',
+                marginLeft: '[.063em]',
+                backgroundColor: 'var(--orange)',
+              })}
+            />
           </h1>
-          <p className='mt-[1.2rem] mb-8 max-w-[24em] text-[clamp(1.05rem,1.42vw,1.25rem)] text-pretty text-link max-[761px]:mt-4 max-[761px]:mb-[1.45rem]'>
+          <p
+            className={css({
+              maxWidth: '[24em]',
+              marginBottom: '8',
+              marginTop: '[1.2rem]',
+              color: 'copy',
+              textWrap: 'pretty',
+              fontSize: '[clamp(1.05rem, 1.42vw, 1.25rem)]',
+              '@media (width < 761px)': { marginBottom: '[1.45rem]', marginTop: '4' },
+            })}
+          >
             {m.design_intro()}
           </p>
           <div
-            className={cn(
+            className={cx(
               actions,
-              'max-[441px]:*:min-h-11 max-[376px]:gap-1.5 max-[376px]:*:px-[.64rem] max-[376px]:*:text-[.82rem] max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:grid max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:grid-cols-1 max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:gap-[.55rem]',
+              css({
+                '@media (width < 441px)': {
+                  '& > *': { minHeight: '11' },
+                  '&:is(:lang(es), :lang(pt), :lang(ja))': {
+                    display: 'grid',
+                    gap: '[.55rem]',
+                    gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
+                  },
+                },
+                '@media (width < 376px)': { gap: '1.5', '& > *': { paddingInline: '[.64rem]', fontSize: '[.82rem]' } },
+              }),
             )}
           >
             {tokens}
@@ -262,9 +405,22 @@ function DesignPage() {
             </Link>
           </div>
         </div>
-        <div className='relative isolate mr-[1.5%] max-[761px]:mx-auto max-[761px]:w-[min(86%,345px)]'>
+        <div
+          className={css({
+            position: 'relative',
+            marginRight: '[1.5%]',
+            isolation: 'isolate',
+            '@media (width < 761px)': { width: '[min(86%, 345px)]', marginInline: 'auto' },
+          })}
+        >
           <img
-            className='block h-auto w-full filter-[drop-shadow(1px_10px_6px_#19191c22)_drop-shadow(2px_24px_18px_#18181a24)] in-data-[theme=dark]:filter-[brightness(.87)_drop-shadow(2px_24px_18px_#000a)]'
+            className={css({
+              display: 'block',
+              width: 'full',
+              height: 'auto',
+              filter: '[drop-shadow(1px 10px 6px #19191c22) drop-shadow(2px 24px 18px #18181a24)]',
+              _dark: { filter: '[brightness(.87) drop-shadow(2px 24px 18px #000a)]' },
+            })}
             fetchPriority='high'
             alt=''
             src='/images/devices/specimen.webp'
@@ -277,51 +433,132 @@ function DesignPage() {
               title: label,
               'aria-label': label,
               style: { left: `${(100 * x) / width}%`, top: `${(100 * y) / height}%` },
-              className:
-                'absolute h-[31%] w-[24%] -translate-1/2 rotate-[-16.8deg] skew-x-[4deg] rounded-[15%] hover:bg-[#ffffff15] active:bg-[#0002] motion-safe:transition-colors motion-safe:duration-(--small)',
+              className: css({
+                position: 'absolute',
+                rotate: '[-16.8deg]',
+                transform: 'skewX(4deg)',
+                translate: '[-50% -50%]',
+                borderRadius: '[15%]',
+                width: '[24%]',
+                height: '[31%]',
+                _hover: { backgroundColor: 'design.hover' },
+                _active: { backgroundColor: 'overlay.shadow' },
+                _motionSafe: {
+                  transitionDuration: 'var(--small)',
+                  transitionProperty:
+                    'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
+                  transitionTimingFunction: 'default',
+                },
+              }),
             }
             if (i === 0)
               return (
                 <Link key={x} to='/brand' {...key}>
-                  <span className='sr-only'>{label}</span>
+                  <span className={css({ srOnly: true })}>{label}</span>
                 </Link>
               )
             if (i === 1)
               return (
                 <a key={x} href='#type' {...key}>
-                  <span className='sr-only'>{label}</span>
+                  <span className={css({ srOnly: true })}>{label}</span>
                 </a>
               )
             return <button type='button' key={x} {...key} aria-pressed={dark} onClick={controls?.toggleTheme} />
           })}
         </div>
       </div>
-      <div className='sticky top-(--bar) z-8 flex h-(--rail) items-center justify-between gap-4 border-y bg-background before:absolute before:-top-1.5 before:left-0 before:h-2.75 before:w-px before:bg-muted-foreground'>
+      <div
+        className={css({
+          display: 'flex',
+          zIndex: '[8]',
+          position: 'sticky',
+          top: 'var(--bar)',
+          gap: '4',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBlockWidth: '1px',
+          height: 'var(--rail)',
+          backgroundColor: 'background',
+          _before: {
+            position: 'absolute',
+            left: '0',
+            top: '-1.5',
+            width: 'px',
+            height: '2.75',
+            backgroundColor: 'muted-foreground',
+            content: '""',
+          },
+        })}
+      >
         <nav
           ref={navRef}
           aria-label={m.nav_design()}
-          className='relative flex h-full scrollbar-none items-center gap-[clamp(1.2rem,2.8vw,2.9rem)] overflow-auto whitespace-nowrap max-[971px]:text-[.92rem] max-[761px]:w-full max-[761px]:justify-between max-[761px]:gap-[.72rem] max-[761px]:text-[clamp(.775rem,3.34vw,.91rem)]'
+          className={css({
+            display: 'flex',
+            position: 'relative',
+            gap: '[clamp(1.2rem, 2.8vw, 2.9rem)]',
+            alignItems: 'center',
+            height: 'full',
+            overflow: 'auto',
+            scrollbarWidth: 'none',
+            whiteSpace: 'nowrap',
+            '@media (width < 971px)': { fontSize: '[.92rem]' },
+            '@media (width < 761px)': {
+              gap: '[.72rem]',
+              justifyContent: 'space-between',
+              width: 'full',
+              fontSize: '[clamp(.775rem, 3.34vw, .91rem)]',
+            },
+          })}
         >
           {sections.map((key, i) => (
             <a
               key={key}
               href={`#${key}`}
               aria-current={key === active ? 'location' : undefined}
-              className={cn(
-                'relative grid h-full items-center font-[510] text-muted-foreground outline-offset-[-3px]! hover:text-foreground',
-                'aria-[current=location]:text-foreground aria-[current=location]:after:absolute aria-[current=location]:after:inset-x-0',
-                'aria-[current=location]:after:bottom-0 aria-[current=location]:after:h-0.75 aria-[current=location]:after:bg-(--orange)',
-              )}
+              className={css({
+                display: 'grid',
+                position: 'relative',
+                alignItems: 'center',
+                outlineOffset: '[-3px]',
+                height: 'full',
+                color: 'muted-foreground',
+                fontWeight: '[510]',
+                _hover: { color: 'foreground' },
+                '&[aria-current=location]': {
+                  color: 'foreground',
+                  _after: {
+                    insetInline: '0',
+                    position: 'absolute',
+                    bottom: '0',
+                    height: '0.75',
+                    backgroundColor: 'var(--orange)',
+                    content: '""',
+                  },
+                },
+              })}
             >
               {labels[i]}
             </a>
           ))}
         </nav>
-        <div className='flex shrink-0 items-center gap-0.5 rounded-[10px] bg-muted p-0.75 max-[761px]:hidden [&_svg]:w-4.25'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '0.5',
+            alignItems: 'center',
+            flexShrink: '0',
+            borderRadius: '[10px]',
+            padding: '0.75',
+            backgroundColor: 'muted',
+            '@media (width < 761px)': { display: 'none' },
+            '& svg': { width: '4.25' },
+          })}
+        >
           {(['light', 'dark'] as const).map((value) => (
             <button
               type='button'
-              className={segment}
+              className={css(segment)}
               key={value}
               title={value === 'light' ? m.theme_light() : m.theme_dark()}
               aria-label={value === 'light' ? m.theme_light() : m.theme_dark()}
@@ -336,31 +573,90 @@ function DesignPage() {
       <section tabIndex={-1} id='color'>
         <div className={heading}>
           <h2 className={infoHeading}>{labels[0]}</h2>
-          <p className='text-[.95rem] text-muted-foreground max-[761px]:w-full'>{m.design_copy()}</p>
+          <p
+            className={css({
+              color: 'muted-foreground',
+              fontSize: '[.95rem]',
+              '@media (width < 761px)': { width: 'full' },
+            })}
+          >
+            {m.design_copy()}
+          </p>
         </div>
-        <div className='grid grid-cols-7 gap-[clamp(.7rem,1.35vw,1.4rem)] max-[971px]:grid-cols-4 max-[971px]:gap-y-[1.4rem] max-[761px]:grid-cols-3'>
-          {palette.map((key, i) => (
+        <div
+          className={css({
+            display: 'grid',
+            gap: '[clamp(.7rem, 1.35vw, 1.4rem)]',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+            '@media (width < 971px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', rowGap: '[1.4rem]' },
+            '@media (width < 761px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+          })}
+        >
+          {Object.entries(palette).map(([key, variable], i) => (
             <button
               type='button'
               key={key}
-              title={`--${tokenNames[key] ?? key}`}
-              className='group text-left font-[540] wrap-anywhere max-[761px]:text-[.94rem]'
+              title={`--${key}`}
+              className={cx(
+                'group',
+                css({
+                  fontWeight: '[540]',
+                  textAlign: 'left',
+                  overflowWrap: 'anywhere',
+                  '@media (width < 761px)': { fontSize: '[.94rem]' },
+                }),
+              )}
               onClick={() => {
                 const color = values[key]
                 if (color) void copyText(color, `${m.design_copied()} · ${color}`)
               }}
             >
               <span
-                className='mb-3.5 flex aspect-[1.14] items-end justify-end rounded-[12px] p-2.5 shadow-[inset_0_0_0_1px_var(--rim)] motion-safe:transition-transform motion-safe:duration-(--surface-duration) motion-safe:ease-(--motion-out) motion-safe:group-hover:-translate-y-1'
-                style={{ backgroundColor: `var(--${key})` }}
+                className={css({
+                  display: 'flex',
+                  alignItems: 'flex-end',
+                  justifyContent: 'flex-end',
+                  aspectRatio: '[1.14]',
+                  borderRadius: '[12px]',
+                  marginBottom: '3.5',
+                  padding: '2.5',
+                  boxShadow: '[inset 0 0 0 1px var(--rim)]',
+                  _motionSafe: {
+                    transitionDuration: 'var(--surface-duration)',
+                    transitionProperty: 'transform, translate, scale, rotate',
+                    transitionTimingFunction: 'var(--motion-out)',
+                    _groupHover: { translate: '[0 -0.25rem]' },
+                  },
+                })}
+                style={{ backgroundColor: `var(--${variable})` }}
               >
                 <CopyIcon
                   aria-hidden='true'
-                  className='size-7.5 rounded-[7px] bg-popover p-1.75 text-foreground opacity-0 shadow-[0_1px_4px_#0002] group-hover:opacity-100 group-focus-visible:opacity-100'
+                  className={css({
+                    borderRadius: '[7px]',
+                    boxSize: '[1.875rem]',
+                    padding: '1.75',
+                    color: 'foreground',
+                    backgroundColor: 'popover',
+                    opacity: 0,
+                    boxShadow: '[0 1px 4px #0002]',
+                    _groupHover: { opacity: 1 },
+                    ':where(.group):focus-visible &': { opacity: 1 },
+                  })}
                 />
               </span>
               {swatches[i]}
-              <code className='mt-0.75 block min-h-lh uppercase max-[761px]:text-[.8rem]!'>{values[key]}</code>
+              <code
+                className={css({
+                  display: 'block',
+                  minHeight: '[1lh]',
+                  marginTop: '0.75',
+                  textTransform: 'uppercase',
+                  '@media (width < 761px)': { fontSize: '[.8rem]' },
+                })}
+              >
+                {values[key]}
+              </code>
             </button>
           ))}
         </div>
@@ -369,12 +665,30 @@ function DesignPage() {
         <div className={heading}>
           <h2 className={infoHeading}>{labels[1]}</h2>
         </div>
-        <div className='rounded-[16px] bg-muted p-[clamp(1rem,2.5vw,2.2rem)]'>
-          <div className='flex flex-wrap items-center justify-between gap-4'>
-            <div className='flex items-center gap-0.5 rounded-[10px] bg-muted'>
+        <div
+          className={css({ borderRadius: '[16px]', padding: '[clamp(1rem, 2.5vw, 2.2rem)]', backgroundColor: 'muted' })}
+        >
+          <div
+            className={css({
+              display: 'flex',
+              gap: '4',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+            })}
+          >
+            <div
+              className={css({
+                display: 'flex',
+                gap: '0.5',
+                alignItems: 'center',
+                borderRadius: '[10px]',
+                backgroundColor: 'muted',
+              })}
+            >
               {['Geist', 'Geist Mono'].map((font, i) => (
                 <button
-                  className={cn(segment, 'h-9 px-3.75')}
+                  className={css(segment, { height: '9', paddingInline: '3.75' })}
                   type='button'
                   key={font}
                   onClick={() => {
@@ -386,10 +700,24 @@ function DesignPage() {
                 </button>
               ))}
             </div>
-            <label className='flex items-center gap-4 max-[761px]:w-full max-[761px]:justify-between'>
+            <label
+              className={css({
+                display: 'flex',
+                gap: '4',
+                alignItems: 'center',
+                '@media (width < 761px)': { justifyContent: 'space-between', width: 'full' },
+              })}
+            >
               <input
                 id='type-size'
-                className='m-0.5 w-[clamp(135px,15vw,230px)] cursor-pointer appearance-auto accent-foreground max-[761px]:-my-2.5 max-[761px]:h-10 max-[761px]:flex-1'
+                className={css({
+                  cursor: 'pointer',
+                  appearance: 'auto',
+                  width: '[clamp(135px, 15vw, 230px)]',
+                  margin: '0.5',
+                  accentColor: 'foreground',
+                  '@media (width < 761px)': { flex: '1', height: '10', marginBlock: '-2.5' },
+                })}
                 type='range'
                 min='16'
                 max='96'
@@ -399,15 +727,33 @@ function DesignPage() {
                   setSize(e.target.valueAsNumber)
                 }}
               />
-              <output htmlFor='type-size' className='font-mono text-[.88rem]/[normal]'>
+              <output
+                htmlFor='type-size'
+                className={css({ fontFamily: 'mono', fontSize: '[.88rem]', lineHeight: 'normal' })}
+              >
                 {size ?? 64} px
               </output>
             </label>
           </div>
           <textarea
-            className={cn(
-              'mt-8 block min-h-[1.45em] w-full resize-y border-0 bg-transparent py-1 text-[4rem] leading-[1.22] font-[500] tracking-[-.045em] text-foreground max-[620px]:text-[2.25rem]',
-              mono && 'font-mono',
+            className={css(
+              {
+                display: 'block',
+                borderWidth: '0px',
+                width: 'full',
+                minHeight: '[1.45em]',
+                marginTop: '8',
+                paddingBlock: '1',
+                color: 'foreground',
+                fontSize: '[4rem]',
+                fontWeight: 'emphasis',
+                letterSpacing: '[-.045em]',
+                lineHeight: 'heading',
+                backgroundColor: 'transparent',
+                resize: 'vertical',
+                '@media (width < 620px)': { fontSize: '[2.25rem]' },
+              },
+              mono && { fontFamily: 'mono' },
             )}
             spellCheck={false}
             placeholder={m.design_edit()}
@@ -427,9 +773,11 @@ function DesignPage() {
         <div className={componentRow}>
           <div>
             <h3>{m.design_icons()}</h3>
-            <p className='mt-1.25 text-[.95rem] text-muted-foreground'>{m.design_icon()}</p>
+            <p className={css({ marginTop: '1.25', color: 'muted-foreground', fontSize: '[.95rem]' })}>
+              {m.design_icon()}
+            </p>
           </div>
-          <div className='flex flex-wrap items-center gap-1.75'>
+          <div className={css({ display: 'flex', gap: '1.75', alignItems: 'center', flexWrap: 'wrap' })}>
             {Object.entries(icons).map(([name, Icon]) => (
               <button
                 type='button'
@@ -437,7 +785,14 @@ function DesignPage() {
                 aria-label={name}
                 title={name}
                 data-symbol={name}
-                className='grid size-10 shrink-0 place-items-center rounded-lg hover:bg-muted'
+                className={css({
+                  display: 'grid',
+                  flexShrink: '0',
+                  borderRadius: 'lg',
+                  boxSize: '10',
+                  placeItems: 'center',
+                  _hover: { backgroundColor: 'muted' },
+                })}
                 onClick={(e) => {
                   const svg = e.currentTarget.querySelector('svg')?.cloneNode(true)
                   if (!(svg instanceof SVGSVGElement)) return
@@ -459,14 +814,40 @@ function DesignPage() {
           <h3>
             {m.design_space()} / {m.design_radius()}
           </h3>
-          <div ref={metricsRef} className='flex flex-wrap items-center gap-x-[2.2rem] gap-y-4'>
+          <div
+            ref={metricsRef}
+            className={css({
+              display: 'flex',
+              alignItems: 'center',
+              columnGap: '[2.2rem]',
+              rowGap: '4',
+              flexWrap: 'wrap',
+            })}
+          >
             {units.map((key) => (
               <code
                 key={key}
-                className='after:mt-2 after:block after:min-h-lh after:text-foreground after:content-[attr(data-px)]'
+                className={css({
+                  _after: {
+                    display: 'block',
+                    minHeight: '[1lh]',
+                    marginTop: '2',
+                    color: 'foreground',
+                    content: 'attr(data-px)',
+                  },
+                })}
               >
                 --{key}
-                <b className='mt-2.75 block h-1.75 rounded-[1px] bg-foreground' style={{ width: `var(--${key})` }} />
+                <b
+                  className={css({
+                    display: 'block',
+                    borderRadius: '[1px]',
+                    height: '1.75',
+                    marginTop: '2.75',
+                    backgroundColor: 'foreground',
+                  })}
+                  style={{ width: `var(--${key})` }}
+                />
               </code>
             ))}
           </div>
@@ -509,18 +890,32 @@ function DesignPage() {
         <div ref={pathsRef}>
           {timing.map((key) => (
             <div
-              className='grid grid-cols-[8rem_1fr_4rem] items-center gap-4 py-3.5 max-[761px]:grid-cols-[6rem_1fr_3rem] max-[761px]:gap-[.55rem]'
+              className={css({
+                display: 'grid',
+                gap: '4',
+                alignItems: 'center',
+                gridTemplateColumns: '8rem 1fr 4rem',
+                paddingBlock: '3.5',
+                '@media (width < 761px)': { gap: '[.55rem]', gridTemplateColumns: '6rem 1fr 3rem' },
+              })}
               key={key}
             >
-              <code>--{key.replace('-duration', '')}</code>
-              <span className='flex h-px items-center bg-border'>
+              <code>--{key}</code>
+              <span className={css({ display: 'flex', alignItems: 'center', height: 'px', backgroundColor: 'border' })}>
                 <i
                   data-speed={key}
                   data-time={values[key]}
-                  className='block size-3.75 shrink-0 rounded-full bg-(--orange) shadow-[0_0_0_4px_var(--bg)]'
+                  className={css({
+                    display: 'block',
+                    flexShrink: '0',
+                    borderRadius: 'full',
+                    boxSize: '3.75',
+                    backgroundColor: 'var(--orange)',
+                    boxShadow: '[0 0 0 4px {colors.background}]',
+                  })}
                 />
               </span>
-              <code className='text-right'>{values[key]}</code>
+              <code className={css({ textAlign: 'right' })}>{values[key]}</code>
             </div>
           ))}
         </div>
@@ -529,13 +924,28 @@ function DesignPage() {
         <div className={heading}>
           <h2 className={infoHeading}>{labels[4]}</h2>
         </div>
-        <div className='grid grid-cols-4 gap-x-[1.35rem] gap-y-8 *:min-w-0 *:rounded-[12px] max-[971px]:grid-cols-2 max-[761px]:gap-x-[.85rem] max-[761px]:gap-y-[1.8rem]'>
+        <div
+          className={css({
+            display: 'grid',
+            columnGap: '[1.35rem]',
+            gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+            rowGap: '8',
+            '& > *': { borderRadius: '[12px]', minWidth: '0' },
+            '@media (width < 971px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+            '@media (width < 761px)': { columnGap: '[.85rem]', rowGap: '[1.8rem]' },
+          })}
+        >
           {navigationDevices.map((link) => {
             const { art } = link
             return (
               <Link key={art} to={link.to} className='group'>
                 <div className={deviceStyle}>
-                  <span className={cn('grid w-[89%] place-items-center', art === 'nl06' ? '*:w-[86%]!' : '*:w-[70%]!')}>
+                  <span
+                    className={css(
+                      { display: 'grid', width: '[89%]', placeItems: 'center' },
+                      art === 'nl06' ? { '& > *': { width: '[86%]' } } : { '& > *': { width: '[70%]' } },
+                    )}
+                  >
                     <NavigationArt art={link.art} dark={dark} thumbnail />
                   </span>
                 </div>
@@ -558,10 +968,41 @@ function DesignPage() {
             <span className={deviceStyle}>
               <span
                 aria-hidden='true'
-                className='relative flex aspect-[1.6] w-[60cqw] -rotate-12 items-end justify-between rounded-[3cqw] bg-linear-[120deg,#eee,#c7c7c7] p-[4cqw] text-[#222] shadow-[0_1cqw_0_#777,0_4cqw_6cqw_#0003] before:absolute before:inset-x-[42%] before:top-[4cqw] before:h-[2.3cqw] before:rounded-[1.2cqw] before:bg-[#333]'
+                className={css({
+                  display: 'flex',
+                  position: 'relative',
+                  rotate: '[calc(12deg * -1)]',
+                  alignItems: 'flex-end',
+                  justifyContent: 'space-between',
+                  aspectRatio: '[1.6]',
+                  borderRadius: '[3cqw]',
+                  width: '[60cqw]',
+                  padding: '[4cqw]',
+                  color: 'neutral.charcoal',
+                  backgroundImage: '[linear-gradient(120deg, #eee, #c7c7c7)]',
+                  boxShadow: '[0 1cqw 0 #777, 0 4cqw 6cqw #0003]',
+                  _before: {
+                    insetInline: '[42%]',
+                    position: 'absolute',
+                    top: '[4cqw]',
+                    borderRadius: '[1.2cqw]',
+                    height: '[2.3cqw]',
+                    backgroundColor: 'neutral.graphite',
+                    content: '""',
+                  },
+                })}
               >
-                <img alt='' src={devices.nl07.src} className='w-[24%]' />
-                <b className='font-mono text-[4cqw] leading-[normal] font-[500]'>{devices.nl07.code}</b>
+                <img alt='' src={devices.nl07.src} className={css({ width: '[24%]' })} />
+                <b
+                  className={css({
+                    fontFamily: 'mono',
+                    fontSize: '[4cqw]',
+                    fontWeight: 'emphasis',
+                    lineHeight: 'normal',
+                  })}
+                >
+                  {devices.nl07.code}
+                </b>
               </span>
             </span>
             <span className={caption}>
@@ -572,7 +1013,12 @@ function DesignPage() {
           </button>
           <a href={localizeHref(devices.nl08.to)} className='group'>
             <div className={deviceStyle}>
-              <img src={devices.nl08.src} className='w-[62%] drop-shadow-[0_8px_7px_#0003]' loading='lazy' alt='' />
+              <img
+                src={devices.nl08.src}
+                className={css({ width: '[62%]', filter: '[drop-shadow(0 8px 7px #0003)]' })}
+                loading='lazy'
+                alt=''
+              />
             </div>
             <p className={caption}>
               <code>{devices.nl08.code}</code>404
@@ -590,7 +1036,12 @@ function DesignPage() {
             <div className={deviceStyle}>
               <img
                 src={devices.nl10.src}
-                className='h-[85%] w-[54%] object-contain drop-shadow-[0_8px_7px_#0003]'
+                className={css({
+                  objectFit: 'contain',
+                  width: '[54%]',
+                  height: '[85%]',
+                  filter: '[drop-shadow(0 8px 7px #0003)]',
+                })}
                 loading='lazy'
                 alt=''
               />
@@ -603,7 +1054,7 @@ function DesignPage() {
           </Link>
           <a href={`#${devices.nl11.hash}`} className='group'>
             <div className={deviceStyle} aria-hidden='true'>
-              <div data-nl11='' className='pointer-events-none w-[76%]'>
+              <div data-nl11='' className={css({ width: '[76%]', pointerEvents: 'none' })}>
                 <PanelArtwork state={hydrated ? panel : initialPanel} />
               </div>
             </div>

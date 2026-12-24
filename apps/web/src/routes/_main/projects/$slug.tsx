@@ -1,5 +1,5 @@
+import { css, cx } from '@detent/ui/css'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { useEffect, useRef } from 'react'
 
 import { pageWidth } from '@/features/projects/catalog'
@@ -79,11 +79,41 @@ function RouteComponent() {
   }, [])
 
   return (
-    <div className={cn(pageWidth, 'pt-[2.6rem] pb-24 max-[761px]:pt-(--page-inset) max-[761px]:pb-16')}>
-      <div className='mb-10 flex items-center gap-[.9rem] text-[.97rem] text-muted-foreground max-[761px]:mb-6'>
+    <div
+      className={cx(
+        pageWidth,
+        css({
+          paddingBottom: '24',
+          paddingTop: '[2.6rem]',
+          '@media (width < 761px)': { paddingBottom: '16', paddingTop: 'var(--page-inset)' },
+        }),
+      )}
+    >
+      <div
+        className={css({
+          display: 'flex',
+          gap: '[.9rem]',
+          alignItems: 'center',
+          marginBottom: '10',
+          color: 'muted-foreground',
+          fontSize: '[.97rem]',
+          '@media (width < 761px)': { marginBottom: '6' },
+        })}
+      >
         <Link
           to='/projects'
-          className='text-foreground decoration-(--orange) underline-offset-5 hover:underline max-[801px]:my-[min(0px,calc(.5lh-1.375rem))] max-[801px]:inline-flex max-[801px]:min-h-11 max-[801px]:items-center'
+          className={css({
+            color: 'foreground',
+            textDecorationColor: 'var(--orange)',
+            textUnderlineOffset: '5px',
+            _hover: { textDecorationLine: 'underline' },
+            _mobile: {
+              display: 'inline-flex',
+              alignItems: 'center',
+              minHeight: '11',
+              marginBlock: '[min(0px, calc(.5lh - 1.375rem))]',
+            },
+          })}
         >
           {m.nav_projects()}
         </Link>

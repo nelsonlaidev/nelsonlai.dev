@@ -5,9 +5,9 @@ import type { GuestbookMessage } from './types'
 import { authClient } from '@detent/auth/client'
 import { ResponsiveSelect } from '@detent/ui/components/select'
 import { toast } from '@detent/ui/components/toast'
+import { css, cx } from '@detent/ui/css'
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useHydrated } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { ArrowDownWideNarrowIcon, ArrowUpIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
@@ -185,35 +185,64 @@ export function Messages(props: { title: string; userId?: string }) {
     >
       <div
         id='guestbook'
-        className={cn(
+        className={cx(
           infoPage,
-          'grid items-start gap-x-[9%] gap-y-8 pb-24 max-[1101px]:gap-x-[6%] max-[801px]:max-w-136 max-[801px]:grid-cols-1 max-[801px]:pb-16',
-          'min-[801px]:grid-cols-[42%_minmax(0,1fr)] min-[801px]:max-[1101px]:grid-cols-[44%_minmax(0,1fr)]',
+          css({
+            display: 'grid',
+            alignItems: 'flex-start',
+            columnGap: '[9%]',
+            rowGap: '8',
+            paddingBottom: '24',
+            '@media (width < 1101px)': { columnGap: '[6%]' },
+            _mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))', maxWidth: '[34rem]', paddingBottom: '16' },
+            '@media (801px <= width < 1101px)': { gridTemplateColumns: '44% minmax(0, 1fr)' },
+            '@media (width >= 1101px)': { gridTemplateColumns: '42% minmax(0, 1fr)' },
+          }),
         )}
       >
         <div
           ref={observeDesk}
           id='guest-desk'
-          className='min-w-0 min-[801px]:sticky min-[801px]:top-[min(calc(var(--bar)+1.5rem),calc(100dvh-var(--desk-height,0px)-1rem))]'
+          className={css({
+            minWidth: '0',
+            _desktop: {
+              position: 'sticky',
+              top: '[min(calc(var(--bar) + 1.5rem), calc(100dvh - var(--desk-height, 0px) - 1rem))]',
+            },
+          })}
         >
-          <header className='@container mb-[1.45rem] max-[801px]:mb-5'>
+          <header
+            className={css({ containerType: 'inline-size', marginBottom: '[1.45rem]', _mobile: { marginBottom: '5' } })}
+          >
             <h1
-              className={cn(
-                deviceTitle,
-                'min-[801px]:text-[clamp(3.4rem,5.55vw,5rem)] min-[801px]:text-wrap min-[801px]:[@media(height<=810px)]:text-[3.65rem]',
-                '[:lang(es),:lang(pt)]:text-[clamp(2.12rem,14cqw,4.65rem)] [:lang(es),:lang(pt)]:text-balance',
-              )}
+              className={css(deviceTitle, {
+                _desktop: {
+                  textWrap: 'wrap',
+                  fontSize: '[clamp(3.4rem, 5.55vw, 5rem)]',
+                  '@media (height<=810px)': { fontSize: '[3.65rem]' },
+                },
+                '&:is(:lang(es), :lang(pt))': { textWrap: 'balance', fontSize: '[clamp(2.12rem, 14cqw, 4.65rem)]' },
+              })}
             >
               {props.title}
             </h1>
-            <p className='mt-[.86rem] text-[clamp(1rem,1.29vw,1.18rem)] text-link'>{m.guestbook_intro()}</p>
+            <p className={css({ marginTop: '[.86rem]', color: 'copy', fontSize: '[clamp(1rem, 1.29vw, 1.18rem)]' })}>
+              {m.guestbook_intro()}
+            </p>
           </header>
 
           <section
             ref={deviceRef}
             id='visitor-display'
             aria-label={`${devices.nl03.code} · ${m.guestbook_recent()}`}
-            className='@container relative isolate mx-[-1%] mb-6 w-[102%]'
+            className={css({
+              containerType: 'inline-size',
+              position: 'relative',
+              width: '[102%]',
+              marginInline: '[-1%]',
+              marginBottom: '6',
+              isolation: 'isolate',
+            })}
             onKeyDownCapture={(event) => {
               if (pages < 2 || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return
               if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -230,21 +259,45 @@ export function Messages(props: { title: string; userId?: string }) {
               src={devices.nl03.src}
               width={model.size[0]}
               height={model.size[1]}
-              className='pointer-events-none w-full'
+              className={css({ width: 'full', pointerEvents: 'none' })}
             />
             <div
-              className='absolute grid grid-rows-[minmax(0,1fr)_23%] rounded-[3%/8%] bg-[radial-gradient(#ffffff22_.6px,transparent_.9px)] bg-size-[1.09cqw_1.09cqw] bg-center px-[2.5%] pt-[1.7%] pb-[.35%] text-[#f7f7f7]'
+              className={css({
+                display: 'grid',
+                position: 'absolute',
+                gridTemplateRows: 'minmax(0, 1fr) 23%',
+                borderRadius: '[3%/8%]',
+                paddingInline: '[2.5%]',
+                paddingBottom: '[.35%]',
+                paddingTop: '[1.7%]',
+                color: 'guestbook.text',
+                backgroundPosition: 'center',
+                backgroundImage: '[radial-gradient(#ffffff22 .6px, transparent .9px)]',
+                backgroundSize: '1.09cqw 1.09cqw',
+              })}
               style={placement(model.size, model.screen)}
             >
               <div
                 key={visitors.data?.page}
                 data-bank-turn={animatedBank === current && !!visitors.data}
-                className='grid min-w-0 grid-cols-7 grid-rows-2 pb-[1.6%]'
+                className={css({
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+                  gridTemplateRows: 'repeat(2, minmax(0, 1fr))',
+                  minWidth: '0',
+                  paddingBottom: '[1.6%]',
+                })}
               >
                 {standby && (
                   <svg
                     viewBox='0 0 106 16'
-                    className='col-span-full row-span-full w-[67cqw] place-self-center text-[#ff8652]'
+                    className={css({
+                      gridColumn: '1 / -1',
+                      gridRow: '1 / -1',
+                      width: '[67cqw]',
+                      color: 'guestbook.accent',
+                      placeSelf: 'center',
+                    })}
                     aria-hidden='true'
                     fill='currentColor'
                   >
@@ -260,7 +313,17 @@ export function Messages(props: { title: string; userId?: string }) {
                     id={`visitor-${visitor.userId}`}
                     type='button'
                     aria-label={`${guestbookAuthorName(visitor.userId, visitor.name)} · ${visitor.preview}`}
-                    className='grid min-h-0 place-items-center rounded-[1cqw] focus-visible:outline-2! focus-visible:-outline-offset-1!'
+                    className={css({
+                      display: 'grid',
+                      borderRadius: '[1cqw]',
+                      minHeight: '0',
+                      placeItems: 'center',
+                      _focusVisible: {
+                        outlineOffset: '[-1px]',
+                        outlineWidth: '2px',
+                        outlineStyle: 'solid',
+                      },
+                    })}
                     data-lit={preview?.userId === visitor.userId}
                     data-arrival={arrival === visitor.id}
                     onPointerEnter={() => {
@@ -288,14 +351,32 @@ export function Messages(props: { title: string; userId?: string }) {
                       name={guestbookAuthorName(visitor.userId, visitor.name)}
                       avatarSeed={visitor.avatarSeed}
                       author={visitor.role === 'admin'}
-                      className='size-[7.65cqw]! rounded-[1.1cqw] [&_path]:fill-[#13151a]'
+                      className={css({
+                        borderRadius: '[1.1cqw]',
+                        boxSize: '[7.65cqw]',
+                        '& path': { fill: 'guestbook.ink' },
+                      })}
                     />
                   </button>
                 ))}
               </div>
               <div
                 data-ticker=''
-                className='mx-[2%] flex min-w-0 items-center justify-between gap-[1em] border-t border-[#ffffff36] font-mono text-[clamp(.75rem,2.88cqw,1rem)] leading-[1.3] font-[500] tracking-tight'
+                className={css({
+                  display: 'flex',
+                  gap: '[1em]',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderColor: 'guestbook.border',
+                  borderTopWidth: '1px',
+                  minWidth: '0',
+                  marginInline: '[2%]',
+                  fontFamily: 'mono',
+                  fontSize: '[clamp(.75rem, 2.88cqw, 1rem)]',
+                  fontWeight: 'emphasis',
+                  letterSpacing: 'tight',
+                  lineHeight: '[1.3]',
+                })}
               >
                 {visitors.isError ? (
                   <button
@@ -304,18 +385,18 @@ export function Messages(props: { title: string; userId?: string }) {
                       void visitors.refetch()
                     }}
                   >
-                    <span className='sr-only'>{m.error_failed_to_load_messages()} </span>
+                    <span className={css({ srOnly: true })}>{m.error_failed_to_load_messages()} </span>
                     {m.common_retry()}
                   </button>
                 ) : (
-                  <span className='truncate'>{readout}</span>
+                  <span className={css({ truncate: true })}>{readout}</span>
                 )}
-                <span className='whitespace-nowrap text-[#ff8652]' aria-live='polite'>
+                <span className={css({ color: 'guestbook.accent', whiteSpace: 'nowrap' })} aria-live='polite'>
                   {standby
                     ? m.guestbook_standby()
                     : visitors.data && (
                         <>
-                          <span className='sr-only'>
+                          <span className={css({ srOnly: true })}>
                             {m.admin_pagination_page_of({ page: current + 1, total: pages })}
                           </span>
                           <span aria-hidden='true'>
@@ -331,7 +412,16 @@ export function Messages(props: { title: string; userId?: string }) {
                 type='button'
                 key={direction}
                 data-direction={direction === 'prev' ? 'ArrowLeft' : 'ArrowRight'}
-                className='absolute rounded-[14%/21%] transition-[background,box-shadow] duration-120 ease-[ease] focus-visible:outline-offset-2! focus-visible:outline-[#297bff]! enabled:hover:bg-[#fff1] enabled:active:bg-[#0002] enabled:active:shadow-[inset_0_1cqw_.9cqw_#0004]'
+                className={css({
+                  position: 'absolute',
+                  borderRadius: '[14%/21%]',
+                  transitionDuration: '[120ms]',
+                  transitionProperty: 'background, box-shadow',
+                  transitionTimingFunction: '[ease]',
+                  _focusVisible: { outlineOffset: '[2px]', outlineColor: 'guestbook.focus' },
+                  '@media (hover: hover)': { '&:enabled:hover': { backgroundColor: 'overlay.sheen' } },
+                  '&:enabled:active': { backgroundColor: 'overlay.shadow', boxShadow: '[inset 0 1cqw .9cqw #0004]' },
+                })}
                 style={placement(model.size, model[direction])}
                 disabled={pages < 2}
                 aria-label={direction === 'prev' ? m.guestbook_prev() : m.guestbook_next()}
@@ -358,18 +448,63 @@ export function Messages(props: { title: string; userId?: string }) {
           />
         </div>
 
-        <section id='guest-stream' className='min-w-0' data-testid='guestbook-messages-list'>
-          <header className='flex flex-wrap items-center justify-between gap-3 border-b pt-[.35rem] pb-[1.3rem] max-[801px]:pb-[.8rem]'>
-            <h2 className='text-[clamp(1.5rem,2vw,1.86rem)] leading-[1.22] font-[570] tracking-[-.04em]'>
+        <section id='guest-stream' className={css({ minWidth: '0' })} data-testid='guestbook-messages-list'>
+          <header
+            className={css({
+              display: 'flex',
+              gap: '3',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              borderBottomWidth: '1px',
+              paddingBottom: '[1.3rem]',
+              paddingTop: '[.35rem]',
+              flexWrap: 'wrap',
+              _mobile: { paddingBottom: '[.8rem]' },
+            })}
+          >
+            <h2
+              className={css({
+                fontSize: '[clamp(1.5rem, 2vw, 1.86rem)]',
+                fontWeight: 'heading',
+                letterSpacing: 'heading',
+                lineHeight: 'heading',
+              })}
+            >
               {m.guestbook_messages()}{' '}
-              <span className='ml-[.28rem] align-middle font-mono text-base/[normal] font-normal tracking-[-.02em] text-muted-foreground'>
+              <span
+                className={css({
+                  marginLeft: '[.28rem]',
+                  color: 'muted-foreground',
+                  fontFamily: 'mono',
+                  fontSize: 'md',
+                  fontWeight: 'normal',
+                  letterSpacing: 'label',
+                  lineHeight: 'normal',
+                  verticalAlign: 'middle',
+                })}
+              >
                 {query.data?.pages[0]?.total ?? '—'}
               </span>
             </h2>
             <ResponsiveSelect
               startIcon={<ArrowDownWideNarrowIcon aria-hidden='true' />}
-              containerClassName='h-auto border-0 bg-transparent text-[.93rem] text-link [&>svg:first-child]:left-0 [&>svg:last-child]:right-0'
-              className='field-sizing-content w-auto py-[.4rem] pr-[1.4rem] pl-6'
+              containerClassName={css({
+                borderWidth: '0px',
+                height: 'auto',
+                color: 'copy',
+                fontSize: '[.93rem]',
+                lineHeight: 'body',
+                backgroundColor: 'transparent',
+                '& > svg:first-child': { left: '0' },
+                '& > svg:last-child': { right: '0' },
+              })}
+              className={css({
+                width: 'auto',
+                paddingBlock: '[.4rem]',
+                paddingLeft: '6',
+                paddingRight: '[1.4rem]',
+                fieldSizing: 'content',
+              })}
               aria-label={m.blog_comments_sort_by()}
               value={sort}
               options={[
@@ -405,7 +540,25 @@ export function Messages(props: { title: string; userId?: string }) {
                 if (!event.currentTarget.contains(event.relatedTarget)) clear()
               }}
               data-linked={preview?.id === message.id}
-              className='relative isolate grid scroll-m-6 grid-cols-[2.6rem_minmax(0,1fr)] items-start gap-4 border-b pt-[1.8rem] pb-[1.45rem] outline-none max-[801px]:grid-cols-[2.2rem_minmax(0,1fr)] max-[801px]:gap-[.8rem] max-[801px]:pt-[1.45rem] max-[801px]:pb-[1.1rem]'
+              className={css({
+                display: 'grid',
+                position: 'relative',
+                gap: '4',
+                alignItems: 'flex-start',
+                gridTemplateColumns: '2.6rem minmax(0, 1fr)',
+                borderBottomWidth: '1px',
+                paddingBottom: '[1.45rem]',
+                paddingTop: '[1.8rem]',
+                scrollMargin: '6',
+                isolation: 'isolate',
+                outlineStyle: 'none',
+                _mobile: {
+                  gap: '[.8rem]',
+                  gridTemplateColumns: '2.2rem minmax(0, 1fr)',
+                  paddingBottom: '[1.1rem]',
+                  paddingTop: '[1.45rem]',
+                },
+              })}
             >
               <Message message={message} session={session.data} />
             </article>
@@ -414,16 +567,52 @@ export function Messages(props: { title: string; userId?: string }) {
           <InfiniteQueryPagination
             query={query}
             errorMessage={m.error_failed_to_load_messages()}
-            errorClassName='space-y-4 py-10 text-center text-muted-foreground'
+            errorClassName={css({
+              paddingBlock: '10',
+              color: 'muted-foreground',
+              textAlign: 'center',
+              '& > :where(:not(:last-child))': { marginBlockEnd: '4' },
+            })}
           />
           {query.isSuccess && items.length === 0 && (
-            <p className='py-10 text-center text-sm text-muted-foreground'>{m.guestbook_no_messages()}</p>
+            <p
+              className={css({
+                paddingBlock: '10',
+                color: 'muted-foreground',
+                fontSize: 'sm',
+                lineHeight: 'sm',
+                textAlign: 'center',
+              })}
+            >
+              {m.guestbook_no_messages()}
+            </p>
           )}
           {returnTo && !deviceVisible && (
             <button
               type='button'
               aria-label={`${m.blog_back_top()} · ${devices.nl03.code}`}
-              className='sticky bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-5 mt-4 -mb-15 ml-auto flex min-h-11 items-center gap-2 rounded-[10px] bg-foreground px-[.95rem] py-[.6rem] font-mono text-[.88rem] font-[500] text-background shadow-[0_5px_16px_#0002] min-[801px]:hidden'
+              className={css({
+                display: 'flex',
+                zIndex: '[5]',
+                position: 'sticky',
+                bottom: '[max(1.25rem, env(safe-area-inset-bottom))]',
+                gap: '2',
+                alignItems: 'center',
+                borderRadius: '[10px]',
+                minHeight: '11',
+                marginBottom: '[-3.75rem]',
+                marginLeft: 'auto',
+                marginTop: '4',
+                paddingInline: '[.95rem]',
+                paddingBlock: '[.6rem]',
+                color: 'background',
+                fontFamily: 'mono',
+                fontSize: '[.88rem]',
+                fontWeight: 'emphasis',
+                backgroundColor: 'foreground',
+                boxShadow: '[0 5px 16px #0002]',
+                _desktop: { display: 'none' },
+              })}
               disabled={returning}
               aria-busy={returning}
               onClick={async () => {
@@ -449,7 +638,7 @@ export function Messages(props: { title: string; userId?: string }) {
                 }
               }}
             >
-              <ArrowUpIcon aria-hidden='true' className='size-4' />
+              <ArrowUpIcon aria-hidden='true' className={css({ boxSize: '4' })} />
               {devices.nl03.code}
             </button>
           )}

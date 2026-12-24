@@ -58,8 +58,8 @@
     transform: translateX(-50%);
     padding: 0.46rem 0.67rem;
     border-radius: 0.45rem;
-    color: var(--bg);
-    background: var(--ink);
+    color: var(--detent-colors-background);
+    background: var(--detent-colors-foreground);
     font-size: 0.875rem;
     line-height: 1.25;
     font-weight: 480;
@@ -199,7 +199,7 @@
   line-height: 1.78;
   letter-spacing: -0.012em;
   overflow-wrap: anywhere;
-  color: color-mix(in srgb, var(--ink) 82%, var(--bg));
+  color: color-mix(in srgb, var(--detent-colors-foreground) 82%, var(--detent-colors-background));
 
   @media (width <= 540px) {
     line-height: 1.72;
@@ -224,7 +224,7 @@
     line-height: 1.32;
     font-weight: 585;
     letter-spacing: -0.024em;
-    color: var(--ink);
+    color: var(--detent-colors-foreground);
     margin-block: calc(2.3 * var(--reading-size)) 0.72em;
     scroll-margin-top: 2.1rem;
   }
@@ -244,13 +244,13 @@
       left: 100%;
       padding-left: 0.36em;
       bottom: 0;
-      color: var(--accent-ink);
+      color: var(--detent-colors-signal-ink);
       font: 400 0.82em var(--font-mono);
     }
   }
 
   & h3 > a:is(:hover, :focus-visible) {
-    color: var(--accent-ink);
+    color: var(--detent-colors-signal-ink);
   }
 
   & h2:first-child {
@@ -271,12 +271,12 @@
   }
 
   & strong {
-    color: var(--ink);
+    color: var(--detent-colors-foreground);
     font-weight: 620;
   }
 
   & :is(p, li) a {
-    color: var(--ink);
+    color: var(--detent-colors-foreground);
     font-weight: 500;
     text-decoration: underline 1.3px var(--edge-hover);
     text-underline-offset: 0.21em;
@@ -303,9 +303,9 @@
 
   & :is(p, li) code {
     padding: 0.07em 0.29em;
-    border: 1px solid var(--line);
+    border: 1px solid var(--detent-colors-border);
     border-radius: 0.3em;
-    background: var(--wash);
+    background: var(--detent-colors-muted);
   }
 
   & ul {
@@ -319,7 +319,7 @@
     padding: 0;
 
     &::marker {
-      color: var(--accent-ink);
+      color: var(--detent-colors-signal-ink);
     }
   }
 
@@ -425,6 +425,12 @@
       padding-inline: 14px;
     }
 
+    &[data-wrapped='true'] .line {
+      --indent: 2ch;
+      padding-inline-start: calc(14px + var(--indent));
+      text-indent: calc(-1 * var(--indent));
+    }
+
     & .line::before {
       display: none;
     }
@@ -454,14 +460,6 @@ pre.shiki[data-wrapped='true'] {
   & .line {
     width: 100%;
     white-space: pre-wrap;
-  }
-
-  @media (width <= 800px) {
-    & .line {
-      --indent: 2ch;
-      padding-inline-start: calc(14px + var(--indent)) !important;
-      text-indent: calc(-1 * var(--indent));
-    }
   }
 }
 

@@ -6,7 +6,7 @@ import { Badge } from '@detent/ui/components/badge'
 import { ControlPanel, PanelButton, sizeLabels } from '@detent/ui/components/control-panel'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@detent/ui/components/select'
 import { Switch } from '@detent/ui/components/switch'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { RotateCcwIcon, ShuffleIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 
@@ -20,8 +20,23 @@ import { DesignShowcase } from './-showcase'
 
 const seeds = [0, 2, 4, 1, 6]
 const avatarCount = visitorSprites.length * visitorColors.length
-const auxiliary = 'grid size-10 shrink-0 place-items-center rounded-[8px] hover:bg-muted'
-const line = 'flex min-h-[51px] items-center justify-between gap-3 text-[.94rem] max-[811px]:min-h-14'
+const auxiliary = css({
+  display: 'grid',
+  flexShrink: '0',
+  borderRadius: '[8px]',
+  boxSize: '10',
+  placeItems: 'center',
+  _hover: { backgroundColor: 'muted' },
+})
+const line = css({
+  display: 'flex',
+  gap: '3',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  minHeight: '[51px]',
+  fontSize: '[.94rem]',
+  '@media (width < 811px)': { minHeight: '14' },
+})
 
 type DesignComponentsProps = {
   initial?: PanelSettings
@@ -57,10 +72,21 @@ export function DesignComponents(props: DesignComponentsProps) {
     <div data-nl=''>
       <div
         data-panel-preview=''
-        className='mb-10 grid grid-cols-[minmax(0,1.3fr)_minmax(310px,1fr)] items-center gap-[clamp(1.5rem,5vw,5rem)] max-[811px]:grid-cols-1 max-[811px]:gap-4'
+        className={css({
+          display: 'grid',
+          gap: '[clamp(1.5rem, 5vw, 5rem)]',
+          alignItems: 'center',
+          gridTemplateColumns: 'minmax(0, 1.3fr) minmax(310px, 1fr)',
+          marginBottom: '10',
+          '@media (width < 811px)': { gap: '4', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+        })}
       >
         <ControlPanel
-          className='m-auto max-w-140 max-[811px]:max-w-107.5'
+          className={css({
+            maxWidth: '[35rem]',
+            margin: 'auto',
+            '@media (width < 811px)': { maxWidth: '[26.875rem]' },
+          })}
           controlsRef={controlsRef}
           labels={labels}
           title={m.design_panel_panel()}
@@ -69,9 +95,11 @@ export function DesignComponents(props: DesignComponentsProps) {
           state={state}
         />
 
-        <div className='min-w-0 max-[811px]:m-auto max-[811px]:w-[min(100%,520px)]'>
+        <div
+          className={css({ minWidth: '0', '@media (width < 811px)': { width: '[min(100%, 520px)]', margin: 'auto' } })}
+        >
           <div className={line}>
-            <h3 className='text-[1.25rem] font-[560] tracking-[-.03em]'>
+            <h3 className={css({ fontSize: '[1.25rem]', fontWeight: '[560]', letterSpacing: 'subheading' })}>
               {devices.nl11.code} · {m.design_panel_panel()}
             </h3>
             <button
@@ -81,12 +109,32 @@ export function DesignComponents(props: DesignComponentsProps) {
               className={auxiliary}
               onClick={() => controlsRef.current?.reset()}
             >
-              <RotateCcwIcon aria-hidden='true' className='size-4.5' strokeWidth={1.7} />
+              <RotateCcwIcon aria-hidden='true' className={css({ boxSize: '4.5' })} strokeWidth={1.7} />
             </button>
           </div>
-          <p className='mt-1 mb-[1.2rem] text-[.95rem]/[1.6] text-pretty text-(--text)'>{m.design_panel_intro()}</p>
+          <p
+            className={css({
+              marginBottom: '[1.2rem]',
+              marginTop: '1',
+              color: 'copy',
+              textWrap: 'pretty',
+              fontSize: '[.95rem]',
+              lineHeight: '[1.6]',
+            })}
+          >
+            {m.design_panel_intro()}
+          </p>
 
-          <div className='mb-[.65rem] grid min-h-24 place-items-center rounded-[12px] bg-[color-mix(in_srgb,var(--wash)_48%,var(--bg))]'>
+          <div
+            className={css({
+              display: 'grid',
+              borderRadius: '[12px]',
+              minHeight: '24',
+              marginBottom: '[.65rem]',
+              backgroundColor: '[color-mix(in srgb, {colors.muted} 48%, {colors.background})]',
+              placeItems: 'center',
+            })}
+          >
             <PanelButton
               controlsRef={controlsRef}
               state={state}
@@ -105,11 +153,11 @@ export function DesignComponents(props: DesignComponentsProps) {
                 if (variant !== null) controlsRef.current?.set({ variant })
               }}
             >
-              <SelectTrigger id={styleId} className='max-w-[62%]'>
+              <SelectTrigger id={styleId} className={css({ maxWidth: '[62%]' })}>
                 <SelectValue />
                 {/* Reserve the widest label so the control stays put as the dial turns. */}
                 {styles.map(({ label, value }) => (
-                  <span key={value} aria-hidden='true' className='invisible'>
+                  <span key={value} aria-hidden='true' className={css({ visibility: 'hidden' })}>
                     {label}
                   </span>
                 ))}
@@ -124,18 +172,26 @@ export function DesignComponents(props: DesignComponentsProps) {
             </Select>
           </div>
 
-          <div className={cn(line, 'border-t')}>
+          <div className={cx(line, css({ borderTopWidth: '1px' }))}>
             <span>{labels.slider}</span>
             <fieldset
               aria-label={labels.slider}
-              className='flex shrink-0 items-center gap-0.5 rounded-[10px] bg-muted p-0.75'
+              className={css({
+                display: 'flex',
+                gap: '0.5',
+                alignItems: 'center',
+                flexShrink: '0',
+                borderRadius: '[10px]',
+                padding: '0.75',
+                backgroundColor: 'muted',
+              })}
             >
               {sizeLabels.map((label, size) => (
                 <button
                   type='button'
                   key={label}
                   aria-pressed={state.size === size}
-                  className={cn(segment, 'max-[811px]:min-h-9.5')}
+                  className={css(segment, { '@media (width < 811px)': { minHeight: '[2.375rem]' } })}
                   onClick={() => controlsRef.current?.set({ size: size as PanelSettings['size'] })}
                 >
                   {label}
@@ -144,7 +200,7 @@ export function DesignComponents(props: DesignComponentsProps) {
             </fieldset>
           </div>
 
-          <label htmlFor={iconId} className={cn(line, 'border-t')}>
+          <label htmlFor={iconId} className={cx(line, css({ borderTopWidth: '1px' }))}>
             {labels.switch}
             <Switch id={iconId} checked={state.icon} onCheckedChange={(icon) => controlsRef.current?.set({ icon })} />
           </label>
@@ -155,7 +211,7 @@ export function DesignComponents(props: DesignComponentsProps) {
 
       <div className={componentRow}>
         <h3>{m.design_panel_badges()}</h3>
-        <div className='flex flex-wrap items-center gap-[.65rem]'>
+        <div className={css({ display: 'flex', gap: '[.65rem]', alignItems: 'center', flexWrap: 'wrap' })}>
           {(
             [
               ['neutral', m.design_panel_default()],
@@ -169,9 +225,14 @@ export function DesignComponents(props: DesignComponentsProps) {
               variant={tone}
               key={tone}
               data-tone={tone}
-              className='h-auto overflow-visible rounded-[7px] transition-none'
+              className={css({
+                borderRadius: '[7px]',
+                height: 'auto',
+                overflow: 'visible',
+                transitionProperty: 'none',
+              })}
             >
-              <span className='size-[.5em] rounded-full bg-current' />
+              <span className={css({ borderRadius: 'full', boxSize: '[.5em]', backgroundColor: 'currentColor' })} />
               {label}
             </Badge>
           ))}
@@ -180,13 +241,35 @@ export function DesignComponents(props: DesignComponentsProps) {
 
       <div className={componentRow}>
         <h3>{m.design_panel_avatars()}</h3>
-        <div className='flex flex-wrap items-center gap-5 max-[481px]:gap-2.5'>
-          <div aria-hidden='true' className='flex flex-wrap items-center gap-[.65rem] max-[481px]:gap-1.5'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '5',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            '@media (width < 481px)': { gap: '2.5' },
+          })}
+        >
+          <div
+            aria-hidden='true'
+            className={css({
+              display: 'flex',
+              gap: '[.65rem]',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              '@media (width < 481px)': { gap: '1.5' },
+            })}
+          >
             {seeds.map((offset, index) => (
               <UserAvatar
                 key={offset}
                 name=''
-                className='aspect-square h-auto rounded-[22%] max-[481px]:max-w-[10.5vw]'
+                className={css({
+                  aspectRatio: 'square',
+                  borderRadius: '[22%]',
+                  height: 'auto',
+                  '@media (width < 481px)': { maxWidth: '[10.5vw]' },
+                })}
                 avatarSeed={(seed + offset) % avatarCount}
                 style={{ width: 32 + index * 6 }}
               />
@@ -201,7 +284,7 @@ export function DesignComponents(props: DesignComponentsProps) {
               setSeed((current) => (current + 13) % avatarCount)
             }}
           >
-            <ShuffleIcon aria-hidden='true' className='size-4.5' strokeWidth={1.7} />
+            <ShuffleIcon aria-hidden='true' className={css({ boxSize: '4.5' })} strokeWidth={1.7} />
           </button>
         </div>
       </div>

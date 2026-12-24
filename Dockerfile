@@ -3,12 +3,13 @@ WORKDIR /app
 COPY .varlock/config.json ./.varlock/config.json
 
 FROM base AS tools
-COPY package.json ./
+COPY package.json pnpm-workspace.yaml ./
 RUN npm install --global "$(node -p 'require("./package.json").packageManager')" \
-    "turbo@$(node -p 'require("./package.json").devDependencies.turbo')"
+    && npm install --global "turbo@$(pnpm config get catalog.entries.turbo)"
 
 FROM tools AS prune
 COPY .gitignore pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
+COPY patches/ ./patches/
 COPY apps/ ./apps/
 COPY packages/ ./packages/
 RUN turbo prune @detent/web --docker

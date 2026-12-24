@@ -2,7 +2,6 @@ airpods
 antec
 asus
 bowser
-bradlc
 calleja
 cleanshot
 cobe
@@ -21,6 +20,7 @@ karabiner
 keka
 keychron
 kong
+lightningcss
 linktree
 london
 londres
@@ -29,6 +29,7 @@ nelsonlai
 nelsonlaidev
 noto
 orbstack
+pandacss
 paraglide
 paralleldrive
 planetscale

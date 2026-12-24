@@ -1,6 +1,6 @@
 import { ScrollArea } from '@detent/ui/components/scroll-area'
+import { css, cx } from '@detent/ui/css'
 import { useHydrated } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { CheckIcon, CopyIcon, WrapTextIcon } from 'lucide-react'
 import fileIcon from 'material-icon-theme/icons/file.svg?no-inline'
 import mergeRefs from 'merge-refs'
@@ -9,6 +9,8 @@ import languageIcons from 'virtual:language-icons'
 
 import { useCopyFeedback } from '@/hooks/use-copy-feedback'
 import { m } from '@/paraglide/messages'
+
+import { mediaFigure } from './figure-styles'
 
 type CodeBlockProps = React.ComponentProps<'pre'> & {
   'data-lang'?: string
@@ -33,23 +35,68 @@ export function CodeBlock(props: CodeBlockProps) {
     }
   }, [children, wrapped])
 
-  const button =
-    'grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/11 hover:text-white motion-safe:active:translate-y-px aria-pressed:bg-white/11 aria-pressed:text-[#ff996c] aria-pressed:hover:text-white [&>svg]:size-[1.05rem] max-[801px]:[&>svg]:size-[18px] min-[801px]:size-[2.3rem]'
+  const button = css({
+    display: 'grid',
+    flexShrink: '0',
+    borderRadius: 'lg',
+    boxSize: '11',
+    placeItems: 'center',
+    _hover: { color: 'white', backgroundColor: 'white/11' },
+    _motionSafe: { _active: { translate: '[0 1px]' } },
+    _pressed: { color: 'code.pressed', backgroundColor: 'white/11' },
+    '@media (hover: hover)': { '&[aria-pressed=true]:hover': { color: 'white' } },
+    '& > svg': { boxSize: '[1.05rem]' },
+    _mobile: { '& > svg': { boxSize: '[18px]' } },
+    _desktop: { boxSize: '[2.3rem]' },
+  })
 
   return (
     <figure
-      className={cn(
-        'not-prose relative mt-7 mb-5 overflow-hidden rounded-[14px] border border-white/8 bg-[#1a1a1e] text-sm text-[#efeff2] max-[801px]:mt-6 max-[801px]:mb-4 max-[801px]:rounded-xl',
+      className={cx(
+        mediaFigure,
+        css({
+          position: 'relative',
+          borderColor: 'white/8',
+          borderWidth: '1px',
+          color: 'code.foreground',
+          fontSize: 'sm',
+          lineHeight: 'sm',
+          backgroundColor: 'code.background',
+        }),
         figureClassName,
       )}
     >
-      <figcaption className='flex items-center gap-1 border-b border-white/8 bg-[#222226] py-[.35rem] pr-[.55rem] pl-5 font-mono text-[.88rem]/[normal] tracking-[-.02em] text-[#d1d1d5] max-[801px]:gap-0.5 max-[801px]:py-0.75 max-[801px]:pr-1.5 max-[801px]:pl-3.5 max-[801px]:text-[clamp(.75rem,3.5vw,.875rem)]'>
+      <figcaption
+        className={css({
+          display: 'flex',
+          gap: '1',
+          alignItems: 'center',
+          borderColor: 'white/8',
+          borderBottomWidth: '1px',
+          paddingBlock: '[.35rem]',
+          paddingLeft: '5',
+          paddingRight: '[.55rem]',
+          color: 'code.caption',
+          fontFamily: 'mono',
+          fontSize: '[.88rem]',
+          letterSpacing: 'label',
+          lineHeight: 'normal',
+          backgroundColor: 'code.header',
+          _mobile: {
+            gap: '0.5',
+            paddingBlock: '0.75',
+            paddingLeft: '3.5',
+            paddingRight: '1.5',
+            fontSize: '[clamp(.75rem, 3.5vw, .875rem)]',
+          },
+        })}
+      >
         <img
           src={languageIcons.get(lang?.toLowerCase() ?? '') ?? fileIcon}
           alt=''
-          className='mr-[.4rem] size-5 shrink-0 max-[801px]:mr-1.75'
+          className={css({ flexShrink: '0', boxSize: '5', marginRight: '[.4rem]', _mobile: { marginRight: '1.75' } })}
         />
-        <span className='flex-1 truncate'>{title ?? lang}</span>
+        <span className={css({ flex: '1', truncate: true })}>{title ?? lang}</span>
         <button
           type='button'
           className={button}
@@ -65,7 +112,7 @@ export function CodeBlock(props: CodeBlockProps) {
         </button>
         <button
           type='button'
-          className={cn(button, 'relative')}
+          className={cx(button, css({ position: 'relative' }))}
           disabled={!hydrated}
           aria-label={copied ? m.blog_code_copied() : m.common_aria_labels_copy_code()}
           {...inputProps}
@@ -81,10 +128,9 @@ export function CodeBlock(props: CodeBlockProps) {
       </figcaption>
       <ScrollArea
         overflowEdgeThreshold={1}
-        className={cn(
-          '**:data-[slot=scroll-area-viewport]:overscroll-x-contain',
+        className={cx(
+          css({ '& [data-slot=scroll-area-viewport]': { overscrollBehaviorX: 'contain' } }),
           scrollAreaClassName,
-          wrapped && '[&_[data-slot=scroll-area-viewport]>div]:block!',
         )}
       >
         <pre ref={mergeRefs(preRef, ref)} data-lang={lang} data-wrapped={wrapped} {...rest}>

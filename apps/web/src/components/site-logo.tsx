@@ -1,5 +1,11 @@
 import { Logo } from '@detent/ui/components/logo'
+import { css } from '@detent/ui/css'
 
 export function SiteLogo() {
-  return <Logo aria-hidden='true' className='aspect-44/24 h-auto w-[2.78rem] max-[801px]:w-9.75' />
+  return (
+    <Logo
+      aria-hidden='true'
+      className={css({ aspectRatio: '[44/24]', width: '[2.78rem]', height: 'auto', _mobile: { width: '[2.4375rem]' } })}
+    />
+  )
 }

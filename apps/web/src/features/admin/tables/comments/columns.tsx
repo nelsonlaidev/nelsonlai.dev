@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { AdminCommentListOutput } from '../../types'
 import type { features } from '../table-features'
 
+import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
 import { ReplyIcon } from 'lucide-react'
 
@@ -23,28 +24,61 @@ export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof 
         const userName = user?.name ?? m.common_labels_deleted_user()
 
         return (
-          <div className='flex min-w-0 items-center gap-3.25 max-[1151px]:gap-2.5 max-[701px]:items-start max-[701px]:gap-3'>
+          <div
+            className={css({
+              display: 'flex',
+              gap: '3.25',
+              alignItems: 'center',
+              minWidth: '0',
+              '@media (width < 1151px)': { gap: '2.5' },
+              '@media (width < 701px)': { gap: '3', alignItems: 'flex-start' },
+            })}
+          >
             <UserAvatar
               id={user?.id}
               name={userName}
               avatarSeed={user?.avatarSeed}
               author={user?.role === 'admin'}
               aria-hidden='true'
-              className='size-9.25 max-[821px]:size-8 max-[701px]:size-9'
+              className={css({
+                boxSize: '[2.3125rem]',
+                '@media (width < 821px)': { boxSize: '8' },
+                '@media (width < 701px)': { boxSize: '9' },
+              })}
             />
-            <span className='min-w-0'>
-              <strong dir='auto' className='block truncate text-[15px] font-semibold'>
+            <span className={css({ minWidth: '0' })}>
+              <strong
+                dir='auto'
+                className={css({ display: 'block', fontSize: 'admin.lg', fontWeight: 'semibold', truncate: true })}
+              >
                 {row.original.parentId && (
                   <>
-                    <span className='sr-only'>{m.admin_reply()}</span>
-                    <ReplyIcon aria-hidden='true' className='mr-1.5 inline size-4 align-[-2px] text-link' />
+                    <span className={css({ srOnly: true })}>{m.admin_reply()}</span>
+                    <ReplyIcon
+                      aria-hidden='true'
+                      className={css({
+                        display: 'inline',
+                        boxSize: '4',
+                        marginRight: '1.5',
+                        color: 'copy',
+                        verticalAlign: '-2px',
+                      })}
+                    />
                   </>
                 )}
                 {userName}
               </strong>
               <span
                 dir='auto'
-                className='mt-0.75 block truncate text-[14px] font-[425] text-link max-[701px]:line-clamp-2 max-[701px]:whitespace-normal'
+                className={css({
+                  display: 'block',
+                  marginTop: '0.75',
+                  color: 'copy',
+                  fontSize: 'admin.md',
+                  fontWeight: '[425]',
+                  truncate: true,
+                  '@media (width < 701px)': { lineClamp: 2, whiteSpace: 'normal' },
+                })}
               >
                 {row.original.body || m.admin_deleted()}
               </span>
@@ -64,7 +98,13 @@ export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof 
             comment: row.original.parentId ?? row.original.id,
             ...(row.original.parentId && { reply: row.original.id }),
           }}
-          className='relative z-1 text-foreground underline-offset-4 hover:underline'
+          className={css({
+            zIndex: '[1]',
+            position: 'relative',
+            color: 'foreground',
+            textUnderlineOffset: '4px',
+            _hover: { textDecorationLine: 'underline' },
+          })}
         >
           {titles.get(row.original.postSlug) ?? row.original.postSlug}
         </Link>

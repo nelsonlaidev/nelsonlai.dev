@@ -4,8 +4,8 @@ import type { EmailSettings } from './-options'
 
 import { Button } from '@detent/ui/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@detent/ui/components/dialog'
+import { css, cx } from '@detent/ui/css'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { LinkIcon, MonitorIcon, MoonIcon, SlidersHorizontalIcon, SmartphoneIcon, SunIcon, XIcon } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 
@@ -116,27 +116,115 @@ function EmailPreviewPage() {
   const options = <EmailOptions settings={settings} onChange={change} preview={preview} />
 
   return (
-    <div id='email-preview' data-theme='light' className='bg-white'>
+    <div id='email-preview' data-theme='light' className={css({ backgroundColor: 'white' })}>
       <a
         href='#main-content'
-        className='fixed top-3 left-3 z-20 translate-y-[-160%] rounded-[8px] bg-[#141414] px-4 py-2.5 text-white focus:translate-none'
+        className={css({
+          zIndex: '[20]',
+          position: 'fixed',
+          left: '3',
+          top: '3',
+          translate: '[0 -160%]',
+          borderRadius: '[8px]',
+          paddingInline: '4',
+          paddingBlock: '2.5',
+          color: 'white',
+          backgroundColor: 'emailPreview.skipLink',
+          _focus: { translate: 'none' },
+        })}
       >
         {m.email_skip()}
       </a>
 
-      <header className='sticky top-0 z-4 flex h-(--top) items-center border-b bg-white'>
-        <div className='flex w-(--rail) shrink-0 items-center gap-4.5 pl-(--sub) max-[901px]:gap-3.25 max-[390px]:gap-2.25 max-[351px]:gap-1.5'>
-          <Link to='/' aria-label={SITE.author} className='flex h-11 items-center'>
-            <img src='/mark.svg' alt='' width={35} height={25} className='h-6.25 w-8.75 max-[901px]:w-7.5' />
+      <header
+        className={css({
+          display: 'flex',
+          zIndex: '[4]',
+          position: 'sticky',
+          top: '0',
+          alignItems: 'center',
+          borderBottomWidth: '1px',
+          height: 'var(--top)',
+          backgroundColor: 'white',
+        })}
+      >
+        <div
+          className={css({
+            display: 'flex',
+            gap: '4.5',
+            alignItems: 'center',
+            flexShrink: '0',
+            width: 'var(--rail)',
+            paddingLeft: 'var(--sub)',
+            '@media (width < 901px)': { gap: '3.25' },
+            '@media (width < 390px)': { gap: '2.25' },
+            '@media (width < 351px)': { gap: '1.5' },
+          })}
+        >
+          <Link
+            to='/'
+            aria-label={SITE.author}
+            className={css({ display: 'flex', alignItems: 'center', height: '11' })}
+          >
+            <img
+              src='/mark.svg'
+              alt=''
+              width={35}
+              height={25}
+              className={css({
+                width: '[2.1875rem]',
+                height: '[1.5625rem]',
+                '@media (width < 901px)': { width: '[1.875rem]' },
+              })}
+            />
           </Link>
-          <i className='h-5.25 w-px skew-x-[-16deg] bg-[#d0d0d3] max-[351px]:hidden' />
-          <h1 className='text-[1.125rem] font-[600] tracking-[-.034em] max-[561px]:text-[1rem] max-[351px]:text-[.875rem]'>
+          <i
+            className={css({
+              transform: 'skewX(-16deg)',
+              width: 'px',
+              height: '[1.3125rem]',
+              backgroundColor: 'emailPreview.divider',
+              '@media (width < 351px)': { display: 'none' },
+            })}
+          />
+          <h1
+            className={css({
+              fontSize: '[1.125rem]',
+              fontWeight: 'strong',
+              letterSpacing: '[-.034em]',
+              '@media (width < 561px)': { fontSize: '[1rem]' },
+              '@media (width < 351px)': { fontSize: '[.875rem]' },
+            })}
+          >
             {m.email_title()}
           </h1>
         </div>
-        <div className='relative flex h-full flex-1 items-center justify-center max-[901px]:justify-end max-[901px]:gap-3.75 max-[901px]:pr-(--sub) max-[561px]:gap-1.75 max-[351px]:gap-0.75'>
-          <div className='flex items-center gap-3 min-[901px]:max-[1081px]:mr-auto min-[901px]:max-[1081px]:ml-6'>
-            <fieldset aria-label={m.email_viewport()} data-toggle='' className='max-[901px]:hidden'>
+        <div
+          className={css({
+            display: 'flex',
+            position: 'relative',
+            flex: '1',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 'full',
+            '@media (width < 901px)': { gap: '3.75', justifyContent: 'flex-end', paddingRight: 'var(--sub)' },
+            '@media (width < 561px)': { gap: '1.75' },
+            '@media (width < 351px)': { gap: '0.75' },
+          })}
+        >
+          <div
+            className={css({
+              display: 'flex',
+              gap: '3',
+              alignItems: 'center',
+              '@media (width >= 901px)': { '@media (width < 1081px)': { marginLeft: '6', marginRight: 'auto' } },
+            })}
+          >
+            <fieldset
+              aria-label={m.email_viewport()}
+              data-toggle=''
+              className={css({ '@media (width < 901px)': { display: 'none' } })}
+            >
               {(['desktop', 'mobile'] as const).map((size) => (
                 <button
                   type='button'
@@ -164,12 +252,16 @@ function EmailPreviewPage() {
                     onClick={() => {
                       change({ theme })
                     }}
-                    className='min-w-9.25 p-0 max-[561px]:min-w-8.25'
+                    className={css({
+                      minWidth: '[2.3125rem]',
+                      padding: '0',
+                      '@media (width < 561px)': { minWidth: '[2.0625rem]' },
+                    })}
                   >
                     {theme === 'light' ? (
-                      <SunIcon aria-hidden='true' className='w-4.25' />
+                      <SunIcon aria-hidden='true' className={css({ width: '4.25' })} />
                     ) : (
-                      <MoonIcon aria-hidden='true' className='w-4.25' />
+                      <MoonIcon aria-hidden='true' className={css({ width: '4.25' })} />
                     )}
                   </button>
                 )
@@ -179,35 +271,91 @@ function EmailPreviewPage() {
 
           <button
             type='button'
-            className='absolute right-(--sub) min-h-9.75 border border-[#d9d9dc] px-3.5 text-[.91rem] shadow-[0_2px_2px_#1212170c] max-[901px]:static max-[561px]:w-9.75 max-[561px]:border-0 max-[561px]:p-0 max-[561px]:shadow-none'
+            className={css({
+              position: 'absolute',
+              right: 'var(--sub)',
+              borderColor: 'emailPreview.toolbarBorder',
+              borderWidth: '1px',
+              minHeight: '[2.4375rem]',
+              paddingInline: '3.5',
+              fontSize: '[.91rem]',
+              boxShadow: '[0 2px 2px #1212170c]',
+              '@media (width < 901px)': { position: 'static' },
+              '@media (width < 561px)': { borderWidth: '0px', width: '[2.4375rem]', padding: '0', boxShadow: 'none' },
+            })}
             onClick={() => {
               void copyText(location.href, m.email_copied())
             }}
             aria-label={m.blog_comments_copy_link()}
           >
-            <LinkIcon aria-hidden='true' className='w-4.25' />
-            <span className='max-[561px]:hidden'>{m.blog_comments_copy_link()}</span>
+            <LinkIcon aria-hidden='true' className={css({ width: '4.25' })} />
+            <span className={css({ '@media (width < 561px)': { display: 'none' } })}>
+              {m.blog_comments_copy_link()}
+            </span>
           </button>
         </div>
       </header>
 
-      <div className='flex items-center justify-between gap-2.5 border-b bg-white px-(--sub) py-2.5 min-[901px]:hidden [&_button]:min-h-9.5 [&_button]:gap-1.5 [&_button]:px-2.5 [&_button]:text-[.9rem] max-[561px]:[&_button]:px-2.25 max-[561px]:[&_svg]:w-4'>
+      <div
+        className={css({
+          display: 'flex',
+          gap: '2.5',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          borderBottomWidth: '1px',
+          paddingInline: 'var(--sub)',
+          paddingBlock: '2.5',
+          backgroundColor: 'white',
+          '@media (width >= 901px)': { display: 'none' },
+          '& button': { gap: '1.5', fontSize: '[.9rem]' },
+          '& [data-toggle] button': { minHeight: '[2.375rem]', paddingInline: '2.5' },
+          '@media (width < 561px)': { '& [data-toggle] button': { paddingInline: '2.25' }, '& svg': { width: '4' } },
+        })}
+      >
         <TemplateToggle settings={settings} onChange={change} />
         <Dialog open={optionsOpen} onOpenChange={setOptionsOpen}>
-          <DialogTrigger className='min-h-11! min-w-10 p-0!' aria-label={m.email_settings()}>
+          <DialogTrigger
+            className={css({ minWidth: '10', minHeight: '11', padding: '0' })}
+            aria-label={m.email_settings()}
+          >
             <SlidersHorizontalIcon aria-hidden='true' />
-            <span className='max-[390px]:hidden'>{m.email_settings()}</span>
+            <span className={css({ '@media (width < 390px)': { display: 'none' } })}>{m.email_settings()}</span>
           </DialogTrigger>
           <DialogContent
             variant='panel'
             data-email-dialog='settings'
             data-theme='light'
             showCloseButton={false}
-            className='inset-x-0 top-auto bottom-0 mx-auto block max-h-[92dvh] w-[min(100%,520px)] translate-none rounded-t-[20px] rounded-b-none bg-white p-0'
+            className={css({
+              display: 'block',
+              insetInline: '0',
+              bottom: '0',
+              top: 'auto',
+              translate: 'none',
+              borderBottomLeftRadius: 'none',
+              borderBottomRightRadius: 'none',
+              borderTopLeftRadius: '[20px]',
+              borderTopRightRadius: '[20px]',
+              width: '[min(100%, 520px)]',
+              maxHeight: '[92dvh]',
+              marginInline: 'auto',
+              padding: '0',
+              backgroundColor: 'white',
+            })}
           >
-            <div className='flex items-center justify-between border-b py-3 pr-4 pl-5.75'>
+            <div
+              className={css({
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                borderBottomWidth: '1px',
+                paddingBlock: '3',
+                paddingLeft: '[1.4375rem]',
+                paddingRight: '4',
+              })}
+            >
               <DialogTitle>{m.email_settings()}</DialogTitle>
-              <DialogClose className='size-10' aria-label={m.common_labels_close()}>
+              <DialogClose className={css({ boxSize: '10' })} aria-label={m.common_labels_close()}>
                 <XIcon aria-hidden='true' />
               </DialogClose>
             </div>
@@ -216,8 +364,25 @@ function EmailPreviewPage() {
         </Dialog>
       </div>
 
-      <div className='grid min-h-[calc(100dvh-var(--top))] grid-cols-[var(--rail)_1fr] max-[901px]:block max-[901px]:min-h-[calc(100dvh-128px)]'>
-        <aside className='sticky top-(--top) h-[calc(100dvh-var(--top))] scrollbar-thin overflow-auto border-r max-[901px]:hidden'>
+      <div
+        className={css({
+          display: 'grid',
+          gridTemplateColumns: 'var(--rail) 1fr',
+          minHeight: '[calc(100dvh - var(--top))]',
+          '@media (width < 901px)': { display: 'block', minHeight: '[calc(100dvh - 128px)]' },
+        })}
+      >
+        <aside
+          className={css({
+            position: 'sticky',
+            top: 'var(--top)',
+            borderRightWidth: '1px',
+            height: '[calc(100dvh - var(--top))]',
+            overflow: 'auto',
+            scrollbarWidth: 'thin',
+            '@media (width < 901px)': { display: 'none' },
+          })}
+        >
           {wide && options}
         </aside>
         <main
@@ -225,10 +390,19 @@ function EmailPreviewPage() {
           tabIndex={-1}
           data-stage=''
           data-paper={settings.theme}
-          className={cn(
-            'group min-w-0 scroll-mt-(--top) px-7 pt-[clamp(28px,4.6vh,56px)] pb-10 [--paper-width:600px]',
-            'max-[901px]:min-h-[inherit] max-[901px]:px-(--sub) max-[901px]:py-6 max-[561px]:px-2.75 max-[561px]:py-4.5',
-            settings.size === 'mobile' && 'min-[901px]:[--paper-width:390px]',
+          className={cx(
+            'group',
+            css({
+              minWidth: '0',
+              paddingInline: '7',
+              paddingBottom: '10',
+              paddingTop: '[clamp(28px, 4.6vh, 56px)]',
+              scrollMarginTop: 'var(--top)',
+              '--paper-width': '600px',
+              '@media (width < 901px)': { minHeight: 'inherit', paddingInline: 'var(--sub)', paddingBlock: '6' },
+              '@media (width < 561px)': { paddingInline: '2.75', paddingBlock: '4.5' },
+            }),
+            settings.size === 'mobile' && css({ '@media (width >= 901px)': { '--paper-width': '390px' } }),
           )}
         >
           {preview ? (
@@ -239,7 +413,10 @@ function EmailPreviewPage() {
               images={settings.images === 'on'}
             />
           ) : (
-            <p role='alert' className='text-center group-data-[paper=dark]:text-white'>
+            <p
+              role='alert'
+              className={css({ textAlign: 'center', ':where(.group)[data-paper=dark] &': { color: 'white' } })}
+            >
               {m.email_failed()}{' '}
               <Button
                 type='button'

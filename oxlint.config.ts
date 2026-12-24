@@ -1,16 +1,14 @@
-import { defineConfig, paraglide, playwright, react, tailwindcss, vitest } from '@nelsonlaidev/oxlint-config'
+import { defineConfig, pandacss, paraglide, playwright, react, vitest } from '@nelsonlaidev/oxlint-config'
 
 export default defineConfig({
   overrides: [
     react(),
-    tailwindcss({
+    pandacss({
+      files: ['packages/ui/src/**/*.{ts,tsx}', 'apps/web/src/**/*.{ts,tsx}', 'apps/storybook/stories/**/*.tsx'],
       rules: {
-        'better-tailwindcss/no-unknown-classes': [
-          'error',
-          {
-            ignore: ['not-prose', 'shiki', 'studio-action', 'mdx-lightbox', 'yarl__button'],
-          },
-        ],
+        // Editorial layouts use optical offsets between elements.
+        '@pandacss/no-margin-properties': 'off',
+        '@pandacss/prefer-token': ['error', { categories: ['colors', 'fonts'] }],
       },
     }),
     playwright({
@@ -24,10 +22,4 @@ export default defineConfig({
     }),
     paraglide(),
   ],
-  settings: {
-    'better-tailwindcss': {
-      cwd: './apps/web',
-      entryPoint: './src/styles/index.css',
-    },
-  },
 })

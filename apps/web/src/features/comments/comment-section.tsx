@@ -1,4 +1,5 @@
 import { authClient } from '@detent/auth/client'
+import { css } from '@detent/ui/css'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 
@@ -26,13 +27,37 @@ export function CommentSection(props: CommentSectionProps) {
   const countFallback = query.isLoadingError ? <QueryErrorMessage inline query={query} /> : <PendingCount />
 
   return (
-    <section id='comments' tabIndex={-1} className='scroll-mt-8 outline-none' aria-labelledby='comments-title'>
+    <section
+      id='comments'
+      tabIndex={-1}
+      className={css({ scrollMarginTop: '8', outlineStyle: 'none' })}
+      aria-labelledby='comments-title'
+    >
       <h2
         id='comments-title'
-        className='mb-[1.65rem] flex items-center gap-[.7rem] text-[1.85rem]/[1.22] font-semibold tracking-[-.04em] in-[:is(:lang(zh),:lang(ja))]:tracking-normal'
+        className={css({
+          display: 'flex',
+          gap: '[.7rem]',
+          alignItems: 'center',
+          marginBottom: '[1.65rem]',
+          fontSize: '[1.85rem]',
+          fontWeight: 'semibold',
+          letterSpacing: 'heading',
+          lineHeight: 'heading',
+          _cjk: { letterSpacing: 'normal' },
+        })}
       >
         {m.blog_comments_conversation()}
-        <span className='font-mono text-base/[normal] font-[450] tracking-normal text-muted-foreground'>
+        <span
+          className={css({
+            color: 'muted-foreground',
+            fontFamily: 'mono',
+            fontSize: 'md',
+            fontWeight: 'book',
+            letterSpacing: 'normal',
+            lineHeight: 'normal',
+          })}
+        >
           {query.data ? (
             <NumberFlow data-testid='comment-count' value={query.data.comments + query.data.replies} />
           ) : (

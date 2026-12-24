@@ -6,6 +6,7 @@ import { DialogTrigger } from '@detent/ui/components/dialog'
 import { Field, FieldError, FieldLabel } from '@detent/ui/components/field'
 import { Textarea } from '@detent/ui/components/textarea'
 import { toast } from '@detent/ui/components/toast'
+import { css } from '@detent/ui/css'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { HeartIcon } from 'lucide-react'
@@ -41,7 +42,16 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
   const replyButtonRef = useRef<HTMLButtonElement>(null)
   const restoreFocusRef = useRef(false)
   const author = (
-    <span className='flex items-center gap-1 text-[.8rem] font-[500] before:size-2 before:rounded-xs before:bg-(--orange)'>
+    <span
+      className={css({
+        display: 'flex',
+        gap: '1',
+        alignItems: 'center',
+        fontSize: '[.8rem]',
+        fontWeight: 'emphasis',
+        _before: { borderRadius: 'xs', boxSize: '2', backgroundColor: 'var(--orange)', content: '""' },
+      })}
+    >
       {m.blog_comments_author()}
     </span>
   )
@@ -58,10 +68,10 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
   const count = likeCount + Number(liked) - Number(viewerHasLiked)
   const reaction = (
     <>
-      <span className='sr-only' id={likeDescriptionId}>
+      <span className={css({ srOnly: true })} id={likeDescriptionId}>
         {m.admin_dashboard_stats_likes()} {count}
       </span>
-      <HeartIcon className='size-[1.09rem]' aria-hidden='true' />
+      <HeartIcon className={css({ boxSize: '[1.09rem]' })} aria-hidden='true' />
       {count ? count.toLocaleString(getLocale()) : null}
     </>
   )
@@ -125,16 +135,38 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
         name={name}
         avatarSeed={user.avatarSeed}
         author={user.role === 'admin'}
-        className='size-[2.6rem] max-[801px]:size-[2.2rem]'
+        className={css({ boxSize: '[2.6rem]', _mobile: { boxSize: '[2.2rem]' } })}
       />
-      <div className='min-w-0'>
-        <div className='flex flex-wrap items-center gap-[.65rem] max-[801px]:gap-x-2 max-[801px]:gap-y-[.33rem]'>
-          <strong dir='auto' className='text-[1.06rem] font-[610] tracking-[-.031em] wrap-anywhere'>
+      <div className={css({ minWidth: '0' })}>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '[.65rem]',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            _mobile: { columnGap: '2', rowGap: '[.33rem]' },
+          })}
+        >
+          <strong
+            dir='auto'
+            className={css({
+              fontSize: '[1.06rem]',
+              fontWeight: '[610]',
+              letterSpacing: '[-.031em]',
+              overflowWrap: 'anywhere',
+            })}
+          >
             {name}
           </strong>
           {user.role === 'admin' && author}
           <time
-            className='ml-auto text-[.87rem] tracking-[-.01em] text-muted-foreground max-[801px]:text-[.81rem]'
+            className={css({
+              marginLeft: 'auto',
+              color: 'muted-foreground',
+              fontSize: '[.87rem]',
+              letterSpacing: '[-.01em]',
+              _mobile: { fontSize: '[.81rem]' },
+            })}
             dateTime={createdAt.toISOString()}
           >
             {date ?? '–'}
@@ -142,19 +174,38 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
         </div>
         <p
           dir='auto'
-          className='mt-[.33rem] leading-[1.62] tracking-[-.012em] wrap-anywhere whitespace-pre-wrap text-foreground/85'
+          className={css({
+            marginTop: '[.33rem]',
+            color: 'foreground/85',
+            letterSpacing: 'control',
+            lineHeight: '[1.62]',
+            overflowWrap: 'anywhere',
+            whiteSpace: 'pre-wrap',
+          })}
         >
           {body}
         </p>
 
-        <div className='mt-[.36rem] flex items-center gap-[1.2rem] text-[.9rem] text-muted-foreground [&_button]:flex [&_button]:min-h-[2.15rem] [&_button]:min-w-11 [&_button]:items-center [&_button]:gap-1.5 max-[801px]:[&_button]:min-h-10 [&_button:hover]:text-foreground'>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '[1.2rem]',
+            alignItems: 'center',
+            marginTop: '[.36rem]',
+            color: 'muted-foreground',
+            fontSize: '[.9rem]',
+            '& button': { display: 'flex', gap: '1.5', alignItems: 'center', minWidth: '11', minHeight: '[2.15rem]' },
+            _mobile: { '& button': { minHeight: '10' } },
+            '& button:hover': { color: 'foreground' },
+          })}
+        >
           {session ? (
             <button
               type='button'
               aria-label={m.common_like()}
               aria-describedby={likeDescriptionId}
               aria-pressed={liked}
-              className='aria-pressed:[&_svg]:fill-(--orange) aria-pressed:[&_svg]:stroke-(--orange)'
+              className={css({ '&[aria-pressed=true] svg': { fill: 'var(--orange)', stroke: 'var(--orange)' } })}
               disabled={like.isPending}
               onClick={() => {
                 like.mutate({ id, liked: !liked })
@@ -186,7 +237,28 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
         </div>
 
         {reply && (
-          <div className='relative mt-3 mb-[.4rem] grid grid-cols-[2rem_minmax(0,1fr)] gap-3 before:absolute before:top-[-.65rem] before:left-[-2.34rem] before:h-[1.6rem] before:w-[1.28rem] before:rounded-bl-[10px] before:border-b-[1.5px] before:border-l-[1.5px] max-[801px]:before:left-[-1.97rem]'>
+          <div
+            className={css({
+              display: 'grid',
+              position: 'relative',
+              gap: '3',
+              gridTemplateColumns: '2rem minmax(0, 1fr)',
+              marginBottom: '[.4rem]',
+              marginTop: '3',
+              _before: {
+                position: 'absolute',
+                left: '[-2.34rem]',
+                top: '[-.65rem]',
+                borderBottomWidth: '1.5px',
+                borderLeftWidth: '1.5px',
+                borderBottomLeftRadius: '[10px]',
+                width: '[1.28rem]',
+                height: '[1.6rem]',
+                content: '""',
+              },
+              _mobile: { _before: { left: '[-1.97rem]', content: '""' } },
+            })}
+          >
             <UserAvatar
               aria-hidden='true'
               id={reply.userId}
@@ -195,13 +267,20 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
               author
             />
             <div>
-              <div className='flex flex-wrap items-center gap-2'>
+              <div className={css({ display: 'flex', gap: '2', alignItems: 'center', flexWrap: 'wrap' })}>
                 <strong dir='auto'>{reply.name ?? SITE.author}</strong>
                 {author}
               </div>
               <p
                 dir='auto'
-                className='mt-[.33rem] leading-[1.62] tracking-[-.012em] wrap-anywhere whitespace-pre-wrap text-foreground/85'
+                className={css({
+                  marginTop: '[.33rem]',
+                  color: 'foreground/85',
+                  letterSpacing: 'control',
+                  lineHeight: '[1.62]',
+                  overflowWrap: 'anywhere',
+                  whiteSpace: 'pre-wrap',
+                })}
               >
                 {reply.body}
               </p>
@@ -223,7 +302,15 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
         {admin && !reply && replying && (
           <form
             noValidate
-            className='mt-3 grid gap-3 rounded-xl border bg-panel p-3'
+            className={css({
+              display: 'grid',
+              gap: '3',
+              borderRadius: 'xl',
+              borderWidth: '1px',
+              marginTop: '3',
+              padding: '3',
+              backgroundColor: 'panel',
+            })}
             aria-busy={answer.isPending}
             onKeyDownCapture={(event) => {
               if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
@@ -241,7 +328,15 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
                 const replyingTo = `${m.blog_reply_to()} ${name}`
                 return (
                   <Field data-invalid={invalid}>
-                    <FieldLabel htmlFor={inputId} className='text-sm wrap-anywhere text-muted-foreground'>
+                    <FieldLabel
+                      htmlFor={inputId}
+                      className={css({
+                        color: 'muted-foreground',
+                        fontSize: 'sm',
+                        lineHeight: 'sm',
+                        overflowWrap: 'anywhere',
+                      })}
+                    >
                       {replyingTo}
                     </FieldLabel>
                     <Textarea
@@ -272,7 +367,16 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
                 )
               }}
             </form.Field>
-            <div className='flex items-center justify-end gap-4 text-sm'>
+            <div
+              className={css({
+                display: 'flex',
+                gap: '4',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                fontSize: 'sm',
+                lineHeight: 'sm',
+              })}
+            >
               <button type='button' disabled={answer.isPending} onClick={cancel}>
                 {m.common_cancel()}
               </button>
@@ -281,7 +385,13 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
                   <button
                     type='submit'
                     disabled={answer.isPending || length === 0}
-                    className='rounded-lg bg-foreground px-4 py-2 text-background'
+                    className={css({
+                      borderRadius: 'lg',
+                      paddingInline: '4',
+                      paddingBlock: '2',
+                      color: 'background',
+                      backgroundColor: 'foreground',
+                    })}
                   >
                     {m.blog_comments_reply()}
                   </button>

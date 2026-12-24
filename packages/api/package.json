@@ -18,10 +18,10 @@
     "@detent/db": "workspace:*",
     "@detent/email": "workspace:*",
     "@detent/kv": "workspace:*",
-    "@octokit/rest": "22.0.1",
+    "@octokit/rest": "catalog:",
     "@orpc/server": "catalog:",
     "drizzle-orm": "catalog:",
-    "jose": "6.3.1",
+    "jose": "catalog:",
     "react": "catalog:",
     "zod": "catalog:"
   },

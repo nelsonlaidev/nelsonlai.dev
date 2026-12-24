@@ -1,7 +1,7 @@
 import { ExternalLink } from '@detent/ui/components/external-link'
+import { css, cx } from '@detent/ui/css'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { useInView } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -67,13 +67,54 @@ export function Footer() {
     <footer
       ref={footerRef}
       id='footer'
-      className='border-t bg-background pt-[1.55rem] text-[.94rem] text-link [&_:is(a,button)]:inline-flex [&_:is(a,button)]:items-center max-[801px]:[&_:is(a,button)]:min-h-11 max-[801px]:[&_:is(a,button)]:min-w-11 pointer-coarse:[&_:is(a,button)]:min-h-11 pointer-coarse:[&_:is(a,button)]:min-w-11 [&_a:hover]:underline [&_a:hover]:underline-offset-4'
+      className={css({
+        borderTopWidth: '1px',
+        paddingTop: '[1.55rem]',
+        color: 'copy',
+        fontSize: '[.94rem]',
+        backgroundColor: 'background',
+        '& :is(a, button)': { display: 'inline-flex', alignItems: 'center' },
+        _mobile: { '& :is(a, button)': { minWidth: '11', minHeight: '11' } },
+        _pointerCoarse: { '& :is(a, button)': { minWidth: '11', minHeight: '11' } },
+        '& a:hover': { textUnderlineOffset: '4px', textDecorationLine: 'underline' },
+      })}
     >
-      <div className='mx-auto w-[min(84%,1180px)] max-[1101px]:w-[89%] max-[921px]:w-[91%] max-[561px]:w-[89.5%]'>
-        <div className='flex items-center gap-[1.4rem] font-mono text-[.83rem]/[1.25] font-[430] tracking-[-.02em] in-[:is(:lang(zh),:lang(ja))]:tracking-normal max-[601px]:gap-[.84rem] max-[601px]:text-[.77rem]'>
+      <div
+        className={css({
+          width: '[min(84%, 1180px)]',
+          marginInline: 'auto',
+          '@media (width < 1101px)': { width: '[89%]' },
+          '@media (width < 921px)': { width: '[91%]' },
+          '@media (width < 561px)': { width: '[89.5%]' },
+        })}
+      >
+        <div
+          className={css({
+            display: 'flex',
+            gap: '[1.4rem]',
+            alignItems: 'center',
+            fontFamily: 'mono',
+            fontSize: '[.83rem]',
+            fontWeight: '[430]',
+            letterSpacing: 'label',
+            lineHeight: '[1.25]',
+            _cjk: { letterSpacing: 'normal' },
+            '@media (width < 601px)': { gap: '[.84rem]', fontSize: '[.77rem]' },
+          })}
+        >
           <button
             type='button'
-            className='group flex min-h-11 items-center gap-[.64rem] text-[.8rem] whitespace-nowrap'
+            className={cx(
+              'group',
+              css({
+                display: 'flex',
+                gap: '[.64rem]',
+                alignItems: 'center',
+                minHeight: '11',
+                fontSize: '[.8rem]',
+                whiteSpace: 'nowrap',
+              }),
+            )}
             title={m.nav_check_status()}
             aria-label={`${label} · ${m.nav_check_status()}`}
             aria-busy={health.isFetching}
@@ -85,37 +126,74 @@ export function Footer() {
           >
             <i
               aria-hidden='true'
-              className={cn(
-                'ml-1 size-[.55rem] rounded-full bg-current text-signal-ink ring-4 ring-current/12',
-                'group-aria-busy:text-muted-foreground group-data-[state=online]:text-[#26aa68]',
-              )}
+              className={css({
+                borderRadius: 'full',
+                boxSize: '[.55rem]',
+                marginLeft: '1',
+                color: 'signal-ink',
+                backgroundColor: 'currentColor',
+                boxShadow: '[0 0 0 4px color-mix(in oklab, currentcolor 12%, transparent)]',
+                ':where(.group)[aria-busy=true] &': { color: 'muted-foreground' },
+                ':where(.group)[data-state=online] &': { color: 'positive' },
+              })}
             />
             <span>{label}</span>
           </button>
           <div
             aria-hidden='true'
-            className='h-[.72rem] flex-1 bg-[repeating-linear-gradient(90deg,var(--edge-hover)_0_1px,transparent_1px_8px)] opacity-68 max-[366px]:hidden'
+            className={css({
+              flex: '1',
+              height: '[.72rem]',
+              backgroundImage: '[repeating-linear-gradient(90deg, var(--edge-hover) 0 1px, transparent 1px 8px)]',
+              opacity: 0.68,
+              '@media (width < 366px)': { display: 'none' },
+            })}
           />
         </div>
 
         <nav
-          className={cn(
-            'grid grid-cols-2 gap-x-4 gap-y-8 pt-8 pb-10',
-            'min-[601px]:grid-cols-4 min-[801px]:grid-cols-[2.1fr_1fr_1.4fr_1fr_1fr] min-[801px]:gap-6',
-            'min-[801px]:pt-11 min-[801px]:pb-[3.3rem]',
-            '[&>div]:flex [&>div]:min-w-0 [&>div]:flex-col [&>div]:items-start [&>div]:gap-3.25 max-[801px]:[&>div]:gap-y-0 pointer-coarse:[&>div]:gap-y-0',
-            '[&>div]:wrap-anywhere',
-          )}
+          className={css({
+            display: 'grid',
+            columnGap: '4',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            rowGap: '8',
+            paddingBottom: '10',
+            paddingTop: '8',
+            '@media (width >= 601px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
+            _desktop: {
+              gap: '6',
+              gridTemplateColumns: '2.1fr 1fr 1.4fr 1fr 1fr',
+              paddingBottom: '[3.3rem]',
+              paddingTop: '11',
+            },
+            '& > :where(div)': {
+              display: 'flex',
+              gap: '3.25',
+              alignItems: 'flex-start',
+              flexDirection: 'column',
+              minWidth: '0',
+              overflowWrap: 'anywhere',
+            },
+            _mobile: { '& > :where(div)': { rowGap: '0' } },
+            _pointerCoarse: { '& > :where(div)': { rowGap: '0' } },
+          })}
           aria-label={m.nav_footer()}
         >
           <div
-            className={cn(
-              'max-[801px]:col-span-full',
-              'min-[561px]:max-[801px]:flex-row! min-[561px]:max-[801px]:flex-wrap',
-              'min-[561px]:max-[801px]:items-center! min-[561px]:max-[801px]:gap-[1.4rem]!',
-            )}
+            className={css({
+              _mobile: { gridColumn: '1 / -1' },
+              '@media (width >= 561px)': {
+                _mobile: {
+                  '&:first-child': { gap: '[1.4rem]', alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap' },
+                },
+              },
+            })}
           >
-            <Link to='/' aria-label={SITE.author} className='text-foreground min-[801px]:pb-2'>
+            <Link
+              to='/'
+              aria-label={SITE.author}
+              className={css({ color: 'foreground', _desktop: { paddingBottom: '2' } })}
+            >
               <SiteLogo />
             </Link>
             <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -160,8 +238,25 @@ export function Footer() {
           </div>
         </nav>
 
-        <div className='flex items-center gap-6 border-t pt-[1.6rem] pb-10 text-[.86rem] max-[801px]:gap-y-0.5 max-[601px]:flex-wrap max-[561px]:gap-x-4 pointer-coarse:gap-y-0.5 [&_a[aria-current]]:text-foreground'>
-          <span className='mr-auto max-[601px]:w-full'>{`© ${year} ${SITE.author}`}</span>
+        <div
+          className={css({
+            display: 'flex',
+            gap: '6',
+            alignItems: 'center',
+            borderTopWidth: '1px',
+            paddingBottom: '10',
+            paddingTop: '[1.6rem]',
+            fontSize: '[.86rem]',
+            _mobile: { rowGap: '0.5' },
+            '@media (width < 601px)': { flexWrap: 'wrap' },
+            '@media (width < 561px)': { columnGap: '4' },
+            _pointerCoarse: { rowGap: '0.5' },
+            '& a[aria-current]': { color: 'foreground' },
+          })}
+        >
+          <span
+            className={css({ marginRight: 'auto', '@media (width < 601px)': { width: 'full' } })}
+          >{`© ${year} ${SITE.author}`}</span>
           <Link to='/terms'>{m.common_labels_terms()}</Link>
           <Link to='/privacy'>{m.common_labels_privacy()}</Link>
         </div>

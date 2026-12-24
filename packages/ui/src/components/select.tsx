@@ -1,38 +1,36 @@
+import type { SelectVariant } from '@detent/ui/recipes'
+import type { WithStringClassName } from '../types'
+
 import { Select as SelectPrimitive } from '@base-ui/react/select'
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
+import { popup, select } from '@detent/ui/recipes'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
 import { NativeSelect, selectField, selectFrame } from './native-select'
 
+const selectStyles = select()
+
 export const Select = SelectPrimitive.Root
 
-type SelectGroupProps = SelectPrimitive.Group.Props
+type SelectGroupProps = WithStringClassName<SelectPrimitive.Group.Props>
 
 export function SelectGroup(props: SelectGroupProps) {
   const { className, ...rest } = props
 
-  return <SelectPrimitive.Group data-slot='select-group' className={cn('scroll-my-1', className)} {...rest} />
+  return <SelectPrimitive.Group data-slot='select-group' className={cx(selectStyles.group, className)} {...rest} />
 }
 
-type SelectValueProps = SelectPrimitive.Value.Props
+type SelectValueProps = WithStringClassName<SelectPrimitive.Value.Props>
 
 export function SelectValue(props: SelectValueProps) {
   const { className, ...rest } = props
 
-  return (
-    <SelectPrimitive.Value
-      data-slot='select-value'
-      className={cn('min-w-0 flex-1 truncate text-start', className)}
-      {...rest}
-    />
-  )
+  return <SelectPrimitive.Value data-slot='select-value' className={cx(selectStyles.value, className)} {...rest} />
 }
 
-type SelectTriggerProps = {
-  size?: 'sm' | 'default'
-} & SelectPrimitive.Trigger.Props
+type SelectTriggerProps = SelectVariant & WithStringClassName<SelectPrimitive.Trigger.Props>
 
 export function SelectTrigger(props: SelectTriggerProps) {
   const { className, size = 'default', children, ...rest } = props
@@ -41,31 +39,16 @@ export function SelectTrigger(props: SelectTriggerProps) {
     <SelectPrimitive.Trigger
       data-slot='select-trigger'
       data-size={size}
-      className={cn(
-        'flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input py-2 pr-2 pl-2.5 text-sm whitespace-nowrap shadow-none detent-control hover:border-foreground/35',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        'aria-invalid:ring-2',
-        'data-placeholder:text-muted-foreground',
-        'data-[size=default]:h-10',
-        'data-[size=sm]:h-8',
-        '*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5',
-        'bg-panel hover:bg-surface',
-        'aria-invalid:border-destructive aria-invalid:ring-destructive/15',
-        '[&_svg]:pointer-events-none [&_svg]:shrink-0',
-        "[&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
+      className={cx(select({ size }).trigger, className)}
       {...rest}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={<ChevronDownIcon aria-hidden='true' className='pointer-events-none size-4 text-muted-foreground' />}
-      />
+      <SelectPrimitive.Icon render={<ChevronDownIcon aria-hidden='true' className={selectStyles.icon} />} />
     </SelectPrimitive.Trigger>
   )
 }
 
-type SelectContentProps = SelectPrimitive.Popup.Props &
+type SelectContentProps = WithStringClassName<SelectPrimitive.Popup.Props> &
   Pick<SelectPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'>
 
 export function SelectContent(props: SelectContentProps) {
@@ -88,83 +71,45 @@ export function SelectContent(props: SelectContentProps) {
         align={align}
         alignOffset={alignOffset}
         alignItemWithTrigger={alignItemWithTrigger}
-        className='isolate z-(--ui-floating-layer)'
+        className={selectStyles.positioner}
       >
         <SelectPrimitive.Popup
           data-slot='select-content'
           data-align-trigger={alignItemWithTrigger}
-          className={cn(
-            'relative isolate z-(--ui-floating-layer) max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-36 origin-(--transform-origin) overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-float ring-1 ring-border duration-(--control) ease-detent',
-            'data-[align-trigger=true]:animate-none',
-            'data-[side=bottom]:slide-in-from-top-2',
-            'data-[side=inline-end]:slide-in-from-left-2',
-            'data-[side=inline-start]:slide-in-from-right-2',
-            'data-[side=left]:slide-in-from-right-2',
-            'data-[side=right]:slide-in-from-left-2',
-            'data-[side=top]:slide-in-from-bottom-2',
-            'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-98',
-            'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98',
-            className,
-          )}
+          className={cx(popup({ variant: 'select' }), className)}
           {...rest}
         >
-          <SelectPrimitive.List className='max-h-[min(22rem,var(--available-height))] scrollbar-thin overflow-x-hidden overflow-y-auto overscroll-contain p-1'>
-            {children}
-          </SelectPrimitive.List>
+          <SelectPrimitive.List className={selectStyles.list}>{children}</SelectPrimitive.List>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
   )
 }
 
-type SelectLabelProps = SelectPrimitive.GroupLabel.Props
+type SelectLabelProps = WithStringClassName<SelectPrimitive.GroupLabel.Props>
 
 export function SelectLabel(props: SelectLabelProps) {
   const { className, ...rest } = props
 
-  return (
-    <SelectPrimitive.GroupLabel
-      data-slot='select-label'
-      className={cn('px-2 py-1.5 text-xs font-medium text-muted-foreground', className)}
-      {...rest}
-    />
-  )
+  return <SelectPrimitive.GroupLabel data-slot='select-label' className={cx(selectStyles.label, className)} {...rest} />
 }
 
-type SelectItemProps = SelectPrimitive.Item.Props
+type SelectItemProps = WithStringClassName<SelectPrimitive.Item.Props>
 
 export function SelectItem(props: SelectItemProps) {
   const { className, children, ...rest } = props
 
   return (
-    <SelectPrimitive.Item
-      data-slot='select-item'
-      className={cn(
-        'relative flex detent-item w-full cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm select-none focus-visible:-outline-offset-2',
-        'data-highlighted:bg-accent data-highlighted:text-foreground',
-        'data-disabled:pointer-events-none data-disabled:opacity-50',
-        '[&_svg]:pointer-events-none [&_svg]:shrink-0',
-        "[&_svg:not([class*='size-'])]:size-4",
-        '*:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2',
-        className,
-      )}
-      {...rest}
-    >
-      <SelectPrimitive.ItemText className='flex min-w-0 flex-1 gap-2 wrap-anywhere'>
-        {children}
-      </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator
-        render={
-          <span className='pointer-events-none absolute right-2 flex size-4 items-center justify-center text-signal-ink' />
-        }
-      >
+    <SelectPrimitive.Item data-slot='select-item' className={cx(selectStyles.item, className)} {...rest}>
+      <SelectPrimitive.ItemText className={selectStyles.itemText}>{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator render={<span className={selectStyles.indicator} />}>
         <CheckIcon aria-hidden='true' />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
 }
 
-type SelectSeparatorProps = SelectPrimitive.Separator.Props
+type SelectSeparatorProps = WithStringClassName<SelectPrimitive.Separator.Props>
 
 export function SelectSeparator(props: SelectSeparatorProps) {
   const { className, ...rest } = props
@@ -172,7 +117,7 @@ export function SelectSeparator(props: SelectSeparatorProps) {
   return (
     <SelectPrimitive.Separator
       data-slot='select-separator'
-      className={cn('pointer-events-none -mx-1 my-1 h-px bg-border', className)}
+      className={cx(selectStyles.separator, className)}
       {...rest}
     />
   )
@@ -275,21 +220,25 @@ export function ResponsiveSelect(props: ResponsiveSelectProps) {
         if (next !== null) onValueChange(next)
       }}
     >
-      <span data-slot='select-control' className={cn(selectFrame, containerClassName)}>
+      <span data-slot='select-control' className={cx(selectFrame, containerClassName)}>
         {startIcon}
         <SelectPrimitive.Trigger
           {...field}
           ref={fieldRef}
           data-slot='select-trigger'
-          className={cn(selectField, 'flex items-center', startIcon && 'pl-[2.35rem]', className)}
+          className={cx(selectField, selectStyles.responsiveTrigger, className)}
         >
           <SelectValue />
         </SelectPrimitive.Trigger>
-        <ChevronDownIcon aria-hidden='true' className='right-3' />
+        <ChevronDownIcon aria-hidden='true' className={selectStyles.chevron} />
       </span>
       <SelectContent
         data-theme={popupTheme}
-        className='w-max max-w-[min(24rem,var(--available-width))] min-w-[max(9rem,var(--anchor-width))]'
+        className={css({
+          maxWidth: '[min(24rem, var(--available-width))]',
+          minWidth: '[max(9rem, var(--anchor-width))]',
+          width: 'max',
+        })}
       >
         {Array.from(groups, ([group, entries]) => (
           <SelectGroup key={group ?? ''}>

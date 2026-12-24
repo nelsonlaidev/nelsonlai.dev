@@ -10,7 +10,7 @@
     grid-area: 1/1/2/2;
     z-index: -1;
     mask-image: linear-gradient(black 74%, transparent);
-    background: radial-gradient(var(--ink) 0.74px, transparent 1px) center/16px 16px;
+    background: radial-gradient(var(--detent-colors-foreground) 0.74px, transparent 1px) center/16px 16px;
     opacity: 0.16;
   }
   & [data-machine] > :is(button, [role='slider']) {
@@ -34,7 +34,7 @@
     align-items: center;
   }
   & [data-deck] button[aria-pressed='true'] svg {
-    color: var(--accent-ink);
+    color: var(--detent-colors-signal-ink);
   }
   & [data-machine]::before {
     content: '';
@@ -113,7 +113,7 @@
     justify-content: center;
     font-size: 0.875rem;
     letter-spacing: -0.02em;
-    color: var(--text);
+    color: var(--detent-colors-copy);
     border-radius: var(--radius);
     border: 1px solid transparent;
     transition: var(--press);
@@ -124,17 +124,17 @@
   }
   @media (hover: hover) and (pointer: fine) {
     [data-deck] button:hover {
-      color: var(--ink);
-      background: var(--wash);
+      color: var(--detent-colors-foreground);
+      background: var(--detent-colors-muted);
     }
   }
   [data-channels] [aria-pressed='true'] {
-    background: var(--white);
-    color: var(--ink);
+    background: var(--detent-colors-panel);
+    color: var(--detent-colors-foreground);
     border-color: var(--edge);
   }
   [data-channels] [aria-pressed='true'] svg {
-    color: var(--accent-ink);
+    color: var(--detent-colors-signal-ink);
   }
   @media (hover: hover) and (pointer: fine) {
     [data-channels] [aria-pressed='true']:hover {

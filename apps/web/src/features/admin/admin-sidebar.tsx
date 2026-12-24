@@ -10,8 +10,8 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@detent/ui/components/sidebar'
+import { css } from '@detent/ui/css'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { cn } from 'cn'
 import {
   CheckIcon,
   GlobeIcon,
@@ -51,23 +51,65 @@ export function AdminSidebar() {
     <>
       <Sidebar
         collapsible='none'
-        className={cn(
-          'sticky top-0 h-svh shrink-0 overflow-y-auto border-r bg-muted text-foreground',
-          'max-[961px]:static max-[961px]:h-auto max-[961px]:w-full max-[961px]:border-r-0 max-[961px]:border-b max-[961px]:px-(--gutter)',
-        )}
+        className={css({
+          position: 'sticky',
+          top: '0',
+          flexShrink: '0',
+          borderRightWidth: '1px',
+          height: '[100svh]',
+          color: 'foreground',
+          backgroundColor: 'muted',
+          overflowY: 'auto',
+          '@media (width < 961px)': {
+            position: 'static',
+            borderBottomWidth: '1px',
+            borderRightWidth: '0px',
+            width: 'full',
+            height: 'auto',
+            paddingInline: 'var(--gutter)',
+          },
+        })}
       >
         <AdminHeader />
         <div
           id='admin-navigation'
-          className={cn('flex flex-auto flex-col max-[961px]:pb-2', !openMobile && 'max-[961px]:hidden')}
+          className={css(
+            {
+              display: 'flex',
+              flex: 'auto',
+              flexDirection: 'column',
+              '@media (width < 961px)': { paddingBottom: '2' },
+            },
+            !openMobile && { '@media (width < 961px)': { display: 'none' } },
+          )}
         >
-          <SidebarContent className='flex-auto overflow-visible'>
-            <SidebarGroup className='px-4.25 pt-0 pb-8.75 max-[1121px]:px-2.75 max-[961px]:px-0 max-[961px]:pb-1.5'>
-              <SidebarMenu className='gap-1.25'>
+          <SidebarContent className={css({ flex: 'auto', overflow: 'visible' })}>
+            <SidebarGroup
+              className={css({
+                paddingInline: '4.25',
+                paddingBottom: '[2.1875rem]',
+                paddingTop: '0',
+                '@media (width < 1121px)': { paddingInline: '2.75' },
+                '@media (width < 961px)': { paddingInline: '0', paddingBottom: '1.5' },
+              })}
+            >
+              <SidebarMenu className={css({ gap: '1.25' })}>
                 {ADMIN_LINKS.map((link) => (
                   <SidebarMenuItem key={link.to}>
                     <SidebarMenuButton
-                      className='h-10.75 gap-3.25 rounded-[9px] px-3.5 py-0 text-[15px] leading-[1.45] font-[500] text-link data-active:after:bg-(--orange) [&_svg]:size-4.75!'
+                      className={css({
+                        gap: '3.25',
+                        borderRadius: 'control',
+                        height: '[2.6875rem]',
+                        paddingInline: '3.5',
+                        paddingBlock: '0',
+                        color: 'copy',
+                        fontSize: 'admin.lg',
+                        fontWeight: 'emphasis',
+                        lineHeight: 'compact',
+                        _dataActive: { _after: { backgroundColor: 'var(--orange)', content: '""' } },
+                        '& svg': { boxSize: '4.75' },
+                      })}
                       isActive={link.to === pathname || `${link.to}/` === pathname}
                       render={<Link to={link.to} />}
                       onClick={() => {
@@ -82,14 +124,42 @@ export function AdminSidebar() {
               </SidebarMenu>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter className='gap-0 px-4.25 py-0 max-[1121px]:px-2.75 max-[961px]:px-0'>
-            <div className='flex items-center justify-between gap-3 pb-3 text-[14px] max-[961px]:px-3 max-[961px]:py-2'>
+          <SidebarFooter
+            className={css({
+              gap: '0',
+              paddingInline: '4.25',
+              paddingBlock: '0',
+              '@media (width < 1121px)': { paddingInline: '2.75' },
+              '@media (width < 961px)': { paddingInline: '0' },
+            })}
+          >
+            <div
+              className={css({
+                display: 'flex',
+                gap: '3',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingBottom: '3',
+                fontSize: 'admin.md',
+                '@media (width < 961px)': { paddingInline: '3', paddingBlock: '2' },
+              })}
+            >
               <Dialog>
                 <DialogTrigger
                   aria-label={`${m.nav_change_language()} · ${SHORT_LOCALE_LABELS[locale]}`}
-                  className='flex h-10.75 items-center gap-3.25 rounded-[9px] px-3.5 font-[500] text-link hover:bg-sidebar-accent hover:text-foreground'
+                  className={css({
+                    display: 'flex',
+                    gap: '3.25',
+                    alignItems: 'center',
+                    borderRadius: 'control',
+                    height: '[2.6875rem]',
+                    paddingInline: '3.5',
+                    color: 'copy',
+                    fontWeight: 'emphasis',
+                    _hover: { color: 'foreground', backgroundColor: 'sidebar-accent' },
+                  })}
                 >
-                  <GlobeIcon aria-hidden='true' className='size-4.75' />
+                  <GlobeIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />
                   {SHORT_LOCALE_LABELS[locale]}
                 </DialogTrigger>
                 <AdminDialogContent title={m.nav_change_language()}>
@@ -98,13 +168,23 @@ export function AdminSidebar() {
                       key={lang}
                       aria-current={locale === lang ? 'true' : undefined}
                       lang={lang}
-                      className='flex h-11 w-full items-center justify-between rounded-[9px] px-3 font-[500] hover:bg-sidebar-accent'
+                      className={css({
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        borderRadius: 'control',
+                        width: 'full',
+                        height: '11',
+                        paddingInline: '3',
+                        fontWeight: 'emphasis',
+                        _hover: { backgroundColor: 'sidebar-accent' },
+                      })}
                       onClick={() => {
                         changeLocale(lang)
                       }}
                     >
                       {SHORT_LOCALE_LABELS[lang]}
-                      {locale === lang && <CheckIcon aria-hidden='true' className='size-4.75' />}
+                      {locale === lang && <CheckIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />}
                     </DialogClose>
                   ))}
                 </AdminDialogContent>
@@ -115,16 +195,38 @@ export function AdminSidebar() {
                 aria-label={m.nav_theme()}
                 aria-pressed={dark}
                 data-admin-press=''
-                className='grid h-10.75 w-10.5 place-items-center rounded-[9px] text-link hover:bg-sidebar-accent hover:text-foreground'
+                className={css({
+                  display: 'grid',
+                  borderRadius: 'control',
+                  width: '[2.625rem]',
+                  height: '[2.6875rem]',
+                  color: 'copy',
+                  placeItems: 'center',
+                  _hover: { color: 'foreground', backgroundColor: 'sidebar-accent' },
+                })}
               >
                 {dark ? (
-                  <SunIcon aria-hidden='true' className='size-4.75' />
+                  <SunIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />
                 ) : (
-                  <MoonIcon aria-hidden='true' className='size-4.75' />
+                  <MoonIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />
                 )}
               </button>
             </div>
-            <div className='flex items-center gap-3 border-t px-2.5 pt-5.75 pb-6.5 max-[961px]:px-3 max-[961px]:py-2 min-[961px]:max-[1121px]:px-1 [&>button]:m-0 [&>button]:p-0 [&>button>[data-slot=avatar]]:size-9.25'>
+            <div
+              className={css({
+                display: 'flex',
+                gap: '3',
+                alignItems: 'center',
+                borderTopWidth: '1px',
+                paddingInline: '2.5',
+                paddingBottom: '[1.625rem]',
+                paddingTop: '[1.4375rem]',
+                '@media (width < 961px)': { paddingInline: '3', paddingBlock: '2' },
+                '@media (width >= 961px)': { '@media (width < 1121px)': { paddingInline: '1' } },
+                '& > button': { margin: '0', padding: '0' },
+                '& > button > [data-slot=avatar]': { boxSize: '[2.3125rem]' },
+              })}
+            >
               <UserMenu
                 onProfile={() => {
                   setPanel('profile')
@@ -133,11 +235,23 @@ export function AdminSidebar() {
                   setPanel('settings')
                 }}
               />
-              <div className='min-w-0'>
-                <p dir='auto' title={session?.user.name} className='line-clamp-2 font-[600] wrap-anywhere'>
+              <div className={css({ minWidth: '0' })}>
+                <p
+                  dir='auto'
+                  title={session?.user.name}
+                  className={css({ fontWeight: 'strong', lineClamp: 2, overflowWrap: 'anywhere' })}
+                >
                   {session?.user.name}
                 </p>
-                <small className='block text-[13px] font-[425] wrap-anywhere text-muted-foreground'>
+                <small
+                  className={css({
+                    display: 'block',
+                    color: 'muted-foreground',
+                    fontSize: 'admin.sm',
+                    fontWeight: '[425]',
+                    overflowWrap: 'anywhere',
+                  })}
+                >
                   {m.admin_owner()}
                 </small>
               </div>

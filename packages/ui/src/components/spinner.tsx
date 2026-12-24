@@ -1,4 +1,4 @@
-import { cn } from 'cn'
+import { css, cx } from '@detent/ui/css'
 import { LoaderCircleIcon } from 'lucide-react'
 
 import { useUITranslation } from './ui-provider'
@@ -15,8 +15,14 @@ export function Spinner(props: SpinnerProps) {
       data-slot='spinner'
       role={isHidden ? undefined : 'status'}
       aria-label={label}
-      className={cn(
-        'size-4 shrink-0 animate-spin stroke-[2.25] animation-duration-[800ms] motion-reduce:animate-none',
+      className={cx(
+        css({
+          flexShrink: '0',
+          strokeWidth: '2.25',
+          boxSize: '4',
+          animation: 'spin',
+          _motionReduce: { animation: '[none]' },
+        }),
         className,
       )}
       {...rest}

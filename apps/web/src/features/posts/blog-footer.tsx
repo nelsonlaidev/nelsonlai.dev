@@ -1,9 +1,9 @@
 import type { PostDetail, PostSummary } from './types'
 
 import { ExternalLink } from '@detent/ui/components/external-link'
+import { css, cx } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { CheckIcon, LinkIcon } from 'lucide-react'
 
 import { adjacent } from '@/features/pages/info-layout'
@@ -25,12 +25,39 @@ export function BlogFooter(props: BlogFooterProps) {
   const copyIcon = copied ? <CheckIcon aria-hidden='true' /> : <LinkIcon aria-hidden='true' />
   const copyLabel = copied ? m.studio_copied() : m.common_copy_url()
 
-  const action =
-    'inline-flex min-h-11 items-center gap-2 rounded-lg font-[500] hover:text-foreground hover:underline hover:decoration-(--orange) hover:underline-offset-4 [&>svg]:size-[1.15rem] [&>svg]:shrink-0'
+  const action = css({
+    display: 'inline-flex',
+    gap: '2',
+    alignItems: 'center',
+    borderRadius: 'lg',
+    minHeight: '11',
+    fontWeight: 'emphasis',
+    _hover: {
+      color: 'foreground',
+      textDecorationColor: 'var(--orange)',
+      textUnderlineOffset: '4px',
+      textDecorationLine: 'underline',
+    },
+    '& > svg': { flexShrink: '0', boxSize: '[1.15rem]' },
+  })
 
   return (
     <>
-      <div className='mt-[2.4rem] flex flex-wrap items-center justify-between gap-x-3 border-y py-[.65rem] text-[.94rem] text-link max-[801px]:mt-8'>
+      <div
+        className={css({
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          columnGap: '3',
+          borderBlockWidth: '1px',
+          marginTop: '[2.4rem]',
+          paddingBlock: '[.65rem]',
+          color: 'copy',
+          fontSize: '[.94rem]',
+          flexWrap: 'wrap',
+          _mobile: { marginTop: '8' },
+        })}
+      >
         <ExternalLink href={editUrl} className={action}>
           <SiGithub aria-hidden='true' />
           {m.blog_edit_on_github()}
@@ -51,7 +78,13 @@ export function BlogFooter(props: BlogFooterProps) {
       {(previous ?? next) && (
         <nav
           aria-label={m.nav_blog()}
-          className='mt-8 mb-16 grid gap-8 max-[801px]:mt-[1.6rem] max-[801px]:mb-[3.2rem] max-[801px]:gap-4'
+          className={css({
+            display: 'grid',
+            gap: '8',
+            marginBottom: '16',
+            marginTop: '8',
+            _mobile: { gap: '4', marginBottom: '[3.2rem]', marginTop: '[1.6rem]' },
+          })}
         >
           {previous && (
             <Link to='/blog/$slug' params={{ slug: previous.slug }} rel='prev' className={adjacent}>
@@ -64,7 +97,7 @@ export function BlogFooter(props: BlogFooterProps) {
               to='/blog/$slug'
               params={{ slug: next.slug }}
               rel='next'
-              className={cn(adjacent, 'ml-auto text-right')}
+              className={cx(adjacent, css({ marginLeft: 'auto', textAlign: 'right' }))}
             >
               <small>{m.blog_next_post()}</small>
               <strong>{next.title}</strong>

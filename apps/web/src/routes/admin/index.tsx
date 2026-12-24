@@ -1,3 +1,4 @@
+import { css } from '@detent/ui/css'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { AdminDashboard } from '@/features/admin/admin-dashboard'
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/admin/')({
 
 function RouteComponent() {
   return (
-    <div className='space-y-6'>
+    <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '6' } })}>
       <AdminPageHeader title={m.admin_overview()} description={m.admin_dashboard_description()} />
       <AdminDashboard />
     </div>

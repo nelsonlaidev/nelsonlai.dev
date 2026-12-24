@@ -11,6 +11,7 @@ import {
   AlertDialogTrigger,
 } from '@detent/ui/components/alert-dialog'
 import { Button } from '@detent/ui/components/button'
+import { css } from '@detent/ui/css'
 import { TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 
@@ -38,7 +39,7 @@ function AlertExample(props: AlertExampleProps) {
   const [result, setResult] = useState('Nothing changed')
 
   return (
-    <div className='space-y-4'>
+    <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogTrigger render={<Button variant='destructive' />}>Discard local draft</AlertDialogTrigger>
         <AlertDialogContent size={size}>

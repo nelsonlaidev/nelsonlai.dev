@@ -15,24 +15,24 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@shikijs/rehype": "4.6.1",
-    "@shikijs/transformers": "4.6.1",
-    "github-slugger": "2.0.0",
-    "mdast-util-to-hast": "13.2.2",
-    "mdast-util-to-string": "4.0.0",
-    "remark-gfm": "4.0.1",
-    "remark-mdx": "3.1.1",
-    "remark-parse": "11.0.0",
-    "shiki": "4.6.1",
-    "unified": "11.0.5",
-    "unist-util-visit": "5.2.0"
+    "@shikijs/rehype": "catalog:",
+    "@shikijs/transformers": "catalog:",
+    "github-slugger": "catalog:",
+    "mdast-util-to-hast": "catalog:",
+    "mdast-util-to-string": "catalog:",
+    "remark-gfm": "catalog:",
+    "remark-mdx": "catalog:",
+    "remark-parse": "catalog:",
+    "shiki": "catalog:",
+    "unified": "catalog:",
+    "unist-util-visit": "catalog:"
   },
   "devDependencies": {
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
-    "@types/hast": "3.0.5",
-    "@types/mdast": "4.0.4",
-    "tsdown": "0.23.10",
+    "@types/hast": "catalog:",
+    "@types/mdast": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:"
   }
 }

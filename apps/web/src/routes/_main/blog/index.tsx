@@ -1,5 +1,5 @@
+import { css, cx } from '@detent/ui/css'
 import { createFileRoute, notFound } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { RssIcon } from 'lucide-react'
 
 import { actionStyle } from '@/components/action-styles'
@@ -62,21 +62,52 @@ function RouteComponent() {
   const { posts } = Route.useLoaderData()
 
   return (
-    <div className={cn(infoPage, 'pb-24 max-[761px]:pb-16')}>
-      <header className='mb-(--page-gap) grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 max-[761px]:items-center max-[761px]:gap-x-2 max-[761px]:gap-y-[.85rem]'>
-        <h1 className={cn(infoTitle, 'max-[761px]:[&:lang(es)]:text-[clamp(2.2rem,11.25vw,4rem)]')}>{m.nav_blog()}</h1>
-        <p className='col-start-1 text-[clamp(1.05rem,1.42vw,1.25rem)] text-pretty text-link max-[761px]:col-span-full'>
+    <div className={cx(infoPage, css({ paddingBottom: '24', '@media (width < 761px)': { paddingBottom: '16' } }))}>
+      <header
+        className={css({
+          display: 'grid',
+          gap: '4',
+          alignItems: 'flex-end',
+          gridTemplateColumns: 'minmax(0, 1fr) auto',
+          marginBottom: 'var(--page-gap)',
+          '@media (width < 761px)': { alignItems: 'center', columnGap: '2', rowGap: '[.85rem]' },
+        })}
+      >
+        <h1
+          className={css(infoTitle, {
+            '@media (width < 761px)': { '&:lang(es)': { fontSize: '[clamp(2.2rem, 11.25vw, 4rem)]' } },
+          })}
+        >
+          {m.nav_blog()}
+        </h1>
+        <p
+          className={css({
+            gridColumnStart: '1',
+            color: 'copy',
+            textWrap: 'pretty',
+            fontSize: '[clamp(1.05rem, 1.42vw, 1.25rem)]',
+            '@media (width < 761px)': { gridColumn: '1 / -1' },
+          })}
+        >
           {m.blog_intro()}
         </p>
         <a
           href={getLocalizedUrl('/rss.xml', getLocale())}
-          className={cn(
+          className={cx(
             actionStyle,
-            'col-start-2 row-start-1 gap-[.55rem]! px-4! text-[.94rem]!',
-            'max-[761px]:min-h-11! max-[721px]:px-[.85rem]! min-[761px]:row-end-3 min-[761px]:min-h-[2.6rem]',
+            css({
+              gap: '[.55rem]',
+              gridColumnStart: '2',
+              paddingInline: '4',
+              fontSize: '[.94rem]',
+              gridRowStart: '1',
+              '@media (width < 761px)': { minHeight: '11' },
+              '@media (width < 721px)': { paddingInline: '[.85rem]' },
+              '@media (width >= 761px)': { minHeight: '[2.6rem]', gridRowEnd: '3' },
+            }),
           )}
         >
-          <RssIcon aria-hidden='true' className='stroke-[2.1]! text-signal-ink' />
+          <RssIcon aria-hidden='true' className={css({ strokeWidth: '2.1', color: 'signal-ink' })} />
           RSS
         </a>
       </header>

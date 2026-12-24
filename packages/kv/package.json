@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@upstash/ratelimit": "2.2.4",
-    "@upstash/redis": "1.41.1",
+    "@upstash/ratelimit": "catalog:",
+    "@upstash/redis": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

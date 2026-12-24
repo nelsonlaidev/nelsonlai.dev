@@ -12,10 +12,10 @@ import {
 } from '@detent/ui/components/dialog'
 import { Spinner } from '@detent/ui/components/spinner'
 import { toast } from '@detent/ui/components/toast'
+import { css, cx } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { ParaglideMessage } from '@inlang/paraglide-js-react'
 import { Link } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
@@ -102,19 +102,67 @@ export function SignInDialog() {
         aria-busy={isPending}
         data-passport=''
         initialFocus={firstProviderRef}
-        className='inset-0 m-auto block h-fit max-h-[94dvh] w-[min(93vw,27.75rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-[1.25rem] border bg-background p-0 text-center text-base ring-0'
+        className={css({
+          display: 'block',
+          inset: '0',
+          translate: 'none',
+          borderRadius: '[1.25rem]',
+          borderWidth: '1px',
+          maxWidth: '[none]',
+          width: '[min(93vw, 27.75rem)]',
+          height: 'fit',
+          maxHeight: '[94dvh]',
+          margin: 'auto',
+          padding: '0',
+          fontSize: 'md',
+          lineHeight: 'body',
+          textAlign: 'center',
+          backgroundColor: 'background',
+          overscrollBehavior: 'contain',
+          overflowY: 'auto',
+        })}
       >
         <VisitorPass preview={preview} onPreview={setPreview} />
-        <div data-pass-controls='' className='px-8 pt-[.22rem] max-[801px]:px-[1.4rem] max-[801px]:pt-0'>
-          <DialogHeader className='gap-0'>
-            <DialogTitle className='text-center text-[1.85rem]/[1.22] font-[570] tracking-[-.04em] in-[:is(:lang(zh),:lang(ja))]:tracking-normal'>
+        <div
+          data-pass-controls=''
+          className={css({
+            paddingInline: '8',
+            paddingTop: '[.22rem]',
+            _mobile: { paddingInline: '[1.4rem]', paddingTop: '0' },
+          })}
+        >
+          <DialogHeader className={css({ gap: '0' })}>
+            <DialogTitle
+              className={css({
+                fontSize: '[1.85rem]',
+                fontWeight: 'heading',
+                letterSpacing: 'heading',
+                lineHeight: 'heading',
+                textAlign: 'center',
+                _cjk: { letterSpacing: 'normal' },
+              })}
+            >
               {m.common_sign_in()}
             </DialogTitle>
-            <DialogDescription className='mx-auto mt-2 mb-[1.45rem] min-h-[3em] w-full max-w-[34ch] text-center text-base/normal text-balance text-link'>
+            <DialogDescription
+              className={css({
+                maxWidth: '[34ch]',
+                width: 'full',
+                minHeight: '[3em]',
+                marginInline: 'auto',
+                marginBottom: '[1.45rem]',
+                marginTop: '2',
+                color: 'copy',
+                textWrap: 'balance',
+                fontSize: 'md',
+                lineHeight: 'body',
+                textAlign: 'center',
+              })}
+            >
               {m.account_intro()}
             </DialogDescription>
           </DialogHeader>
-          <div className='flex flex-col gap-[.7rem]'>
+          <div className={css({ display: 'flex', gap: '[.7rem]', flexDirection: 'column' })}>
             {PROVIDERS.map((provider) => {
               const first = provider === PROVIDERS[0]
               let icon = provider === 'github' ? <SiGithub aria-hidden='true' /> : <GoogleIcon />
@@ -125,14 +173,38 @@ export function SignInDialog() {
                 <Button
                   key={provider}
                   ref={first ? firstProviderRef : undefined}
-                  className={cn(
-                    'h-auto min-h-12 w-full gap-[.68rem] rounded-lg bg-clip-border px-[1.24rem] text-base font-medium tracking-[-.02em] whitespace-normal in-[:is(:lang(zh),:lang(ja))]:tracking-normal [&_svg]:size-[1.12rem]!',
-                    'hover:border-(--edge-hover) active:not-aria-[haspopup]:translate-none motion-safe:active:transform-[translateY(1px)]',
-                    'max-[921px]:px-3.75 max-[801px]:gap-2 max-[801px]:px-[.68rem] max-[801px]:text-[.94rem] max-[561px]:min-h-[2.85rem]',
-                    'max-[371px]:flex-wrap max-[371px]:gap-x-[.42rem] max-[371px]:gap-y-1 max-[371px]:p-2',
+                  className={cx(
+                    css({
+                      gap: '[.68rem]',
+                      borderRadius: 'lg',
+                      width: 'full',
+                      height: 'auto',
+                      minHeight: '12',
+                      paddingInline: '[1.24rem]',
+                      fontSize: 'md',
+                      fontWeight: 'medium',
+                      letterSpacing: 'label',
+                      lineHeight: 'body',
+                      backgroundClip: 'border-box',
+                      whiteSpace: 'normal',
+                      _cjk: { letterSpacing: 'normal' },
+                      '& svg': { boxSize: '[1.12rem]' },
+                      _hover: { borderColor: 'var(--edge-hover)' },
+                      '&:active:not([aria-haspopup])': { translate: 'none' },
+                      _motionSafe: { _active: { transform: 'translateY(1px)' } },
+                      '@media (width < 921px)': { paddingInline: '3.75' },
+                      _mobile: { gap: '2', paddingInline: '[.68rem]', fontSize: '[.94rem]' },
+                      '@media (width < 561px)': { minHeight: '[2.85rem]' },
+                      '@media (width < 371px)': { columnGap: '[.42rem]', rowGap: '1', padding: '2', flexWrap: 'wrap' },
+                    }),
                     first
                       ? primaryStyle
-                      : 'border-(--edge) bg-panel shadow-none hover:bg-[color-mix(in_srgb,var(--white)_60%,var(--wash))]',
+                      : css({
+                          borderColor: 'var(--edge)',
+                          backgroundColor: 'panel',
+                          boxShadow: 'none',
+                          _hover: { backgroundColor: '[color-mix(in srgb, {colors.panel} 60%, {colors.muted})]' },
+                        }),
                   )}
                   size='lg'
                   variant={first ? 'default' : 'outline'}
@@ -144,7 +216,16 @@ export function SignInDialog() {
                   {icon}
                   <span>{m.auth_sign_in_continue_with({ provider: provider === 'github' ? 'GitHub' : 'Google' })}</span>
                   {lastMethod === provider && (
-                    <small className='rounded-[.29rem] bg-[color-mix(in_srgb,currentColor_11%,transparent)] px-[.35rem] py-[.12rem] text-[.72rem] max-[371px]:text-[.65rem]'>
+                    <small
+                      className={css({
+                        borderRadius: '[.29rem]',
+                        paddingInline: '[.35rem]',
+                        paddingBlock: '[.12rem]',
+                        fontSize: '[.72rem]',
+                        backgroundColor: 'current/11',
+                        '@media (width < 371px)': { fontSize: '[.65rem]' },
+                      })}
+                    >
                       {m.auth_sign_in_last_used()}
                     </small>
                   )}
@@ -152,19 +233,38 @@ export function SignInDialog() {
               )
             })}
           </div>
-          <div className='mt-3 min-h-[calc(1.5em+1.95rem)] pb-2 text-center text-[.83rem]/[1.4] text-balance text-muted-foreground max-[801px]:min-h-[calc(1.5em+1.75rem)]'>
+          <div
+            className={css({
+              minHeight: '[calc(1.5em + 1.95rem)]',
+              marginTop: '3',
+              paddingBottom: '2',
+              color: 'muted-foreground',
+              textWrap: 'balance',
+              fontSize: '[.83rem]',
+              lineHeight: 'control',
+              textAlign: 'center',
+              _mobile: { minHeight: '[calc(1.5em + 1.75rem)]' },
+            })}
+          >
             <ParaglideMessage
               message={m.auth_sign_in_notice}
               markup={{
                 terms: ({ children }) => (
-                  <DialogClose nativeButton={false} render={<Link to='/terms' className='text-foreground underline' />}>
+                  <DialogClose
+                    nativeButton={false}
+                    render={
+                      <Link to='/terms' className={css({ color: 'foreground', textDecorationLine: 'underline' })} />
+                    }
+                  >
                     {children}
                   </DialogClose>
                 ),
                 privacy: ({ children }) => (
                   <DialogClose
                     nativeButton={false}
-                    render={<Link to='/privacy' className='text-foreground underline' />}
+                    render={
+                      <Link to='/privacy' className={css({ color: 'foreground', textDecorationLine: 'underline' })} />
+                    }
                   >
                     {children}
                   </DialogClose>

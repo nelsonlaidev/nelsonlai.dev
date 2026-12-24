@@ -1,18 +1,32 @@
-import { cn } from 'cn'
+import { css } from '@detent/ui/css'
 
-export const menuPanelClassName = cn(
-  'max-[801px]:data-closed:animate-none!',
-  'motion-safe:max-[801px]:data-open:animate-menu-enter!',
-  'motion-safe:max-[801px]:data-open:data-closing:pointer-events-none motion-safe:max-[801px]:data-open:data-closing:h-(--exit-height)!',
-  'motion-safe:max-[801px]:data-open:data-closing:max-h-none! motion-safe:max-[801px]:data-open:data-closing:animate-menu-exit!',
-)
+export const menuPanelClassName = css({
+  _mobile: { _closed: { animation: '[none]' } },
+  _motionSafe: {
+    _mobile: {
+      _open: {
+        animation: 'menu-enter',
+        '&[data-closing]': {
+          height: 'var(--exit-height)',
+          maxHeight: '[none]',
+          animation: 'menu-exit',
+          pointerEvents: 'none',
+        },
+      },
+    },
+  },
+})
 
 // Base UI inserts a focus guard between the backdrop and the panel.
-export const menuOverlayClassName = cn(
-  'max-[801px]:has-[~[data-closed]]:animate-none!',
-  'motion-safe:max-[801px]:has-[~[data-open]:not([data-closing])]:animate-menu-shade!',
-  'motion-safe:max-[801px]:has-[~[data-closing]]:animate-menu-dim!',
-)
+export const menuOverlayClassName = css({
+  _mobile: { '&:has(~ [data-closed])': { animation: '[none]' } },
+  _motionSafe: {
+    _mobile: {
+      '&:has(~ [data-open]:not([data-closing]))': { animation: 'menu-shade' },
+      '&:has(~ [data-closing])': { animation: 'menu-dim' },
+    },
+  },
+})
 
 // Keep the dialog mounted, focused and scroll-locked while the mobile keyboard recedes.
 export function dismissMenu(panel: HTMLElement | null, after: () => void) {

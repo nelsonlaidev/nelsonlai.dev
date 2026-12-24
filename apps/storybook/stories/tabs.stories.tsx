@@ -1,4 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@detent/ui/components/tabs'
+import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -13,7 +14,7 @@ const meta = preview.meta({
 
 export const Variants = meta.story({
   render: () => (
-    <div className='max-w-xl space-y-8'>
+    <div className={css({ maxWidth: 'xl', '& > :where(:not(:last-child))': { marginBlockEnd: '8' } })}>
       {(['default', 'line'] as const).map((variant) => (
         <Tabs key={variant} defaultValue='overview'>
           <TabsList variant={variant} aria-label={`${variant} tabs`}>
@@ -33,7 +34,7 @@ export const Variants = meta.story({
 
 export const Vertical = meta.story({
   render: () => (
-    <Tabs orientation='vertical' defaultValue='first' className='max-w-lg'>
+    <Tabs orientation='vertical' defaultValue='first' className={css({ maxWidth: 'lg' })}>
       <TabsList aria-label='Vertical tabs'>
         <TabsTrigger value='first'>First section</TabsTrigger>
         <TabsTrigger value='second'>A longer second section</TabsTrigger>
