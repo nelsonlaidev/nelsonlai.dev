@@ -2,8 +2,10 @@ import { avatarSeedCount, visitorColors, visitorSprites } from '@detent/api/sche
 
 export { visitorColors, visitorSprites } from '@detent/api/schema/avatar'
 
+export const authorViewBox = '-3 -5 20 20'
+
 export const authorPath =
-  'M2 4h3v1H4v2H3v2H2v2H0V9h1V7h1zM6 4h2v1h1v3h1V6h1V4h2v2h-1v2h-1v2h2v1H9V9H8V7H7v2H6v2H4V9h1V7h1z'
+  'M0 8h1V5h1V3h1V1h1V0h3v4h1v4h1v2H6V9H5V6H4v1H3v3H0zM8 2h1V0h3v2h-1v4h-1v1h4v2h-1v1h-3V8H9V4H8z'
 
 export function defaultAvatarSeed(id: string) {
   let seed = 0

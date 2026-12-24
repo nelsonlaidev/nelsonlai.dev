@@ -5,7 +5,14 @@ import { eq } from 'drizzle-orm'
 import { render } from 'takumi-js'
 
 import { db } from '@/lib/db'
-import { authorPath, avatarColor, defaultAvatarSeed, visitorColors, visitorSprites } from '@/lib/pixel-avatar'
+import {
+  authorPath,
+  authorViewBox,
+  avatarColor,
+  defaultAvatarSeed,
+  visitorColors,
+  visitorSprites,
+} from '@/lib/pixel-avatar'
 
 async function renderAvatar(seed: number, author: boolean, size: number) {
   const sprite = visitorSprites[seed % visitorSprites.length]
@@ -23,7 +30,7 @@ async function renderAvatar(seed: number, author: boolean, size: number) {
       }}
     >
       {author ? (
-        <svg width={size} height={size} viewBox='-2 -2 18 18'>
+        <svg width={size} height={size} viewBox={authorViewBox}>
           <path fill='#271408' d={authorPath} />
         </svg>
       ) : (

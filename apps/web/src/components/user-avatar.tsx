@@ -4,6 +4,7 @@ import { getInitials } from '@detent/utils'
 
 import {
   authorPath,
+  authorViewBox,
   avatarColor,
   defaultAvatarSeed,
   visitorColors,
@@ -45,7 +46,7 @@ export function UserAvatar(props: UserAvatarProps) {
       <svg
         role='img'
         aria-label={name}
-        viewBox={author ? '-2 -2 18 18' : '-3 -3 17 17'}
+        viewBox={author ? authorViewBox : '-3 -3 17 17'}
         className={css({ borderRadius: 'inherit', boxSize: 'full' })}
         style={{ backgroundColor: author ? '#ff7946' : color }}
         shapeRendering='crispEdges'
