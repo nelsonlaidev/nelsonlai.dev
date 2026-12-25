@@ -60,7 +60,7 @@ export function AdminSidebar() {
           color: 'foreground',
           backgroundColor: 'muted',
           overflowY: 'auto',
-          '@media (width < 961px)': {
+          _below961: {
             position: 'static',
             borderBottomWidth: '1px',
             borderRightWidth: '0px',
@@ -78,9 +78,9 @@ export function AdminSidebar() {
               display: 'flex',
               flex: 'auto',
               flexDirection: 'column',
-              '@media (width < 961px)': { paddingBottom: '2' },
+              _below961: { paddingBottom: '2' },
             },
-            !openMobile && { '@media (width < 961px)': { display: 'none' } },
+            !openMobile && { _below961: { display: 'none' } },
           )}
         >
           <SidebarContent className={css({ flex: 'auto', overflow: 'visible' })}>
@@ -89,8 +89,8 @@ export function AdminSidebar() {
                 paddingInline: '4.25',
                 paddingBottom: '[2.1875rem]',
                 paddingTop: '0',
-                '@media (width < 1121px)': { paddingInline: '2.75' },
-                '@media (width < 961px)': { paddingInline: '0', paddingBottom: '1.5' },
+                _below1121: { paddingInline: '2.75' },
+                _below961: { paddingInline: '0', paddingBottom: '1.5' },
               })}
             >
               <SidebarMenu className={css({ gap: '1.25' })}>
@@ -100,14 +100,14 @@ export function AdminSidebar() {
                       className={css({
                         gap: '3.25',
                         borderRadius: 'control',
-                        height: '[2.6875rem]',
+                        height: '10.75',
                         paddingInline: '3.5',
                         paddingBlock: '0',
                         color: 'copy',
                         fontSize: 'admin.lg',
                         fontWeight: 'emphasis',
                         lineHeight: 'compact',
-                        _dataActive: { _after: { backgroundColor: 'var(--orange)', content: '""' } },
+                        _dataActive: { _after: { backgroundColor: 'orange', content: '""' } },
                         '& svg': { boxSize: '4.75' },
                       })}
                       isActive={link.to === pathname || `${link.to}/` === pathname}
@@ -129,8 +129,8 @@ export function AdminSidebar() {
               gap: '0',
               paddingInline: '4.25',
               paddingBlock: '0',
-              '@media (width < 1121px)': { paddingInline: '2.75' },
-              '@media (width < 961px)': { paddingInline: '0' },
+              _below1121: { paddingInline: '2.75' },
+              _below961: { paddingInline: '0' },
             })}
           >
             <div
@@ -141,7 +141,7 @@ export function AdminSidebar() {
                 justifyContent: 'space-between',
                 paddingBottom: '3',
                 fontSize: 'admin.md',
-                '@media (width < 961px)': { paddingInline: '3', paddingBlock: '2' },
+                _below961: { paddingInline: '3', paddingBlock: '2' },
               })}
             >
               <Dialog>
@@ -152,7 +152,7 @@ export function AdminSidebar() {
                     gap: '3.25',
                     alignItems: 'center',
                     borderRadius: 'control',
-                    height: '[2.6875rem]',
+                    height: '10.75',
                     paddingInline: '3.5',
                     color: 'copy',
                     fontWeight: 'emphasis',
@@ -198,8 +198,8 @@ export function AdminSidebar() {
                 className={css({
                   display: 'grid',
                   borderRadius: 'control',
-                  width: '[2.625rem]',
-                  height: '[2.6875rem]',
+                  width: '10.5',
+                  height: '10.75',
                   color: 'copy',
                   placeItems: 'center',
                   _hover: { color: 'foreground', backgroundColor: 'sidebar-accent' },
@@ -219,12 +219,12 @@ export function AdminSidebar() {
                 alignItems: 'center',
                 borderTopWidth: '1px',
                 paddingInline: '2.5',
-                paddingBottom: '[1.625rem]',
-                paddingTop: '[1.4375rem]',
-                '@media (width < 961px)': { paddingInline: '3', paddingBlock: '2' },
-                '@media (width >= 961px)': { '@media (width < 1121px)': { paddingInline: '1' } },
+                paddingBottom: '6.5',
+                paddingTop: '5.75',
+                _below961: { paddingInline: '3', paddingBlock: '2' },
+                _from961: { _below1121: { paddingInline: '1' } },
                 '& > button': { margin: '0', padding: '0' },
-                '& > button > [data-slot=avatar]': { boxSize: '[2.3125rem]' },
+                '& > button > [data-slot=avatar]': { boxSize: '9.25' },
               })}
             >
               <UserMenu

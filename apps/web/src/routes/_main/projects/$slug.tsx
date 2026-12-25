@@ -85,7 +85,7 @@ function RouteComponent() {
         css({
           paddingBottom: '24',
           paddingTop: '[2.6rem]',
-          '@media (width < 761px)': { paddingBottom: '16', paddingTop: 'var(--page-inset)' },
+          _below761: { paddingBottom: '16', paddingTop: 'var(--page-inset)' },
         }),
       )}
     >
@@ -97,14 +97,14 @@ function RouteComponent() {
           marginBottom: '10',
           color: 'muted-foreground',
           fontSize: '[.97rem]',
-          '@media (width < 761px)': { marginBottom: '6' },
+          _below761: { marginBottom: '6' },
         })}
       >
         <Link
           to='/projects'
           className={css({
             color: 'foreground',
-            textDecorationColor: 'var(--orange)',
+            textDecorationColor: 'orange',
             textUnderlineOffset: '5px',
             _hover: { textDecorationLine: 'underline' },
             _mobile: {

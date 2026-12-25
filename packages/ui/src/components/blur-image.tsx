@@ -57,13 +57,15 @@ export function BlurImage(props: BlurImageProps) {
       ref={frameRef}
       className={cx(
         css({
-          position: 'relative',
-          borderRadius: 'lg',
-          color: 'muted-foreground',
-          fontSize: 'sm',
-          lineHeight: 'sm',
-          backgroundColor: 'surface',
-          overflow: 'hidden',
+          _lowSpecificity: {
+            position: 'relative',
+            borderRadius: 'lg',
+            color: 'muted-foreground',
+            fontSize: 'sm',
+            lineHeight: 'sm',
+            backgroundColor: 'surface',
+            overflow: 'hidden',
+          },
         }),
         className,
       )}

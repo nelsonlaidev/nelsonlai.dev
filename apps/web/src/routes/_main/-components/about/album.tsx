@@ -431,7 +431,7 @@ export function AboutAlbum() {
                   _before: {
                     inset: '-1.25',
                     position: 'absolute',
-                    borderColor: 'var(--orange)',
+                    borderColor: 'orange',
                     borderRadius: 'control',
                     borderWidth: '2px',
                     content: '""',

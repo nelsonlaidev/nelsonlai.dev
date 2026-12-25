@@ -453,3 +453,40 @@ export const fieldLegend = defineRecipe({
   },
   defaultVariants: { variant: 'legend' },
 })
+
+export const alertDialogContent = defineRecipe({
+  className: 'alert-dialog-content',
+  staticCss: ['*'],
+  base: {
+    zIndex: 'overlay',
+    transitionDuration: 'control',
+    transitionTimingFunction: 'detent',
+    display: 'grid',
+    position: 'fixed',
+    left: '[50%]',
+    top: '[50%]',
+    translate: '[-50% -50%]',
+    gap: '6',
+    borderRadius: '2xl',
+    width: 'full',
+    maxHeight: '[calc(100dvh - 2rem)]',
+    padding: '5',
+    color: 'popover-foreground',
+    backgroundColor: 'popover',
+    boxShadow: 'dialog',
+    overscrollBehavior: 'contain',
+    overflowY: 'auto',
+    outlineStyle: 'none',
+    maxWidth: 'xs',
+    sm: { padding: '6' },
+    _closed: { animation: 'exit', '--exit-scale': '0.98' },
+    _open: { animation: 'enter', '--enter-scale': '0.98' },
+  },
+  variants: {
+    size: {
+      default: { sm: { maxWidth: 'lg' } },
+      sm: {},
+    },
+  },
+  defaultVariants: { size: 'default' },
+})

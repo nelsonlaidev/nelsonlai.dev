@@ -18,7 +18,7 @@ export function NativeSelect(props: NativeSelectProps) {
     <select
       data-slot='native-select'
       className={cx(
-        css({ cursor: 'pointer', minWidth: '0', _disabled: { cursor: 'not-allowed' } }),
+        css({ _lowSpecificity: { cursor: 'pointer', minWidth: '0' }, _disabled: { cursor: 'not-allowed' } }),
         framed && selectField,
         className,
       )}

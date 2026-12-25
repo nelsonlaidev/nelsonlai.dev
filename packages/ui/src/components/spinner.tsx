@@ -17,10 +17,12 @@ export function Spinner(props: SpinnerProps) {
       aria-label={label}
       className={cx(
         css({
-          flexShrink: '0',
-          strokeWidth: '2.25',
-          boxSize: '4',
           animation: 'spin',
+          _lowSpecificity: {
+            flexShrink: '0',
+            strokeWidth: '2.25',
+            boxSize: '4',
+          },
           _motionReduce: { animation: '[none]' },
         }),
         className,

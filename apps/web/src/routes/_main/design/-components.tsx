@@ -34,7 +34,7 @@ const line = css({
   alignItems: 'center',
   justifyContent: 'space-between',
   minHeight: '[51px]',
-  fontSize: '[.94rem]',
+  fontSize: 'compact',
   '@media (width < 811px)': { minHeight: '14' },
 })
 
@@ -99,7 +99,7 @@ export function DesignComponents(props: DesignComponentsProps) {
           className={css({ minWidth: '0', '@media (width < 811px)': { width: '[min(100%, 520px)]', margin: 'auto' } })}
         >
           <div className={line}>
-            <h3 className={css({ fontSize: '[1.25rem]', fontWeight: '[560]', letterSpacing: 'subheading' })}>
+            <h3 className={css({ fontSize: 'xl', fontWeight: '[560]', letterSpacing: 'subheading' })}>
               {devices.nl11.code} · {m.design_panel_panel()}
             </h3>
             <button
@@ -118,7 +118,7 @@ export function DesignComponents(props: DesignComponentsProps) {
               marginTop: '1',
               color: 'copy',
               textWrap: 'pretty',
-              fontSize: '[.95rem]',
+              fontSize: 'body',
               lineHeight: '[1.6]',
             })}
           >
@@ -191,7 +191,7 @@ export function DesignComponents(props: DesignComponentsProps) {
                   type='button'
                   key={label}
                   aria-pressed={state.size === size}
-                  className={css(segment, { '@media (width < 811px)': { minHeight: '[2.375rem]' } })}
+                  className={css(segment, { '@media (width < 811px)': { minHeight: '9.5' } })}
                   onClick={() => controlsRef.current?.set({ size: size as PanelSettings['size'] })}
                 >
                   {label}
@@ -247,7 +247,7 @@ export function DesignComponents(props: DesignComponentsProps) {
             gap: '5',
             alignItems: 'center',
             flexWrap: 'wrap',
-            '@media (width < 481px)': { gap: '2.5' },
+            _below481: { gap: '2.5' },
           })}
         >
           <div
@@ -257,7 +257,7 @@ export function DesignComponents(props: DesignComponentsProps) {
               gap: '[.65rem]',
               alignItems: 'center',
               flexWrap: 'wrap',
-              '@media (width < 481px)': { gap: '1.5' },
+              _below481: { gap: '1.5' },
             })}
           >
             {seeds.map((offset, index) => (
@@ -268,7 +268,7 @@ export function DesignComponents(props: DesignComponentsProps) {
                   aspectRatio: 'square',
                   borderRadius: '[22%]',
                   height: 'auto',
-                  '@media (width < 481px)': { maxWidth: '[10.5vw]' },
+                  _below481: { maxWidth: '[10.5vw]' },
                 })}
                 avatarSeed={(seed + offset) % avatarCount}
                 style={{ width: 32 + index * 6 }}

@@ -63,12 +63,12 @@ const sourceLink = css({
   color: 'muted-foreground',
   placeItems: 'center',
   _hover: { color: 'foreground', backgroundColor: 'muted' },
-  _desktop: { '@media (width < 1101px)': { width: '8' } },
+  _desktop: { _below1101: { width: '8' } },
   _motionSafe: {
     '& svg': {
-      transitionDuration: 'var(--surface-duration)',
+      transitionDuration: 'popup',
       transitionProperty: 'translate, color',
-      transitionTimingFunction: 'var(--motion-out)',
+      transitionTimingFunction: 'detent',
     },
     _hover: { '& svg': { translate: '[0.125rem -0.125rem]' } },
     '&:focus-visible svg': { translate: '[0.125rem -0.125rem]' },
@@ -93,7 +93,7 @@ const text = css({
     letterSpacing: '[-.026em]',
     lineHeight: '[1.33]',
   },
-  _desktop: { '@media (width < 1101px)': { '& small': { fontSize: '[.88rem]' }, '& strong': { fontSize: '[1rem]' } } },
+  _desktop: { _below1101: { '& small': { fontSize: '[.88rem]' }, '& strong': { fontSize: 'md' } } },
   _mobile: { '& strong': { fontSize: '[1.02rem]' } },
 })
 
@@ -244,7 +244,7 @@ function RouteComponent() {
                   _pressed: {
                     color: 'foreground',
                     backgroundColor: 'popover',
-                    boxShadow: '[0 0 0 1px var(--rim), 0 1px 3px #0001]',
+                    boxShadow: '[0 0 0 1px {colors.rim}, 0 1px 3px #0001]',
                   },
                   _motionSafe: {
                     transitionDuration: 'normal',
@@ -270,7 +270,7 @@ function RouteComponent() {
           alignItems: 'flex-start',
           gridTemplateColumns: '62% minmax(0, 1fr)',
           paddingBottom: '[clamp(3.8rem, 6vw, 6rem)]',
-          '@media (width < 1101px)': { gap: '[4.5%]', gridTemplateColumns: '57% minmax(0, 1fr)' },
+          _below1101: { gap: '[4.5%]', gridTemplateColumns: '57% minmax(0, 1fr)' },
           _mobile: { display: 'block', paddingBottom: '[2.6rem]' },
         })}
         aria-label={m.uses_setup()}
@@ -301,7 +301,7 @@ function RouteComponent() {
                 content: '""',
                 pointerEvents: 'none',
               },
-              '@media (width < 1101px)': { marginTop: '[6%]' },
+              _below1101: { marginTop: '[6%]' },
               _mobile: { position: 'relative', top: '0', marginBottom: '[1.45rem]', marginTop: '0' },
               '@media (height<=540px)': { position: 'relative', top: '0' },
             }),
@@ -440,7 +440,7 @@ function RouteComponent() {
                       borderRadius: 'full',
                       borderWidth: '2.5px',
                       boxSize: '3.25',
-                      backgroundColor: 'var(--orange)',
+                      backgroundColor: 'orange',
                       boxShadow: '[0 1px 5px #0007, 0 0 0 5px #ffffff30]',
                       pointerEvents: 'none',
                       _motionSafe: {
@@ -485,7 +485,7 @@ function RouteComponent() {
                   paddingInline: '[.74rem]',
                   paddingBlock: '[.43rem]',
                   color: 'white',
-                  fontSize: '[.9rem]',
+                  fontSize: 'detail',
                   fontWeight: '[510]',
                   letterSpacing: '[-.01em]',
                   backgroundColor: 'desk.tooltip',
@@ -493,11 +493,11 @@ function RouteComponent() {
                   pointerEvents: 'none',
                   whiteSpace: 'nowrap',
                   _motionSafe: {
-                    transitionDuration: 'var(--small)',
+                    transitionDuration: 'control',
                     transitionProperty: 'margin-top, opacity',
-                    transitionTimingFunction: 'var(--motion-out)',
+                    transitionTimingFunction: 'detent',
                   },
-                  '@media (width < 561px)': { fontSize: '[.83rem]' },
+                  _below561: { fontSize: '[.83rem]' },
                   '@starting-style': { _motionSafe: { marginTop: '0.75', opacity: 0 } },
                 })}
               >
@@ -520,7 +520,7 @@ function RouteComponent() {
                   scrollMarginBlock: '[1.1rem]',
                   isolation: 'isolate',
                   '&:not(:first-child)': { borderTopWidth: '1px' },
-                  _desktop: { '@media (width < 1101px)': { gap: '0' } },
+                  _desktop: { _below1101: { gap: '0' } },
                   _before: {
                     zIndex: '[calc(1 * -1)]',
                     insetInline: '[-.86rem]',
@@ -555,7 +555,7 @@ function RouteComponent() {
                   paddingBlock: '[.72rem]',
                   textAlign: 'left',
                   _mobile: { minHeight: '[4.65rem]' },
-                  _desktop: { '@media (width < 1101px)': { gap: '3' } },
+                  _desktop: { _below1101: { gap: '3' } },
                 })}
                 aria-pressed={selected === item.id}
                 onPointerMove={(event) => {
@@ -615,7 +615,7 @@ function RouteComponent() {
                 gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
                 marginTop: '[1.85rem]',
                 _mobile: { marginTop: '[1.1rem]' },
-                '@media (width < 561px)': {
+                _below561: {
                   gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
                   '& > li + li': { borderTopWidth: '1px' },
                 },
@@ -653,10 +653,10 @@ function RouteComponent() {
                       height: 'full',
                       paddingBlock: '[1.14rem]',
                       _mobile: { gap: '[.82rem]' },
-                      '@media (width < 561px)': { gap: '4', paddingBlock: '[.94rem]' },
+                      _below561: { gap: '4', paddingBlock: '[.94rem]' },
                       _hover: {
                         '& strong': {
-                          textDecorationColor: 'var(--orange)',
+                          textDecorationColor: 'orange',
                           textUnderlineOffset: '.25em',
                           textDecorationLine: 'underline',
                         },

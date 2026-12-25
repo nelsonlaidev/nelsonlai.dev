@@ -103,7 +103,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
             gap: '3.5',
             alignItems: 'center',
             paddingBlock: '5.5',
-            '@media (width < 701px)': { paddingTop: '2.5' },
+            _adminMobile: { paddingTop: '2.5' },
           })}
         >
           <UserAvatar
@@ -164,7 +164,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
         <dl
           className={css({
             borderBlockWidth: '1px',
-            marginBottom: '[1.5625rem]',
+            marginBottom: '6.25',
             marginTop: '2',
             paddingBlock: '3',
             fontSize: 'admin.md',
@@ -213,7 +213,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
               justifyContent: 'center',
               borderRadius: 'control',
               borderWidth: '1px',
-              minHeight: '[2.625rem]',
+              minHeight: '10.5',
               paddingInline: '3.25',
               fontWeight: 'emphasis',
               backgroundColor: 'transparent',
@@ -299,7 +299,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
                       borderColor: 'border',
                       borderRadius: 'control',
                       width: 'full',
-                      minHeight: '[2.625rem]',
+                      minHeight: '10.5',
                       marginBottom: '3.75',
                       marginTop: '5.5',
                       backgroundColor: 'transparent',

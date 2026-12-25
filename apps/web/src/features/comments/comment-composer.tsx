@@ -12,6 +12,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CornerUpLeftIcon } from 'lucide-react'
 import { use, useId, useState } from 'react'
 
+import { primaryStyle } from '@/components/action-styles'
 import { LoadingStatus } from '@/components/loading-status'
 import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
@@ -49,21 +50,19 @@ export function CommentComposer(props: CommentComposerProps) {
   const queryClient = useQueryClient()
 
   const action = cx(
-    'studio-primary studio-action',
+    'studio-action',
+    primaryStyle,
     css({
-      borderRadius: 'lg',
+      borderRadius: 'control',
       height: 'auto',
       minHeight: '[2.4rem]',
       paddingInline: '4',
-      color: 'background',
       fontSize: '[.92rem]',
       fontWeight: 'medium',
       letterSpacing: 'label',
       lineHeight: 'body',
-      backgroundColor: 'foreground',
-      _hover: { backgroundColor: '[color-mix(in srgb, {colors.foreground} 89%, {colors.background})]' },
       _disabled: { opacity: 0.45 },
-      '@media (width < 561px)': { marginLeft: 'auto' },
+      _below561: { marginLeft: 'auto' },
     }),
   )
 
@@ -125,7 +124,7 @@ export function CommentComposer(props: CommentComposerProps) {
         columnGap: '[.95rem]',
         gridTemplateColumns: '2.4rem minmax(0, 1fr)',
         ':where([data-replies]) &': { columnGap: '[.78rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
-        '@media (width < 561px)': { columnGap: '[.68rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
+        _below561: { columnGap: '[.68rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
       })}
       aria-busy={mutation.isPending}
     >
@@ -157,8 +156,8 @@ export function CommentComposer(props: CommentComposerProps) {
         className={css({
           alignItems: 'stretch',
           flexDirection: 'column',
-          borderColor: 'var(--edge)',
-          borderRadius: 'var(--ui-radius)',
+          borderColor: 'edge',
+          borderRadius: 'control',
           minWidth: '0',
           height: 'auto',
           overflow: 'hidden',
@@ -242,7 +241,7 @@ export function CommentComposer(props: CommentComposerProps) {
                     paddingLeft: '[1.05rem]',
                     paddingRight: '[.85rem]',
                     paddingTop: '[.55rem]',
-                    '@media (width < 561px)': {
+                    _below561: {
                       paddingInline: '[.72rem]',
                       paddingBottom: '[.7rem]',
                       paddingTop: '2',
@@ -258,7 +257,7 @@ export function CommentComposer(props: CommentComposerProps) {
                         color: 'copy',
                         textUnderlineOffset: '3px',
                         _hover: { color: 'foreground', textDecorationLine: 'underline' },
-                        '@media (width < 561px)': { minHeight: '[2.6rem]' },
+                        _below561: { minHeight: '[2.6rem]' },
                       })}
                       disabled={mutation.isPending}
                       onClick={onCancel}

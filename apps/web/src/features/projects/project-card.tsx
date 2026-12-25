@@ -65,7 +65,7 @@ const projectCard = sva({
       _motionSafe: {
         transitionDuration: '[215ms, 155ms]',
         transitionProperty: 'translate, color',
-        transitionTimingFunction: '[var(--motion-out), ease]',
+        transitionTimingFunction: '[{easings.detent}, ease]',
         _groupHover: { translate: '[0.125rem -0.125rem]' },
         ':where(.group):focus-visible &': { translate: '[0.125rem -0.125rem]' },
       },
@@ -96,17 +96,17 @@ const projectCard = sva({
       letterSpacing: '[-.032em]',
       _groupHover: {
         textDecorationLine: 'underline',
-        textDecorationColor: 'var(--orange)',
+        textDecorationColor: 'orange',
         textDecorationThickness: '1px',
         textUnderlineOffset: '5px',
         '& > svg': { color: 'signal-ink' },
       },
-      '@media (width < 961px)': { gap: '[.6rem]' },
+      _below961: { gap: '[.6rem]' },
       '& > svg': { flexShrink: '0', strokeWidth: '1.7', boxSize: '[1.32rem]', color: 'copy' },
     },
     summary: {
       color: 'copy',
-      '@media (width < 761px)': { gridRowStart: '2', gridColumn: '1 / -1', paddingLeft: '[1.95rem]' },
+      _below761: { gridRowStart: '2', gridColumn: '1 / -1', paddingLeft: '[1.95rem]' },
     },
     language: {
       display: 'flex',
@@ -120,7 +120,7 @@ const projectCard = sva({
       _before: { content: '""', borderRadius: 'full', boxSize: '2', backgroundColor: 'language.default' },
       '&[data-language=Go]': { _before: { content: '""', backgroundColor: 'language.go' } },
       '&[data-language=Rust]': { _before: { content: '""', backgroundColor: 'language.rust' } },
-      '@media (width < 761px)': { display: 'none' },
+      _below761: { display: 'none' },
     },
     year: {
       marginRight: '6',
@@ -130,8 +130,8 @@ const projectCard = sva({
       letterSpacing: '[-.035em]',
       lineHeight: 'normal',
       textAlign: 'right',
-      '@media (width < 761px)': { marginRight: '0' },
-      '@media (width >= 761px)': { '@media (width < 961px)': { marginRight: '[.65rem]' } },
+      _below761: { marginRight: '0' },
+      _from761: { _below961: { marginRight: '[.65rem]' } },
     },
   },
   variants: {
@@ -141,7 +141,7 @@ const projectCard = sva({
           display: 'block',
           alignSelf: 'flex-start',
           borderRadius: '[17px]',
-          '@media (width >= 561px)': {
+          _from561: {
             _mobile: { display: 'grid', gap: '[6%]', alignItems: 'center', gridTemplateColumns: '44% auto' },
           },
         },
@@ -156,7 +156,7 @@ const projectCard = sva({
           gridTemplateColumns: 'minmax(0, 1fr)',
           gridTemplateRows: 'minmax(0, 1fr)',
           aspectRatio: '[1.6]',
-          borderColor: 'var(--rim)',
+          borderColor: 'rim',
           borderRadius: '[1rem]',
           borderWidth: '1px',
           backgroundImage: '[radial-gradient(ellipse at 37% 10%, {colors.background} -28%, {colors.card} 92%)]',
@@ -167,7 +167,7 @@ const projectCard = sva({
             position: 'absolute',
             left: '3.75',
             top: '3.25',
-            width: '[2.8125rem]',
+            width: '11.25',
             height: '1.25',
             backgroundImage: 'var(--project-stripe)',
             opacity: 0.72,
@@ -176,8 +176,8 @@ const projectCard = sva({
         art: { width: '[92%]' },
         content: {
           marginTop: '[1.15rem]',
-          '@media (width < 561px)': { marginTop: '[.9rem]' },
-          '@media (width >= 561px)': { _mobile: { marginTop: '0' } },
+          _below561: { marginTop: '[.9rem]' },
+          _from561: { _mobile: { marginTop: '0' } },
         },
         title: {
           fontSize: '[1.43rem]',
@@ -185,11 +185,11 @@ const projectCard = sva({
           textDecorationThickness: '1px',
           _groupHover: {
             textDecorationLine: 'underline',
-            textDecorationColor: 'var(--orange)',
+            textDecorationColor: 'orange',
             textUnderlineOffset: '5px',
           },
-          '@media (width < 921px)': { fontSize: '[1.25rem]' },
-          '@media (width < 561px)': { fontSize: '[1.35rem]' },
+          _below921: { fontSize: 'xl' },
+          _below561: { fontSize: '[1.35rem]' },
         },
         description: {
           maxWidth: '[34ch]',
@@ -197,7 +197,7 @@ const projectCard = sva({
           fontSize: '[1.02rem]',
           lineHeight: '[1.57]',
           _mobile: { fontSize: 'md', lineHeight: '[1.57]' },
-          '@media (width < 561px)': { maxWidth: '[none]', marginTop: '[.2rem]' },
+          _below561: { maxWidth: '[none]', marginTop: '[.2rem]' },
         },
       },
       gallery: {
@@ -210,13 +210,13 @@ const projectCard = sva({
               content: '""',
               borderStyle: 'dashed',
               position: 'absolute',
-              borderColor: 'var(--edge)',
-              '@media (width >= 761px)': { insetBlock: '5', left: '0', borderLeftWidth: '1px' },
+              borderColor: 'edge',
+              _from761: { insetBlock: '5', left: '0', borderLeftWidth: '1px' },
             },
           },
           _focusVisible: { outlineOffset: '[-4px]', borderRadius: '2xl' },
-          '@media (width < 961px)': { _after: { content: '""', left: '[1.13rem]', top: '4', width: '8' } },
-          '@media (width < 761px)': {
+          _below961: { _after: { content: '""', left: '[1.13rem]', top: '4', width: '8' } },
+          _below761: {
             display: 'grid',
             alignItems: 'center',
             gridTemplateColumns: '43% 1fr',
@@ -239,16 +239,16 @@ const projectCard = sva({
           color: 'muted-foreground',
           _groupHover: { color: 'signal-ink' },
           ':where(.group):focus-visible &': { color: 'signal-ink' },
-          '@media (width < 761px)': { width: '4' },
+          _below761: { width: '4' },
         },
-        art: { width: '[95%]', '@media (width < 761px)': { width: 'full' } },
+        art: { width: '[95%]', _below761: { width: 'full' } },
         content: {
           marginTop: '[.4rem]',
           paddingInline: '[clamp(1.25rem, 2vw, 2.15rem)]',
           paddingBottom: '[1.7rem]',
           paddingTop: '[.1rem]',
-          '@media (width < 961px)': { paddingInline: '[1.15rem]' },
-          '@media (width < 761px)': {
+          _below961: { paddingInline: '[1.15rem]' },
+          _below761: {
             margin: '0',
             paddingBlock: '0',
             paddingLeft: '[.55rem]',
@@ -264,8 +264,8 @@ const projectCard = sva({
         },
         description: {
           marginTop: '[.35rem]',
-          '@media (width < 761px)': { marginTop: '1', fontSize: '[.95rem]', lineHeight: 'control' },
-          '@media (width < 391px)': { fontSize: '[.9rem]' },
+          _below761: { marginTop: '1', fontSize: 'body', lineHeight: 'control' },
+          '@media (width < 391px)': { fontSize: 'detail' },
         },
       },
       row: {
@@ -278,15 +278,15 @@ const projectCard = sva({
           paddingInline: '[.2rem]',
           paddingBlock: '[1.37rem]',
           _last: { borderBottomWidth: '1px' },
-          '@media (width < 761px)': {
+          _below761: {
             columnGap: '[.8rem]',
             gridTemplateColumns: '1fr auto 1.1rem',
             rowGap: '[.35rem]',
             paddingBlock: '[1.15rem]',
           },
-          '@media (width < 521px)': { fontSize: '[.95rem]' },
-          '@media (width >= 761px)': {
-            '@media (width < 961px)': { gap: '[.65rem]', gridTemplateColumns: '21% 1fr 16% 9% 1rem' },
+          '@media (width < 521px)': { fontSize: 'body' },
+          _from761: {
+            _below961: { gap: '[.65rem]', gridTemplateColumns: '21% 1fr 16% 9% 1rem' },
           },
         },
         expand: { width: '[1.1rem]', color: 'muted-foreground', _groupHover: { color: 'signal-ink' } },

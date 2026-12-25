@@ -20,7 +20,7 @@ export function LinkCard(props: LinkCardProps) {
             display: 'flex',
             gap: '[.88rem]',
             alignItems: 'center',
-            borderColor: 'var(--edge)',
+            borderColor: 'edge',
             borderRadius: '[11px]',
             borderWidth: '1px',
             marginTop: '[1.28em]',
@@ -32,7 +32,7 @@ export function LinkCard(props: LinkCardProps) {
             lineHeight: 'body',
             backgroundColor: 'panel',
             overflowWrap: 'anywhere',
-            _hover: { borderColor: 'var(--edge-hover)' },
+            _hover: { borderColor: 'edge-hover' },
             _mobile: { gap: '[.65rem]', padding: '[.88rem]', fontSize: '[.85em]' },
           }),
         )}

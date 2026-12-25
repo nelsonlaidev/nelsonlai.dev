@@ -81,11 +81,11 @@ function RouteComponent() {
         className={css({
           '& a:not(.studio-action)': {
             color: 'foreground',
-            textDecorationColor: 'var(--edge)',
+            textDecorationColor: 'edge',
             textUnderlineOffset: '4px',
             textDecorationLine: 'underline',
           },
-          '& a:not(.studio-action):hover': { textDecorationColor: 'var(--orange)' },
+          '& a:not(.studio-action):hover': { textDecorationColor: 'orange' },
           _mobile: { '& h2': { marginBottom: '[1.3rem]' }, '& section > div': { fontSize: '[1.06rem]' } },
           '& section > div': {
             maxWidth: '[39em]',
@@ -188,7 +188,7 @@ function RouteComponent() {
                 alignItems: 'center',
                 marginTop: '[1.3em]',
                 flexWrap: 'wrap',
-                '@media (width < 921px)': { gap: '2.5' },
+                _below921: { gap: '2.5' },
                 _mobile: { justifyContent: 'center' },
               })}
             >

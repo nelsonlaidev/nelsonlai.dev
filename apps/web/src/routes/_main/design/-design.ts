@@ -9,7 +9,7 @@ export const componentRow = css({
   borderTopWidth: '1px',
   paddingBlock: '[1.65rem]',
   '@media (width < 971px)': { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-  '& h3': { fontSize: '[1.12rem]', fontWeight: '[560]', lineHeight: '[2]' },
+  '& h3': { fontSize: '[1.12rem]', fontWeight: '[560]', lineHeight: 'loose' },
 })
 
 export const segment = css.raw({
@@ -25,7 +25,7 @@ export const segment = css.raw({
   _pressed: {
     color: 'foreground',
     backgroundColor: 'popover',
-    boxShadow: '[0 1px 4px #00000016, 0 0 0 1px var(--rim)]',
+    boxShadow: '[0 1px 4px #00000016, 0 0 0 1px {colors.rim}]',
   },
 })
 

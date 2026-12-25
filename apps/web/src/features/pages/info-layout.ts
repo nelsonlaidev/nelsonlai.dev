@@ -17,7 +17,7 @@ export const infoTitle = css.raw({
     borderRadius: '[20%]',
     boxSize: '[.117em]',
     marginLeft: '[.063em]',
-    backgroundColor: 'var(--orange)',
+    backgroundColor: 'orange',
     content: '""',
   },
 })
@@ -33,17 +33,17 @@ const catalogField = css.raw({
   lineHeight: 'body',
   backgroundColor: 'panel',
   _focusWithin: { outlineWidth: '2px', outlineStyle: 'solid' },
-  '@media (width < 761px)': { height: '[2.8rem]' },
+  _below761: { height: '[2.8rem]' },
 })
 
 export const catalogSearch = css(catalogField, {
-  borderRadius: 'var(--ui-radius)',
+  borderRadius: 'control',
   minWidth: '0',
-  _focusWithin: { outlineOffset: '[3px]', outlineColor: 'var(--ui-focus)' },
-  '@media (width < 761px)': { flex: 'auto' },
+  _focusWithin: { outlineOffset: '[3px]', outlineColor: 'ring' },
+  _below761: { flex: 'auto' },
 })
 export const catalogSort = css(catalogField, {
-  borderColor: 'var(--edge)',
+  borderColor: 'edge',
   borderRadius: 'lg',
   '& > svg': { left: '3', strokeWidth: '1.7', boxSize: '4', color: 'muted-foreground' },
   _hover: { borderColor: 'foreground/35', backgroundColor: 'surface' },
@@ -115,7 +115,7 @@ export const adjacent = css({
   '& small': { display: 'block', marginBottom: '[.3rem]', color: 'muted-foreground', fontSize: '[.89rem]' },
   '& strong': { fontSize: '[1.1rem]', fontWeight: '[550]', letterSpacing: '[-.026em]' },
   _hover: {
-    '& strong': { textDecorationColor: 'var(--orange)', textUnderlineOffset: '.23em', textDecorationLine: 'underline' },
+    '& strong': { textDecorationColor: 'orange', textUnderlineOffset: '.23em', textDecorationLine: 'underline' },
   },
   _mobile: { '& strong': { fontSize: '[1.02rem]' } },
 })
@@ -126,7 +126,7 @@ export const stepControls = css({
   '@media (width < 441px)': { gap: '[.35rem]' },
   '& > button': {
     display: 'grid',
-    borderColor: 'var(--edge)',
+    borderColor: 'edge',
     borderRadius: 'lg',
     borderWidth: '1px',
     boxSize: '[2.64rem]',
@@ -137,7 +137,7 @@ export const stepControls = css({
   '& svg': { boxSize: '5' },
   _pointerCoarse: { '& > button': { boxSize: '11' } },
   '@media (hover: hover)': {
-    '& > button:enabled:hover': { borderColor: 'var(--edge-hover)', backgroundColor: 'muted' },
+    '& > button:enabled:hover': { borderColor: 'edge-hover', backgroundColor: 'muted' },
   },
   '& > button:enabled:active': { backgroundColor: 'muted' },
   _motionSafe: { '& > button:enabled:active': { transform: 'translateY(1px)' } },

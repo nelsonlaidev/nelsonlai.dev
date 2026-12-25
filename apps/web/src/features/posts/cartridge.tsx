@@ -101,7 +101,7 @@ export function PostIcon(props: { icon: keyof typeof labels; color: string; clas
           boxSize: '[3.55rem]',
           boxShadow: '[inset 0 0 0 1px #14141612, inset 0 2px 0 #ffffff40, inset 0 -3px 0 #0001]',
           placeItems: 'center',
-          '@media (width < 721px)': { boxSize: '12' },
+          _below721: { boxSize: '12' },
           '@media (width < 441px)': { borderRadius: 'control', boxSize: '[2.55rem]' },
         }),
         className,
@@ -113,7 +113,7 @@ export function PostIcon(props: { icon: keyof typeof labels; color: string; clas
         className={css({
           boxSize: '[1.85rem]',
           fill: 'cartridge.ink',
-          '@media (width < 721px)': { boxSize: '[1.55rem]' },
+          _below721: { boxSize: '[1.55rem]' },
           '@media (width < 441px)': { boxSize: '[1.4rem]' },
         })}
         viewBox='0 0 20 20'

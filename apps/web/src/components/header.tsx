@@ -168,14 +168,14 @@ export function Header(props: HeaderProps) {
             width: '[min(84%, 1180px)]',
             height: 'full',
             marginInline: 'auto',
-            fontSize: '[.94rem]',
+            fontSize: 'compact',
             fontWeight: 'emphasis',
             letterSpacing: '[-.022em]',
             whiteSpace: 'nowrap',
             _cjk: { letterSpacing: 'normal' },
             '@media (width < 1250px)': { gap: '[clamp(.9rem, 7vw - 43px, 2.5rem)]' },
-            '@media (width < 1101px)': { width: '[89%]' },
-            '@media (width < 971px)': { gap: '[1.1rem]', width: '[94%]', fontSize: '[.875rem]' },
+            _below1101: { width: '[89%]' },
+            '@media (width < 971px)': { gap: '[1.1rem]', width: '[94%]', fontSize: 'sm' },
             _desktop: {
               '@media (width < 1361px)': {
                 '&:is(:lang(es), :lang(pt))': { gap: '[clamp(.7rem, 2.4vw - 9px, 1.35rem)]' },
@@ -183,7 +183,7 @@ export function Header(props: HeaderProps) {
             },
             '@media (width < 871px)': { gap: '[.8rem]' },
             _mobile: { gap: '0', width: '[91%]' },
-            '@media (width < 561px)': { width: '[89.5%]' },
+            _below561: { width: '[89.5%]' },
           })}
         >
           <Link
@@ -240,7 +240,7 @@ export function Header(props: HeaderProps) {
                     bottom: '1.25',
                     borderRadius: 'sm',
                     height: '0.5',
-                    backgroundColor: 'var(--orange)',
+                    backgroundColor: 'orange',
                     _motionSafe: { viewTransitionName: 'indicator' },
                     _desktop: { ':where(.group)[aria-current=page] &': { display: 'block' } },
                   })}
@@ -255,7 +255,7 @@ export function Header(props: HeaderProps) {
               gap: '1.25',
               alignItems: 'center',
               marginLeft: 'auto',
-              '@media (width < 1101px)': { gap: 'px' },
+              _below1101: { gap: 'px' },
               _desktop: { '@media (width < 1361px)': { '&:is(:lang(es), :lang(pt))': { gap: 'px' } } },
               '@media (801px <= width < 971px)': { '& > button': { width: '9' } },
             })}
@@ -365,7 +365,7 @@ export function Header(props: HeaderProps) {
                     gap: '0',
                     flexDirection: 'column',
                     borderInlineWidth: '1px',
-                    borderColor: 'var(--edge)',
+                    borderColor: 'edge',
                     borderBottomWidth: '0px',
                     borderTopWidth: '1px',
                     borderTopLeftRadius: '3xl',
@@ -401,7 +401,7 @@ export function Header(props: HeaderProps) {
                       borderRadius: 'sm',
                       width: '[2.6rem]',
                       height: '1.25',
-                      backgroundColor: 'var(--edge-hover)',
+                      backgroundColor: 'edge-hover',
                     },
                     '@media (height<=680px)': { minHeight: '[1.65rem]' },
                   })}
@@ -439,7 +439,7 @@ export function Header(props: HeaderProps) {
                       flex: '1',
                       gap: '[.68rem]',
                       alignItems: 'center',
-                      borderColor: 'var(--rim)',
+                      borderColor: 'rim',
                       borderRadius: 'xl',
                       borderWidth: '1px',
                       minWidth: '0',
@@ -513,7 +513,7 @@ export function Header(props: HeaderProps) {
                             borderRadius: 'sm',
                             width: '0.75',
                             height: '[1.4rem]',
-                            backgroundColor: 'var(--orange)',
+                            backgroundColor: 'orange',
                             content: '""',
                           },
                         },
@@ -543,7 +543,7 @@ export function Header(props: HeaderProps) {
                           placeItems: 'center',
                           '& > span': { width: '[94%]', filter: '[drop-shadow(0 2px 2px #0003)]' },
                           '& > span[data-art=nl05]': { width: '[84%]' },
-                          '@media (height<=680px)': { width: '12', height: '[2.625rem]' },
+                          '@media (height<=680px)': { width: '12', height: '10.5' },
                         })}
                       >
                         <NavigationArt art={link.art} dark={dark} thumbnail />
@@ -571,7 +571,7 @@ export function Header(props: HeaderProps) {
                     borderTopWidth: '1px',
                     paddingTop: '[.95rem]',
                     '& > button:not([aria-haspopup])': {
-                      borderColor: 'var(--rim)',
+                      borderColor: 'rim',
                       borderRadius: '[10px]',
                       borderWidth: '1px',
                       boxSize: '11',
@@ -586,7 +586,7 @@ export function Header(props: HeaderProps) {
                       position: 'relative',
                       gap: '[.34rem]',
                       alignItems: 'center',
-                      borderColor: 'var(--rim)',
+                      borderColor: 'rim',
                       borderRadius: '[10px]',
                       borderWidth: '1px',
                       maxWidth: '[38%]',
@@ -634,7 +634,7 @@ export function Header(props: HeaderProps) {
                     className={cx(
                       iconButton,
                       css({
-                        borderColor: 'var(--rim)',
+                        borderColor: 'rim',
                         borderRadius: '[10px]',
                         borderWidth: '1px',
                         boxSize: '11',

@@ -99,7 +99,7 @@ export function MessageBox(props: MessageBoxProps) {
           className={css({
             alignItems: 'stretch',
             flexDirection: 'column',
-            borderColor: 'var(--edge)',
+            borderColor: 'edge',
             borderRadius: 'panel',
             height: 'auto',
             overflow: 'hidden',

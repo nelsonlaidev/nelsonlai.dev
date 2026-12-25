@@ -332,7 +332,7 @@ export function VisitorPass(props: VisitorPassProps) {
                           aspectRatio: 'square',
                           borderRadius: 'control',
                           padding: '0.75',
-                          _hover: { backgroundColor: 'var(--edge)' },
+                          _hover: { backgroundColor: 'edge' },
                           _pressed: { boxShadow: '[0 0 0 2px {colors.foreground}]' },
                         })}
                         onClick={() => {
@@ -405,7 +405,7 @@ export function VisitorPass(props: VisitorPassProps) {
                 >
                   <button
                     type='button'
-                    className={css({ fontSize: '[.9rem]', _disabled: { opacity: 0.5 } })}
+                    className={css({ fontSize: 'detail', _disabled: { opacity: 0.5 } })}
                     disabled={mutation.isPending}
                     onClick={() => {
                       setDraft(null)

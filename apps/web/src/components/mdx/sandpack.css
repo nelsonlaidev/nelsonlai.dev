@@ -14,9 +14,9 @@
     display: grid;
     grid-template-columns: minmax(0, calc(var(--sandbox-editor-share) - 0.5px)) minmax(0, 1fr);
     gap: 1px;
-    border: 1px solid var(--edge);
+    border: 1px solid var(--detent-colors-edge);
     border-radius: 14px;
-    background: var(--edge);
+    background: var(--detent-colors-edge);
 
     @container (width < 35rem) {
       grid-template-columns: minmax(0, 1fr);
@@ -87,7 +87,7 @@
     justify-content: space-between;
     gap: 0.25rem;
     padding-inline: 0.875rem 0.375rem;
-    border-bottom: 1px solid var(--edge);
+    border-bottom: 1px solid var(--detent-colors-edge);
     background: var(--detent-colors-surface);
   }
 
@@ -113,12 +113,12 @@
   }
 
   .sp-tabs {
-    border-bottom: 1px solid var(--edge);
+    border-bottom: 1px solid var(--detent-colors-edge);
   }
 
   .sp-preview-container {
     background:
-      radial-gradient(circle, var(--edge) 0.6px, transparent 0.85px) 0 0 / 12px 12px,
+      radial-gradient(circle, var(--detent-colors-edge) 0.6px, transparent 0.85px) 0 0 / 12px 12px,
       var(--detent-colors-surface);
   }
 

@@ -36,11 +36,13 @@ export function ExternalLinkArrow(props: { className?: string }) {
       aria-hidden='true'
       className={cx(
         css({
-          rotate: '[calc(45deg * -1)]',
-          flexShrink: '0',
           transitionDuration: 'control',
           transitionProperty: 'transform, translate, scale, rotate',
           transitionTimingFunction: 'detent',
+          _lowSpecificity: {
+            rotate: '[calc(45deg * -1)]',
+            flexShrink: '0',
+          },
           _motionSafe: {
             '@media (hover: hover)': { ':where([data-slot=external-link]):hover &': { translate: '[1px -1px]' } },
             ':where([data-slot=external-link]):focus-visible &': { translate: '[1px -1px]' },

@@ -58,7 +58,7 @@ export function RadarPrint() {
               key={i}
               transform={`rotate(${-i * 0.96})`}
               d='M0 0 L0 -1.34 L.024 -1.34Z'
-              fill='#ff561c'
+              className={css({ fill: 'orange' })}
               opacity={0.96 - i * 0.027}
             />
           ))}

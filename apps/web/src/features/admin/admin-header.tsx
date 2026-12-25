@@ -38,11 +38,11 @@ export function AdminHeader() {
         alignItems: 'center',
         flexDirection: 'row',
         justifyContent: 'space-between',
-        paddingInline: '[1.875rem]',
+        paddingInline: '7.5',
         paddingBottom: '10',
-        paddingTop: '[2.6875rem]',
-        '@media (width < 1121px)': { paddingInline: '6' },
-        '@media (width < 961px)': { paddingInline: '0', paddingBlock: '3.5' },
+        paddingTop: '10.75',
+        _below1121: { paddingInline: '6' },
+        _below961: { paddingInline: '0', paddingBlock: '3.5' },
       })}
     >
       <Link
@@ -54,9 +54,9 @@ export function AdminHeader() {
           fontSize: '[19px]',
           fontWeight: 'strong',
           letterSpacing: '[-.045em]',
-          '@media (width < 1121px)': { gap: '2.75' },
-          '@media (width < 961px)': { fontSize: '[17px]', '& svg': { width: '[2.0625rem]' } },
-          '& svg': { width: '[2.4375rem]', height: '7' },
+          _below1121: { gap: '2.75' },
+          _below961: { fontSize: '[17px]', '& svg': { width: '8.25' } },
+          '& svg': { width: '9.75', height: '7' },
         })}
       >
         <SiteLogo />
@@ -66,7 +66,7 @@ export function AdminHeader() {
             borderLeftWidth: '1px',
             paddingLeft: '4',
             lineHeight: '[1.375rem]',
-            '@media (width < 1121px)': { paddingLeft: '2.75' },
+            _below1121: { paddingLeft: '2.75' },
           })}
         >
           {m.admin_admin()}
@@ -87,7 +87,7 @@ export function AdminHeader() {
           boxSize: '9',
           placeItems: 'center',
           _hover: { backgroundColor: 'sidebar-accent' },
-          '@media (width >= 961px)': { display: 'none' },
+          _from961: { display: 'none' },
         })}
       >
         {openMobile ? (

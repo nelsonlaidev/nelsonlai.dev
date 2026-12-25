@@ -127,7 +127,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   return (
     <DropdownMenuContent
       data-slot='dropdown-menu-sub-content'
-      className={cx(css({ minWidth: '[min(10rem, var(--available-width))]' }), className)}
+      className={cx(css({ _lowSpecificity: { minWidth: '[min(10rem, var(--available-width))]' } }), className)}
       align={align}
       alignOffset={alignOffset}
       side={side}

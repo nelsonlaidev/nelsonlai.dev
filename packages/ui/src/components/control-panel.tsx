@@ -52,7 +52,7 @@ export function ControlPanel(props: ControlPanelProps) {
       ref={hostRef}
       data-nl11=''
       data-phase={state.phase}
-      className={cx(css({ minWidth: '0', width: 'full' }), className)}
+      className={cx(css({ _lowSpecificity: { minWidth: '0', width: 'full' } }), className)}
       aria-label={`NL–11 · ${title}`}
     >
       <PanelArtwork state={state} />

@@ -536,7 +536,7 @@ export function CommandMenu(props: CommandMenuProps) {
               _desktop: { '&[data-expanded=true]': { width: '[min(94vw, 52rem)]' } },
               sm: { maxWidth: '[none]' },
               '& kbd': {
-                borderColor: 'var(--edge)',
+                borderColor: 'edge',
                 borderRadius: '[5px]',
                 borderWidth: '1px',
                 minWidth: '[1.45rem]',
@@ -757,7 +757,7 @@ export function CommandMenu(props: CommandMenuProps) {
                           borderRadius: 'sm',
                           width: '0.75',
                           height: '[1.1rem]',
-                          backgroundColor: 'var(--orange)',
+                          backgroundColor: 'orange',
                           content: '""',
                         },
                         '& svg': { color: 'signal-ink' },
@@ -866,7 +866,7 @@ export function CommandMenu(props: CommandMenuProps) {
                         inset: '0',
                         position: 'absolute',
                         backgroundPosition: 'center',
-                        backgroundImage: '[radial-gradient(var(--edge-hover) .8px, transparent 1px)]',
+                        backgroundImage: '[radial-gradient({colors.edge-hover} .8px, transparent 1px)]',
                         backgroundSize: '13px 13px',
                         opacity: 0.4,
                         maskImage: '[linear-gradient(to bottom, black 55%, transparent)]',
@@ -905,7 +905,7 @@ export function CommandMenu(props: CommandMenuProps) {
                           viewBox={`0 0 ${desk.size.join(' ')}`}
                           className={css({ inset: '0', position: 'absolute', boxSize: 'full', pointerEvents: 'none' })}
                         >
-                          <g transform={`translate(${active.pin.join(' ')})`} fill='#ff561c'>
+                          <g transform={`translate(${active.pin.join(' ')})`} className={css({ fill: 'orange' })}>
                             <circle r='101' opacity='.34' />
                             <circle r='52' stroke='white' strokeWidth='16' />
                           </g>

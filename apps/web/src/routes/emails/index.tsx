@@ -156,7 +156,7 @@ function EmailPreviewPage() {
             flexShrink: '0',
             width: 'var(--rail)',
             paddingLeft: 'var(--sub)',
-            '@media (width < 901px)': { gap: '3.25' },
+            _below901: { gap: '3.25' },
             '@media (width < 390px)': { gap: '2.25' },
             '@media (width < 351px)': { gap: '1.5' },
           })}
@@ -173,8 +173,8 @@ function EmailPreviewPage() {
               height={25}
               className={css({
                 width: '[2.1875rem]',
-                height: '[1.5625rem]',
-                '@media (width < 901px)': { width: '[1.875rem]' },
+                height: '6.25',
+                _below901: { width: '7.5' },
               })}
             />
           </Link>
@@ -182,18 +182,18 @@ function EmailPreviewPage() {
             className={css({
               transform: 'skewX(-16deg)',
               width: 'px',
-              height: '[1.3125rem]',
+              height: '5.25',
               backgroundColor: 'emailPreview.divider',
               '@media (width < 351px)': { display: 'none' },
             })}
           />
           <h1
             className={css({
-              fontSize: '[1.125rem]',
+              fontSize: 'lg',
               fontWeight: 'strong',
               letterSpacing: '[-.034em]',
-              '@media (width < 561px)': { fontSize: '[1rem]' },
-              '@media (width < 351px)': { fontSize: '[.875rem]' },
+              _below561: { fontSize: 'md' },
+              '@media (width < 351px)': { fontSize: 'sm' },
             })}
           >
             {m.email_title()}
@@ -207,8 +207,8 @@ function EmailPreviewPage() {
             alignItems: 'center',
             justifyContent: 'center',
             height: 'full',
-            '@media (width < 901px)': { gap: '3.75', justifyContent: 'flex-end', paddingRight: 'var(--sub)' },
-            '@media (width < 561px)': { gap: '1.75' },
+            _below901: { gap: '3.75', justifyContent: 'flex-end', paddingRight: 'var(--sub)' },
+            _below561: { gap: '1.75' },
             '@media (width < 351px)': { gap: '0.75' },
           })}
         >
@@ -217,13 +217,13 @@ function EmailPreviewPage() {
               display: 'flex',
               gap: '3',
               alignItems: 'center',
-              '@media (width >= 901px)': { '@media (width < 1081px)': { marginLeft: '6', marginRight: 'auto' } },
+              _from901: { '@media (width < 1081px)': { marginLeft: '6', marginRight: 'auto' } },
             })}
           >
             <fieldset
               aria-label={m.email_viewport()}
               data-toggle=''
-              className={css({ '@media (width < 901px)': { display: 'none' } })}
+              className={css({ _below901: { display: 'none' } })}
             >
               {(['desktop', 'mobile'] as const).map((size) => (
                 <button
@@ -253,9 +253,9 @@ function EmailPreviewPage() {
                       change({ theme })
                     }}
                     className={css({
-                      minWidth: '[2.3125rem]',
+                      minWidth: '9.25',
                       padding: '0',
-                      '@media (width < 561px)': { minWidth: '[2.0625rem]' },
+                      _below561: { minWidth: '8.25' },
                     })}
                   >
                     {theme === 'light' ? (
@@ -276,12 +276,12 @@ function EmailPreviewPage() {
               right: 'var(--sub)',
               borderColor: 'emailPreview.toolbarBorder',
               borderWidth: '1px',
-              minHeight: '[2.4375rem]',
+              minHeight: '9.75',
               paddingInline: '3.5',
               fontSize: '[.91rem]',
               boxShadow: '[0 2px 2px #1212170c]',
-              '@media (width < 901px)': { position: 'static' },
-              '@media (width < 561px)': { borderWidth: '0px', width: '[2.4375rem]', padding: '0', boxShadow: 'none' },
+              _below901: { position: 'static' },
+              _below561: { borderWidth: '0px', width: '9.75', padding: '0', boxShadow: 'none' },
             })}
             onClick={() => {
               void copyText(location.href, m.email_copied())
@@ -289,9 +289,7 @@ function EmailPreviewPage() {
             aria-label={m.blog_comments_copy_link()}
           >
             <LinkIcon aria-hidden='true' className={css({ width: '4.25' })} />
-            <span className={css({ '@media (width < 561px)': { display: 'none' } })}>
-              {m.blog_comments_copy_link()}
-            </span>
+            <span className={css({ _below561: { display: 'none' } })}>{m.blog_comments_copy_link()}</span>
           </button>
         </div>
       </header>
@@ -306,10 +304,10 @@ function EmailPreviewPage() {
           paddingInline: 'var(--sub)',
           paddingBlock: '2.5',
           backgroundColor: 'white',
-          '@media (width >= 901px)': { display: 'none' },
-          '& button': { gap: '1.5', fontSize: '[.9rem]' },
-          '& [data-toggle] button': { minHeight: '[2.375rem]', paddingInline: '2.5' },
-          '@media (width < 561px)': { '& [data-toggle] button': { paddingInline: '2.25' }, '& svg': { width: '4' } },
+          _from901: { display: 'none' },
+          '& button': { gap: '1.5', fontSize: 'detail' },
+          '& [data-toggle] button': { minHeight: '9.5', paddingInline: '2.5' },
+          _below561: { '& [data-toggle] button': { paddingInline: '2.25' }, '& svg': { width: '4' } },
         })}
       >
         <TemplateToggle settings={settings} onChange={change} />
@@ -350,7 +348,7 @@ function EmailPreviewPage() {
                 justifyContent: 'space-between',
                 borderBottomWidth: '1px',
                 paddingBlock: '3',
-                paddingLeft: '[1.4375rem]',
+                paddingLeft: '5.75',
                 paddingRight: '4',
               })}
             >
@@ -369,7 +367,7 @@ function EmailPreviewPage() {
           display: 'grid',
           gridTemplateColumns: 'var(--rail) 1fr',
           minHeight: '[calc(100dvh - var(--top))]',
-          '@media (width < 901px)': { display: 'block', minHeight: '[calc(100dvh - 128px)]' },
+          _below901: { display: 'block', minHeight: '[calc(100dvh - 128px)]' },
         })}
       >
         <aside
@@ -380,7 +378,7 @@ function EmailPreviewPage() {
             height: '[calc(100dvh - var(--top))]',
             overflow: 'auto',
             scrollbarWidth: 'thin',
-            '@media (width < 901px)': { display: 'none' },
+            _below901: { display: 'none' },
           })}
         >
           {wide && options}
@@ -399,10 +397,10 @@ function EmailPreviewPage() {
               paddingTop: '[clamp(28px, 4.6vh, 56px)]',
               scrollMarginTop: 'var(--top)',
               '--paper-width': '600px',
-              '@media (width < 901px)': { minHeight: 'inherit', paddingInline: 'var(--sub)', paddingBlock: '6' },
-              '@media (width < 561px)': { paddingInline: '2.75', paddingBlock: '4.5' },
+              _below901: { minHeight: 'inherit', paddingInline: 'var(--sub)', paddingBlock: '6' },
+              _below561: { paddingInline: '2.75', paddingBlock: '4.5' },
             }),
-            settings.size === 'mobile' && css({ '@media (width >= 901px)': { '--paper-width': '390px' } }),
+            settings.size === 'mobile' && css({ _from901: { '--paper-width': '390px' } }),
           )}
         >
           {preview ? (

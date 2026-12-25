@@ -78,9 +78,9 @@ const musicRow = cx(row, css({ gap: '[.95rem]', minHeight: '[4.6rem]', paddingBl
 const chartColors = ['#ff5b21', '#f2b548', '#a798ed', '#70a3dc', '#93bfa5']
 const heat = {
   NONE: css({ backgroundColor: 'muted' }),
-  FIRST_QUARTILE: css({ backgroundColor: '[color-mix(in srgb, var(--orange) 27%, {colors.muted})]' }),
-  SECOND_QUARTILE: css({ backgroundColor: '[color-mix(in srgb, var(--orange) 54%, {colors.muted})]' }),
-  THIRD_QUARTILE: css({ backgroundColor: 'var(--orange)' }),
+  FIRST_QUARTILE: css({ backgroundColor: '[color-mix(in srgb, {colors.orange} 27%, {colors.muted})]' }),
+  SECOND_QUARTILE: css({ backgroundColor: '[color-mix(in srgb, {colors.orange} 54%, {colors.muted})]' }),
+  THIRD_QUARTILE: css({ backgroundColor: 'orange' }),
   FOURTH_QUARTILE: css({ backgroundColor: 'signal-ink' }),
 }
 
@@ -297,15 +297,12 @@ function RouteComponent() {
       '& a': { textUnderlineOffset: '4px' },
       '& a:hover': { textDecorationLine: 'underline' },
       '& svg': { strokeWidth: '1.8', boxSize: '[1.84rem]' },
-      '@media (width < 741px)': { '& svg': { boxSize: '[1.55rem]' } },
+      _below741: { '& svg': { boxSize: '[1.55rem]' } },
     }),
   )
 
   return (
-    <div
-      data-dashboard=''
-      className={cx(infoPage, css({ paddingBottom: '20', '@media (width < 741px)': { paddingBottom: '7' } }))}
-    >
+    <div data-dashboard='' className={cx(infoPage, css({ paddingBottom: '20', _below741: { paddingBottom: '7' } }))}>
       <div
         className={css({
           display: 'flex',
@@ -314,14 +311,14 @@ function RouteComponent() {
           alignItems: 'flex-end',
           justifyContent: 'space-between',
           marginBottom: 'var(--page-gap)',
-          '@media (width < 1021px)': { marginBottom: '[1.8rem]' },
-          '@media (width < 741px)': { display: 'block', marginBottom: '[1.15rem]' },
+          _below1021: { marginBottom: '[1.8rem]' },
+          _below741: { display: 'block', marginBottom: '[1.15rem]' },
         })}
       >
         <div>
           <h1
             className={css(deviceTitle, {
-              '@media (width < 741px)': {
+              _below741: {
                 fontSize: '[clamp(2.55rem, 11.85vw, 4.5rem)]',
                 '&:is(:lang(es), :lang(pt))': { fontSize: '[min(10vw, 4rem)]' },
               },
@@ -332,7 +329,7 @@ function RouteComponent() {
           <p
             className={cx(
               infoIntro,
-              css({ maxWidth: '[none]', '@media (width < 741px)': { marginTop: '[.72rem]', fontSize: '[1.02rem]' } }),
+              css({ maxWidth: '[none]', _below741: { marginTop: '[.72rem]', fontSize: '[1.02rem]' } }),
             )}
           >
             {m.dashboard_intro()}
@@ -379,7 +376,7 @@ function RouteComponent() {
             textAlign: 'right',
           },
           '& h3': { marginBottom: '4', fontSize: '[1.2rem]', fontWeight: 'heading', letterSpacing: 'subheading' },
-          '@media (width < 741px)': {
+          _below741: {
             '& h3': { fontSize: '[1.1rem]' },
             '& section': { paddingBlock: '[2.3rem]' },
             '& section > div:last-child': {
@@ -395,7 +392,7 @@ function RouteComponent() {
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
             marginTop: '[2.2rem]',
           },
-          '@media (width < 1021px)': { '& section > div:last-child': { gap: '[5%]' } },
+          _below1021: { '& section > div:last-child': { gap: '[5%]' } },
         })}
       >
         <section className={infoSection}>
@@ -426,7 +423,7 @@ function RouteComponent() {
             <div>
               <h3>{m.dashboard_traffic()}</h3>
               {!pending && traffic.data && (
-                <p className={css({ color: 'copy', fontSize: '[.95rem]' })}>
+                <p className={css({ color: 'copy', fontSize: 'body' })}>
                   {traffic.data.visitors.toLocaleString(locale)} {m.dashboard_visitors()} · {month}
                 </p>
               )}
@@ -488,8 +485,8 @@ function RouteComponent() {
                         gridAutoFlow: 'column',
                         marginBottom: '[.8rem]',
                         marginTop: '[1.6rem]',
-                        '@media (width < 1021px)': { gap: '0.5' },
-                        '@media (width < 741px)': { gap: '[1.5px]' },
+                        _below1021: { gap: '0.5' },
+                        _below741: { gap: '[1.5px]' },
                       })}
                     >
                       {contributions.data?.weeks.map((week) => (

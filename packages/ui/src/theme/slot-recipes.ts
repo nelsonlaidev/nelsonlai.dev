@@ -48,6 +48,7 @@ export const selectControl = defineSlotRecipe({
 export const card = defineSlotRecipe({
   className: 'card',
   slots: ['root', 'header', 'title', 'description', 'action', 'content', 'footer'],
+  staticCss: ['*'],
   base: {
     root: {
       display: 'flex',
@@ -62,10 +63,7 @@ export const card = defineSlotRecipe({
       lineHeight: 'sm',
       backgroundColor: 'panel',
       overflow: 'hidden',
-      '--card-spacing': '1.25rem',
-      sm: { '--card-spacing': '1.5rem' },
       '&:has(> img:first-child)': { paddingTop: '0' },
-      '&[data-size=sm]': { '--card-spacing': '1rem' },
       '& > img:first-child': { borderTopLeftRadius: '2xl', borderTopRightRadius: '2xl' },
       '& > img:last-child': { borderBottomLeftRadius: '2xl', borderBottomRightRadius: '2xl' },
     },
@@ -110,6 +108,13 @@ export const card = defineSlotRecipe({
       flexWrap: 'wrap',
     },
   },
+  variants: {
+    size: {
+      default: { root: { '--card-spacing': '{spacing.5}', sm: { '--card-spacing': '{spacing.6}' } } },
+      sm: { root: { '--card-spacing': '{spacing.4}' } },
+    },
+  },
+  defaultVariants: { size: 'default' },
 })
 
 export const dialog = defineSlotRecipe({
@@ -500,6 +505,7 @@ export const sheet = defineSlotRecipe({
 export const avatar = defineSlotRecipe({
   className: 'avatar',
   slots: ['root', 'fallback'],
+  staticCss: ['*'],
   base: {
     root: {
       display: 'flex',
@@ -507,7 +513,6 @@ export const avatar = defineSlotRecipe({
       flexShrink: '0',
       userSelect: 'none',
       borderRadius: 'full',
-      boxSize: '8',
       _after: {
         inset: '0',
         position: 'absolute',
@@ -517,8 +522,6 @@ export const avatar = defineSlotRecipe({
         content: '""',
         pointerEvents: 'none',
       },
-      '&[data-size=lg]': { boxSize: '10' },
-      '&[data-size=sm]': { boxSize: '6' },
     },
     fallback: {
       display: 'flex',
@@ -535,6 +538,14 @@ export const avatar = defineSlotRecipe({
       ':where([data-slot=avatar])[data-size=sm] &': { fontSize: '[.625rem]' },
     },
   },
+  variants: {
+    size: {
+      default: { root: { boxSize: '8' } },
+      sm: { root: { boxSize: '6' } },
+      lg: { root: { boxSize: '10' } },
+    },
+  },
+  defaultVariants: { size: 'default' },
 })
 
 export const slider = defineSlotRecipe({
@@ -1362,4 +1373,51 @@ export const chartTooltip = defineSlotRecipe({
   },
   compoundVariants: [{ indicator: 'dashed', nestLabel: true, css: { indicator: { marginBlock: '0.5' } } }],
   defaultVariants: { indicator: 'dot', nestLabel: false },
+})
+
+export const switchControl = defineSlotRecipe({
+  className: 'switch-control',
+  slots: ['root', 'thumb'],
+  staticCss: ['*'],
+  base: {
+    root: {
+      detentControl: true,
+      display: 'inline-flex',
+      position: 'relative',
+      alignItems: 'center',
+      flexShrink: '0',
+      borderColor: 'transparent',
+      borderRadius: 'full',
+      borderWidth: '2px',
+      _after: { insetInline: '-1', insetBlock: '-2', position: 'absolute', content: '""' },
+      _pointerCoarse: { _after: { insetBlock: '-3.5', content: '""' } },
+      _ariaInvalid: {
+        borderColor: 'destructive/50',
+        boxShadow: '[0 0 0 2px color-mix(in oklab, {colors.destructive} 40%, transparent)]',
+      },
+      _dataChecked: { backgroundColor: 'primary' },
+      _dataUnchecked: { backgroundColor: 'muted-foreground/75' },
+      _dataDisabled: { cursor: 'not-allowed', opacity: 0.5 },
+    },
+    thumb: {
+      display: 'block',
+      borderRadius: 'full',
+      backgroundColor: 'white',
+      boxShadow: 'key',
+      transitionDuration: 'control',
+      transitionProperty: 'transform, translate, scale, rotate',
+      transitionTimingFunction: 'detent',
+      pointerEvents: 'none',
+      _dataChecked: { translate: '[100% 0]', backgroundColor: 'primary-foreground' },
+      _dataUnchecked: { translate: '[0px 0]' },
+      '&:where(:dir(rtl), [dir=rtl], [dir=rtl] *)': { _dataChecked: { translate: '[-100% 0]' } },
+    },
+  },
+  variants: {
+    size: {
+      default: { root: { width: '9', height: '5' }, thumb: { boxSize: '4' } },
+      sm: { root: { width: '7', height: '4' }, thumb: { boxSize: '3' } },
+    },
+  },
+  defaultVariants: { size: 'default' },
 })

@@ -68,7 +68,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
       type={type}
       data-size={size}
       variant={variant}
-      className={cx(inputGroupButton({ size }), css({ boxShadow: 'none' }), className)}
+      className={cx(inputGroupButton({ size }), css({ _lowSpecificity: { boxShadow: 'none' } }), className)}
       {...rest}
     />
   )
@@ -83,12 +83,14 @@ export function InputGroupText(props: InputGroupTextProps) {
     <span
       className={cx(
         css({
-          display: 'flex',
-          gap: '2',
-          alignItems: 'center',
-          color: 'muted-foreground',
-          fontSize: 'sm',
-          lineHeight: 'sm',
+          _lowSpecificity: {
+            display: 'flex',
+            gap: '2',
+            alignItems: 'center',
+            color: 'muted-foreground',
+            fontSize: 'sm',
+            lineHeight: 'sm',
+          },
           '& svg': { pointerEvents: 'none' },
           '& :where(svg)': { boxSize: '4' },
         }),

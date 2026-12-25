@@ -77,14 +77,14 @@ export function EmailOptions(props: EmailOptionsProps) {
         paddingInline: 'var(--sub)',
         paddingBottom: '5.5',
         paddingTop: '[1.8125rem]',
-        '@media (width < 901px)': {
+        _below901: {
           paddingInline: '6',
           paddingBottom: '[max(env(safe-area-inset-bottom), 22px)]',
           paddingTop: '5',
         },
       })}
     >
-      <section className={css({ marginInline: '-2.5', '@media (width < 901px)': { display: 'none' } })}>
+      <section className={css({ marginInline: '-2.5', _below901: { display: 'none' } })}>
         <h2 className={css({ marginBottom: '3', paddingLeft: '2.5' })}>{m.email_templates()}</h2>
         {templates.map(({ value, icon: Icon, name }) => (
           <button
@@ -98,7 +98,7 @@ export function EmailOptions(props: EmailOptionsProps) {
               gap: '3',
               justifyContent: 'flex-start',
               width: 'full',
-              minHeight: '[2.8125rem]',
+              minHeight: '11.25',
               marginTop: '0.75',
               paddingInline: '3',
               color: 'emailPreview.label',
@@ -121,8 +121,8 @@ export function EmailOptions(props: EmailOptionsProps) {
       <section
         className={css({
           display: 'grid',
-          gap: '[1.3125rem]',
-          '@media (width >= 901px)': { borderTopWidth: '1px', marginTop: '[1.5625rem]', paddingTop: '[1.5625rem]' },
+          gap: '5.25',
+          _from901: { borderTopWidth: '1px', marginTop: '6.25', paddingTop: '6.25' },
         })}
       >
         <div>
@@ -145,10 +145,10 @@ export function EmailOptions(props: EmailOptionsProps) {
               lineHeight: '[1.3]',
               boxShadow: '[0 1px 2px #1111]',
               _hover: { borderColor: 'emailPreview.hover' },
-              '@media (width < 901px)': { fontSize: 'md', lineHeight: 'body' },
+              _below901: { fontSize: 'md', lineHeight: 'body' },
               '& > svg:last-child': { color: 'foreground' },
             })}
-            className={css({ paddingBlock: '2.75', paddingLeft: '[2.4375rem]', paddingRight: '8', fontWeight: 'book' })}
+            className={css({ paddingBlock: '2.75', paddingLeft: '9.75', paddingRight: '8', fontWeight: 'book' })}
             onValueChange={(next) => {
               if (isLocale(next)) onChange({ locale: next })
             }}
@@ -159,7 +159,7 @@ export function EmailOptions(props: EmailOptionsProps) {
           <fieldset
             data-toggle=''
             aria-label={m.email_length()}
-            className={css({ marginTop: '2.5', '& > button': { flex: '1', minHeight: '[2.125rem]' } })}
+            className={css({ marginTop: '2.5', '& > button': { flex: '1', minHeight: '8.5' } })}
           >
             {(['short', 'long'] as const).map((value) => (
               <button
@@ -182,10 +182,10 @@ export function EmailOptions(props: EmailOptionsProps) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            minHeight: '[1.875rem]',
+            minHeight: '7.5',
             fontSize: '[.925rem]',
             fontWeight: '[510]',
-            '@media (width < 901px)': { minHeight: '11' },
+            _below901: { minHeight: '11' },
           })}
         >
           {m.email_images()}
@@ -203,10 +203,10 @@ export function EmailOptions(props: EmailOptionsProps) {
         className={css({
           flex: '1',
           borderTopWidth: '1px',
-          marginTop: '[1.5625rem]',
+          marginTop: '6.25',
           paddingBottom: '8',
-          paddingTop: '[1.5625rem]',
-          '@media (width < 901px)': { paddingBottom: '5' },
+          paddingTop: '6.25',
+          _below901: { paddingBottom: '5' },
         })}
       >
         <h2 className={css({ marginBottom: '4' })}>
@@ -214,7 +214,7 @@ export function EmailOptions(props: EmailOptionsProps) {
           {m.email_inbox()}
         </h2>
         {preview && (
-          <div className={css({ fontSize: '[.9rem]', lineHeight: '[1.47]', overflowWrap: 'anywhere' })} lang={locale}>
+          <div className={css({ fontSize: 'detail', lineHeight: '[1.47]', overflowWrap: 'anywhere' })} lang={locale}>
             <strong className={css({ fontWeight: '[580]' })}>{preview.subject}</strong>
             <p className={css({ marginTop: '1.25', color: 'muted-foreground', lineClamp: 3 })}>{preview.snippet}</p>
           </div>
@@ -229,7 +229,7 @@ export function EmailOptions(props: EmailOptionsProps) {
             borderTopWidth: '1px',
             borderRadius: 'none',
             width: 'full',
-            minHeight: '[2.8125rem]',
+            minHeight: '11.25',
             paddingTop: '4.25',
             color: 'muted-foreground',
             fontSize: '[.85rem]',
@@ -272,7 +272,7 @@ export function EmailOptions(props: EmailOptionsProps) {
               justifyContent: 'space-between',
               borderBottomWidth: '1px',
               paddingBlock: '3',
-              paddingLeft: '[1.4375rem]',
+              paddingLeft: '5.75',
               paddingRight: '4',
             })}
           >

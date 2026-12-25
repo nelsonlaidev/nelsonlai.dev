@@ -189,21 +189,23 @@ export function SignInDialog() {
                       whiteSpace: 'normal',
                       _cjk: { letterSpacing: 'normal' },
                       '& svg': { boxSize: '[1.12rem]' },
-                      _hover: { borderColor: 'var(--edge-hover)' },
                       '&:active:not([aria-haspopup])': { translate: 'none' },
                       _motionSafe: { _active: { transform: 'translateY(1px)' } },
-                      '@media (width < 921px)': { paddingInline: '3.75' },
-                      _mobile: { gap: '2', paddingInline: '[.68rem]', fontSize: '[.94rem]' },
-                      '@media (width < 561px)': { minHeight: '[2.85rem]' },
+                      _below921: { paddingInline: '3.75' },
+                      _mobile: { gap: '2', paddingInline: '[.68rem]', fontSize: 'compact' },
+                      _below561: { minHeight: '[2.85rem]' },
                       '@media (width < 371px)': { columnGap: '[.42rem]', rowGap: '1', padding: '2', flexWrap: 'wrap' },
                     }),
                     first
                       ? primaryStyle
                       : css({
-                          borderColor: 'var(--edge)',
+                          borderColor: 'edge',
                           backgroundColor: 'panel',
                           boxShadow: 'none',
-                          _hover: { backgroundColor: '[color-mix(in srgb, {colors.panel} 60%, {colors.muted})]' },
+                          _hover: {
+                            borderColor: 'edge-hover',
+                            backgroundColor: '[color-mix(in srgb, {colors.panel} 60%, {colors.muted})]',
+                          },
                         }),
                   )}
                   size='lg'

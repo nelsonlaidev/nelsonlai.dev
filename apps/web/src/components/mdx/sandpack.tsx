@@ -72,7 +72,7 @@ const theme: SandpackTheme = {
 const darkTheme = { ...theme, colors: { ...theme.colors, surface1: '#101011' } }
 const tool = css({
   boxSize: '11',
-  sm: { boxSize: '[2.125rem]' },
+  sm: { boxSize: '8.5' },
   _pressed: { color: 'signal-ink', backgroundColor: 'muted' },
 })
 const minimumEditorShare = 35

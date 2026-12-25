@@ -36,7 +36,7 @@ export function AdminRecentActivity() {
       id='recent'
       className={css({
         marginTop: '[clamp(37px, 3.63vw, 60px)]',
-        '@media (width < 701px)': { marginTop: '[2.125rem]' },
+        _adminMobile: { marginTop: '8.5' },
       })}
     >
       <div
@@ -47,7 +47,7 @@ export function AdminRecentActivity() {
           justifyContent: 'space-between',
           marginBottom: '5',
           flexWrap: 'wrap',
-          '@media (width < 701px)': {
+          _adminMobile: {
             gap: '3.5',
             alignItems: 'flex-start',
             flexDirection: 'column',
@@ -61,7 +61,7 @@ export function AdminRecentActivity() {
             fontWeight: '[610]',
             letterSpacing: '[-.048em]',
             lineHeight: '[1.2]',
-            '@media (width < 701px)': { fontSize: '[23px]' },
+            _adminMobile: { fontSize: '[23px]' },
           })}
         >
           {m.admin_dashboard_recent_activity_title()}
@@ -154,7 +154,7 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
       name={name}
       author={user?.role === 'admin'}
       avatarSeed={user?.avatarSeed}
-      className={css({ boxSize: '[2.3125rem]' })}
+      className={css({ boxSize: '9.25' })}
     />
   )
   const body = activity.body || m.admin_deleted()
@@ -178,7 +178,7 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
             transitionTimingFunction: 'default',
             _hover: { backgroundColor: 'muted' },
             _motionReduce: { transitionProperty: 'none' },
-            '@media (width < 701px)': { gap: '2.75', paddingBlock: '3.25' },
+            _adminMobile: { gap: '2.75', paddingBlock: '3.25' },
           })}
         >
           {avatar}
@@ -204,8 +204,8 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
               width: '[26%]',
               marginLeft: '[2.5%]',
               fontSize: 'admin.sm',
-              '@media (width < 1121px)': { width: '[23%]' },
-              '@media (width < 961px)': { display: 'none' },
+              _below1121: { width: '[23%]' },
+              _below961: { display: 'none' },
             })}
           >
             {activity.type === 'comment' ? (
@@ -221,15 +221,12 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
               minWidth: '[4.1875rem]',
               fontSize: 'admin.sm',
               textAlign: 'right',
-              '@media (width < 701px)': { minWidth: '0', fontSize: 'admin.xs' },
+              _adminMobile: { minWidth: '0', fontSize: 'admin.xs' },
             })}
           >
             {time ?? absolute}
           </time>
-          <ChevronRightIcon
-            aria-hidden='true'
-            className={css({ boxSize: '4', '@media (width < 701px)': { display: 'none' } })}
-          />
+          <ChevronRightIcon aria-hidden='true' className={css({ boxSize: '4', _adminMobile: { display: 'none' } })} />
         </DialogTrigger>
         <AdminDialogContent
           title={activity.type === 'comment' ? m.admin_dashboard_stats_comments() : m.admin_dashboard_stats_messages()}

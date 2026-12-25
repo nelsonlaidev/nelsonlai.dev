@@ -6,7 +6,7 @@
     min-height: 40px;
     height: auto;
     padding: 0 1.08rem;
-    border-radius: var(--ui-radius);
+    border-radius: var(--detent-radii-control);
     font-size: 0.93rem;
     font-weight: 535;
     line-height: 1.25;
@@ -55,7 +55,7 @@
     }
     &[data-variant='outline'] {
       background: var(--detent-colors-panel);
-      border-color: var(--edge);
+      border-color: var(--detent-colors-edge);
       box-shadow: var(--lift);
     }
     &[data-variant='destructive'] {
@@ -90,7 +90,7 @@
     height: auto;
     padding: 0 12px;
     border-radius: 9px;
-    border-color: var(--edge);
+    border-color: var(--detent-colors-edge);
     background: var(--detent-colors-panel);
     font: inherit;
     letter-spacing: normal;
@@ -212,7 +212,7 @@
     background: linear-gradient(
         90deg,
         var(--detent-colors-muted) 30%,
-        var(--orange) 50%,
+        var(--detent-colors-orange) 50%,
         var(--detent-colors-muted) 70%
       )
       0 0 / 300% 100%;

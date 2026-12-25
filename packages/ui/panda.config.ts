@@ -5,6 +5,7 @@ import basePreset from '@pandacss/preset-base'
 import pandaPreset from '@pandacss/preset-panda'
 
 import {
+  alertDialogContent,
   badge,
   button,
   fieldLegend,
@@ -28,13 +29,14 @@ import {
   sheet,
   sidebar,
   slider,
+  switchControl,
   table,
   tabs,
   treeView,
 } from './src/theme/slot-recipes'
 import { colors } from './src/theme/tokens/colors'
 
-// Quarter steps for compact controls between Panda's half-step tokens.
+// Additional spacing and size steps used by compact controls.
 const spacing = {
   px: { value: '1px' },
   0.75: { value: '0.1875rem' },
@@ -46,6 +48,20 @@ const spacing = {
   3.75: { value: '0.9375rem' },
   4.25: { value: '1.0625rem' },
   4.75: { value: '1.1875rem' },
+  5.25: { value: '1.3125rem' },
+  5.75: { value: '1.4375rem' },
+  6.25: { value: '1.5625rem' },
+  6.5: { value: '1.625rem' },
+  7.5: { value: '1.875rem' },
+  8.25: { value: '2.0625rem' },
+  8.5: { value: '2.125rem' },
+  9.25: { value: '2.3125rem' },
+  9.5: { value: '2.375rem' },
+  9.75: { value: '2.4375rem' },
+  10.25: { value: '2.5625rem' },
+  10.5: { value: '2.625rem' },
+  10.75: { value: '2.6875rem' },
+  11.25: { value: '2.8125rem' },
 }
 
 const config: Config = defineConfig({
@@ -85,6 +101,27 @@ const config: Config = defineConfig({
       expanded: '&[aria-expanded=true]',
       horizontal: '&:where([data-orientation=horizontal])',
       vertical: '&:where([data-orientation=vertical])',
+      adminMobile: '@media (width < 701px)',
+      adminDesktop: '@media (width >= 701px)',
+      below481: '@media (width < 481px)',
+      below561: '@media (width < 561px)',
+      from561: '@media (width >= 561px)',
+      below641: '@media (width < 641px)',
+      below721: '@media (width < 721px)',
+      from721: '@media (width >= 721px)',
+      below741: '@media (width < 741px)',
+      below761: '@media (width < 761px)',
+      from761: '@media (width >= 761px)',
+      below901: '@media (width < 901px)',
+      from901: '@media (width >= 901px)',
+      below921: '@media (width < 921px)',
+      from921: '@media (width >= 921px)',
+      below961: '@media (width < 961px)',
+      from961: '@media (width >= 961px)',
+      below1021: '@media (width < 1021px)',
+      below1101: '@media (width < 1101px)',
+      below1121: '@media (width < 1121px)',
+      below1151: '@media (width < 1151px)',
       compactTree: '@media (pointer: coarse), (width <= 700px)',
       shortPhone: '@media (width <= 540px) and (500px < height <= 720px)',
       shortScreen: '@media (height <= 500px)',
@@ -95,7 +132,17 @@ const config: Config = defineConfig({
     },
   },
   theme: {
-    recipes: { badge, button, fieldLegend, inputGroup, inputGroupAddon, inputGroupButton, popup, textControl },
+    recipes: {
+      alertDialogContent,
+      badge,
+      button,
+      fieldLegend,
+      inputGroup,
+      inputGroupAddon,
+      inputGroupButton,
+      popup,
+      textControl,
+    },
     slotRecipes: {
       avatar,
       card,
@@ -109,6 +156,7 @@ const config: Config = defineConfig({
       sheet,
       sidebar,
       slider,
+      switchControl,
       table,
       tabs,
       treeView,
@@ -124,6 +172,9 @@ const config: Config = defineConfig({
         },
         fontSizes: {
           caption: { value: '0.8125rem' },
+          detail: { value: '0.9rem' },
+          compact: { value: '0.94rem' },
+          body: { value: '0.95rem' },
           control: { value: '0.9375rem' },
           admin: {
             xs: { value: '12px' },
@@ -196,7 +247,7 @@ const config: Config = defineConfig({
           spin: { value: 'spin 800ms linear infinite' },
           enter: { value: 'enter var(--control) {easings.detent}' },
           exit: { value: 'exit var(--control) {easings.detent}' },
-          'menu-enter': { value: 'menu-enter 220ms cubic-bezier(0.19, 0.78, 0.23, 1) backwards' },
+          'menu-enter': { value: 'menu-enter 220ms {easings.detent} backwards' },
           'menu-exit': { value: 'menu-exit 180ms ease-in both' },
           'menu-shade': { value: 'menu-shade 220ms ease-out backwards' },
           'menu-dim': { value: 'menu-dim 180ms ease-in both' },
@@ -217,6 +268,7 @@ const config: Config = defineConfig({
           dialog: { value: '0 0 0 1px {colors.border}, var(--modal)' },
           selected: { value: 'inset 2px 0 {colors.signal}' },
           float: { value: 'var(--float)' },
+          localeMenu: { value: '0 7px 28px #0002, 0 1px 3px #0001' },
           modal: { value: 'var(--modal)' },
         },
       },

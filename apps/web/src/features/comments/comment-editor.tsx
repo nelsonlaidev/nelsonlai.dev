@@ -62,9 +62,9 @@ export function CommentEditor(props: CommentEditorProps) {
           outlineStyle: 'none',
           _disabled: { color: 'copy', opacity: 1 },
           _ariaInvalid: { boxShadow: 'none' },
-          '@media (width < 561px)': { paddingInline: '3', paddingBottom: '3' },
+          _below561: { paddingInline: '3', paddingBottom: '3' },
         },
-        isReply ? { paddingTop: '[.52rem]' } : { paddingTop: '[.9rem]', '@media (width < 561px)': { paddingTop: '3' } },
+        isReply ? { paddingTop: '[.52rem]' } : { paddingTop: '[.9rem]', _below561: { paddingTop: '3' } },
       )}
     />
   )

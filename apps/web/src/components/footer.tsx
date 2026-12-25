@@ -71,7 +71,7 @@ export function Footer() {
         borderTopWidth: '1px',
         paddingTop: '[1.55rem]',
         color: 'copy',
-        fontSize: '[.94rem]',
+        fontSize: 'compact',
         backgroundColor: 'background',
         '& :is(a, button)': { display: 'inline-flex', alignItems: 'center' },
         _mobile: { '& :is(a, button)': { minWidth: '11', minHeight: '11' } },
@@ -83,9 +83,9 @@ export function Footer() {
         className={css({
           width: '[min(84%, 1180px)]',
           marginInline: 'auto',
-          '@media (width < 1101px)': { width: '[89%]' },
-          '@media (width < 921px)': { width: '[91%]' },
-          '@media (width < 561px)': { width: '[89.5%]' },
+          _below1101: { width: '[89%]' },
+          _below921: { width: '[91%]' },
+          _below561: { width: '[89.5%]' },
         })}
       >
         <div
@@ -97,7 +97,7 @@ export function Footer() {
             fontSize: '[.83rem]',
             fontWeight: '[430]',
             letterSpacing: 'label',
-            lineHeight: '[1.25]',
+            lineHeight: 'tight',
             _cjk: { letterSpacing: 'normal' },
             '@media (width < 601px)': { gap: '[.84rem]', fontSize: '[.77rem]' },
           })}
@@ -144,7 +144,7 @@ export function Footer() {
             className={css({
               flex: '1',
               height: '[.72rem]',
-              backgroundImage: '[repeating-linear-gradient(90deg, var(--edge-hover) 0 1px, transparent 1px 8px)]',
+              backgroundImage: '[repeating-linear-gradient(90deg, {colors.edge-hover} 0 1px, transparent 1px 8px)]',
               opacity: 0.68,
               '@media (width < 366px)': { display: 'none' },
             })}
@@ -182,7 +182,7 @@ export function Footer() {
           <div
             className={css({
               _mobile: { gridColumn: '1 / -1' },
-              '@media (width >= 561px)': {
+              _from561: {
                 _mobile: {
                   '&:first-child': { gap: '[1.4rem]', alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap' },
                 },
@@ -249,7 +249,7 @@ export function Footer() {
             fontSize: '[.86rem]',
             _mobile: { rowGap: '0.5' },
             '@media (width < 601px)': { flexWrap: 'wrap' },
-            '@media (width < 561px)': { columnGap: '4' },
+            _below561: { columnGap: '4' },
             _pointerCoarse: { rowGap: '0.5' },
             '& a[aria-current]': { color: 'foreground' },
           })}

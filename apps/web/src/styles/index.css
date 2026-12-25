@@ -80,7 +80,7 @@
           [data-slot='input-group-control']
         )
       ):focus-visible {
-      outline: 3px solid var(--focus);
+      outline: 3px solid var(--detent-colors-ring);
       outline-offset: 4px;
     }
 
@@ -93,7 +93,7 @@
         #directory-detail button,
         select
       ):focus-visible {
-      outline: 2px solid var(--ui-focus);
+      outline: 2px solid var(--detent-colors-ring);
       outline-offset: 3px;
     }
   }
@@ -103,35 +103,6 @@
 :root {
   --lighting: 0ms;
   --control-height: 3rem;
-  --orange: #ff561c;
-  --focus: var(--detent-colors-ring);
-  --rim: #00000012;
-  --detail: color-mix(in srgb, var(--detent-colors-foreground) 36%, transparent);
-  --edge: color-mix(in srgb, var(--detent-colors-foreground) 17%, var(--detent-colors-background));
-  --edge-hover: color-mix(in srgb, var(--detent-colors-foreground) 37%, var(--detent-colors-background));
-
-  &[data-theme='dark'] {
-    --rim: #ffffff0d;
-  }
-}
-
-:root {
-  --ui-radius: 9px;
-  --ui-focus: var(--detent-colors-ring);
-  --ui-float: 0 7px 28px #0002, 0 1px 3px #0001;
-  --ui-modal: 0 20px 95px #0002, 0 2px 6px #0001;
-}
-
-.studio-action {
-  border-radius: var(--ui-radius);
-  &:not(.studio-primary, [aria-pressed='true'], [data-variant]) {
-    border-color: var(--detent-colors-border);
-  }
-
-  &:disabled {
-    opacity: 0.48;
-    cursor: not-allowed;
-  }
 }
 
 @keyframes popup-in {
@@ -159,7 +130,7 @@
   --small: var(--control);
   --tap: var(--fast);
   --travel: var(--sheet);
-  --motion-out: cubic-bezier(0.19, 0.78, 0.23, 1);
+  --motion-out: var(--detent-easings-detent);
   --motion-travel: cubic-bezier(0.26, 0.68, 0.16, 1);
   --motion-return: cubic-bezier(0.22, 1.38, 0.38, 1);
 }
@@ -194,22 +165,6 @@
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.987);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .studio-action {
-    transition:
-      background-color var(--small),
-      border-color var(--small),
-      color var(--small),
-      scale var(--surface-duration) var(--motion-return),
-      transform var(--tap) var(--motion-out);
-    &:not(:disabled):active {
-      scale: 0.968;
-      transition-duration: var(--tap);
-      transition-timing-function: ease-out;
-    }
   }
 }
 
@@ -304,18 +259,20 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :is(button[data-press], a[data-press], #home a, header button, [data-pass-controls] button) {
-    transition:
-      background-color var(--small),
-      border-color var(--small),
-      color var(--small),
-      scale var(--surface-duration) var(--motion-return),
-      transform var(--tap) var(--motion-out);
-    &:not(:disabled):active {
-      scale: 0.968;
-      transition-duration: var(--tap);
-      transition-timing-function: ease-out;
+@layer recipes {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.studio-action, button[data-press], a[data-press], #home a, header button, [data-pass-controls] button) {
+      transition:
+        background-color var(--small),
+        border-color var(--small),
+        color var(--small),
+        scale var(--surface-duration) var(--motion-return),
+        transform var(--tap) var(--motion-out);
+      &:not(:disabled):active {
+        scale: 0.968;
+        transition-duration: var(--tap);
+        transition-timing-function: ease-out;
+      }
     }
   }
 }

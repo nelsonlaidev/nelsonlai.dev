@@ -111,7 +111,7 @@ function BrandPage() {
         infoPage,
         css({
           paddingBottom: '24',
-          '@media (width < 901px)': {
+          _below901: {
             paddingBottom: '[4.5rem]',
             paddingTop: '[2.4rem]',
             '&&': { width: '[min(90%, 690px)]' },
@@ -126,8 +126,8 @@ function BrandPage() {
           alignItems: 'center',
           justifyContent: 'space-between',
           marginBottom: 'var(--page-gap)',
-          '@media (width < 901px)': { marginBottom: '6' },
-          '@media (width < 481px)': { gap: '2' },
+          _below901: { marginBottom: '6' },
+          _below481: { gap: '2' },
         })}
       >
         <h1
@@ -138,8 +138,8 @@ function BrandPage() {
             fontWeight: 'heading',
             letterSpacing: 'display',
             lineHeight: 'display',
-            '@media (width < 641px)': { fontSize: '[clamp(1.75rem, 7.6vw, 3rem)]', lineHeight: '[1.1]' },
-            '@media (width < 481px)': { '&:lang(ja)': { fontSize: '[clamp(1.23rem, 5.97vw, 1.77rem)]' } },
+            _below641: { fontSize: '[clamp(1.75rem, 7.6vw, 3rem)]', lineHeight: '[1.1]' },
+            _below481: { '&:lang(ja)': { fontSize: '[clamp(1.23rem, 5.97vw, 1.77rem)]' } },
           })}
         >
           {m.brand_title()}
@@ -149,11 +149,11 @@ function BrandPage() {
               borderRadius: '[20%]',
               boxSize: '[.117em]',
               marginLeft: '[.063em]',
-              backgroundColor: 'var(--orange)',
+              backgroundColor: 'orange',
             })}
           />
         </h1>
-        <div className={css({ display: 'flex', gap: '1.75', '@media (width < 641px)': { gap: '1' } })}>
+        <div className={css({ display: 'flex', gap: '1.75', _below641: { gap: '1' } })}>
           {[-1, 1].map((step) => (
             <button
               key={step}
@@ -161,12 +161,12 @@ function BrandPage() {
                 display: 'grid',
                 borderRadius: '[10px]',
                 borderWidth: '1px',
-                boxSize: '[2.625rem]',
+                boxSize: '10.5',
                 backgroundColor: 'panel',
                 placeItems: 'center',
                 _hover: { backgroundColor: 'muted' },
                 _active: { translate: '[0 1px]' },
-                '@media (width < 641px)': { width: '10' },
+                _below641: { width: '10' },
                 '& svg': { boxSize: '5' },
               })}
               type='button'
@@ -185,9 +185,9 @@ function BrandPage() {
           display: 'grid',
           gap: '[clamp(32px, 4vw, 68px)]',
           gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 30%)',
-          '@media (width < 901px)': { gap: '5.5', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-          '@media (width >= 901px)': {
-            '@media (width < 1101px)': { gap: '[1.625rem]', gridTemplateColumns: 'minmax(0, 1fr) minmax(285px, 32%)' },
+          _below901: { gap: '5.5', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+          _from901: {
+            _below1101: { gap: '6.5', gridTemplateColumns: 'minmax(0, 1fr) minmax(285px, 32%)' },
           },
         })}
       >
@@ -204,19 +204,19 @@ function BrandPage() {
                 aspectRatio: '[1200/630]',
                 borderRadius: '2xl',
                 backgroundColor: 'muted',
-                boxShadow: '[0 1px 4px var(--rim)]',
+                boxShadow: '[0 1px 4px {colors.rim}]',
                 overflow: 'hidden',
                 isolation: 'isolate',
                 _after: {
                   inset: '0',
                   position: 'absolute',
-                  borderColor: 'var(--rim)',
+                  borderColor: 'rim',
                   borderRadius: 'inherit',
                   borderWidth: '1px',
                   content: '""',
                   pointerEvents: 'none',
                 },
-                '@media (width < 641px)': { borderRadius: '[10px]' },
+                _below641: { borderRadius: '[10px]' },
               },
               platform !== 'image' && {
                 containerType: 'inline-size',
@@ -227,7 +227,7 @@ function BrandPage() {
                   position: 'relative',
                   fontSize: '[2.2cqw]',
                   lineHeight: '[1.35]',
-                  boxShadow: '[0 1cqw 3cqw #0001, 0 0 0 1px var(--rim)]',
+                  boxShadow: '[0 1cqw 3cqw #0001, 0 0 0 1px {colors.rim}]',
                   overflow: 'hidden',
                 },
                 '& small': {
@@ -289,7 +289,7 @@ function BrandPage() {
             {platform === 'discord' && (
               <div
                 className={css({
-                  borderColor: 'var(--orange)',
+                  borderColor: 'orange',
                   borderLeftWidth: '.65cqw',
                   borderRadius: '[1cqw]',
                   width: '[56%]',
@@ -325,7 +325,7 @@ function BrandPage() {
               fontSize: '[.84rem]',
               letterSpacing: 'label',
               lineHeight: 'normal',
-              '@media (width < 641px)': { marginTop: '3' },
+              _below641: { marginTop: '3' },
             })}
           >
             <small
@@ -336,7 +336,7 @@ function BrandPage() {
                 letterSpacing: 'label',
                 lineHeight: 'control',
                 order: 9999,
-                '@media (width < 641px)': { fontSize: '[.69rem]' },
+                _below641: { fontSize: '[.69rem]' },
               })}
             >
               1200 × 630 px
@@ -353,7 +353,7 @@ function BrandPage() {
                   fontWeight: 'emphasis',
                   textUnderlineOffset: '4px',
                   _hover: { textDecorationLine: 'underline' },
-                  '@media (width < 641px)': { minHeight: '11', marginBlock: '-2' },
+                  _below641: { minHeight: '11', marginBlock: '-2' },
                 })}
                 href={localizeHref(path, { locale })}
               >
@@ -371,9 +371,9 @@ function BrandPage() {
             minWidth: '0',
             fontSize: '[.92rem]',
             fontWeight: '[535]',
-            '@media (width < 901px)': { display: 'grid', gap: '4.5', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-            '@media (width < 641px)': { gap: '3.5', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-            '@media (width >= 901px)': { '@media (width < 1101px)': { gap: '3.5' } },
+            _below901: { display: 'grid', gap: '4.5', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
+            _below641: { gap: '3.5', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
+            _from901: { _below1101: { gap: '3.5' } },
           })}
         >
           <label>
@@ -388,7 +388,7 @@ function BrandPage() {
                 fontSize: '[.96rem]',
                 lineHeight: 'body',
                 _hover: { borderColor: 'muted-foreground' },
-                '@media (width < 641px)': { height: '11', marginTop: '1.5' },
+                _below641: { height: '11', marginTop: '1.5' },
               })}
               className={css({ paddingLeft: '3.5', fontWeight: 'book', letterSpacing: 'label' })}
               aria-label={m.brand_page()}
@@ -419,7 +419,7 @@ function BrandPage() {
                 fontSize: '[.96rem]',
                 lineHeight: 'body',
                 _hover: { borderColor: 'muted-foreground' },
-                '@media (width < 641px)': { height: '11', marginTop: '1.5' },
+                _below641: { height: '11', marginTop: '1.5' },
               })}
               className={css({ paddingLeft: '3.5', fontWeight: 'book', letterSpacing: 'label' })}
               aria-label={m.brand_language()}
@@ -440,7 +440,7 @@ function BrandPage() {
                 marginTop: '[.52rem]',
                 padding: '1',
                 backgroundColor: 'muted',
-                '@media (width < 641px)': { marginTop: '1.5' },
+                _below641: { marginTop: '1.5' },
               })}
             >
               {['image', 'x', 'linkedin', 'discord'].map((key, i) => (
@@ -451,7 +451,7 @@ function BrandPage() {
                   className={css({
                     flex: '[1 0 auto]',
                     borderRadius: 'lg',
-                    height: '[2.375rem]',
+                    height: '9.5',
                     paddingInline: '1.75',
                     color: 'copy',
                     fontSize: 'sm',
@@ -462,7 +462,7 @@ function BrandPage() {
                     _pressed: {
                       color: 'foreground',
                       backgroundColor: 'panel',
-                      boxShadow: '[0 1px 3px #0002, 0 0 0 1px var(--rim)]',
+                      boxShadow: '[0 1px 3px #0002, 0 0 0 1px {colors.rim}]',
                     },
                   })}
                   onClick={() => {
@@ -482,7 +482,7 @@ function BrandPage() {
               css({
                 borderRadius: '[11px]',
                 marginTop: '[.36rem]',
-                '@media (width < 901px)': { alignSelf: 'flex-end', height: '12' },
+                _below901: { alignSelf: 'flex-end', height: '12' },
               }),
             )}
           >
@@ -502,7 +502,7 @@ function BrandPage() {
           marginTop: '[clamp(40px, 4.2vw, 64px)]',
           paddingTop: '[2.6rem]',
           flexWrap: 'wrap',
-          '@media (width < 641px)': { marginBottom: '[1.1rem]', paddingTop: '8' },
+          _below641: { marginBottom: '[1.1rem]', paddingTop: '8' },
         })}
       >
         <h2
@@ -510,8 +510,8 @@ function BrandPage() {
             infoHeading,
             css({
               marginRight: 'auto',
-              '@media (width < 641px)': { fontSize: '[1.5rem]' },
-              '@media (width < 481px)': { width: 'full' },
+              _below641: { fontSize: '2xl' },
+              _below481: { width: 'full' },
             }),
           )}
         >
@@ -527,7 +527,7 @@ function BrandPage() {
             fontWeight: 'emphasis',
             textUnderlineOffset: '4px',
             _hover: { textDecorationLine: 'underline' },
-            '@media (width < 641px)': { minHeight: '11', marginBlock: '-2' },
+            _below641: { minHeight: '11', marginBlock: '-2' },
           })}
         >
           {m.nav_design()} <ExternalLinkIcon aria-hidden='true' className={css({ boxSize: '4' })} />
@@ -537,9 +537,9 @@ function BrandPage() {
         className={css({
           display: 'grid',
           gap: '[1.6rem]',
-          '@media (width < 641px)': { gap: '6' },
-          '@media (width >= 641px)': { '@media (width < 1101px)': { gap: '4' } },
-          '@media (width >= 901px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+          _below641: { gap: '6' },
+          '@media (width >= 641px)': { _below1101: { gap: '4' } },
+          _from901: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
         })}
       >
         {[
@@ -561,13 +561,13 @@ function BrandPage() {
                   _after: {
                     inset: '0',
                     position: 'absolute',
-                    borderColor: 'var(--rim)',
+                    borderColor: 'rim',
                     borderRadius: 'inherit',
                     borderWidth: '1px',
                     content: '""',
                     pointerEvents: 'none',
                   },
-                  '@media (width >= 901px)': { '@media (width < 1101px)': { gap: '[1.2rem]' } },
+                  _from901: { _below1101: { gap: '[1.2rem]' } },
                 },
                 i === 0 && { backgroundColor: 'logo.dark' },
                 i === 1 && { backgroundColor: 'muted' },
@@ -620,9 +620,9 @@ function BrandPage() {
                 marginTop: '[.8rem]',
                 fontSize: '[1.1rem]',
                 fontWeight: '[550]',
-                '@media (width < 1101px)': { fontSize: '[.95rem]' },
-                '@media (width < 641px)': { marginTop: '2.5' },
-                '@media (width < 481px)': { flexWrap: 'wrap' },
+                _below1101: { fontSize: 'body' },
+                _below641: { marginTop: '2.5' },
+                _below481: { flexWrap: 'wrap' },
               })}
             >
               <span className={css({ marginRight: 'auto' })}>{label}</span>
@@ -641,7 +641,7 @@ function BrandPage() {
                     letterSpacing: 'label',
                     lineHeight: 'control',
                     _hover: { backgroundColor: 'muted' },
-                    '@media (width < 641px)': { minHeight: '11' },
+                    _below641: { minHeight: '11' },
                   })}
                   href={file}
                   aria-label={`${label} ${file.split('.').at(-1)?.toUpperCase()}`}

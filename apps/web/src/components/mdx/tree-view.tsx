@@ -16,7 +16,7 @@ const focusClassName = css({
   _focusVisible: {
     outlineOffset: '[-2px]',
     outlineWidth: '2px',
-    outlineColor: 'var(--focus)',
+    outlineColor: 'ring',
     backgroundColor: 'muted',
     outlineStyle: 'solid',
   },
@@ -107,7 +107,7 @@ export function TreeView(props: TreeViewProps) {
       className={cx(
         mediaFigure,
         css({
-          borderColor: 'var(--edge)',
+          borderColor: 'edge',
           borderWidth: '1px',
           color: 'foreground',
           fontFamily: 'mono',

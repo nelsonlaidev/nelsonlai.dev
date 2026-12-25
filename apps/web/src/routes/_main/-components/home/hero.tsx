@@ -27,8 +27,8 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
         minHeight: '[clamp(520px, 44.7vw, 662px)]',
         paddingBottom: '[clamp(3rem, 4.55vw, 5.5rem)]',
         paddingTop: '[clamp(2.6rem, 4.1vw, 5rem)]',
-        '@media (width < 1101px)': { gridTemplateColumns: '47% 53%', minHeight: '[30.625rem]' },
-        '@media (width < 921px)': { minHeight: '[28.75rem]' },
+        _below1101: { gridTemplateColumns: '47% 53%', minHeight: '[30.625rem]' },
+        _below921: { minHeight: '[28.75rem]' },
         _mobile: {
           gap: '8',
           gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
@@ -66,7 +66,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
             letterSpacing: 'display',
             lineHeight: 'display',
             whiteSpace: 'nowrap',
-            '@media (width < 921px)': { fontSize: '[7.72vw]' },
+            _below921: { fontSize: '[7.72vw]' },
             _mobile: { fontSize: '[clamp(3.1rem, 13.7vw, 5.5rem)]' },
             _phoneLandscape: { fontSize: '[7.15vw]' },
           })}
@@ -78,7 +78,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
               borderRadius: '[20%]',
               boxSize: '[.117em]',
               marginLeft: '[.063em]',
-              backgroundColor: 'var(--orange)',
+              backgroundColor: 'orange',
             })}
           />
         </h1>
@@ -92,8 +92,8 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
             fontSize: '[clamp(1.12rem, 1.53vw, 1.39rem)]',
             letterSpacing: '[-.019em]',
             lineHeight: 'copy',
-            '@media (width < 1101px)': { maxWidth: '[94%]' },
-            '@media (width < 921px)': { fontSize: '[1.085rem]' },
+            _below1101: { maxWidth: '[94%]' },
+            _below921: { fontSize: '[1.085rem]' },
             _mobile: {
               maxWidth: '[25em]',
               marginInline: 'auto',
@@ -101,7 +101,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
               marginTop: '[1.15rem]',
               fontSize: '[1.1rem]',
             },
-            '@media (width < 561px)': { maxWidth: '[23em]', fontSize: '[1.04rem]', lineHeight: '[1.56]' },
+            _below561: { maxWidth: '[23em]', fontSize: '[1.04rem]', lineHeight: '[1.56]' },
             _shortPhone: { marginBottom: '[1.15rem]', marginTop: '[.95rem]', fontSize: 'md', lineHeight: '[1.48]' },
             _shortScreen: {
               marginInline: 'auto',
@@ -121,7 +121,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
             gap: '[.82rem]',
             alignItems: 'center',
             flexWrap: 'wrap',
-            '@media (width < 921px)': { gap: '2.5' },
+            _below921: { gap: '2.5' },
             _mobile: { justifyContent: 'center' },
             '@media (width < 366px)': { gap: '2', '& > a': { paddingInline: '2.5' } },
             _phoneLandscape: {
@@ -152,7 +152,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
             alignItems: 'center',
             marginTop: '[1.74rem]',
             color: 'copy',
-            '@media (width < 921px)': { gap: '4' },
+            _below921: { gap: '4' },
             '& a': {
               marginInline: '-0.5',
               paddingInline: '0.5',
@@ -182,7 +182,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
             _phoneLandscape: {
               gap: '[.4rem]',
               justifyContent: 'flex-start',
-              '& a': { display: 'grid', minWidth: '[2.375rem]', minHeight: '10', padding: '0', placeItems: 'center' },
+              '& a': { display: 'grid', minWidth: '9.5', minHeight: '10', padding: '0', placeItems: 'center' },
             },
           })}
         >

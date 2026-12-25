@@ -590,7 +590,7 @@ export function Instrument(props: {
         <button
           type='button'
           style={placement(size, controls.etch)}
-          className={css({ minHeight: '[1.625rem]' })}
+          className={css({ minHeight: '6.5' })}
           aria-label={extra === 'boat' ? devices.nl01.code : `${devices.nl01.code} · ${m.studio_boat()}`}
           title={extra === 'boat' ? devices.nl01.code : `${devices.nl01.code} · ${m.studio_boat()}`}
           aria-pressed={extra === 'boat'}
@@ -765,7 +765,7 @@ export function Instrument(props: {
             lineHeight: 'body',
             backgroundColor: 'background',
             overflow: 'auto',
-            '@media (width < 561px)': { padding: '[1.4rem]' },
+            _below561: { padding: '[1.4rem]' },
             sm: { maxWidth: '[33rem]' },
           })}
         >
@@ -814,11 +814,11 @@ export function Instrument(props: {
                             borderRadius: '[3px]',
                             width: '1',
                             height: '5',
-                            backgroundColor: 'var(--orange)',
+                            backgroundColor: 'orange',
                             content: '""',
                           },
                         },
-                        '@media (width < 561px)': { minHeight: '[4.5rem]' },
+                        _below561: { minHeight: '[4.5rem]' },
                       })}
                     >
                       <div
@@ -843,7 +843,7 @@ export function Instrument(props: {
                         aria-busy={query.isPending}
                         data-metric-ready={query.isPending ? undefined : ''}
                         className={css(
-                          { textAlign: 'right', '@media (width < 561px)': { maxWidth: '32' } },
+                          { textAlign: 'right', _below561: { maxWidth: '32' } },
                           value
                             ? {
                                 fontFamily: 'mono',
@@ -867,7 +867,7 @@ export function Instrument(props: {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   flexWrap: 'wrap',
-                  '@media (width < 921px)': { gap: '2.5' },
+                  _below921: { gap: '2.5' },
                 })}
               >
                 <button
@@ -901,7 +901,7 @@ export function Instrument(props: {
                   })}
                 >
                   <span className={css({ display: 'flex', gap: '1.5', alignItems: 'center', flexShrink: '0' })}>
-                    <MusicIcon aria-hidden='true' className={css({ boxSize: '[1.3125rem]' })} /> Spotify
+                    <MusicIcon aria-hidden='true' className={css({ boxSize: '5.25' })} /> Spotify
                   </span>
                   <ExternalLink
                     href={track.songUrl}
@@ -910,7 +910,7 @@ export function Instrument(props: {
                       gap: '2.75',
                       alignItems: 'center',
                       minWidth: '0',
-                      fontSize: '[.9rem]',
+                      fontSize: 'detail',
                       lineHeight: 'control',
                       _hover: { '& strong': { textDecorationLine: 'underline' } },
                     })}
@@ -969,7 +969,7 @@ export function Instrument(props: {
                         _pressed: {
                           color: 'foreground',
                           backgroundColor: 'panel',
-                          boxShadow: '[0 0 0 1px var(--edge)]',
+                          boxShadow: '[0 0 0 1px {colors.edge}]',
                         },
                         _pointerCoarse: { minHeight: '11' },
                       })}

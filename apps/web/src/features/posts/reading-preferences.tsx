@@ -137,7 +137,7 @@ export function ReadingPreferences(props: { sample?: string }) {
             sample
               ? {
                   gap: '0.5',
-                  borderColor: 'var(--rim)',
+                  borderColor: 'rim',
                   borderRadius: 'control',
                   borderWidth: '1px',
                   '& button': {
@@ -145,7 +145,7 @@ export function ReadingPreferences(props: { sample?: string }) {
                     paddingInline: '[.78rem]',
                     paddingBlock: '[.38rem]',
                     fontSize: '[1.12rem]',
-                    lineHeight: '[1.25]',
+                    lineHeight: 'tight',
                     backgroundColor: 'panel',
                     boxShadow: '[0 1px 3px #0002]',
                   },
@@ -181,7 +181,7 @@ export function ReadingPreferences(props: { sample?: string }) {
                     lineHeight: 'normal',
                     '@media (width < 371px)': { width: '12' },
                   }
-                : { fontSize: '[.95rem]', fontWeight: 'emphasis' },
+                : { fontSize: 'body', fontWeight: 'emphasis' },
             )}
           >
             {size}px
@@ -229,7 +229,7 @@ export function ReadingPreferences(props: { sample?: string }) {
                     display: 'flex',
                     gap: '0.5',
                     alignItems: 'center',
-                    borderColor: 'var(--rim)',
+                    borderColor: 'rim',
                     borderRadius: 'control',
                     borderWidth: '1px',
                   }
@@ -280,8 +280,8 @@ export function ReadingPreferences(props: { sample?: string }) {
           sample
             ? {
                 paddingBlock: '[.52rem]',
-                fontSize: '[.94rem]',
-                textDecorationColor: 'var(--edge)',
+                fontSize: 'compact',
+                textDecorationColor: 'edge',
                 textUnderlineOffset: '4px',
                 textDecorationLine: 'underline',
               }
@@ -289,7 +289,7 @@ export function ReadingPreferences(props: { sample?: string }) {
                 minHeight: '0',
                 marginTop: '5',
                 color: 'copy',
-                fontSize: '[.9rem]',
+                fontSize: 'detail',
                 textUnderlineOffset: '4px',
                 textDecorationLine: 'underline',
                 _mobile: { minHeight: '11' },

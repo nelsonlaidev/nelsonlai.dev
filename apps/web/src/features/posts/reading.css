@@ -5,7 +5,7 @@
 /* The mobile reader shares the site's sticky header and drawer trigger. */
 @media (width <= 800px) and (prefers-reduced-motion: no-preference) {
   #site-shell > header:has(#reader-bar) {
-    transition: transform 210ms cubic-bezier(0.19, 0.78, 0.23, 1);
+    transition: transform 210ms var(--detent-easings-detent);
   }
 
   #reader-bar[data-reading='true'],
@@ -28,7 +28,7 @@
   bottom: -4px;
   width: 1px;
   height: 8px;
-  background: var(--edge-hover);
+  background: var(--detent-colors-edge-hover);
 }
 
 #post-head::after {
@@ -278,11 +278,11 @@
   & :is(p, li) a {
     color: var(--detent-colors-foreground);
     font-weight: 500;
-    text-decoration: underline 1.3px var(--edge-hover);
+    text-decoration: underline 1.3px var(--detent-colors-edge-hover);
     text-underline-offset: 0.21em;
 
     &:hover {
-      text-decoration-color: var(--orange);
+      text-decoration-color: var(--detent-colors-orange);
     }
   }
 
@@ -398,7 +398,7 @@
 
   & .highlighted {
     background: #ff7b2820;
-    box-shadow: inset 3px 0 var(--orange);
+    box-shadow: inset 3px 0 var(--detent-colors-orange);
   }
 
   & .line::before {

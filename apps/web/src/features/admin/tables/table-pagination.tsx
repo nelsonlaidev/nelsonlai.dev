@@ -29,10 +29,10 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
         display: 'flex',
         gap: '4',
         alignItems: 'center',
-        fontSize: '[.875rem]',
+        fontSize: 'sm',
         lineHeight: 'compact',
         flexWrap: 'wrap',
-        '@media (width < 701px)': { gap: '1.75', fontSize: 'admin.xs' },
+        _adminMobile: { gap: '1.75', fontSize: 'admin.xs' },
         '@media (width < 361px)': { display: 'grid', gridTemplateColumns: '1fr auto' },
       })}
     >
@@ -43,16 +43,16 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
       </span>
       <ResponsiveSelect
         containerClassName={css({
-          borderRadius: 'var(--ui-radius)',
-          height: '[2.125rem]',
+          borderRadius: 'control',
+          height: '8.5',
           backgroundColor: 'background',
           boxShadow: '[0 1px 2px #00000008]',
           '&:has(:disabled)': { opacity: 0.75 },
           _hover: { backgroundColor: 'sidebar-accent' },
-          '@media (width < 701px)': { '& > svg': { right: '1.25' } },
+          _adminMobile: { '& > svg': { right: '1.25' } },
         })}
         aria-label={m.admin_pagination_rows_per_page()}
-        className={css({ '@media (width < 701px)': { paddingLeft: '2', paddingRight: '[1.4375rem]' } })}
+        className={css({ _adminMobile: { paddingLeft: '2', paddingRight: '5.75' } })}
         value={String(pageSize)}
         disabled={disabled}
         options={[10, 25, 50].map((size) => ({ value: String(size), label: String(size) }))}
@@ -66,9 +66,9 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
           gap: '1.5',
           alignItems: 'center',
           '& > [data-slot=button]': {
-            borderColor: 'var(--edge)',
+            borderColor: 'edge',
             borderRadius: 'control',
-            boxSize: '[2.125rem]',
+            boxSize: '8.5',
             color: 'copy',
             backgroundColor: 'background',
             boxShadow: '[0 1px 2px #00000008]',
@@ -86,7 +86,7 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
           onClick={() => {
             table.setPageIndex(0)
           }}
-          className={css({ '@media (width >= 361px)': { '@media (width < 701px)': { display: 'none' } } })}
+          className={css({ '@media (width >= 361px)': { _adminMobile: { display: 'none' } } })}
           aria-label={m.admin_pagination_go_to_first_page()}
           disabled={!table.getCanPreviousPage() || disabled}
         >
@@ -103,7 +103,7 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
         >
           <ChevronLeftIcon aria-hidden='true' />
         </Button>
-        <span className={css({ marginInline: '2', '@media (width < 701px)': { marginInline: '0.5' } })}>
+        <span className={css({ marginInline: '2', _adminMobile: { marginInline: '0.5' } })}>
           <span aria-hidden='true'>
             {pageIndex + 1} / {pageCount}
           </span>
@@ -128,7 +128,7 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
           onClick={() => {
             table.setPageIndex(table.getPageCount() - 1)
           }}
-          className={css({ '@media (width >= 361px)': { '@media (width < 701px)': { display: 'none' } } })}
+          className={css({ '@media (width >= 361px)': { _adminMobile: { display: 'none' } } })}
           aria-label={m.admin_pagination_go_to_last_page()}
           disabled={!table.getCanNextPage() || disabled}
         >

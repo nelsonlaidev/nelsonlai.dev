@@ -184,9 +184,9 @@ export function ProjectHeader(props: DetailProps) {
     from && {
       height: '[2.65rem]',
       minHeight: '[2.65rem]',
-      '@media (width >= 521px)': { paddingInline: '4', fontSize: '[.94rem]' },
+      '@media (width >= 521px)': { paddingInline: '4', fontSize: 'compact' },
     },
-    { '@media (width < 521px)': { paddingInline: '[.72rem]', fontSize: '[.9rem]' } },
+    { '@media (width < 521px)': { paddingInline: '[.72rem]', fontSize: 'detail' } },
   )
 
   return (
@@ -200,8 +200,8 @@ export function ProjectHeader(props: DetailProps) {
                 display: 'grid',
                 gap: '8',
                 alignItems: 'center',
-                '@media (width >= 761px)': { gap: '[4%]', gridTemplateColumns: '44% 1fr' },
-                '@media (width >= 961px)': { gap: '[6%]', gridTemplateColumns: '49% 1fr' },
+                _from761: { gap: '[4%]', gridTemplateColumns: '44% 1fr' },
+                _from961: { gap: '[6%]', gridTemplateColumns: '49% 1fr' },
               })
         }
       >
@@ -218,7 +218,7 @@ export function ProjectHeader(props: DetailProps) {
                   borderTopWidth: '0px',
                   borderRadius: 'none',
                 })
-              : css({ height: 'full', '@media (width >= 761px)': { minHeight: '[clamp(22rem, 35vw, 32rem)]' } }),
+              : css({ height: 'full', _from761: { minHeight: '[clamp(22rem, 35vw, 32rem)]' } }),
           )}
           style={project.featured ? { '--model-name': `var(--transfer-${project.featured}, none)` } : undefined}
         >
@@ -227,7 +227,7 @@ export function ProjectHeader(props: DetailProps) {
             className={css(
               from
                 ? { width: '[min(75%, 44vh)]', '@media (max-height:500px)': { width: '[min(70%, 46dvh)]' } }
-                : { width: '[95%]', '@media (width < 761px)': { maxWidth: '[25rem]', width: '[90%]' } },
+                : { width: '[95%]', _below761: { maxWidth: '[25rem]', width: '[90%]' } },
               !!shared && { viewTransitionName: 'var(--model-name)' },
             )}
           />
@@ -290,7 +290,7 @@ export function ProjectHeader(props: DetailProps) {
                 '& dt': { flexShrink: '0' },
                 '& > div': { display: 'flex', gap: '6', justifyContent: 'space-between', borderTopWidth: '1px' },
                 '@media (width < 521px)': { '& > div': { gap: '[.7rem]' } },
-                '@media (width < 481px)': { '& > div': { flexWrap: 'wrap' } },
+                _below481: { '& > div': { flexWrap: 'wrap' } },
               },
               from
                 ? { marginBottom: '[1.2rem]', marginTop: '[.95rem]', '& > div': { paddingBlock: '[.45rem]' } }
@@ -341,7 +341,7 @@ export function ProjectHeader(props: DetailProps) {
             paddingInline: '[1.85rem]',
             paddingBlock: '[.65rem]',
             color: 'copy',
-            fontSize: '[.94rem]',
+            fontSize: 'compact',
             '@media (width < 521px)': { paddingInline: '5', fontSize: '[.87rem]' },
           })}
         >
@@ -399,7 +399,7 @@ export function ProjectHeader(props: DetailProps) {
               borderTopWidth: '1px',
               marginTop: '14',
               paddingTop: '6',
-              '@media (width < 761px)': { marginTop: '8' },
+              _below761: { marginTop: '8' },
             })}
           >
             {previous && (

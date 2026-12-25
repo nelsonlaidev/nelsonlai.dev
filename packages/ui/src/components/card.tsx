@@ -1,16 +1,16 @@
+import type { CardVariant } from '@detent/ui/recipes'
+
 import { cx } from '@detent/ui/css'
 import { card } from '@detent/ui/recipes'
 
 const cardStyles = card()
 
-type CardProps = {
-  size?: 'default' | 'sm'
-} & React.ComponentProps<'div'>
+type CardProps = CardVariant & React.ComponentProps<'div'>
 
 export function Card(props: CardProps) {
   const { className, size = 'default', ...rest } = props
 
-  return <div data-slot='card' data-size={size} className={cx(cardStyles.root, className)} {...rest} />
+  return <div data-slot='card' data-size={size} className={cx(card({ size }).root, className)} {...rest} />
 }
 
 type CardHeaderProps = React.ComponentProps<'div'>

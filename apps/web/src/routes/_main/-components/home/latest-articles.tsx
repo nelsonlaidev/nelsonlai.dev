@@ -31,7 +31,7 @@ export function LatestArticles(props: { posts: PostSummary[] }) {
                 borderTopWidth: '1px',
                 paddingBlock: '[1.65rem]',
                 _last: { paddingBottom: '0' },
-                '@media (width < 561px)': {
+                _below561: {
                   display: 'flex',
                   gap: '2.5',
                   alignItems: 'flex-start',
@@ -48,7 +48,7 @@ export function LatestArticles(props: { posts: PostSummary[] }) {
                   fontWeight: 'medium',
                   letterSpacing: 'heading',
                   _groupHover: {
-                    textDecorationColor: 'var(--orange)',
+                    textDecorationColor: 'orange',
                     textDecorationThickness: '1px',
                     textUnderlineOffset: '5px',
                     textDecorationLine: 'underline',
@@ -64,7 +64,7 @@ export function LatestArticles(props: { posts: PostSummary[] }) {
                   color: 'copy',
                   fontSize: '[1.02rem]',
                   lineHeight: '[1.57]',
-                  '@media (width < 561px)': { fontSize: '[.98rem]' },
+                  _below561: { fontSize: '[.98rem]' },
                 })}
               >
                 {summary}

@@ -171,7 +171,7 @@ export function Profile(props: ProfileProps) {
                 backgroundColor: 'foreground',
                 _hover: { backgroundColor: 'foreground/90' },
                 _disabled: { opacity: 0.43 },
-                _mobile: { minWidth: '[4.07rem]', fontSize: '[.94rem]' },
+                _mobile: { minWidth: '[4.07rem]', fontSize: 'compact' },
               })}
               type='submit'
               disabled={mutation.isPending || !value.trim() || value.trim() === name}

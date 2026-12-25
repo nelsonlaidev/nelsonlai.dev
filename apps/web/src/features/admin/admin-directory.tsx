@@ -27,12 +27,12 @@ type Search = z.infer<typeof DirectorySearchSchema>
 type Entry = AdminCommentListOutput['comments'][number] | AdminUserListOutput['users'][number]
 
 const directorySelect = css({
-  borderRadius: 'var(--ui-radius)',
-  height: '[2.5625rem]',
+  borderRadius: 'control',
+  height: '10.25',
   backgroundColor: 'background',
   boxShadow: '[0 1px 2px #00000008]',
   _hover: { backgroundColor: 'sidebar-accent' },
-  '@media (width >= 701px)': { maxWidth: '[26%]' },
+  _adminDesktop: { maxWidth: '[26%]' },
   '@media (width < 361px)': { '& > svg': { right: '1.25' }, '& select': { paddingLeft: '2', paddingRight: '5.5' } },
 })
 
@@ -155,7 +155,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             fontSize: 'xs',
             fontWeight: 'book',
             lineHeight: 'xs',
-            _before: { borderRadius: 'full', boxSize: '1.75', backgroundColor: 'var(--orange)', content: '""' },
+            _before: { borderRadius: 'full', boxSize: '1.75', backgroundColor: 'orange', content: '""' },
           },
         })}
       >
@@ -175,7 +175,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           backgroundImage: '[linear-gradient(110deg, #dededf, #b9b9b9 46%, #dededa 72%, #bcbcbc)]',
           boxShadow: '[inset 0 2px 2px #fff9, inset 0 -2px 2px #0004, 0 2px 2px #0002, 0 9px 18px -10px #0005]',
           isolation: 'isolate',
-          '@media (width >= 701px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr)) 30%' },
+          _adminDesktop: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr)) 30%' },
           _before: {
             zIndex: '[calc(10 * -1)]',
             inset: '2',
@@ -189,7 +189,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             boxShadow: '[0 0 0 1px #0008, 0 1px 1px 1px #fff8, inset 0 3px 5px #000b]',
             content: '""',
           },
-          '@media (width < 701px)': {
+          _adminMobile: {
             borderRadius: '[15px]',
             padding: '1.5',
             _before: { inset: '1.25', borderRadius: '[10px]', content: '""' },
@@ -223,15 +223,15 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
                 borderRadius: 'control',
                 minWidth: '0',
                 paddingInline: '[clamp(18px, 2.4vw, 38px)]',
-                paddingBlock: '[1.3125rem]',
+                paddingBlock: '5.25',
                 fontWeight: '[445]',
                 lineHeight: '[1.2]',
                 textAlign: 'left',
                 overflowWrap: 'anywhere',
                 _hover: { backgroundColor: 'directory.hover' },
                 _focusVisible: { outlineOffset: '[-5px]' },
-                '@media (width < 1151px)': { paddingInline: '[2vw]', paddingBlock: '4.25' },
-                '@media (width < 701px)': { gap: '1.75', paddingInline: '[3vw]', paddingBlock: '4' },
+                _below1151: { paddingInline: '[2vw]', paddingBlock: '4.25' },
+                _adminMobile: { gap: '1.75', paddingInline: '[3vw]', paddingBlock: '4' },
                 '@media (width < 431px)': { paddingInline: '[2.4vw]', paddingBlock: '3.75' },
               }),
             )}
@@ -254,9 +254,9 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
                     content: '""',
                   },
                 },
-                '@media (width < 1151px)': { fontSize: 'admin.sm' },
+                _below1151: { fontSize: 'admin.sm' },
                 '@media (width < 821px)': { gap: '1.5' },
-                '@media (width < 701px)': {
+                _adminMobile: {
                   gap: '1.25',
                   fontSize: '[clamp(11px, 3vw, 14px)]',
                   letterSpacing: 'subheading',
@@ -286,7 +286,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
                 fontVariantNumeric: 'tabular-nums',
                 fontWeight: '[530]',
                 letterSpacing: 'heading',
-                '@media (width < 701px)': { fontSize: '[clamp(23px, 6vw, 30px)]' },
+                _adminMobile: { fontSize: '[clamp(23px, 6vw, 30px)]' },
               })}
             >
               {data?.[key].toLocaleString(locale) ?? '—'}
@@ -303,9 +303,9 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             justifyContent: 'space-between',
             borderRadius: 'control',
             paddingInline: '[clamp(18px, 2.4vw, 38px)]',
-            paddingBlock: '[1.3125rem]',
-            '@media (width < 1151px)': { paddingInline: '[2vw]', paddingBlock: '4.25' },
-            '@media (width >= 701px)': { display: 'flex' },
+            paddingBlock: '5.25',
+            _below1151: { paddingInline: '[2vw]', paddingBlock: '4.25' },
+            _adminDesktop: { display: 'flex' },
           })}
         >
           <span
@@ -314,7 +314,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
               fontSize: 'admin.md',
               fontWeight: '[445]',
               lineHeight: '[1.2]',
-              '@media (width < 1151px)': { fontSize: 'admin.sm' },
+              _below1151: { fontSize: 'admin.sm' },
             })}
           >
             {m.admin_days()}
@@ -368,12 +368,12 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           marginTop: '9',
           scrollMarginTop: '6',
           '@media (width < 821px)': { gap: '2' },
-          '@media (width < 701px)': {
+          _adminMobile: {
             display: 'grid',
             gap: '2.25',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
             marginBottom: '3.25',
-            marginTop: '[1.5625rem]',
+            marginTop: '6.25',
           },
           '@media (width < 381px)': {
             ':where(:lang(es), :lang(pt)) &': { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
@@ -385,7 +385,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             position: 'relative',
             gridColumn: '1 / -1',
             minWidth: '0',
-            '@media (width >= 701px)': { width: '[min(40%, 380px)]', marginRight: 'auto' },
+            _adminDesktop: { width: '[min(40%, 380px)]', marginRight: 'auto' },
           })}
         >
           <SearchIcon
@@ -407,22 +407,22 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             maxLength={120}
             className={css({
               borderColor: 'border',
-              borderRadius: 'var(--ui-radius)',
-              minHeight: '[2.5625rem]',
-              paddingLeft: '[2.625rem]',
+              borderRadius: 'control',
+              minHeight: '10.25',
+              paddingLeft: '10.5',
               paddingRight: '3',
-              fontSize: '[.875rem]',
+              fontSize: 'sm',
               lineHeight: 'compact',
               backgroundColor: 'background',
               boxShadow: '[0 1px 2px #00000008]',
               _focusVisible: {
                 outlineOffset: '[3px]',
                 outlineWidth: '2px',
-                outlineColor: 'var(--ui-focus)',
+                outlineColor: 'ring',
                 outlineStyle: 'solid',
               },
               '@media (width < 841px)': { fontSize: '[16px]' },
-              '@media (width < 701px)': { minHeight: '[2.6875rem]' },
+              _adminMobile: { minHeight: '10.75' },
               _pointerCoarse: { fontSize: '[16px]' },
             })}
             placeholder={searchLabel}
@@ -473,11 +473,11 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             gap: '2.25',
             alignItems: 'center',
             alignSelf: 'flex-start',
-            borderColor: 'var(--edge)',
+            borderColor: 'edge',
             borderRadius: 'control',
             borderWidth: '1px',
             maxWidth: 'full',
-            height: '[2.5625rem]',
+            height: '10.25',
             marginBottom: '4',
             paddingInline: '2.5',
             fontSize: 'admin.md',
@@ -497,7 +497,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             avatarSeed={author?.avatarSeed}
             author={author?.role === 'admin'}
             aria-hidden='true'
-            className={css({ borderRadius: '[6px]', boxSize: '[1.5625rem]' })}
+            className={css({ borderRadius: '[6px]', boxSize: '6.25' })}
           />
           <span dir='auto' className={css({ truncate: true })}>
             {author?.name ?? search.user}

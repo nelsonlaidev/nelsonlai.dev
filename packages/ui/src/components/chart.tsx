@@ -60,11 +60,13 @@ export function ChartContainer(props: ChartContainerProps) {
         data-chart={chartId}
         className={cx(
           css({
-            display: 'flex',
-            justifyContent: 'center',
-            aspectRatio: 'video',
-            fontSize: 'xs',
-            lineHeight: 'xs',
+            _lowSpecificity: {
+              display: 'flex',
+              justifyContent: 'center',
+              aspectRatio: 'video',
+              fontSize: 'xs',
+              lineHeight: 'xs',
+            },
             '& .recharts-cartesian-axis-tick text': { fill: 'muted-foreground' },
             "& .recharts-cartesian-grid line[stroke='#ccc']": { stroke: 'border' },
             '& .recharts-curve.recharts-tooltip-cursor': { stroke: 'border' },
@@ -282,7 +284,7 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
   return (
     <div
       className={cx(
-        css({ display: 'flex', gap: '4', alignItems: 'center', justifyContent: 'center' }),
+        css({ _lowSpecificity: { display: 'flex', gap: '4', alignItems: 'center', justifyContent: 'center' } }),
         position === 'top' ? css({ paddingBottom: '3' }) : css({ paddingTop: '3' }),
         className,
       )}

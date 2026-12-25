@@ -65,7 +65,7 @@ const panelSettings = z.object({
 
 const sections = ['color', 'type', 'components', 'motion', 'devices']
 const palette = {
-  orange: 'orange',
+  orange: 'detent-colors-orange',
   ink: 'detent-colors-foreground',
   text: 'detent-colors-copy',
   muted: 'detent-colors-muted-foreground',
@@ -81,8 +81,8 @@ const designTokens = {
   ...palette,
   white: 'detent-colors-panel',
   card: 'detent-colors-card',
-  edge: 'edge',
-  focus: 'focus',
+  edge: 'detent-colors-edge',
+  focus: 'detent-colors-ring',
   'accent-ink': 'detent-colors-signal-ink',
   radius: 'radius',
   'control-height': 'control-height',
@@ -127,7 +127,7 @@ const heading = css({
   justifyContent: 'space-between',
   marginBottom: '[1.8rem]',
   flexWrap: 'wrap',
-  '@media (width < 761px)': { gap: '[.6rem]', marginBottom: '[1.35rem]' },
+  _below761: { gap: '[.6rem]', marginBottom: '[1.35rem]' },
 })
 const deviceStyle = css({
   containerType: 'inline-size',
@@ -138,12 +138,12 @@ const deviceStyle = css({
   backgroundImage: '[radial-gradient(ellipse at 40% 0%, {colors.background}, {colors.card})]',
   overflow: 'hidden',
   placeItems: 'center',
-  '@media (width < 761px)': { aspectRatio: '[1.28]' },
+  _below761: { aspectRatio: '[1.28]' },
   _motionSafe: {
     '& > *': {
-      transitionDuration: 'var(--surface-duration)',
+      transitionDuration: 'popup',
       transitionProperty: 'transform, translate, scale, rotate',
-      transitionTimingFunction: 'var(--motion-out)',
+      transitionTimingFunction: 'detent',
     },
     _groupHover: { '& > *': { translate: '[0 -0.25rem]' } },
   },
@@ -157,14 +157,14 @@ const caption = css({
   flexWrap: 'wrap',
   '& code': { whiteSpace: 'nowrap' },
   '& svg': { width: '4.25', height: '[1.2rem]', marginLeft: 'auto', color: 'muted-foreground' },
-  '@media (width < 761px)': { gap: '[.2rem]', fontSize: '[.9rem]', '& code': { width: 'full' } },
+  _below761: { gap: '[.2rem]', fontSize: 'detail', '& code': { width: 'full' } },
 })
 const actions = css({
   display: 'flex',
   gap: '[.82rem]',
   alignItems: 'center',
   flexWrap: 'wrap',
-  '@media (width < 921px)': { gap: '2.5' },
+  _below921: { gap: '2.5' },
 })
 
 function DesignPage() {
@@ -274,7 +274,7 @@ function DesignPage() {
               borderRadius: 'xs',
               width: '[.5%]',
               height: '[9%]',
-              backgroundColor: 'var(--orange)',
+              backgroundColor: 'orange',
             })}
           />
         </div>
@@ -297,7 +297,7 @@ function DesignPage() {
           '--rail': '70px',
           '--page-title': 'clamp(3.6rem, 6.2vw, 5.6rem)',
           '--studio-title': 'clamp(3rem, 5.25vw, 4.9rem)',
-          '@media (width < 761px)': { paddingBottom: '8', '--rail': '56px' },
+          _below761: { paddingBottom: '8', '--rail': '56px' },
           _shortScreen: { '--rail': '48px', '& > section': { paddingBlock: '[1.8rem]' } },
           '& > section': {
             position: 'relative',
@@ -323,7 +323,7 @@ function DesignPage() {
             fontWeight: 'normal',
             letterSpacing: '[-.035em]',
             lineHeight: 'compact',
-            _lowSpecificity: { fontSize: '[.875rem]' },
+            _lowSpecificity: { fontSize: 'sm' },
           },
         }),
       )}
@@ -336,7 +336,7 @@ function DesignPage() {
           gridTemplateColumns: 'minmax(0, 57fr) minmax(0, 43fr)',
           paddingBottom: '[clamp(3rem, 5.2vw, 5rem)]',
           paddingTop: '[clamp(2rem, 4vw, 4rem)]',
-          '@media (width < 761px)': {
+          _below761: {
             gap: '[1.65rem]',
             gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
             paddingBottom: '8',
@@ -355,7 +355,7 @@ function DesignPage() {
               letterSpacing: 'display',
               lineHeight: 'display',
               overflowWrap: 'anywhere',
-              '@media (width < 761px)': { fontSize: '[clamp(2.45rem, 10.6vw, 3.65rem)]' },
+              _below761: { fontSize: '[clamp(2.45rem, 10.6vw, 3.65rem)]' },
             })}
           >
             {m.nav_design()}
@@ -365,7 +365,7 @@ function DesignPage() {
                 borderRadius: '[20%]',
                 boxSize: '[.117em]',
                 marginLeft: '[.063em]',
-                backgroundColor: 'var(--orange)',
+                backgroundColor: 'orange',
               })}
             />
           </h1>
@@ -377,7 +377,7 @@ function DesignPage() {
               color: 'copy',
               textWrap: 'pretty',
               fontSize: '[clamp(1.05rem, 1.42vw, 1.25rem)]',
-              '@media (width < 761px)': { marginBottom: '[1.45rem]', marginTop: '4' },
+              _below761: { marginBottom: '[1.45rem]', marginTop: '4' },
             })}
           >
             {m.design_intro()}
@@ -410,7 +410,7 @@ function DesignPage() {
             position: 'relative',
             marginRight: '[1.5%]',
             isolation: 'isolate',
-            '@media (width < 761px)': { width: '[min(86%, 345px)]', marginInline: 'auto' },
+            _below761: { width: '[min(86%, 345px)]', marginInline: 'auto' },
           })}
         >
           <img
@@ -444,7 +444,7 @@ function DesignPage() {
                 _hover: { backgroundColor: 'design.hover' },
                 _active: { backgroundColor: 'overlay.shadow' },
                 _motionSafe: {
-                  transitionDuration: 'var(--small)',
+                  transitionDuration: 'control',
                   transitionProperty:
                     'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
                   transitionTimingFunction: 'default',
@@ -503,7 +503,7 @@ function DesignPage() {
             scrollbarWidth: 'none',
             whiteSpace: 'nowrap',
             '@media (width < 971px)': { fontSize: '[.92rem]' },
-            '@media (width < 761px)': {
+            _below761: {
               gap: '[.72rem]',
               justifyContent: 'space-between',
               width: 'full',
@@ -532,7 +532,7 @@ function DesignPage() {
                     position: 'absolute',
                     bottom: '0',
                     height: '0.75',
-                    backgroundColor: 'var(--orange)',
+                    backgroundColor: 'orange',
                     content: '""',
                   },
                 },
@@ -551,7 +551,7 @@ function DesignPage() {
             borderRadius: '[10px]',
             padding: '0.75',
             backgroundColor: 'muted',
-            '@media (width < 761px)': { display: 'none' },
+            _below761: { display: 'none' },
             '& svg': { width: '4.25' },
           })}
         >
@@ -576,8 +576,8 @@ function DesignPage() {
           <p
             className={css({
               color: 'muted-foreground',
-              fontSize: '[.95rem]',
-              '@media (width < 761px)': { width: 'full' },
+              fontSize: 'body',
+              _below761: { width: 'full' },
             })}
           >
             {m.design_copy()}
@@ -589,7 +589,7 @@ function DesignPage() {
             gap: '[clamp(.7rem, 1.35vw, 1.4rem)]',
             gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
             '@media (width < 971px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', rowGap: '[1.4rem]' },
-            '@media (width < 761px)': { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
+            _below761: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
           })}
         >
           {Object.entries(palette).map(([key, variable], i) => (
@@ -603,7 +603,7 @@ function DesignPage() {
                   fontWeight: '[540]',
                   textAlign: 'left',
                   overflowWrap: 'anywhere',
-                  '@media (width < 761px)': { fontSize: '[.94rem]' },
+                  _below761: { fontSize: 'compact' },
                 }),
               )}
               onClick={() => {
@@ -620,11 +620,11 @@ function DesignPage() {
                   borderRadius: '[12px]',
                   marginBottom: '3.5',
                   padding: '2.5',
-                  boxShadow: '[inset 0 0 0 1px var(--rim)]',
+                  boxShadow: '[inset 0 0 0 1px {colors.rim}]',
                   _motionSafe: {
-                    transitionDuration: 'var(--surface-duration)',
+                    transitionDuration: 'popup',
                     transitionProperty: 'transform, translate, scale, rotate',
-                    transitionTimingFunction: 'var(--motion-out)',
+                    transitionTimingFunction: 'detent',
                     _groupHover: { translate: '[0 -0.25rem]' },
                   },
                 })}
@@ -634,7 +634,7 @@ function DesignPage() {
                   aria-hidden='true'
                   className={css({
                     borderRadius: '[7px]',
-                    boxSize: '[1.875rem]',
+                    boxSize: '7.5',
                     padding: '1.75',
                     color: 'foreground',
                     backgroundColor: 'popover',
@@ -652,7 +652,7 @@ function DesignPage() {
                   minHeight: '[1lh]',
                   marginTop: '0.75',
                   textTransform: 'uppercase',
-                  '@media (width < 761px)': { fontSize: '[.8rem]' },
+                  _below761: { fontSize: '[.8rem]' },
                 })}
               >
                 {values[key]}
@@ -705,7 +705,7 @@ function DesignPage() {
                 display: 'flex',
                 gap: '4',
                 alignItems: 'center',
-                '@media (width < 761px)': { justifyContent: 'space-between', width: 'full' },
+                _below761: { justifyContent: 'space-between', width: 'full' },
               })}
             >
               <input
@@ -716,7 +716,7 @@ function DesignPage() {
                   width: '[clamp(135px, 15vw, 230px)]',
                   margin: '0.5',
                   accentColor: 'foreground',
-                  '@media (width < 761px)': { flex: '1', height: '10', marginBlock: '-2.5' },
+                  _below761: { flex: '1', height: '10', marginBlock: '-2.5' },
                 })}
                 type='range'
                 min='16'
@@ -751,7 +751,7 @@ function DesignPage() {
                 lineHeight: 'heading',
                 backgroundColor: 'transparent',
                 resize: 'vertical',
-                '@media (width < 620px)': { fontSize: '[2.25rem]' },
+                '@media (width < 620px)': { fontSize: '4xl' },
               },
               mono && { fontFamily: 'mono' },
             )}
@@ -773,9 +773,7 @@ function DesignPage() {
         <div className={componentRow}>
           <div>
             <h3>{m.design_icons()}</h3>
-            <p className={css({ marginTop: '1.25', color: 'muted-foreground', fontSize: '[.95rem]' })}>
-              {m.design_icon()}
-            </p>
+            <p className={css({ marginTop: '1.25', color: 'muted-foreground', fontSize: 'body' })}>{m.design_icon()}</p>
           </div>
           <div className={css({ display: 'flex', gap: '1.75', alignItems: 'center', flexWrap: 'wrap' })}>
             {Object.entries(icons).map(([name, Icon]) => (
@@ -896,7 +894,7 @@ function DesignPage() {
                 alignItems: 'center',
                 gridTemplateColumns: '8rem 1fr 4rem',
                 paddingBlock: '3.5',
-                '@media (width < 761px)': { gap: '[.55rem]', gridTemplateColumns: '6rem 1fr 3rem' },
+                _below761: { gap: '[.55rem]', gridTemplateColumns: '6rem 1fr 3rem' },
               })}
               key={key}
             >
@@ -910,7 +908,7 @@ function DesignPage() {
                     flexShrink: '0',
                     borderRadius: 'full',
                     boxSize: '3.75',
-                    backgroundColor: 'var(--orange)',
+                    backgroundColor: 'orange',
                     boxShadow: '[0 0 0 4px {colors.background}]',
                   })}
                 />
@@ -932,7 +930,7 @@ function DesignPage() {
             rowGap: '8',
             '& > *': { borderRadius: '[12px]', minWidth: '0' },
             '@media (width < 971px)': { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-            '@media (width < 761px)': { columnGap: '[.85rem]', rowGap: '[1.8rem]' },
+            _below761: { columnGap: '[.85rem]', rowGap: '[1.8rem]' },
           })}
         >
           {navigationDevices.map((link) => {

@@ -118,9 +118,9 @@ export function EmailFrame(props: EmailFrameProps) {
           fontSize: '[.8rem]',
           fontWeight: 'normal',
           letterSpacing: 'heading',
-          lineHeight: '[1.5]',
+          lineHeight: 'body',
           ':where(.group)[data-paper=dark] &': { color: 'emailPreview.caption' },
-          '@media (width < 901px)': { display: 'none' },
+          _below901: { display: 'none' },
           '& > span': {
             position: 'relative',
             flex: '1',

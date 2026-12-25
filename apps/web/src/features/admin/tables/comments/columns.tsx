@@ -30,8 +30,8 @@ export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof 
               gap: '3.25',
               alignItems: 'center',
               minWidth: '0',
-              '@media (width < 1151px)': { gap: '2.5' },
-              '@media (width < 701px)': { gap: '3', alignItems: 'flex-start' },
+              _below1151: { gap: '2.5' },
+              _adminMobile: { gap: '3', alignItems: 'flex-start' },
             })}
           >
             <UserAvatar
@@ -41,9 +41,9 @@ export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof 
               author={user?.role === 'admin'}
               aria-hidden='true'
               className={css({
-                boxSize: '[2.3125rem]',
+                boxSize: '9.25',
                 '@media (width < 821px)': { boxSize: '8' },
-                '@media (width < 701px)': { boxSize: '9' },
+                _adminMobile: { boxSize: '9' },
               })}
             />
             <span className={css({ minWidth: '0' })}>
@@ -77,7 +77,7 @@ export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof 
                   fontSize: 'admin.md',
                   fontWeight: '[425]',
                   truncate: true,
-                  '@media (width < 701px)': { lineClamp: 2, whiteSpace: 'normal' },
+                  _adminMobile: { lineClamp: 2, whiteSpace: 'normal' },
                 })}
               >
                 {row.original.body || m.admin_deleted()}

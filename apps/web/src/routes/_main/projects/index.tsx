@@ -7,7 +7,7 @@ import { ListFilterIcon, SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import * as z from 'zod'
 
-import { actionStyle } from '@/components/action-styles'
+import { actionStyle, collectionAction } from '@/components/action-styles'
 import { catalogIcon, catalogSearch, catalogSort, infoPage, infoTitle } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
 import { useCatalogSearch } from '@/features/pages/use-catalog-search'
@@ -104,7 +104,7 @@ function RouteComponent() {
   })
 
   return (
-    <div className={cx(infoPage, css({ paddingBottom: '24', '@media (width < 761px)': { paddingBottom: '16' } }))}>
+    <div className={cx(infoPage, css({ paddingBottom: '24', _below761: { paddingBottom: '16' } }))}>
       <div
         className={css({
           display: 'flex',
@@ -112,7 +112,7 @@ function RouteComponent() {
           alignItems: 'flex-end',
           justifyContent: 'space-between',
           marginBottom: 'var(--page-gap)',
-          '@media (width < 761px)': {
+          _below761: {
             display: 'grid',
             alignItems: 'center',
             columnGap: '2',
@@ -121,10 +121,10 @@ function RouteComponent() {
           },
         })}
       >
-        <div className={css({ '@media (width < 761px)': { display: 'contents' } })}>
+        <div className={css({ _below761: { display: 'contents' } })}>
           <h1
             className={css(infoTitle, {
-              '@media (width < 761px)': { '&:lang(es)': { fontSize: '[clamp(2.2rem, 11.25vw, 4rem)]' } },
+              _below761: { '&:lang(es)': { fontSize: '[clamp(2.2rem, 11.25vw, 4rem)]' } },
             })}
           >
             {m.nav_projects()}
@@ -135,7 +135,7 @@ function RouteComponent() {
               color: 'copy',
               textWrap: 'pretty',
               fontSize: '[clamp(1.05rem, 1.42vw, 1.25rem)]',
-              '@media (width < 761px)': { gridColumn: '1 / -1', margin: '0', gridRowStart: '2' },
+              _below761: { gridColumn: '1 / -1', margin: '0', gridRowStart: '2' },
             })}
           >
             {m.command_projects()}
@@ -146,24 +146,19 @@ function RouteComponent() {
           aria-label='GitHub'
           className={cx(
             actionStyle,
-            css({
-              gap: '[.55rem]',
+            css(collectionAction, {
               flexShrink: '0',
-              paddingInline: '4',
-              fontSize: '[.94rem]',
-              '@media (width < 761px)': {
+              _below761: {
                 gridColumnStart: '2',
-                minHeight: '11',
                 paddingInline: '[.8rem]',
                 gridRowStart: '1',
               },
-              '@media (width < 481px)': { width: '11', paddingInline: '0', '& > svg': { boxSize: '5' } },
-              '@media (width >= 761px)': { minHeight: '[2.6rem]' },
+              _below481: { width: '11', paddingInline: '0', '& > svg': { boxSize: '5' } },
             }),
           )}
         >
           <SiGithub aria-hidden='true' />
-          <span className={css({ '@media (width < 481px)': { display: 'none' } })}>GitHub</span>
+          <span className={css({ _below481: { display: 'none' } })}>GitHub</span>
         </ExternalLink>
       </div>
       {!searching && featured.length > 0 && (
@@ -183,7 +178,7 @@ function RouteComponent() {
                 backgroundImage: '[linear-gradient(transparent, var(--paper) 80%)]',
                 content: '""',
               },
-              '@media (width < 761px)': {
+              _below761: {
                 gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
                 _before: { display: 'none', content: '""' },
               },
@@ -198,9 +193,7 @@ function RouteComponent() {
       <section
         aria-labelledby='archive-title'
         className={
-          searching
-            ? undefined
-            : css({ marginTop: '[clamp(3.2rem, 5vw, 5rem)]', '@media (width < 761px)': { marginTop: '10' } })
+          searching ? undefined : css({ marginTop: '[clamp(3.2rem, 5vw, 5rem)]', _below761: { marginTop: '10' } })
         }
       >
         <div
@@ -211,7 +204,7 @@ function RouteComponent() {
             justifyContent: 'space-between',
             marginBottom: '[1.45rem]',
             flexWrap: 'wrap',
-            '@media (width < 761px)': { marginBottom: '[1.1rem]' },
+            _below761: { marginBottom: '[1.1rem]' },
           })}
         >
           <h2
@@ -225,7 +218,7 @@ function RouteComponent() {
               letterSpacing: 'heading',
               lineHeight: 'heading',
               _cjk: { letterSpacing: 'normal' },
-              '@media (width < 761px)': {
+              _below761: {
                 gap: '[.52rem]',
                 textWrap: 'balance',
                 fontSize: '[clamp(1.38rem, 6.25vw, 1.7rem)]',
@@ -258,13 +251,13 @@ function RouteComponent() {
                 gap: '[.65rem]',
                 alignItems: 'center',
                 minWidth: '0',
-                '@media (width < 761px)': { width: 'full' },
-                '@media (width < 481px)': { gap: '2' },
+                _below761: { width: 'full' },
+                _below481: { gap: '2' },
               }),
               catalogIcon,
             )}
           >
-            <label className={cx(catalogSearch, css({ '@media (width < 481px)': { flex: '1' } }))}>
+            <label className={cx(catalogSearch, css({ _below481: { flex: '1' } }))}>
               <SearchIcon aria-hidden='true' />
               <input
                 type='search'
@@ -283,7 +276,7 @@ function RouteComponent() {
                   paddingRight: '[.9rem]',
                   outlineStyle: 'none',
                   _placeholder: { color: 'muted-foreground' },
-                  '@media (width < 761px)': { width: 'full', fontSize: 'md', lineHeight: 'body' },
+                  _below761: { width: 'full', fontSize: 'md', lineHeight: 'body' },
                 })}
                 placeholder={m.studio_search_projects()}
                 aria-label={m.studio_search_projects()}
@@ -294,8 +287,8 @@ function RouteComponent() {
                 catalogSort,
                 css({
                   flexShrink: '0',
-                  '@media (width < 761px)': { maxWidth: '[49%]' },
-                  '@media (width < 481px)': {
+                  _below761: { maxWidth: '[49%]' },
+                  _below481: {
                     width: '11',
                     overflow: 'clip',
                     '& > svg:last-child': { display: 'none' },
@@ -303,7 +296,7 @@ function RouteComponent() {
                 }),
                 sort !== 'newest' &&
                   css({
-                    '@media (width < 481px)': {
+                    _below481: {
                       borderColor: 'foreground',
                       backgroundColor: 'foreground',
                       '& > svg': { color: 'background' },
@@ -318,7 +311,7 @@ function RouteComponent() {
               }
               className={css({
                 '@media (width < 521px)': { paddingLeft: '3' },
-                '@media (width < 481px)': {
+                _below481: {
                   appearance: 'none',
                   inset: '0',
                   position: 'absolute',

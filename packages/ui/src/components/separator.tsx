@@ -14,8 +14,10 @@ export function Separator(props: SeparatorProps) {
       orientation={orientation}
       className={cx(
         css({
-          flexShrink: '0',
-          backgroundColor: 'border',
+          _lowSpecificity: {
+            flexShrink: '0',
+            backgroundColor: 'border',
+          },
           '@media (forced-colors: active)': { backgroundColor: 'system.canvasText' },
           _horizontal: { width: 'full', height: 'px' },
           _vertical: { alignSelf: 'stretch', width: 'px' },

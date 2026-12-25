@@ -12,6 +12,7 @@ import {
 } from '@detent/ui/components/dropdown-menu'
 import { toast } from '@detent/ui/components/toast'
 import { css, cx } from '@detent/ui/css'
+import { token } from '@detent/ui/tokens'
 import NumberFlow from '@number-flow/react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
@@ -87,7 +88,7 @@ export function CommentList(props: CommentListProps) {
               marginTop: '[.85rem]',
               paddingLeft: '[2.15rem]',
               '& > :where(:not(:last-child))': { marginBlockEnd: '[1.2rem]' },
-              '@media (width < 561px)': { marginLeft: '4', paddingLeft: '4' },
+              _below561: { marginLeft: '4', paddingLeft: '4' },
             })
           : css({ marginTop: '[1.9rem]' })
       }
@@ -219,7 +220,7 @@ function CommentItem(props: CommentItemProps) {
           scrollMarginTop: '6',
           _focus: { backgroundColor: 'signal/5' },
           ':where([data-replies]) &': { columnGap: '[.78rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
-          '@media (width < 561px)': { columnGap: '[.68rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
+          _below561: { columnGap: '[.68rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
         })}
       >
         <UserAvatar
@@ -252,7 +253,7 @@ function CommentItem(props: CommentItemProps) {
                   alignItems: 'center',
                   fontSize: '[.83rem]',
                   fontWeight: '[530]',
-                  _before: { borderRadius: 'xs', boxSize: '[.45rem]', backgroundColor: 'var(--orange)', content: '""' },
+                  _before: { borderRadius: 'xs', boxSize: '[.45rem]', backgroundColor: 'orange', content: '""' },
                 })}
               >
                 {m.blog_comments_author()}
@@ -266,7 +267,7 @@ function CommentItem(props: CommentItemProps) {
                 fontSize: '[.81rem]',
                 letterSpacing: 'tight',
                 lineHeight: 'normal',
-                '@media (width < 561px)': { flexBasis: 'full', fontSize: '[.8rem]' },
+                _below561: { flexBasis: 'full', fontSize: '[.8rem]' },
               })}
             >
               {formattedDate ?? '–'}
@@ -307,7 +308,7 @@ function CommentItem(props: CommentItemProps) {
                   event.preventDefault()
                   target.focus({ preventScroll: true })
                   target.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' })
-                  const tint = 'color-mix(in srgb,var(--orange) 10%,transparent)'
+                  const tint = `color-mix(in srgb, ${token.var('colors.orange')} 10%, transparent)`
                   const highlight = { backgroundColor: tint, boxShadow: `0 0 0 .4rem ${tint}` }
 
                   target.animate([highlight, highlight], { duration: 1900 })
@@ -384,7 +385,7 @@ function CommentItem(props: CommentItemProps) {
               gap: '4',
               alignItems: 'center',
               color: 'copy',
-              fontSize: '[.9rem]',
+              fontSize: 'detail',
               fontWeight: '[480]',
               _mobile: {
                 gap: '2',
@@ -406,7 +407,7 @@ function CommentItem(props: CommentItemProps) {
               (session.data ? (
                 <button
                   type='button'
-                  className={css({ '&[aria-pressed=true] > svg': { fill: 'var(--orange)', stroke: 'var(--orange)' } })}
+                  className={css({ '&[aria-pressed=true] > svg': { fill: 'orange', stroke: 'orange' } })}
                   aria-label={m.common_like()}
                   aria-describedby={likeDescriptionId}
                   aria-pressed={liked}

@@ -53,7 +53,7 @@ export function AboutMe() {
             letterSpacing: '[-.019em]',
             lineHeight: 'copy',
             _mobile: { maxWidth: 'full' },
-            '@media (width < 561px)': { fontSize: '[1.06rem]' },
+            _below561: { fontSize: '[1.06rem]' },
           })}
         >
           {m.command_about()}
@@ -64,7 +64,7 @@ export function AboutMe() {
             gap: '[.82rem]',
             alignItems: 'center',
             flexWrap: 'wrap',
-            '@media (width < 921px)': { gap: '2.5' },
+            _below921: { gap: '2.5' },
           })}
         >
           <Link to='/about' className={actionStyle}>

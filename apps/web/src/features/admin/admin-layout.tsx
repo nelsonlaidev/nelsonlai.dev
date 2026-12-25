@@ -27,9 +27,9 @@ export function AdminLayout(props: AdminLayoutProps) {
         backgroundColor: 'background',
         '--gutter': 'clamp(36px, 4.55vw, 84px)',
         '--sidebar-width': 'clamp(213px, 17.7vw, 265px)',
-        '@media (width < 1121px)': { '--gutter': '3.5vw', '--sidebar-width': '195px' },
-        '@media (width < 961px)': { flexDirection: 'column' },
-        '@media (width < 701px)': { '--gutter': '5vw' },
+        _below1121: { '--gutter': '3.5vw', '--sidebar-width': '195px' },
+        _below961: { flexDirection: 'column' },
+        _adminMobile: { '--gutter': '5vw' },
       })}
     >
       <SkipNav />
@@ -44,7 +44,7 @@ export function AdminLayout(props: AdminLayoutProps) {
           marginInline: 'auto',
           paddingInline: 'var(--gutter)',
           paddingBottom: '[5.625rem]',
-          '@media (width < 701px)': { maxWidth: '[35rem]', '&:has([data-directory])': { maxWidth: '[none]' } },
+          _adminMobile: { maxWidth: '[35rem]', '&:has([data-directory])': { maxWidth: '[none]' } },
         })}
       >
         <main
@@ -53,7 +53,7 @@ export function AdminLayout(props: AdminLayoutProps) {
           className={css({
             paddingTop: '[clamp(40px, 3.8vw, 68px)]',
             outlineStyle: 'none',
-            '@media (width < 961px)': { paddingTop: '8' },
+            _below961: { paddingTop: '8' },
           })}
         >
           {children}

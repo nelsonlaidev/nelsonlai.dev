@@ -301,7 +301,7 @@ export default function InstrumentLab(props: { lab: Lab }) {
         css({
           display: 'grid',
           gap: '4',
-          borderColor: 'var(--edge)',
+          borderColor: 'edge',
           borderRadius: 'xl',
           borderWidth: '1px',
           minWidth: '0',

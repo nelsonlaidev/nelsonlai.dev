@@ -24,10 +24,10 @@ export function Section(props: {
             top: '-1',
             width: 'px',
             height: '1.75',
-            backgroundColor: 'var(--detail)',
+            backgroundColor: 'detail',
             content: '""',
           },
-          '@media (width < 1101px)': { paddingBottom: '16', paddingTop: '12' },
+          _below1101: { paddingBottom: '16', paddingTop: '12' },
           _mobile: { paddingBottom: '14', paddingTop: '10' },
         },
         id === 'about' && {
@@ -48,7 +48,7 @@ export function Section(props: {
             justifyContent: 'space-between',
             marginBottom: '8',
             _mobile: { marginBottom: '6' },
-            '@media (width < 561px)': { gap: '1.75' },
+            _below561: { gap: '1.75' },
           })}
         >
           <h2
@@ -58,7 +58,7 @@ export function Section(props: {
               fontWeight: 'heading',
               letterSpacing: 'heading',
               lineHeight: 'heading',
-              '@media (width < 561px)': { fontSize: '[1.58rem]' },
+              _below561: { fontSize: '[1.58rem]' },
               '@media (width < 376px)': { fontSize: '[1.38rem]' },
             })}
           >
@@ -72,11 +72,11 @@ export function Section(props: {
               paddingTop: '1',
               color: 'copy',
               textWrap: 'balance',
-              fontSize: '[.94rem]',
+              fontSize: 'compact',
               fontWeight: 'emphasis',
-              _hover: { borderColor: 'var(--orange)', color: 'foreground' },
+              _hover: { borderColor: 'orange', color: 'foreground' },
               _mobile: { maxWidth: '[40%]' },
-              '@media (width < 561px)': { fontSize: '[.88rem]' },
+              _below561: { fontSize: '[.88rem]' },
             })}
           >
             {link}

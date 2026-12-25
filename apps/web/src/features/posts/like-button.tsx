@@ -142,7 +142,7 @@ export function LikeButton(props: LikeButtonProps) {
           '& svg': { boxSize: '[1.32rem]' },
         })}
       >
-        <span className={css({ display: 'flex', position: 'relative' }, count > 0 && { color: 'var(--orange)' })}>
+        <span className={css({ display: 'flex', position: 'relative' }, count > 0 && { color: 'orange' })}>
           <svg width='26' height='26' viewBox='0 0 24 24' aria-hidden='true'>
             <defs>
               <clipPath id={clipId}>
@@ -153,7 +153,7 @@ export function LikeButton(props: LikeButtonProps) {
               <g
                 style={{ transform: `translateY(${[24, 15, 10, 2][count]}px)` }}
                 className={css({
-                  transitionDuration: '[400ms]',
+                  transitionDuration: 'slower',
                   transitionProperty: 'transform, translate, scale, rotate',
                   transitionTimingFunction: 'out',
                   _motionReduce: { transitionProperty: 'none' },

@@ -1,7 +1,9 @@
+import type { AlertDialogContentVariant } from '@detent/ui/recipes'
 import type { WithStringClassName } from '../types'
 
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
 import { css, cx } from '@detent/ui/css'
+import { alertDialogContent } from '@detent/ui/recipes'
 
 import { Button } from './button'
 
@@ -34,12 +36,14 @@ export function AlertDialogOverlay(props: AlertDialogOverlayProps) {
       className={cx(
         css({
           zIndex: 'overlay',
-          inset: '0',
-          position: 'fixed',
-          backgroundColor: 'backdrop/35',
           transitionDuration: 'control',
           transitionTimingFunction: 'detent',
-          isolation: 'isolate',
+          _lowSpecificity: {
+            inset: '0',
+            position: 'fixed',
+            backgroundColor: 'backdrop/35',
+            isolation: 'isolate',
+          },
           _dark: { backgroundColor: 'backdrop/65' },
           '@supports (backdrop-filter: blur(1px))': { backdropFilter: '[blur(4px)]' },
           _closed: { animation: 'exit' },
@@ -52,9 +56,7 @@ export function AlertDialogOverlay(props: AlertDialogOverlayProps) {
   )
 }
 
-type AlertDialogContentProps = {
-  size?: 'default' | 'sm'
-} & WithStringClassName<AlertDialogPrimitive.Popup.Props>
+type AlertDialogContentProps = AlertDialogContentVariant & WithStringClassName<AlertDialogPrimitive.Popup.Props>
 
 export function AlertDialogContent(props: AlertDialogContentProps) {
   const { className, size = 'default', ...rest } = props
@@ -65,35 +67,7 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
       <AlertDialogPrimitive.Popup
         data-slot='alert-dialog-content'
         data-size={size}
-        className={cx(
-          css({
-            display: 'grid',
-            zIndex: 'overlay',
-            position: 'fixed',
-            left: '[50%]',
-            top: '[50%]',
-            translate: '[-50% -50%]',
-            gap: '6',
-            borderRadius: '2xl',
-            width: 'full',
-            maxHeight: '[calc(100dvh - 2rem)]',
-            padding: '5',
-            color: 'popover-foreground',
-            backgroundColor: 'popover',
-            boxShadow: 'dialog',
-            overscrollBehavior: 'contain',
-            overflowY: 'auto',
-            transitionDuration: 'control',
-            transitionTimingFunction: 'detent',
-            outlineStyle: 'none',
-            sm: { padding: '6', '&[data-size=default]': { maxWidth: 'lg' } },
-            '&[data-size=default]': { maxWidth: 'xs' },
-            '&[data-size=sm]': { maxWidth: 'xs' },
-            _closed: { animation: 'exit', '--exit-scale': '0.98' },
-            _open: { animation: 'enter', '--enter-scale': '0.98' },
-          }),
-          className,
-        )}
+        className={cx(alertDialogContent({ size }), className)}
         {...rest}
       />
     </AlertDialogPortal>
@@ -110,11 +84,13 @@ export function AlertDialogHeader(props: AlertDialogHeaderProps) {
       data-slot='alert-dialog-header'
       className={cx(
         css({
-          display: 'grid',
-          gap: '1.5',
-          gridTemplateRows: 'auto 1fr',
-          textAlign: 'center',
-          placeItems: 'center',
+          _lowSpecificity: {
+            display: 'grid',
+            gap: '1.5',
+            gridTemplateRows: 'auto 1fr',
+            textAlign: 'center',
+            placeItems: 'center',
+          },
           '&:has([data-slot=alert-dialog-media])': { columnGap: '6', gridTemplateRows: 'auto auto 1fr' },
           sm: {
             ':where([data-slot=alert-dialog-content])[data-size=default] &': {
@@ -143,9 +119,11 @@ export function AlertDialogFooter(props: AlertDialogFooterProps) {
       data-slot='alert-dialog-footer'
       className={cx(
         css({
-          display: 'flex',
-          gap: '2',
-          flexDirection: 'column-reverse',
+          _lowSpecificity: {
+            display: 'flex',
+            gap: '2',
+            flexDirection: 'column-reverse',
+          },
           ':where([data-slot=alert-dialog-content])[data-size=sm] &': {
             display: 'grid',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
@@ -169,14 +147,16 @@ export function AlertDialogMedia(props: AlertDialogMediaProps) {
       data-slot='alert-dialog-media'
       className={cx(
         css({
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 'xl',
-          borderWidth: '1px',
-          boxSize: '12',
-          marginBottom: '2',
-          backgroundColor: 'surface',
+          _lowSpecificity: {
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 'xl',
+            borderWidth: '1px',
+            boxSize: '12',
+            marginBottom: '2',
+            backgroundColor: 'surface',
+          },
           sm: { ':where([data-slot=alert-dialog-content])[data-size=default] &': { gridRow: 'span 2 / span 2' } },
           '& > :where(svg)': { boxSize: '8' },
         }),
@@ -197,12 +177,14 @@ export function AlertDialogTitle(props: AlertDialogTitleProps) {
       data-slot='alert-dialog-title'
       className={cx(
         css({
-          textWrap: 'balance',
-          fontFamily: 'heading',
-          fontSize: 'lg',
-          fontWeight: 'semibold',
-          letterSpacing: 'tight',
-          lineHeight: 'lg',
+          _lowSpecificity: {
+            textWrap: 'balance',
+            fontFamily: 'heading',
+            fontSize: 'lg',
+            fontWeight: 'semibold',
+            letterSpacing: 'tight',
+            lineHeight: 'lg',
+          },
           sm: {
             '[data-slot=alert-dialog-content][data-size=default]:has([data-slot=alert-dialog-media]) &': {
               gridColumnStart: '2',
@@ -226,10 +208,12 @@ export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
       data-slot='alert-dialog-description'
       className={cx(
         css({
-          color: 'muted-foreground',
-          textWrap: 'balance',
-          fontSize: 'sm',
-          lineHeight: 'sm',
+          _lowSpecificity: {
+            color: 'muted-foreground',
+            textWrap: 'balance',
+            fontSize: 'sm',
+            lineHeight: 'sm',
+          },
           md: { textWrap: 'pretty' },
           '& a': { textUnderlineOffset: '3px', textDecorationLine: 'underline' },
           '@media (hover: hover)': { '& a:hover': { color: 'foreground' } },

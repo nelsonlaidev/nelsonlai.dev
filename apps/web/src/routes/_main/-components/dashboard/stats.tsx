@@ -89,7 +89,7 @@ export function DashboardStats(props: { pending?: boolean }) {
         gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
         marginBottom: '[3.3rem]',
         marginTop: '[3.7rem]',
-        '@media (width < 741px)': {
+        _below741: {
           columnGap: '[.8rem]',
           gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
           rowGap: '[1.65rem]',
@@ -231,8 +231,8 @@ export function StatCards(props: StatCardsProps) {
           lineHeight: '[1.3]',
           _after: { inset: '0', position: 'absolute', content: '""' },
           _hover: { textUnderlineOffset: '4px', textDecorationLine: 'underline' },
-          '@media (width < 1021px)': { gap: '[.35rem]', fontSize: '[.86rem]' },
-          '@media (width < 741px)': { fontSize: '[.95rem]' },
+          _below1021: { gap: '[.35rem]', fontSize: '[.86rem]' },
+          _below741: { fontSize: 'body' },
         })
 
         return (
@@ -249,14 +249,14 @@ export function StatCards(props: StatCardsProps) {
                   minWidth: '0',
                   minHeight: '[4.7rem]',
                   paddingRight: '2',
-                  '@media (width < 741px)': { gap: '[.35rem]', minHeight: '16', paddingInline: '0' },
+                  _below741: { gap: '[.35rem]', minHeight: '16', paddingInline: '0' },
                 },
                 field !== 'views' && {
                   '@media (width >= 741px)': { borderLeftWidth: '1px' },
                   '@media (741px <= width < 1021px)': { paddingLeft: '4' },
                   '@media (width >= 1021px)': { paddingLeft: '[clamp(.8rem, 2.15vw, 2rem)]' },
                 },
-                field === 'hours' && { '@media (width < 741px)': { gridColumn: 'span 2 / span 2', gridRowStart: '3' } },
+                field === 'hours' && { _below741: { gridColumn: 'span 2 / span 2', gridRowStart: '3' } },
               ),
             )}
           >
@@ -279,7 +279,7 @@ export function StatCards(props: StatCardsProps) {
                 letterSpacing: '[-.048em]',
                 lineHeight: '[1.18]',
                 overflowWrap: 'anywhere',
-                '@media (width < 741px)': { fontSize: '[1.9rem]' },
+                _below741: { fontSize: '[1.9rem]' },
               })}
             >
               {value !== undefined && Number.isFinite(value) ? (

@@ -110,7 +110,10 @@ export function Sidebar(props: SidebarProps) {
           </SheetHeader>
           <div
             data-slot='sidebar'
-            className={cx(css({ display: 'flex', flex: '1', flexDirection: 'column', minHeight: '0' }), className)}
+            className={cx(
+              css({ _lowSpecificity: { display: 'flex', flex: '1', flexDirection: 'column', minHeight: '0' } }),
+              className,
+            )}
             {...rest}
           >
             {children}
@@ -200,12 +203,14 @@ export function SidebarGroup(props: SidebarGroupProps) {
       data-sidebar='group'
       className={cx(
         css({
-          display: 'flex',
-          position: 'relative',
-          flexDirection: 'column',
-          minWidth: '0',
-          width: 'full',
-          padding: '2',
+          _lowSpecificity: {
+            display: 'flex',
+            position: 'relative',
+            flexDirection: 'column',
+            minWidth: '0',
+            width: 'full',
+            padding: '2',
+          },
         }),
         className,
       )}
@@ -220,12 +225,14 @@ export function SidebarGroupLabel(props: React.ComponentProps<'div'>) {
     <div
       className={cx(
         css({
-          marginBottom: '1.5',
-          paddingInline: '3',
-          color: 'muted-foreground',
-          fontSize: 'xs',
-          fontWeight: 'medium',
-          lineHeight: 'xs',
+          _lowSpecificity: {
+            marginBottom: '1.5',
+            paddingInline: '3',
+            color: 'muted-foreground',
+            fontSize: 'xs',
+            fontWeight: 'medium',
+            lineHeight: 'xs',
+          },
           ':where([data-slot=sidebar])[data-collapsed] &': { srOnly: true },
         }),
         className,
@@ -252,7 +259,7 @@ export function SidebarMenuItem(props: SidebarMenuItemProps) {
     <li
       data-slot='sidebar-menu-item'
       data-sidebar='menu-item'
-      className={cx(css({ position: 'relative' }), className)}
+      className={cx(css({ _lowSpecificity: { position: 'relative' } }), className)}
       {...rest}
     />
   )
@@ -296,13 +303,15 @@ export function SidebarMenuBadge(props: React.ComponentProps<'span'>) {
     <span
       className={cx(
         css({
-          flexShrink: '0',
-          marginLeft: 'auto',
-          color: 'muted-foreground',
-          fontFamily: 'mono',
-          fontSize: 'xs',
-          fontVariantNumeric: 'tabular-nums',
-          lineHeight: 'xs',
+          _lowSpecificity: {
+            flexShrink: '0',
+            marginLeft: 'auto',
+            color: 'muted-foreground',
+            fontFamily: 'mono',
+            fontSize: 'xs',
+            fontVariantNumeric: 'tabular-nums',
+            lineHeight: 'xs',
+          },
         }),
         className,
       )}

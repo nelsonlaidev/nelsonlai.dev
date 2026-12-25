@@ -77,7 +77,7 @@ export function BlogHeader(props: BlogHeaderProps) {
             alignItems: 'center',
             fontSize: '[.98rem]',
             fontWeight: 'emphasis',
-            '@media (width < 541px)': { fontSize: '[.94rem]' },
+            '@media (width < 541px)': { fontSize: 'compact' },
           })}
         >
           <Link
@@ -95,7 +95,7 @@ export function BlogHeader(props: BlogHeaderProps) {
           >
             {m.nav_blog()}
           </Link>
-          <span className={css({ color: 'var(--edge-hover)', fontWeight: 'normal' })}>/</span>
+          <span className={css({ color: 'edge-hover', fontWeight: 'normal' })}>/</span>
           <span
             style={{ '--topic-color': color }}
             className={css({
@@ -131,7 +131,7 @@ export function BlogHeader(props: BlogHeaderProps) {
               borderRadius: '[.02em]',
               boxSize: '[.117em]',
               marginLeft: '[.063em]',
-              backgroundColor: 'var(--orange)',
+              backgroundColor: 'orange',
               content: '""',
             },
             _mobile: {
@@ -155,7 +155,7 @@ export function BlogHeader(props: BlogHeaderProps) {
             display: 'grid',
             alignItems: 'center',
             justifyContent: 'flex-start',
-            columnGap: '[1.125rem]',
+            columnGap: '4.5',
             gridTemplateColumns: 'auto auto',
             rowGap: '2',
             color: 'copy',
@@ -231,7 +231,7 @@ export function BlogHeader(props: BlogHeaderProps) {
             inset: '[-10% -8%]',
             position: 'absolute',
             backgroundPosition: 'center',
-            backgroundImage: '[radial-gradient(var(--edge) .85px, transparent 1px)]',
+            backgroundImage: '[radial-gradient({colors.edge} .85px, transparent 1px)]',
             backgroundSize: '15px 15px',
             maskImage: '[radial-gradient(ellipse, #000 36%, transparent 78%)]',
             content: '""',

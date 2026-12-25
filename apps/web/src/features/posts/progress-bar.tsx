@@ -11,7 +11,7 @@ export function ProgressBar() {
         bottom: '-px',
         transformOrigin: '0',
         height: '0.5',
-        backgroundColor: 'var(--orange)',
+        backgroundColor: 'orange',
       })}
       style={{ transform: 'scaleX(var(--progress,0))' }}
     />

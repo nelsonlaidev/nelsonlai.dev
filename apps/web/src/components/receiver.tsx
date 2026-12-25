@@ -232,7 +232,7 @@ export function Receiver(props: { retry?: () => void }) {
           minHeight: '[clamp(39rem, 78svh, 54rem)]',
           paddingBottom: '[clamp(4rem, 8vh, 7.5rem)]',
           paddingTop: '[clamp(2.25rem, 5.6vh, 5.5rem)]',
-          '@media (width < 1051px)': { minHeight: '[36rem]' },
+          '@media (width < 1051px)': { minHeight: 'xl' },
           _mobile: {
             gap: '[1.85rem]',
             gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
@@ -284,7 +284,7 @@ export function Receiver(props: { retry?: () => void }) {
               borderRadius: '[20%]',
               boxSize: '[.117em]',
               marginLeft: '[.063em]',
-              backgroundColor: 'var(--orange)',
+              backgroundColor: 'orange',
             })}
           />
         </h1>
@@ -298,7 +298,7 @@ export function Receiver(props: { retry?: () => void }) {
             fontSize: '[clamp(1.12rem, 1.53vw, 1.39rem)]',
             letterSpacing: '[-.019em]',
             lineHeight: 'copy',
-            '@media (width < 921px)': { fontSize: '[1.085rem]' },
+            _below921: { fontSize: '[1.085rem]' },
             _mobile: {
               maxWidth: '[23em]',
               marginInline: 'auto',
@@ -306,7 +306,7 @@ export function Receiver(props: { retry?: () => void }) {
               marginTop: '4',
               fontSize: '[1.1rem]',
             },
-            '@media (width < 561px)': { fontSize: '[1.04rem]', lineHeight: '[1.56]' },
+            _below561: { fontSize: '[1.04rem]', lineHeight: '[1.56]' },
           })}
         >
           {fault ? m.fault_description() : m.receiver_description()}
@@ -317,7 +317,7 @@ export function Receiver(props: { retry?: () => void }) {
             gap: '[.82rem]',
             alignItems: 'center',
             flexWrap: 'wrap',
-            '@media (width < 921px)': { gap: '2.5' },
+            _below921: { gap: '2.5' },
             _mobile: { justifyContent: 'center' },
           })}
         >
@@ -383,7 +383,7 @@ export function Receiver(props: { retry?: () => void }) {
               backgroundSize: '100% 1px, 1px 100%',
             },
             '& > *:nth-child(even)': { left: 'auto', right: '0' },
-            '@media (width < 561px)': { '& > *': { boxSize: '2.5' } },
+            _below561: { '& > *': { boxSize: '2.5' } },
             '& > b:nth-child(n+3)': { bottom: '0', top: 'auto' },
           })}
         >
@@ -570,7 +570,7 @@ export function Receiver(props: { retry?: () => void }) {
             marginTop: '[1.24rem]',
             color: 'copy',
             fontFamily: 'mono',
-            fontSize: '[.94rem]',
+            fontSize: 'compact',
             fontWeight: 'book',
             lineHeight: 'none',
             _mobile: { gap: '0.5', marginTop: '[.88rem]', '& button': { minWidth: '[min(9.6vw, 2.6rem)]' } },
@@ -589,7 +589,7 @@ export function Receiver(props: { retry?: () => void }) {
                 borderRadius: '[1px]',
                 width: '4',
                 height: '0.5',
-                backgroundColor: 'var(--orange)',
+                backgroundColor: 'orange',
                 content: '""',
               },
             },
@@ -646,10 +646,10 @@ export function Receiver(props: { retry?: () => void }) {
                 width: '[8.25rem]',
                 paddingInline: '[.65rem]',
                 fontFamily: 'sans',
-                fontSize: '[.95rem]',
+                fontSize: 'body',
                 fontWeight: '[520]',
                 letterSpacing: '[-.014em]',
-                lineHeight: '[1.25]',
+                lineHeight: 'tight',
                 '@media (width < 1051px)': { width: '[7.6rem]' },
                 _mobile: { gap: '1', width: '[min(32vw, 8rem)]', paddingInline: '[.27rem]', fontSize: '[.88rem]' },
               })}
@@ -660,7 +660,7 @@ export function Receiver(props: { retry?: () => void }) {
               </span>
               <PlayIcon
                 aria-hidden='true'
-                className={css({ flexShrink: '0', boxSize: '4', fill: 'var(--orange)', stroke: 'var(--orange)' })}
+                className={css({ flexShrink: '0', boxSize: '4', fill: 'orange', stroke: 'orange' })}
               />
             </button>
           )}

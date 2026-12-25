@@ -76,7 +76,7 @@ export function TableOfContents(props: TableOfContentsProps) {
                     left: '-0.5',
                     borderRadius: 'sm',
                     width: '0.75',
-                    backgroundColor: 'var(--orange)',
+                    backgroundColor: 'orange',
                     content: '""',
                   },
                 },

@@ -46,7 +46,7 @@ export function LocaleSwitcher() {
             color: 'muted-foreground',
             fontSize: '[.81rem]',
             fontWeight: '[420]',
-            lineHeight: '[1.5]',
+            lineHeight: 'body',
             truncate: true,
           })}
         >
@@ -61,7 +61,7 @@ export function LocaleSwitcher() {
             borderRadius: 'lg',
             paddingBottom: '1',
             paddingLeft: '[1.7rem]',
-            boxShadow: 'var(--ui-float)',
+            boxShadow: 'localeMenu',
           })}
           aria-label={m.nav_change_language()}
           value={locale}

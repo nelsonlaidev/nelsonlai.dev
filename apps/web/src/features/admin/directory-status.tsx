@@ -18,7 +18,7 @@ export function DirectoryStatus(props: { account: boolean; flagged: boolean | nu
         fontWeight: 'emphasis',
         _before: { borderRadius: 'full', boxSize: '1.75', backgroundColor: 'positive', content: '""' },
         '&[data-flagged=true]': { color: 'copy', _before: { backgroundColor: 'warning', content: '""' } },
-        '@media (width < 701px)': { fontSize: 'admin.xs' },
+        _adminMobile: { fontSize: 'admin.xs' },
         '@media (width < 431px)': { gap: '1.25', fontSize: '[11px]' },
       })}
     >

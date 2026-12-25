@@ -34,7 +34,7 @@ export function BlogFooter(props: BlogFooterProps) {
     fontWeight: 'emphasis',
     _hover: {
       color: 'foreground',
-      textDecorationColor: 'var(--orange)',
+      textDecorationColor: 'orange',
       textUnderlineOffset: '4px',
       textDecorationLine: 'underline',
     },
@@ -53,7 +53,7 @@ export function BlogFooter(props: BlogFooterProps) {
           marginTop: '[2.4rem]',
           paddingBlock: '[.65rem]',
           color: 'copy',
-          fontSize: '[.94rem]',
+          fontSize: 'compact',
           flexWrap: 'wrap',
           _mobile: { marginTop: '8' },
         })}

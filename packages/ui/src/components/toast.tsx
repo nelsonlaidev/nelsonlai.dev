@@ -45,14 +45,16 @@ export function ToastViewport(props: ToastViewportProps) {
       className={cx(
         css({
           zIndex: 'var(--ui-toast-layer)',
-          insetInline: '4',
-          position: 'fixed',
-          bottom: '[calc(1.5rem + env(safe-area-inset-bottom))]',
-          maxWidth: 'sm',
-          width: 'auto',
-          marginInline: 'auto',
           pointerEvents: 'none',
-          outlineStyle: 'none',
+          _lowSpecificity: {
+            insetInline: '4',
+            position: 'fixed',
+            bottom: '[calc(1.5rem + env(safe-area-inset-bottom))]',
+            maxWidth: 'sm',
+            width: 'auto',
+            marginInline: 'auto',
+            outlineStyle: 'none',
+          },
         }),
         className,
       )}
@@ -154,16 +156,18 @@ export function ToastContent(props: ToastContentProps) {
       data-slot='toast-content'
       className={cx(
         css({
-          display: 'flex',
-          gap: '2.5',
-          alignItems: 'center',
-          height: 'full',
-          padding: '3',
-          overflow: 'hidden',
           transitionDuration: '[250ms]',
           transitionProperty: 'opacity',
           transitionTimingFunction: '[cubic-bezier(0.22, 1, 0.36,1)]',
-          sm: { gap: '3', paddingInline: '4' },
+          _lowSpecificity: {
+            display: 'flex',
+            gap: '2.5',
+            alignItems: 'center',
+            height: 'full',
+            padding: '3',
+            overflow: 'hidden',
+            sm: { gap: '3', paddingInline: '4' },
+          },
           '&[data-behind]': { opacity: 0 },
           '&[data-expanded]': { opacity: 1 },
         }),
@@ -184,11 +188,13 @@ export function ToastTitle(props: ToastTitleProps) {
       data-slot='toast-title'
       className={cx(
         css({
-          fontSize: 'sm',
-          fontWeight: 'semibold',
-          letterSpacing: 'control',
-          lineHeight: 'sm',
-          overflowWrap: 'anywhere',
+          _lowSpecificity: {
+            fontSize: 'sm',
+            fontWeight: 'semibold',
+            letterSpacing: 'control',
+            lineHeight: 'sm',
+            overflowWrap: 'anywhere',
+          },
         }),
         className,
       )}
@@ -206,7 +212,9 @@ export function ToastDescription(props: ToastDescriptionProps) {
     <ToastPrimitive.Description
       data-slot='toast-description'
       className={cx(
-        css({ color: 'copy', fontSize: 'caption', lineHeight: '[1.25rem]', overflowWrap: 'anywhere' }),
+        css({
+          _lowSpecificity: { color: 'copy', fontSize: 'caption', lineHeight: '[1.25rem]', overflowWrap: 'anywhere' },
+        }),
         className,
       )}
       {...rest}
@@ -223,7 +231,7 @@ export function ToastAction(props: ToastActionProps) {
     <ToastPrimitive.Action
       data-slot='toast-action'
       render={render ?? <Button variant='outline' size='sm' />}
-      className={cx(css({ flexShrink: '0' }), className)}
+      className={cx(css({ _lowSpecificity: { flexShrink: '0' } }), className)}
       {...rest}
     />
   )
@@ -242,9 +250,11 @@ export function ToastClose(props: ToastCloseProps) {
       render={render ?? <Button variant='ghost' size='icon-sm' />}
       className={cx(
         css({
-          position: 'relative',
-          flexShrink: '0',
-          color: 'muted-foreground',
+          _lowSpecificity: {
+            position: 'relative',
+            flexShrink: '0',
+            color: 'muted-foreground',
+          },
           _after: { inset: '-2', position: 'absolute', content: '""' },
           _hover: { color: 'foreground' },
         }),

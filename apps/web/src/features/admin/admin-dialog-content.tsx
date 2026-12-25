@@ -56,7 +56,7 @@ export function AdminDialogContent(props: AdminDialogContentProps) {
               height: 'fit',
               maxHeight: '[80dvh]',
               margin: 'auto',
-              padding: '[1.5625rem]',
+              padding: '6.25',
               sm: { padding: '6' },
             },
       )}

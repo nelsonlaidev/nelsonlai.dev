@@ -40,7 +40,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
           borderRadius: 'none',
           backgroundColor: 'transparent',
         },
-        '@media (width >= 701px)': { '& [data-slot=table-container]': { borderTopWidth: '0px' } },
+        _adminDesktop: { '& [data-slot=table-container]': { borderTopWidth: '0px' } },
       })}
       aria-busy={isFetching}
     >
@@ -49,16 +49,12 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
         className={css({
           lineHeight: 'compact',
           tableLayout: 'fixed',
-          '@media (width < 1151px)': { fontSize: 'admin.sm' },
-          '@media (width < 701px)': { display: 'block' },
+          _below1151: { fontSize: 'admin.sm' },
+          _adminMobile: { display: 'block' },
         })}
         aria-label={label}
       >
-        <TableHeader
-          role='rowgroup'
-          hidden={rows.length === 0}
-          className={css({ '@media (width < 701px)': { srOnly: true } })}
-        >
+        <TableHeader role='rowgroup' hidden={rows.length === 0} className={css({ _adminMobile: { srOnly: true } })}>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow role='row' key={headerGroup.id}>
               {headerGroup.headers.map((header) => (
@@ -82,7 +78,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                     },
                     '&:nth-child(2)': { width: '[19%]' },
                     '&:nth-child(3)': { width: '[19%]' },
-                    '@media (width < 1151px)': {
+                    _below1151: {
                       paddingInline: '1.75',
                       _first: { paddingLeft: '2.25' },
                     },
@@ -104,7 +100,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody role='rowgroup' className={css({ '@media (width < 701px)': { display: 'block' } })}>
+        <TableBody role='rowgroup' className={css({ _adminMobile: { display: 'block' } })}>
           {rows.length > 0 ? (
             rows.map((row) => (
               <TableRow
@@ -114,7 +110,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                   cursor: 'pointer',
                   position: 'relative',
                   _focusWithin: { backgroundColor: 'muted' },
-                  '@media (width < 701px)': {
+                  _adminMobile: {
                     display: 'grid',
                     alignItems: 'center',
                     columnGap: '2.75',
@@ -137,8 +133,8 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                       truncate: true,
                       '&:nth-child(2)': { color: 'copy' },
                       '&:nth-child(4)': { color: 'copy' },
-                      '@media (width < 1151px)': { paddingInline: '1.75' },
-                      '@media (width < 701px)': {
+                      _below1151: { paddingInline: '1.75' },
+                      _adminMobile: {
                         paddingInline: '0',
                         '&:not(:first-child)': { marginTop: '1.75' },
                         _first: { gridColumn: '1 / -1', paddingRight: '[2.1875rem]' },
@@ -150,12 +146,12 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                         '&:nth-child(4)': { fontSize: '[11px]' },
                       },
                       '@media (width >= 361px)': {
-                        '@media (width < 701px)': { '&:nth-child(2)': { marginLeft: '12' } },
+                        _adminMobile: { '&:nth-child(2)': { marginLeft: '12' } },
                       },
-                      '@media (width >= 701px)': {
+                      _adminDesktop: {
                         height: '[4.625rem]',
                         '[data-directory=comments] &': { height: '[5.25rem]' },
-                        '@media (width < 1151px)': { _first: { paddingLeft: '2.25' } },
+                        _below1151: { _first: { paddingLeft: '2.25' } },
                       },
                       '@media (width >= 1151px)': {
                         paddingInline: '3',
@@ -191,7 +187,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                     paddingInline: '2.5',
                     paddingBlock: '0',
                     pointerEvents: 'none',
-                    '@media (width < 701px)': {
+                    _adminMobile: {
                       position: 'absolute',
                       right: '0',
                       top: '4',
@@ -204,7 +200,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                     className={css({
                       strokeWidth: '3.1',
                       borderRadius: 'control',
-                      boxSize: '[2.125rem]',
+                      boxSize: '8.5',
                       padding: '1.75',
                       color: 'copy',
                     })}
@@ -213,7 +209,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
               </TableRow>
             ))
           ) : (
-            <TableRow role='row' data-state='empty' className={css({ '@media (width < 701px)': { display: 'block' } })}>
+            <TableRow role='row' data-state='empty' className={css({ _adminMobile: { display: 'block' } })}>
               <TableCell
                 role='cell'
                 colSpan={table.getAllLeafColumns().length + 1}
@@ -221,8 +217,8 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                   paddingInline: '2',
                   paddingBlock: '[4.375rem]',
                   textAlign: 'center',
-                  '@media (width < 701px)': { display: 'block' },
-                  '@media (width >= 701px)': { borderTopWidth: '1px' },
+                  _adminMobile: { display: 'block' },
+                  _adminDesktop: { borderTopWidth: '1px' },
                 })}
               >
                 <div

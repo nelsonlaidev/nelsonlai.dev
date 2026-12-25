@@ -59,7 +59,9 @@ export function PopoverHeader(props: PopoverHeaderProps) {
     <div
       data-slot='popover-header'
       className={cx(
-        css({ display: 'flex', gap: '1', flexDirection: 'column', fontSize: 'sm', lineHeight: 'sm' }),
+        css({
+          _lowSpecificity: { display: 'flex', gap: '1', flexDirection: 'column', fontSize: 'sm', lineHeight: 'sm' },
+        }),
         className,
       )}
       {...rest}
@@ -75,7 +77,7 @@ export function PopoverTitle(props: PopoverTitleProps) {
   return (
     <PopoverPrimitive.Title
       data-slot='popover-title'
-      className={cx(css({ fontWeight: 'semibold', letterSpacing: 'tight' }), className)}
+      className={cx(css({ _lowSpecificity: { fontWeight: 'semibold', letterSpacing: 'tight' } }), className)}
       {...rest}
     />
   )

@@ -47,7 +47,7 @@ const MDX_COMPONENTS = {
         <div
           className={css({
             containerType: 'inline-size',
-            borderColor: 'var(--edge)',
+            borderColor: 'edge',
             borderRadius: 'panel',
             borderWidth: '1px',
             marginBlock: '7',

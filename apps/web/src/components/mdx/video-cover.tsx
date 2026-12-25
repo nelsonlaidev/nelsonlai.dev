@@ -167,7 +167,7 @@ export function VideoCover(props: VideoCoverProps) {
               minWidth: '11',
               width: '[11cqw]',
               height: '[6.25cqw]',
-              minHeight: '[1.625rem]',
+              minHeight: '6.5',
               color: 'videoCover.buttonInk',
               backgroundImage: '[linear-gradient(#ff743e, #ff5516 86%)]',
               boxShadow:

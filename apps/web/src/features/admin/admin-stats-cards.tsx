@@ -34,7 +34,7 @@ export function AdminStatsCards() {
         display: 'grid',
         gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
         marginBottom: '[clamp(28px, 2.75vw, 44px)]',
-        '@media (width < 701px)': {
+        _adminMobile: {
           gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
           rowGap: '4.25',
           marginBottom: '6',
@@ -50,8 +50,8 @@ export function AdminStatsCards() {
             minWidth: '0',
             paddingLeft: '[clamp(20px, 2.8vw, 48px)]',
             _first: { borderWidth: '0px', paddingLeft: '0' },
-            '@media (width < 1121px)': { paddingLeft: '[1.9vw]' },
-            '@media (width < 701px)': {
+            _below1121: { paddingLeft: '[1.9vw]' },
+            _adminMobile: {
               paddingLeft: '[3vw]',
               '&:nth-child(4)': { borderWidth: '0px', paddingLeft: '0' },
             },
@@ -65,14 +65,14 @@ export function AdminStatsCards() {
               alignItems: 'center',
               color: 'muted-foreground',
               fontWeight: '[465]',
-              '@media (width < 1121px)': { fontSize: 'admin.md' },
-              '@media (width < 701px)': { gap: '1.25', fontSize: '[clamp(12px, 3vw, 14px)]' },
+              _below1121: { fontSize: 'admin.md' },
+              _adminMobile: { gap: '1.25', fontSize: '[clamp(12px, 3vw, 14px)]' },
               '@media (width < 386px)': { gap: '0.75', fontSize: '[11px]' },
             })}
           >
             <item.icon
               aria-hidden='true'
-              className={css({ flexShrink: '0', boxSize: '4.75', '@media (width < 701px)': { boxSize: '4' } })}
+              className={css({ flexShrink: '0', boxSize: '4.75', _adminMobile: { boxSize: '4' } })}
             />
             {item.label()}
           </dt>
@@ -83,7 +83,7 @@ export function AdminStatsCards() {
               fontWeight: '[565]',
               letterSpacing: '[-.054em]',
               lineHeight: '[1.12]',
-              '@media (width < 701px)': { marginTop: '1', fontSize: '[clamp(23px, 6.4vw, 30px)]' },
+              _adminMobile: { marginTop: '1', fontSize: '[clamp(23px, 6.4vw, 30px)]' },
             })}
           >
             {query.data?.[item.field].toLocaleString(getLocale()) ?? '—'}

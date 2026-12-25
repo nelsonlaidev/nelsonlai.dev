@@ -5,6 +5,7 @@ export const colors = defineTokens.colors({
   current: { value: 'currentColor' },
   black: { value: '#000' },
   white: { value: '#fff' },
+  orange: { value: '#ff561c' },
   scrim: { value: '#11111560' },
   system: {
     highlight: { value: 'Highlight' },

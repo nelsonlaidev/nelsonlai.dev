@@ -193,7 +193,7 @@ export function Messages(props: { title: string; userId?: string }) {
             columnGap: '[9%]',
             rowGap: '8',
             paddingBottom: '24',
-            '@media (width < 1101px)': { columnGap: '[6%]' },
+            _below1101: { columnGap: '[6%]' },
             _mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))', maxWidth: '[34rem]', paddingBottom: '16' },
             '@media (801px <= width < 1101px)': { gridTemplateColumns: '44% minmax(0, 1fr)' },
             '@media (width >= 1101px)': { gridTemplateColumns: '42% minmax(0, 1fr)' },

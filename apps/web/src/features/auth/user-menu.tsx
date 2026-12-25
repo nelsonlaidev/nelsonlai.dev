@@ -55,7 +55,7 @@ export function UserMenu(
                 paddingInline: '[.65rem]',
                 paddingBlock: '2.25',
                 color: 'background',
-                fontSize: '[.95rem]',
+                fontSize: 'body',
                 fontWeight: 'medium',
                 backgroundColor: 'foreground',
                 _hover: { textUnderlineOffset: '4px', textDecorationLine: 'underline' },
@@ -120,12 +120,12 @@ export function UserMenu(
             gap: '[.8rem]',
             minHeight: '[2.7rem]',
             paddingInline: '3',
-            fontSize: '[.95rem]',
+            fontSize: 'body',
             fontWeight: '[480]',
           },
           _motionSafe: {
             _closed: { animation: '[none]' },
-            _open: { animation: '[control-tip var(--small) var(--motion-out)]' },
+            _open: { animation: '[control-tip {durations.control} {easings.detent}]' },
           },
         })}
       >
@@ -151,7 +151,7 @@ export function UserMenu(
                 color: 'muted-foreground',
                 fontSize: '[.81rem]',
                 fontWeight: '[420]',
-                lineHeight: '[1.5]',
+                lineHeight: 'body',
                 truncate: true,
               })}
             >

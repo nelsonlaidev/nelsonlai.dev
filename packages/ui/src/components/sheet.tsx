@@ -45,12 +45,14 @@ function SheetOverlay(props: SheetOverlayProps) {
       className={cx(
         css({
           zIndex: 'overlay',
-          inset: '0',
-          position: 'fixed',
-          backgroundColor: 'backdrop/35',
           transitionDuration: 'control',
           transitionProperty: 'opacity',
           transitionTimingFunction: 'default',
+          _lowSpecificity: {
+            inset: '0',
+            position: 'fixed',
+            backgroundColor: 'backdrop/35',
+          },
           _dark: { backgroundColor: 'backdrop/65' },
           _endingStyle: { opacity: 0 },
           _startingStyle: { opacity: 0 },
@@ -125,13 +127,15 @@ export function SheetTitle(props: SheetTitleProps) {
       data-slot='sheet-title'
       className={cx(
         css({
-          color: 'foreground',
-          textWrap: 'balance',
-          fontFamily: 'heading',
-          fontSize: 'lg',
-          fontWeight: 'semibold',
-          letterSpacing: 'tight',
-          lineHeight: 'lg',
+          _lowSpecificity: {
+            color: 'foreground',
+            textWrap: 'balance',
+            fontFamily: 'heading',
+            fontSize: 'lg',
+            fontWeight: 'semibold',
+            letterSpacing: 'tight',
+            lineHeight: 'lg',
+          },
         }),
         className,
       )}
@@ -148,7 +152,10 @@ export function SheetDescription(props: SheetDescriptionProps) {
   return (
     <SheetPrimitive.Description
       data-slot='sheet-description'
-      className={cx(css({ color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' }), className)}
+      className={cx(
+        css({ _lowSpecificity: { color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' } }),
+        className,
+      )}
       {...rest}
     />
   )

@@ -41,7 +41,7 @@ const positioned = css({
   top: 'var(--y)',
   width: 'var(--w)',
   height: 'var(--h)',
-  '@media (width < 701px)': { left: 'var(--mx)', top: 'var(--my)', width: 'var(--mw)', height: 'var(--mh)' },
+  _adminMobile: { left: 'var(--mx)', top: 'var(--my)', width: 'var(--mw)', height: 'var(--mh)' },
 })
 
 export function AdminTrendChart() {
@@ -86,7 +86,7 @@ export function AdminTrendChart() {
           boxShadow: '[0 2px 6px #16151445, 0 9px 13px -5px #211b1444, 0 24px 34px -15px #1a17134a]',
           content: '""',
         },
-        '@media (width < 701px)': { _before: { borderRadius: '[4.3cqw]', content: '""' } },
+        _adminMobile: { _before: { borderRadius: '[4.3cqw]', content: '""' } },
       })}
     >
       <picture className={css({ display: 'block', pointerEvents: 'none' })}>
@@ -97,7 +97,7 @@ export function AdminTrendChart() {
           className={css({
             aspectRatio: '[1760/536]',
             width: 'full',
-            '@media (width < 701px)': { aspectRatio: '[832/816]' },
+            _adminMobile: { aspectRatio: '[832/816]' },
           })}
           width='1760'
           height='536'
@@ -123,7 +123,7 @@ export function AdminTrendChart() {
               content: '""',
               pointerEvents: 'none',
             },
-            '@media (width < 701px)': { borderRadius: '[2.6cqw]' },
+            _adminMobile: { borderRadius: '[2.6cqw]' },
           }),
         )}
       >
@@ -134,7 +134,7 @@ export function AdminTrendChart() {
             alignItems: 'center',
             paddingInline: '[2.55cqw]',
             paddingTop: '[1.9cqw]',
-            '@media (width < 701px)': {
+            _adminMobile: {
               gap: '[3cqw]',
               paddingInline: '[5cqw]',
               paddingTop: '[3.6cqw]',
@@ -148,7 +148,7 @@ export function AdminTrendChart() {
               fontWeight: '[535]',
               letterSpacing: 'subheading',
               lineHeight: '[1.2]',
-              '@media (width < 701px)': { fontSize: '[clamp(14px, 4.2cqw, 19px)]' },
+              _adminMobile: { fontSize: '[clamp(14px, 4.2cqw, 19px)]' },
             })}
           >
             {m.admin_dashboard_trends_title()}
@@ -163,7 +163,7 @@ export function AdminTrendChart() {
               fontSize: '[clamp(11px, 1.28cqw, 16px)]',
               lineHeight: 'normal',
               whiteSpace: 'nowrap',
-              '@media (width < 701px)': { paddingLeft: '[3cqw]', fontSize: '[3.2cqw]' },
+              _adminMobile: { paddingLeft: '[3cqw]', fontSize: '[3.2cqw]' },
             })}
           >
             {period}
@@ -173,7 +173,7 @@ export function AdminTrendChart() {
               display: 'flex',
               gap: '[1.6cqw]',
               marginLeft: 'auto',
-              '@media (width < 701px)': { position: 'absolute', left: '[5cqw]', top: '[19%]', gap: '[3cqw]' },
+              _adminMobile: { position: 'absolute', left: '[5cqw]', top: '[19%]', gap: '[3cqw]' },
             })}
           >
             {series.map((key) => (
@@ -190,7 +190,7 @@ export function AdminTrendChart() {
                   fontSize: '[clamp(12px, 1.42cqw, 16px)]',
                   fontWeight: '[445]',
                   '&[aria-pressed=false]': { opacity: 0.62, textDecorationLine: 'line-through' },
-                  '@media (width < 701px)': { gap: '[1.4cqw]', fontSize: '[clamp(11px, 3.35cqw, 15px)]' },
+                  _adminMobile: { gap: '[1.4cqw]', fontSize: '[clamp(11px, 3.35cqw, 15px)]' },
                 })}
                 onClick={() => {
                   setSolo(solo && solo !== key ? null : (series.find((value) => value !== key) ?? null))
@@ -201,7 +201,7 @@ export function AdminTrendChart() {
                     {
                       borderRadius: 'full',
                       boxSize: '[.77cqw]',
-                      '@media (width < 701px)': { boxSize: '[1.65cqw]' },
+                      _adminMobile: { boxSize: '[1.65cqw]' },
                     },
                     key === 'comments'
                       ? { backgroundColor: 'trendChart.comments', boxShadow: '[0 0 8px #ff64284a]' }
@@ -224,7 +224,7 @@ export function AdminTrendChart() {
             fontSize: '[clamp(10px, 1.2cqw, 14px)]',
             lineHeight: 'normal',
             placeItems: 'center',
-            '@media (width < 701px)': { inset: '[39% 10% 18% 12%]', fontSize: '[clamp(9px, 2.82cqw, 13px)]' },
+            _adminMobile: { inset: '[39% 10% 18% 12%]', fontSize: '[clamp(9px, 2.82cqw, 13px)]' },
           })}
         >
           {query.isPending && <LoadingStatus />}
@@ -332,7 +332,7 @@ export function AdminTrendChart() {
               borderRadius: '[1cqw]',
               _hover: { backgroundColor: 'trendChart.hover' },
               _active: { backgroundColor: 'overlay.shadow', boxShadow: '[inset 0 4px 5px #0006]' },
-              '@media (width < 701px)': {
+              _adminMobile: {
                 borderRadius: '[2.4cqw]',
                 _pressed: { _before: { boxSize: '[1cqw]', content: '""' } },
               },
@@ -417,7 +417,7 @@ function ActivityPlot(props: ActivityPlotProps) {
               position: 'absolute',
               left: '[-2.2%]',
               translate: '[-100% -50%]',
-              '@media (width < 701px)': { left: '[-3%]' },
+              _adminMobile: { left: '[-3%]' },
             })}
             style={{ top: `${tick * 25}%` }}
           >
@@ -441,7 +441,7 @@ function ActivityPlot(props: ActivityPlotProps) {
                   top: '[1.1cqw]',
                   translate: '[-50% 0]',
                   whiteSpace: 'nowrap',
-                  '@media (width < 701px)': {
+                  _adminMobile: {
                     top: '[2.1cqw]',
                     _first: { translate: '[-33% 0]' },
                     _last: { translate: '[-65% 0]' },
@@ -469,10 +469,10 @@ function ActivityPlot(props: ActivityPlotProps) {
           '&:has(:focus-visible)': {
             outlineOffset: '[3px]',
             outlineWidth: '3px',
-            outlineColor: 'var(--focus)',
+            outlineColor: 'ring',
             outlineStyle: 'solid',
           },
-          '@media (width < 701px)': { backgroundSize: '100% 25%, 2cqw 2cqw' },
+          _adminMobile: { backgroundSize: '100% 25%, 2cqw 2cqw' },
         })}
       >
         <div data-monitor-trace='' className={css({ inset: '0', position: 'absolute' })} aria-hidden='true'>
@@ -533,7 +533,7 @@ function ActivityPlot(props: ActivityPlotProps) {
                   width: '[.78cqw]',
                   boxShadow: '[0 0 0 3px #ffffff17]',
                   _firstOfType: { boxShadow: '[0 0 0 4px #ff642837, 0 0 12px #ff642850]' },
-                  '@media (width < 701px)': { width: '[1.65cqw]' },
+                  _adminMobile: { width: '[1.65cqw]' },
                 })}
                 style={{ left: `${x(last)}%`, top: `${y(end[key])}%`, background: labels[key].color }}
               />
@@ -560,7 +560,7 @@ function ActivityPlot(props: ActivityPlotProps) {
                     borderRadius: 'full',
                     width: '[.78cqw]',
                     boxShadow: '[0 0 0 3px #ffffff17]',
-                    '@media (width < 701px)': { width: '[1.65cqw]' },
+                    _adminMobile: { width: '[1.65cqw]' },
                   })}
                   style={{ top: `${y(reading[key])}%`, background: labels[key].color }}
                 />
@@ -581,7 +581,7 @@ function ActivityPlot(props: ActivityPlotProps) {
                 backgroundColor: 'trendChart.tooltip',
                 boxShadow: '[0 4px 15px #0006]',
                 whiteSpace: 'nowrap',
-                '@media (width < 701px)': { paddingInline: '1.75', paddingBlock: '1' },
+                _adminMobile: { paddingInline: '1.75', paddingBlock: '1' },
               })}
               style={{
                 left: `${x(cursor)}%`,

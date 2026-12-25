@@ -84,7 +84,7 @@
     top: 0;
     width: 12px;
     height: 12px;
-    color: var(--detail);
+    color: var(--detent-colors-detail);
     background:
       linear-gradient(currentColor, currentColor) center/100% 1px no-repeat,
       linear-gradient(currentColor, currentColor) center/1px 100% no-repeat;
@@ -131,14 +131,14 @@
   [data-channels] [aria-pressed='true'] {
     background: var(--detent-colors-panel);
     color: var(--detent-colors-foreground);
-    border-color: var(--edge);
+    border-color: var(--detent-colors-edge);
   }
   [data-channels] [aria-pressed='true'] svg {
     color: var(--detent-colors-signal-ink);
   }
   @media (hover: hover) and (pointer: fine) {
     [data-channels] [aria-pressed='true']:hover {
-      border-color: var(--edge-hover);
+      border-color: var(--detent-colors-edge-hover);
     }
   }
   @media (prefers-reduced-motion: no-preference) {

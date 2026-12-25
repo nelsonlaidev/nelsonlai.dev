@@ -30,7 +30,7 @@ export function NowPlaying(props: { nearby: boolean }) {
         minHeight: '6',
         marginTop: '[.12rem]',
         color: 'muted-foreground',
-        '@media (width >= 561px)': { _mobile: { maxWidth: '[17rem]', marginLeft: 'auto' } },
+        _from561: { _mobile: { maxWidth: '[17rem]', marginLeft: 'auto' } },
       })}
     >
       <SiSpotify size='1.2rem' className={css({ flexShrink: '0', marginTop: '0.5' })} />
@@ -45,7 +45,7 @@ export function NowPlaying(props: { nearby: boolean }) {
           width: '4',
           height: '[.88rem]',
           marginLeft: '[.1rem]',
-          '& > b': { width: '0.5', height: 'full', backgroundColor: 'var(--orange)' },
+          '& > b': { width: '0.5', height: 'full', backgroundColor: 'orange' },
         })}
       >
         <b />

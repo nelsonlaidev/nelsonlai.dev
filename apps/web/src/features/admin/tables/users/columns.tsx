@@ -25,8 +25,8 @@ export function getColumns(): Array<ColumnDef<typeof features, User>> {
             gap: '3.25',
             alignItems: 'center',
             minWidth: '0',
-            '@media (width < 1151px)': { gap: '2.5' },
-            '@media (width < 701px)': { gap: '3' },
+            _below1151: { gap: '2.5' },
+            _adminMobile: { gap: '3' },
           })}
         >
           <UserAvatar
@@ -36,9 +36,9 @@ export function getColumns(): Array<ColumnDef<typeof features, User>> {
             author={row.original.role === 'admin'}
             aria-hidden='true'
             className={css({
-              boxSize: '[2.3125rem]',
+              boxSize: '9.25',
               '@media (width < 821px)': { boxSize: '8' },
-              '@media (width < 701px)': { boxSize: '9' },
+              _adminMobile: { boxSize: '9' },
             })}
           />
           <span className={css({ minWidth: '0' })}>
@@ -58,7 +58,7 @@ export function getColumns(): Array<ColumnDef<typeof features, User>> {
                 fontWeight: '[425]',
                 truncate: true,
                 '@media (width < 821px)': { fontSize: 'admin.xs' },
-                '@media (width < 701px)': { fontSize: 'admin.sm' },
+                _adminMobile: { fontSize: 'admin.sm' },
               })}
             >
               {row.original.email}

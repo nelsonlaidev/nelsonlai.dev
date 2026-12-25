@@ -302,12 +302,12 @@ export function ArticleDetail(props: ArticleDetailProps) {
           css({
             _desktop: {
               gap: '2',
-              borderColor: 'var(--edge)',
+              borderColor: 'edge',
               borderWidth: '1px',
               width: 'auto',
               height: '[2.4rem]',
               paddingInline: '[.8rem]',
-              fontSize: '[.9rem]',
+              fontSize: 'detail',
               fontWeight: 'medium',
               letterSpacing: 'label',
               backgroundColor: 'panel',
@@ -420,7 +420,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
                 height: '11',
                 marginRight: '[.38rem]',
                 color: 'foreground',
-                fontSize: '[.95rem]',
+                fontSize: 'body',
                 fontWeight: 'emphasis',
                 letterSpacing: '[-.026em]',
                 _desktop: { color: 'copy', letterSpacing: 'interface' },
@@ -497,7 +497,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
               width: '[1.4rem]',
               height: 'px',
               marginBlock: '[.55rem]',
-              backgroundColor: 'var(--edge)',
+              backgroundColor: 'edge',
               _mobile: { display: 'none' },
             })}
           />
@@ -567,7 +567,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
               borderTopWidth: '1px',
               paddingTop: '[1.35rem]',
               color: 'copy',
-              fontSize: '[.94rem]',
+              fontSize: 'compact',
             })}
           >
             <a
@@ -578,7 +578,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
                 alignItems: 'center',
                 _hover: {
                   color: 'foreground',
-                  textDecorationColor: 'var(--orange)',
+                  textDecorationColor: 'orange',
                   textUnderlineOffset: '.23em',
                   textDecorationLine: 'underline',
                 },

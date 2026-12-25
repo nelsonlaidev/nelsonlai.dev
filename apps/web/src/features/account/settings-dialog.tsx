@@ -429,7 +429,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                             'group',
                             css({
                               minWidth: '0',
-                              fontSize: '[.9rem]',
+                              fontSize: 'detail',
                               fontWeight: '[480]',
                               overflowWrap: 'anywhere',
                               _mobile: { fontSize: '[.82rem]' },
@@ -454,7 +454,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                                 ':where(.group)[aria-pressed=true] &': {
                                   outlineOffset: '[2px]',
                                   outlineWidth: '2px',
-                                  outlineColor: '[var(--focus, var(--orange))]',
+                                  outlineColor: 'ring',
                                   outlineStyle: 'solid',
                                 },
                                 _before: {
@@ -514,7 +514,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                                 top: '[74%]',
                                 width: '[25%]',
                                 height: '[12%]',
-                                backgroundColor: 'var(--orange)',
+                                backgroundColor: 'orange',
                               })}
                             />
                           </span>
@@ -547,9 +547,9 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     <ResponsiveSelect
                       aria-label={m.nav_change_language()}
                       containerClassName={css({
-                        borderColor: 'var(--edge)',
+                        borderColor: 'edge',
                         maxWidth: '[55%]',
-                        fontSize: '[.95rem]',
+                        fontSize: 'body',
                         lineHeight: 'body',
                       })}
                       value={locale}

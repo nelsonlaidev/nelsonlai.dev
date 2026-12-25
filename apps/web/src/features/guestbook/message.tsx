@@ -49,7 +49,7 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
         alignItems: 'center',
         fontSize: '[.8rem]',
         fontWeight: 'emphasis',
-        _before: { borderRadius: 'xs', boxSize: '2', backgroundColor: 'var(--orange)', content: '""' },
+        _before: { borderRadius: 'xs', boxSize: '2', backgroundColor: 'orange', content: '""' },
       })}
     >
       {m.blog_comments_author()}
@@ -193,7 +193,7 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
             alignItems: 'center',
             marginTop: '[.36rem]',
             color: 'muted-foreground',
-            fontSize: '[.9rem]',
+            fontSize: 'detail',
             '& button': { display: 'flex', gap: '1.5', alignItems: 'center', minWidth: '11', minHeight: '[2.15rem]' },
             _mobile: { '& button': { minHeight: '10' } },
             '& button:hover': { color: 'foreground' },
@@ -205,7 +205,7 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
               aria-label={m.common_like()}
               aria-describedby={likeDescriptionId}
               aria-pressed={liked}
-              className={css({ '&[aria-pressed=true] svg': { fill: 'var(--orange)', stroke: 'var(--orange)' } })}
+              className={css({ '&[aria-pressed=true] svg': { fill: 'orange', stroke: 'orange' } })}
               disabled={like.isPending}
               onClick={() => {
                 like.mutate({ id, liked: !liked })

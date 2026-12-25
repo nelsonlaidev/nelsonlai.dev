@@ -11,7 +11,7 @@ export function ScrollArea(props: ScrollAreaProps) {
   return (
     <ScrollAreaPrimitive.Root
       data-slot='scroll-area'
-      className={cx(css({ position: 'relative' }), className)}
+      className={cx(css({ _lowSpecificity: { position: 'relative' } }), className)}
       {...rest}
     >
       <ScrollAreaPrimitive.Viewport
@@ -38,13 +38,15 @@ export function ScrollBar(props: ScrollBarProps) {
       orientation={orientation}
       className={cx(
         css({
-          display: 'flex',
-          padding: '0.5',
           touchAction: 'none',
           userSelect: 'none',
           transitionDuration: 'normal',
           transitionProperty: 'background-color, border-color',
           transitionTimingFunction: 'default',
+          _lowSpecificity: {
+            display: 'flex',
+            padding: '0.5',
+          },
           _horizontal: { flexDirection: 'column', borderTopColor: 'transparent', borderTopWidth: '1px', height: '2.5' },
           _vertical: { borderLeftColor: 'transparent', borderLeftWidth: '1px', width: '2.5', height: 'full' },
         }),
