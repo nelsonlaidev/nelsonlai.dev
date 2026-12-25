@@ -41,7 +41,7 @@ async function resolveSessionLocation(ip: string | null) {
 
   try {
     const response = await fetch(`https://api.nelsonlai.dev/ip/geo?ip=${encodeURIComponent(ip)}`, {
-      headers: ENV.NELSONLAI_API_KEY ? { 'x-api-key': ENV.NELSONLAI_API_KEY } : {},
+      headers: ENV.NELSONLAI_API_KEY ? { authorization: `Bearer ${ENV.NELSONLAI_API_KEY}` } : {},
       redirect: 'error',
       signal: AbortSignal.timeout(3000),
     })
