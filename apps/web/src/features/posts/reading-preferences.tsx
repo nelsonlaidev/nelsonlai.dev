@@ -1,4 +1,4 @@
-import { css } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { MinusIcon, PlusIcon } from 'lucide-react'
 import { useLayoutEffect, useState } from 'react'
 
@@ -82,38 +82,16 @@ export function ReadingPreferences(props: { sample?: string }) {
     <div
       className={
         sample
-          ? css({ '& button:disabled': { cursor: 'default', opacity: 0.43 } })
-          : css({
-              _lowSpecificity: { '& button': { borderRadius: 'lg', minHeight: '10' } },
-              '& button:disabled': { opacity: 0.3 },
-            })
+          ? '[&_button:disabled]:cursor-default [&_button:disabled]:opacity-43'
+          : '[&_button]:min-h-10 [&_button]:rounded-lg [&_button:disabled]:opacity-30'
       }
     >
       {sample && (
         <>
-          <h3
-            className={css({
-              marginBottom: '[.86rem]',
-              fontSize: '[1.14rem]',
-              fontWeight: '[565]',
-              letterSpacing: '[-.032em]',
-            })}
-          >
-            {m.blog_preferences()}
-          </h3>
-          <div
-            className={css({
-              display: 'grid',
-              borderRadius: '[10px]',
-              minHeight: '[8.15rem]',
-              marginBottom: '[1.3rem]',
-              padding: '4',
-              backgroundColor: 'muted',
-              placeItems: 'center',
-            })}
-          >
+          <h3 className='mb-[.86rem] text-[1.14rem] font-[565] tracking-[-.032em]'>{m.blog_preferences()}</h3>
+          <div className='mb-[1.3rem] grid min-h-[8.15rem] place-items-center rounded-[10px] bg-muted p-4'>
             <p
-              className={css({ textWrap: 'pretty', letterSpacing: 'label', lineHeight: 'compact' })}
+              className='leading-compact tracking-label text-pretty'
               style={{ fontSize: size, width: `${(width / 51) * 100}%` }}
             >
               {sample}
@@ -123,42 +101,20 @@ export function ReadingPreferences(props: { sample?: string }) {
       )}
 
       <div
-        className={css(
-          { display: 'flex', gap: '[.8rem]', alignItems: 'center', justifyContent: 'space-between' },
+        className={cn(
+          'flex items-center justify-between gap-[.8rem]',
           sample
-            ? { borderTopWidth: '1px', minHeight: '[4.14rem]', fontSize: '[.96rem]', fontWeight: '[490]' }
-            : { flexWrap: 'wrap', _desktop: { borderBottomWidth: '1px', paddingBottom: '5' } },
+            ? 'min-h-[4.14rem] border-t text-[.96rem] font-[490]'
+            : 'flex-wrap min-[801px]:border-b min-[801px]:pb-5',
         )}
       >
-        <span className={css({ minWidth: '0', marginRight: 'auto' })}>{m.blog_text_size()}</span>
+        <span className='mr-auto min-w-0'>{m.blog_text_size()}</span>
         <div
-          className={css(
-            { display: 'flex', alignItems: 'center', padding: '0.75', backgroundColor: 'muted' },
+          className={cn(
+            'flex items-center bg-muted p-0.75',
             sample
-              ? {
-                  gap: '0.5',
-                  borderColor: 'rim',
-                  borderRadius: 'control',
-                  borderWidth: '1px',
-                  '& button': {
-                    borderRadius: '[6px]',
-                    paddingInline: '[.78rem]',
-                    paddingBlock: '[.38rem]',
-                    fontSize: '[1.12rem]',
-                    lineHeight: 'tight',
-                    backgroundColor: 'panel',
-                    boxShadow: '[0 1px 3px #0002]',
-                  },
-                }
-              : {
-                  borderRadius: '[10px]',
-                  '& button': { display: 'grid', minWidth: '[2.55rem]', placeItems: 'center' },
-                  _mobile: { '& button': { boxSize: '11' } },
-                  '& button:enabled': {
-                    backgroundColor: 'panel',
-                    boxShadow: '[0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)]',
-                  },
-                },
+              ? 'gap-0.5 rounded-control border border-rim [&_button]:rounded-[6px] [&_button]:bg-panel [&_button]:px-[.78rem] [&_button]:py-[.38rem] [&_button]:text-[1.12rem]/[1.25] [&_button]:shadow-[0_1px_3px_#0002]'
+              : 'rounded-[10px] [&_button]:grid [&_button]:min-w-[2.55rem] [&_button]:place-items-center max-[801px]:[&_button]:size-11 [&_button:enabled]:bg-panel [&_button:enabled]:shadow-sm',
           )}
         >
           <button
@@ -169,19 +125,12 @@ export function ReadingPreferences(props: { sample?: string }) {
               changeSize(size - 1, event.currentTarget)
             }}
           >
-            {sample ? '−' : <MinusIcon aria-hidden='true' className={css({ boxSize: '4' })} />}
+            {sample ? '−' : <MinusIcon aria-hidden='true' className='size-4' />}
           </button>
           <output
-            className={css(
-              { width: '16', fontFamily: 'mono', textAlign: 'center' },
-              sample
-                ? {
-                    fontSize: '[.92rem]',
-                    fontWeight: 'book',
-                    lineHeight: 'normal',
-                    '@media (width < 371px)': { width: '12' },
-                  }
-                : { fontSize: 'body', fontWeight: 'emphasis' },
+            className={cn(
+              'w-16 text-center font-mono',
+              sample ? 'text-[.92rem]/[normal] font-book max-[371px]:w-12' : 'text-body font-emphasis',
             )}
           >
             {size}px
@@ -194,74 +143,37 @@ export function ReadingPreferences(props: { sample?: string }) {
               changeSize(size + 1, event.currentTarget)
             }}
           >
-            {sample ? '+' : <PlusIcon aria-hidden='true' className={css({ boxSize: '4' })} />}
+            {sample ? '+' : <PlusIcon aria-hidden='true' className='size-4' />}
           </button>
         </div>
       </div>
 
-      <fieldset
-        aria-label={m.blog_column_width()}
-        className={sample ? undefined : css({ _mobile: { display: 'none' } })}
-      >
+      <fieldset aria-label={m.blog_column_width()} className={cn(!sample && 'max-[801px]:hidden')}>
         <div
-          className={
+          className={cn(
             sample
-              ? css({
-                  display: 'flex',
-                  gap: '[.8rem]',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderTopWidth: '1px',
-                  minHeight: '[4.14rem]',
-                  fontSize: '[.96rem]',
-                  fontWeight: '[490]',
-                  _mobile: { paddingBlock: '[.65rem]', flexWrap: 'wrap' },
-                })
-              : css({ marginTop: '[1.2rem]', _mobile: { display: 'none' } })
-          }
+              ? 'flex min-h-[4.14rem] items-center justify-between gap-[.8rem] border-t text-[.96rem] font-[490] max-[801px]:flex-wrap max-[801px]:py-[.65rem]'
+              : 'mt-[1.2rem] max-[801px]:hidden',
+          )}
         >
-          <span className={css({ minWidth: '0' })}>{m.blog_column_width()}</span>
+          <span className='min-w-0'>{m.blog_column_width()}</span>
           <div
-            className={css(
-              { padding: '0.75', backgroundColor: 'muted' },
+            className={cn(
+              'bg-muted p-0.75',
               sample
-                ? {
-                    display: 'flex',
-                    gap: '0.5',
-                    alignItems: 'center',
-                    borderColor: 'rim',
-                    borderRadius: 'control',
-                    borderWidth: '1px',
-                  }
-                : {
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                    borderRadius: '[10px]',
-                    marginTop: '[.7rem]',
-                  },
+                ? 'flex items-center gap-0.5 rounded-control border border-rim'
+                : 'mt-[.7rem] grid grid-cols-3 rounded-[10px]',
             )}
           >
             {widths.map((value, i) => (
               <button
                 type='button'
                 key={value}
-                className={css(
-                  { minWidth: '0', overflowWrap: 'anywhere', _pressed: { backgroundColor: 'panel' } },
+                className={cn(
+                  'min-w-0 wrap-anywhere aria-pressed:bg-panel',
                   sample
-                    ? {
-                        borderRadius: '[6px]',
-                        paddingInline: '[.78rem]',
-                        paddingBlock: '[.38rem]',
-                        color: 'copy',
-                        fontSize: '[.88rem]',
-                        _pressed: { color: 'foreground', boxShadow: '[0 1px 3px #0002]' },
-                        _mobile: { paddingInline: '[.6rem]', paddingBlock: '2' },
-                        '@media (width < 371px)': { paddingInline: '[.38rem]' },
-                      }
-                    : {
-                        fontSize: '[.92rem]',
-                        _pressed: { boxShadow: '[0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)]' },
-                      },
+                    ? 'rounded-[6px] px-[.78rem] py-[.38rem] text-[.88rem] text-copy aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_#0002] max-[801px]:px-[.6rem] max-[801px]:py-2 max-[371px]:px-[.38rem]'
+                    : 'text-[.92rem] aria-pressed:shadow-sm',
                 )}
                 aria-pressed={width === value}
                 onClick={() => {
@@ -276,25 +188,11 @@ export function ReadingPreferences(props: { sample?: string }) {
       </fieldset>
       <button
         type='button'
-        className={css(
+        className={cn(
           sample
-            ? {
-                paddingBlock: '[.52rem]',
-                fontSize: 'compact',
-                textDecorationColor: 'edge',
-                textUnderlineOffset: '4px',
-                textDecorationLine: 'underline',
-              }
-            : {
-                minHeight: '0',
-                marginTop: '5',
-                color: 'copy',
-                fontSize: 'detail',
-                textUnderlineOffset: '4px',
-                textDecorationLine: 'underline',
-                _mobile: { minHeight: '11' },
-              },
-          !sample && { _mobile: { marginTop: '[.65rem]' } },
+            ? 'py-[.52rem] text-compact underline decoration-edge underline-offset-4'
+            : 'mt-5 min-h-0! text-detail text-copy underline underline-offset-4 max-[801px]:min-h-11!',
+          !sample && 'max-[801px]:mt-[.65rem]',
         )}
         onClick={() => {
           save(defaults)

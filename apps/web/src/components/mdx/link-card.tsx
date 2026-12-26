@@ -1,6 +1,5 @@
 import { BlurImage } from '@detent/ui/components/blur-image'
 import { ExternalLink, ExternalLinkArrow } from '@detent/ui/components/external-link'
-import { css, cx } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { ExternalLinkIcon } from 'lucide-react'
 
@@ -14,41 +13,13 @@ export function LinkCard(props: LinkCardProps) {
       <ExternalLink
         data-repository=''
         href={`https://github.com/${repository}`}
-        className={cx(
-          'not-prose',
-          css({
-            display: 'flex',
-            gap: '[.88rem]',
-            alignItems: 'center',
-            borderColor: 'edge',
-            borderRadius: '[11px]',
-            borderWidth: '1px',
-            marginTop: '[1.28em]',
-            paddingInline: '[1.2rem]',
-            paddingBlock: '4',
-            color: 'foreground',
-            fontSize: '[.92em]',
-            fontWeight: '[520]',
-            lineHeight: 'body',
-            backgroundColor: 'panel',
-            overflowWrap: 'anywhere',
-            _hover: { borderColor: 'edge-hover' },
-            _mobile: { gap: '[.65rem]', padding: '[.88rem]', fontSize: '[.85em]' },
-          }),
-        )}
+        className='not-prose mt-[1.28em] flex items-center gap-[.88rem] rounded-[11px] border border-edge bg-panel px-[1.2rem] py-4 text-[.92em] leading-normal font-[520] wrap-anywhere text-foreground hover:border-edge-hover max-[801px]:gap-[.65rem] max-[801px]:p-[.88rem] max-[801px]:text-[.85em]'
       >
-        <SiGithub aria-hidden='true' className={css({ flexShrink: '0', boxSize: '[1.4rem]' })} />
+        <SiGithub aria-hidden='true' className='size-[1.4rem] shrink-0' />
         <span>{repository}</span>
         <ExternalLinkIcon
           aria-hidden='true'
-          className={css({
-            flexShrink: '0',
-            width: '[1.03rem]',
-            height: '[1.4rem]',
-            marginLeft: 'auto',
-            color: 'muted-foreground',
-            '@media (hover: hover)': { ':where([data-slot=external-link]):hover &': { color: 'signal-ink' } },
-          })}
+          className='ml-auto h-[1.4rem] w-[1.03rem] shrink-0 text-muted-foreground group-hover/external-link:text-signal-ink'
         />
       </ExternalLink>
     )
@@ -57,42 +28,23 @@ export function LinkCard(props: LinkCardProps) {
   const { href, hostname, title } = props
 
   return (
-    <div className={cx('not-prose', css({ display: 'flex', justifyContent: 'center' }))}>
+    <div className='not-prose flex justify-center'>
       <ExternalLink
         href={href}
-        className={css({
-          display: 'flex',
-          gap: '4',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 'xl',
-          borderWidth: '1px',
-          minWidth: '0',
-          marginBlock: '8',
-          padding: '4',
-          transitionDuration: 'normal',
-          transitionProperty: 'background-color',
-          transitionTimingFunction: 'linear',
-          _hover: { backgroundColor: 'accent' },
-          _motionReduce: { transitionProperty: 'none' },
-        })}
+        className='my-8 flex min-w-0 items-center justify-center gap-4 rounded-xl border p-4 transition-[background-color] ease-linear hover:bg-accent motion-reduce:transition-none'
       >
         <BlurImage
           src={`/images/website-icons/${hostname}.png`}
-          className={css({ flexShrink: '0', borderRadius: 'lg' })}
+          className='shrink-0 rounded-lg'
           width={48}
           height={48}
           alt=''
         />
-        <div className={css({ minWidth: '0' })}>
-          <div className={css({ fontWeight: 'strong', overflowWrap: 'anywhere' })}>{title}</div>
-          <div
-            className={css({ color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm', overflowWrap: 'anywhere' })}
-          >
-            {href}
-          </div>
+        <div className='min-w-0'>
+          <div className='font-strong wrap-anywhere'>{title}</div>
+          <div className='text-sm wrap-anywhere text-muted-foreground'>{href}</div>
         </div>
-        <ExternalLinkArrow className={css({ flexShrink: '0', boxSize: '5', color: 'signal-ink' })} />
+        <ExternalLinkArrow className='size-5 shrink-0 text-signal-ink' />
       </ExternalLink>
     </div>
   )

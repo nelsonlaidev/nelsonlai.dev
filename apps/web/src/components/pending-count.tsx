@@ -1,5 +1,4 @@
 import { Skeleton } from '@detent/ui/components/skeleton'
-import { css } from '@detent/ui/css'
 
 import { LoadingStatus } from '@/components/loading-status'
 
@@ -11,12 +10,12 @@ export function PendingCount(props: PendingCountProps) {
   const { children = '000' } = props
 
   return (
-    <span className={css({ display: 'inline-block', position: 'relative' })}>
+    <span className='relative inline-block'>
       <LoadingStatus />
-      <span aria-hidden='true' className={css({ visibility: 'hidden' })}>
+      <span aria-hidden='true' className='invisible'>
         {children}
       </span>
-      <Skeleton aria-hidden='true' className={css({ inset: '0', position: 'absolute' })} />
+      <Skeleton aria-hidden='true' className='absolute inset-0' />
     </span>
   )
 }

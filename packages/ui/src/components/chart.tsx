@@ -1,8 +1,6 @@
-import type { ChartTooltipVariant } from '@detent/ui/recipes'
 import type { TooltipValueType } from 'recharts'
 
-import { css, cx } from '@detent/ui/css'
-import { chartTooltip } from '@detent/ui/recipes'
+import { cn } from '@detent/ui/cn'
 import { createContext, use, useId, useMemo } from 'react'
 import * as RechartsPrimitive from 'recharts'
 
@@ -58,26 +56,15 @@ export function ChartContainer(props: ChartContainerProps) {
       <div
         data-slot='chart'
         data-chart={chartId}
-        className={cx(
-          css({
-            _lowSpecificity: {
-              display: 'flex',
-              justifyContent: 'center',
-              aspectRatio: 'video',
-              fontSize: 'xs',
-              lineHeight: 'xs',
-            },
-            '& .recharts-cartesian-axis-tick text': { fill: 'muted-foreground' },
-            "& .recharts-cartesian-grid line[stroke='#ccc']": { stroke: 'border' },
-            '& .recharts-curve.recharts-tooltip-cursor': { stroke: 'border' },
-            "& .recharts-dot[stroke='#fff']": { stroke: 'transparent' },
-            "& .recharts-polar-grid [stroke='#ccc']": { stroke: 'border' },
-            '& .recharts-radial-bar-background-sector': { fill: 'muted' },
-            '& .recharts-rectangle.recharts-tooltip-cursor': { fill: 'muted' },
-            "& .recharts-reference-line [stroke='#ccc']": { stroke: 'border' },
-            "& .recharts-sector[stroke='#fff']": { stroke: 'transparent' },
-            '& .recharts-surface:focus-visible': { outlineOffset: '[-2px]' },
-          }),
+        className={cn(
+          'flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground',
+          "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border",
+          '[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border',
+          "[&_.recharts-dot[stroke='#fff']]:stroke-transparent",
+          "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted",
+          "[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border",
+          "[&_.recharts-sector[stroke='#fff']]:stroke-transparent",
+          '[&_.recharts-surface:focus-visible]:-outline-offset-2',
           className,
         )}
         {...rest}
@@ -143,7 +130,7 @@ type ChartTooltipContentProps = {
   color?: string
   hideLabel?: boolean
   hideIndicator?: boolean
-  indicator?: ChartTooltipVariant['indicator']
+  indicator?: 'line' | 'dot' | 'dashed'
   nameKey?: string
   labelKey?: string
 } & Pick<
@@ -171,9 +158,6 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
 
   const { config } = useChart()
 
-  const nestLabel = payload?.length === 1 && indicator !== 'dot'
-  const styles = chartTooltip({ indicator, nestLabel })
-
   const tooltipLabel = useMemo(() => {
     if (hideLabel || !payload?.length) {
       return null
@@ -185,24 +169,31 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
     const value = !labelKey && typeof label === 'string' ? (config[label]?.label ?? label) : itemConfig?.label
 
     if (labelFormatter) {
-      return <div className={cx(styles.label, labelClassName)}>{labelFormatter(value, payload)}</div>
+      return <div className={cn('font-medium', labelClassName)}>{labelFormatter(value, payload)}</div>
     }
 
     if (!value) {
       return null
     }
 
-    return <div className={cx(styles.label, labelClassName)}>{value}</div>
-  }, [label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey, styles.label])
+    return <div className={cn('font-medium', labelClassName)}>{value}</div>
+  }, [label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey])
 
   if (!active || !payload?.length) {
     return null
   }
 
+  const nestLabel = payload.length === 1 && indicator !== 'dot'
+
   return (
-    <div className={cx(styles.root, className)}>
+    <div
+      className={cn(
+        'grid max-w-[min(20rem,80vw)] min-w-36 items-start gap-2 rounded-xl border border-border bg-panel px-3 py-2.5 text-xs shadow-float',
+        className,
+      )}
+    >
       {nestLabel ? null : tooltipLabel}
-      <div className={styles.list}>
+      <div className='grid gap-1.5'>
         {payload
           .filter((item) => item.type !== 'none')
           .map((item, index) => {
@@ -223,7 +214,10 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                 // Recharts may repeat series names and supplies stable tooltip positions.
                 // oxlint-disable-next-line @eslint-react/no-array-index-key
                 key={index}
-                className={styles.item}
+                className={cn(
+                  'flex w-full flex-wrap gap-2 [&>svg]:size-2.5 [&>svg]:text-muted-foreground',
+                  indicator === 'dot' && 'items-center',
+                )}
               >
                 {formatter && item.value !== undefined && item.name ? (
                   // Preserve the reference formatter payload from Recharts.
@@ -235,19 +229,32 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                       <itemConfig.icon />
                     ) : (
                       !hideIndicator && (
-                        <div className={styles.indicator} style={{ '--indicator-color': indicatorColor }} />
+                        <div
+                          className={cn('shrink-0 rounded-xs border-(--indicator-color) bg-(--indicator-color)', {
+                            'size-2.5': indicator === 'dot',
+                            'w-1': indicator === 'line',
+                            'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
+                            'my-0.5': nestLabel && indicator === 'dashed',
+                          })}
+                          style={{ '--indicator-color': indicatorColor }}
+                        />
                       )
                     )}
-                    <div className={styles.details}>
-                      <div className={styles.list}>
+                    <div
+                      className={cn(
+                        'flex flex-1 justify-between leading-none',
+                        nestLabel ? 'items-end' : 'items-center',
+                      )}
+                    >
+                      <div className='grid gap-1.5'>
                         {nestLabel ? tooltipLabel : null}
-                        <span className={styles.name}>{itemConfig?.label ?? item.name}</span>
+                        <span className='text-muted-foreground'>{itemConfig?.label ?? item.name}</span>
                       </div>
                       {
                         // Preserve the null guard for runtime payloads from external chart data.
                         // oxlint-disable-next-line typescript/no-unnecessary-condition
                         item.value !== null && item.value !== undefined && (
-                          <span className={styles.value}>
+                          <span className='font-mono font-medium text-foreground tabular-nums'>
                             {typeof item.value === 'number' ? item.value.toLocaleString() : String(item.value)}
                           </span>
                         )
@@ -282,13 +289,7 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
   }
 
   return (
-    <div
-      className={cx(
-        css({ _lowSpecificity: { display: 'flex', gap: '4', alignItems: 'center', justifyContent: 'center' } }),
-        position === 'top' ? css({ paddingBottom: '3' }) : css({ paddingTop: '3' }),
-        className,
-      )}
-    >
+    <div className={cn('flex items-center justify-center gap-4', position === 'top' ? 'pb-3' : 'pt-3', className)}>
       {payload
         .filter((item) => item.type !== 'none')
         .map((item, index) => {
@@ -300,18 +301,13 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
               // Recharts may repeat series names and supplies stable legend positions.
               // oxlint-disable-next-line @eslint-react/no-array-index-key
               key={index}
-              className={css({
-                display: 'flex',
-                gap: '1.5',
-                alignItems: 'center',
-                '& > svg': { boxSize: '3', color: 'muted-foreground' },
-              })}
+              className='flex items-center gap-1.5 [&>svg]:size-3 [&>svg]:text-muted-foreground'
             >
               {itemConfig?.icon && !hideIcon ? (
                 <itemConfig.icon />
               ) : (
                 <div
-                  className={css({ flexShrink: '0', borderRadius: 'xs', boxSize: '2' })}
+                  className='size-2 shrink-0 rounded-xs'
                   style={{
                     backgroundColor: item.color,
                   }}

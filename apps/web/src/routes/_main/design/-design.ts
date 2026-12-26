@@ -1,33 +1,10 @@
-import { css } from '@detent/ui/css'
 import { useEffect, useRef, useState } from 'react'
 
-export const componentRow = css({
-  display: 'grid',
-  gap: '4',
-  alignItems: 'flex-start',
-  gridTemplateColumns: '29% 1fr',
-  borderTopWidth: '1px',
-  paddingBlock: '[1.65rem]',
-  '@media (width < 971px)': { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-  '& h3': { fontSize: '[1.12rem]', fontWeight: '[560]', lineHeight: 'loose' },
-})
+export const componentRow =
+  'grid grid-cols-[29%_1fr] items-start gap-4 border-t py-[1.65rem] max-[971px]:grid-cols-1 [&_h3]:text-[1.12rem]/[2] [&_h3]:font-[560]'
 
-export const segment = css.raw({
-  display: 'grid',
-  borderRadius: '[7px]',
-  minWidth: '9',
-  height: '8',
-  paddingInline: '[.6rem]',
-  color: 'muted-foreground',
-  fontSize: '[.91rem]',
-  fontWeight: '[520]',
-  placeItems: 'center',
-  _pressed: {
-    color: 'foreground',
-    backgroundColor: 'popover',
-    boxShadow: '[0 1px 4px #00000016, 0 0 0 1px {colors.rim}]',
-  },
-})
+export const segment =
+  'grid place-items-center h-8 min-w-9 rounded-[7px] px-[.6rem] text-[.91rem] font-[520] text-muted-foreground aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-[0_1px_4px_#00000016,0_0_0_1px_var(--rim)]'
 
 export function useDesignTokens(tokens: Record<string, string>, dark: boolean) {
   const pageRef = useRef<HTMLDivElement>(null)
@@ -47,8 +24,8 @@ export function useDesignTokens(tokens: Record<string, string>, dark: boolean) {
           return [
             key,
             value
-              .replace(style.getPropertyValue('--detent-colors-foreground').trim(), 'var(--ink)')
-              .replace(style.getPropertyValue('--detent-colors-background').trim(), 'var(--bg)'),
+              .replace(style.getPropertyValue('--foreground').trim(), 'var(--ink)')
+              .replace(style.getPropertyValue('--background').trim(), 'var(--bg)'),
           ]
         }
 

@@ -1,14 +1,11 @@
 import type { WithStringClassName } from '../types'
 
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
-import { css, cx } from '@detent/ui/css'
-import { sheet } from '@detent/ui/recipes'
+import { cn } from '@detent/ui/cn'
 import { XIcon } from 'lucide-react'
 
 import { Button } from './button'
 import { useUITranslation } from './ui-provider'
-
-const sheetStyles = sheet()
 
 type SheetProps = SheetPrimitive.Root.Props
 
@@ -42,22 +39,11 @@ function SheetOverlay(props: SheetOverlayProps) {
   return (
     <SheetPrimitive.Backdrop
       data-slot='sheet-overlay'
-      className={cx(
-        css({
-          zIndex: 'overlay',
-          transitionDuration: 'control',
-          transitionProperty: 'opacity',
-          transitionTimingFunction: 'default',
-          _lowSpecificity: {
-            inset: '0',
-            position: 'fixed',
-            backgroundColor: 'backdrop/35',
-          },
-          _dark: { backgroundColor: 'backdrop/65' },
-          _endingStyle: { opacity: 0 },
-          _startingStyle: { opacity: 0 },
-          '@supports (backdrop-filter: blur(1px))': { backdropFilter: '[blur(4px)]' },
-        }),
+      className={cn(
+        'fixed inset-0 z-50 bg-backdrop/35 transition-opacity duration-(--control) dark:bg-backdrop/65',
+        'data-ending-style:opacity-0',
+        'data-starting-style:opacity-0',
+        'supports-backdrop-filter:backdrop-blur-xs',
         className,
       )}
       {...rest}
@@ -81,19 +67,35 @@ export function SheetContent(props: SheetContentProps) {
       <SheetPrimitive.Popup
         data-slot='sheet-content'
         data-side={side}
-        className={cx(sheetStyles.content, className)}
+        className={cn(
+          'fixed z-50 flex max-h-dvh flex-col gap-4 overflow-y-auto overscroll-contain bg-popover bg-clip-padding text-sm text-popover-foreground shadow-modal transition-[opacity,translate] duration-(--sheet) ease-detent',
+          'data-ending-style:opacity-0',
+          'data-starting-style:opacity-0',
+          'data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:border-t',
+          'data-[side=bottom]:data-ending-style:translate-y-10',
+          'data-[side=bottom]:data-starting-style:translate-y-10',
+          'data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-[min(90vw,26rem)] data-[side=left]:border-r',
+          'data-[side=left]:data-ending-style:-translate-x-10',
+          'data-[side=left]:data-starting-style:-translate-x-10',
+          'data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-[min(90vw,26rem)] data-[side=right]:border-l',
+          'data-[side=right]:data-ending-style:translate-x-10',
+          'data-[side=right]:data-starting-style:translate-x-10',
+          'data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:border-b',
+          'data-[side=top]:data-ending-style:-translate-y-10',
+          'data-[side=top]:data-starting-style:-translate-y-10',
+          'sm:data-[side=left]:max-w-sm sm:data-[side=right]:max-w-sm',
+          className,
+        )}
         {...rest}
       >
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close
             data-slot='sheet-close'
-            render={
-              <Button variant='ghost' className={css({ position: 'absolute', right: '4', top: '4' })} size='icon-sm' />
-            }
+            render={<Button variant='ghost' className='absolute top-4 right-4' size='icon-sm' />}
           >
             <XIcon aria-hidden='true' />
-            <span className={css({ srOnly: true })}>{closeLabel}</span>
+            <span className='sr-only'>{closeLabel}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>
@@ -106,7 +108,7 @@ type SheetHeaderProps = React.ComponentProps<'div'>
 export function SheetHeader(props: SheetHeaderProps) {
   const { className, ...rest } = props
 
-  return <div data-slot='sheet-header' className={cx(sheetStyles.header, className)} {...rest} />
+  return <div data-slot='sheet-header' className={cn('flex flex-col gap-1.5 p-4', className)} {...rest} />
 }
 
 type SheetFooterProps = React.ComponentProps<'div'>
@@ -114,7 +116,7 @@ type SheetFooterProps = React.ComponentProps<'div'>
 export function SheetFooter(props: SheetFooterProps) {
   const { className, ...rest } = props
 
-  return <div data-slot='sheet-footer' className={cx(sheetStyles.footer, className)} {...rest} />
+  return <div data-slot='sheet-footer' className={cn('mt-auto flex flex-col gap-2 p-4', className)} {...rest} />
 }
 
 type SheetTitleProps = WithStringClassName<SheetPrimitive.Title.Props>
@@ -125,20 +127,7 @@ export function SheetTitle(props: SheetTitleProps) {
   return (
     <SheetPrimitive.Title
       data-slot='sheet-title'
-      className={cx(
-        css({
-          _lowSpecificity: {
-            color: 'foreground',
-            textWrap: 'balance',
-            fontFamily: 'heading',
-            fontSize: 'lg',
-            fontWeight: 'semibold',
-            letterSpacing: 'tight',
-            lineHeight: 'lg',
-          },
-        }),
-        className,
-      )}
+      className={cn('font-sans text-lg font-semibold tracking-tight text-balance text-foreground', className)}
       {...rest}
     />
   )
@@ -152,10 +141,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
   return (
     <SheetPrimitive.Description
       data-slot='sheet-description'
-      className={cx(
-        css({ _lowSpecificity: { color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' } }),
-        className,
-      )}
+      className={cn('text-sm text-muted-foreground', className)}
       {...rest}
     />
   )

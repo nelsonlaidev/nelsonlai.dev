@@ -1,8 +1,9 @@
 import type { WithStringClassName } from '../types'
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { css, cx } from '@detent/ui/css'
-import { popup } from '@detent/ui/recipes'
+import { cn } from '@detent/ui/cn'
+
+import { popupClassName } from './popup-styles'
 
 type PopoverProps = PopoverPrimitive.Root.Props
 
@@ -38,11 +39,15 @@ export function PopoverContent(props: PopoverContentProps) {
         side={side}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
-        className={css({ zIndex: 'var(--ui-floating-layer)', isolation: 'isolate' })}
+        className='isolate z-(--ui-floating-layer)'
       >
         <PopoverPrimitive.Popup
           data-slot='popover-content'
-          className={cx(popup({ variant: 'popover' }), className)}
+          className={cn(
+            popupClassName,
+            'z-50 flex w-80 flex-col gap-4 overflow-y-auto p-4 text-sm outline-hidden',
+            className,
+          )}
           {...rest}
         />
       </PopoverPrimitive.Positioner>
@@ -55,18 +60,7 @@ type PopoverHeaderProps = React.ComponentProps<'div'>
 export function PopoverHeader(props: PopoverHeaderProps) {
   const { className, ...rest } = props
 
-  return (
-    <div
-      data-slot='popover-header'
-      className={cx(
-        css({
-          _lowSpecificity: { display: 'flex', gap: '1', flexDirection: 'column', fontSize: 'sm', lineHeight: 'sm' },
-        }),
-        className,
-      )}
-      {...rest}
-    />
-  )
+  return <div data-slot='popover-header' className={cn('flex flex-col gap-1 text-sm', className)} {...rest} />
 }
 
 type PopoverTitleProps = WithStringClassName<PopoverPrimitive.Title.Props>
@@ -77,7 +71,7 @@ export function PopoverTitle(props: PopoverTitleProps) {
   return (
     <PopoverPrimitive.Title
       data-slot='popover-title'
-      className={cx(css({ _lowSpecificity: { fontWeight: 'semibold', letterSpacing: 'tight' } }), className)}
+      className={cn('font-semibold tracking-tight', className)}
       {...rest}
     />
   )
@@ -91,7 +85,7 @@ export function PopoverDescription(props: PopoverDescriptionProps) {
   return (
     <PopoverPrimitive.Description
       data-slot='popover-description'
-      className={cx(css({ _lowSpecificity: { color: 'muted-foreground' } }), className)}
+      className={cn('text-muted-foreground', className)}
       {...rest}
     />
   )

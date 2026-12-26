@@ -9,7 +9,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@detent/ui/components/drawer'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -44,12 +43,12 @@ function DrawerExample(props: DrawerExampleProps) {
           <DrawerTitle>Local drawer example</DrawerTitle>
           <DrawerDescription>No data is saved. Drag the handle or use the close button.</DrawerDescription>
         </DrawerHeader>
-        <div className={css({ padding: '4', overflowY: 'auto' })}>
-          <p className={css({ marginBottom: '4' })}>
+        <div className='overflow-y-auto p-4'>
+          <p className='mb-4'>
             A longer description stays readable on a narrow screen, while the title and close action remain available.
           </p>
           {nested && <DrawerExample />}
-          {snap && <div className={css({ height: '96' })}>Drag between three snap points.</div>}
+          {snap && <div className='h-96'>Drag between three snap points.</div>}
         </div>
         <DrawerFooter>
           <DrawerClose render={<Button />}>Close drawer</DrawerClose>
@@ -61,7 +60,7 @@ function DrawerExample(props: DrawerExampleProps) {
 
 export const Directions = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap gap-3'>
       {(['down', 'up', 'left', 'right'] as const).map((direction) => (
         <DrawerExample key={direction} direction={direction} />
       ))}

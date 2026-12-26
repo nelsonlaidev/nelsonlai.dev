@@ -2,7 +2,6 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from '@detent/ui/co
 import { Skeleton } from '@detent/ui/components/skeleton'
 import { Switch } from '@detent/ui/components/switch'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId } from 'react'
 
@@ -57,28 +56,14 @@ export function NotificationSettings(props: NotificationSettingsProps) {
   }
 
   return (
-    <section
-      className={css({ overflowWrap: 'anywhere', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}
-      aria-busy={saving}
-    >
-      <h2
-        className={css({
-          borderBottomWidth: '1px',
-          paddingBottom: '4',
-          fontSize: 'lg',
-          fontWeight: '[565]',
-          letterSpacing: 'tight',
-          lineHeight: 'lg',
-        })}
-      >
-        {m.settings_email_notifications()}
-      </h2>
+    <section className='space-y-4 wrap-anywhere' aria-busy={saving}>
+      <h2 className='border-b pb-4 text-lg font-[565] tracking-tight'>{m.settings_email_notifications()}</h2>
       {query.isPending ? (
-        <Skeleton className={css({ width: 'full', height: '20' })}>
+        <Skeleton className='h-20 w-full'>
           <LoadingStatus />
         </Skeleton>
       ) : (
-        <Field orientation='horizontal' className={css({ gap: '5', alignItems: 'flex-start', paddingBlock: '1' })}>
+        <Field orientation='horizontal' className='items-start gap-5 py-1'>
           <FieldContent>
             <FieldLabel htmlFor={inputId}>{m.settings_comment_replies()}</FieldLabel>
             <FieldDescription id={descriptionId}>{m.settings_comment_replies_description()}</FieldDescription>
@@ -86,7 +71,7 @@ export function NotificationSettings(props: NotificationSettingsProps) {
           <Switch
             id={inputId}
             name='commentRepliesEnabled'
-            className={css({ flexShrink: '0', marginTop: '0.5' })}
+            className='mt-0.5 shrink-0'
             checked={query.data.commentRepliesEnabled}
             onCheckedChange={(commentRepliesEnabled) => {
               mutation.mutate({ commentRepliesEnabled })

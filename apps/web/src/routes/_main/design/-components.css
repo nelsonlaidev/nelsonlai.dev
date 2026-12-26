@@ -6,7 +6,7 @@
     min-height: 40px;
     height: auto;
     padding: 0 1.08rem;
-    border-radius: var(--detent-radii-control);
+    border-radius: var(--radius-control);
     font-size: 0.93rem;
     font-weight: 535;
     line-height: 1.25;
@@ -44,26 +44,26 @@
       border-radius: 10px;
     }
     &[data-variant='default'] {
-      background: var(--detent-colors-foreground);
-      color: var(--detent-colors-background);
+      background: var(--foreground);
+      color: var(--background);
       box-shadow: var(--lift);
     }
     &[data-variant='secondary'] {
-      background: var(--detent-colors-muted);
+      background: var(--muted);
       box-shadow: var(--lift);
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
     }
     &[data-variant='outline'] {
-      background: var(--detent-colors-panel);
-      border-color: var(--detent-colors-edge);
+      background: var(--panel);
+      border-color: var(--edge);
       box-shadow: var(--lift);
     }
     &[data-variant='destructive'] {
-      background: color-mix(in srgb, var(--detent-colors-destructive) 10%, var(--detent-colors-panel));
-      color: var(--detent-colors-destructive);
+      background: color-mix(in srgb, var(--destructive) 10%, var(--panel));
+      color: var(--destructive);
     }
     &:is([data-variant='ghost'], [data-variant='link']) {
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
       background: transparent;
       text-decoration-thickness: auto;
     }
@@ -90,8 +90,8 @@
     height: auto;
     padding: 0 12px;
     border-radius: 9px;
-    border-color: var(--detent-colors-edge);
-    background: var(--detent-colors-panel);
+    border-color: var(--edge);
+    background: var(--panel);
     font: inherit;
     letter-spacing: normal;
     box-shadow: none;
@@ -132,44 +132,44 @@
     border: 0;
     padding: 3px;
     box-shadow: none;
-    background: var(--detent-colors-muted-foreground);
+    background: var(--muted-foreground);
     transition: none;
 
     & [data-slot='switch-thumb'] {
       width: 18px;
       height: 18px;
-      background: var(--detent-colors-background);
+      background: var(--background);
       transition: none;
     }
 
     &[data-checked] {
-      background: var(--detent-colors-foreground);
+      background: var(--foreground);
     }
   }
 }
 
 #components {
   & [data-tone] {
-    --tone: var(--detent-colors-copy);
+    --tone: var(--copy);
     font: 540 0.875rem/1.45 var(--font-sans);
     padding: 4px 10px;
     min-height: auto;
     border: none;
     gap: 0.5em;
     color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 9%, var(--detent-colors-background));
+    background: color-mix(in srgb, var(--tone) 9%, var(--background));
 
     &[data-tone='info'] {
-      --tone: var(--detent-colors-info);
+      --tone: var(--info);
     }
     &[data-tone='success'] {
-      --tone: var(--detent-colors-positive);
+      --tone: var(--positive);
     }
     &[data-tone='warning'] {
-      --tone: var(--detent-colors-warning);
+      --tone: var(--warning);
     }
     &[data-tone='danger'] {
-      --tone: var(--detent-colors-destructive);
+      --tone: var(--destructive);
     }
   }
 
@@ -193,29 +193,23 @@
 
 #components progress {
   appearance: none;
-  background: var(--detent-colors-muted);
+  background: var(--muted);
   border: 0;
 
   &::-webkit-progress-bar {
-    background: var(--detent-colors-muted);
+    background: var(--muted);
   }
 
   &::-webkit-progress-value {
-    background: var(--detent-colors-foreground);
+    background: var(--foreground);
   }
 
   &::-moz-progress-bar {
-    background: var(--detent-colors-foreground);
+    background: var(--foreground);
   }
 
   &:indeterminate {
-    background: linear-gradient(
-        90deg,
-        var(--detent-colors-muted) 30%,
-        var(--detent-colors-orange) 50%,
-        var(--detent-colors-muted) 70%
-      )
-      0 0 / 300% 100%;
+    background: linear-gradient(90deg, var(--muted) 30%, var(--orange) 50%, var(--muted) 70%) 0 0 / 300% 100%;
 
     &::-webkit-progress-bar {
       background: transparent;

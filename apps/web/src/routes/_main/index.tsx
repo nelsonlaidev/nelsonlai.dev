@@ -1,4 +1,3 @@
-import { css } from '@detent/ui/css'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getPosts } from '@/features/posts/posts.functions'
@@ -73,14 +72,7 @@ function RouteComponent() {
     <div className={pageWidth}>
       <Hero projects={projects} preview={preview} />
       <Section id='projects' title={m.studio_featured()} link={m.projects_all()}>
-        <div
-          className={css({
-            display: 'grid',
-            gap: '[2.2%]',
-            gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-            _mobile: { gap: '8', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-          })}
-        >
+        <div className='grid grid-cols-3 gap-[2.2%] max-[801px]:grid-cols-1 max-[801px]:gap-8'>
           {projects.map((project) => (
             <ProjectCard key={project.slug} project={project} variant='home' preview={!!preview} />
           ))}

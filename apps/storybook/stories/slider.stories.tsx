@@ -1,12 +1,11 @@
 import { Slider } from '@detent/ui/components/slider'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
 const meta = preview.meta({
   title: 'Forms/Slider',
   component: Slider,
-  args: { label: 'Volume', unit: '%', defaultValue: 65, step: 5, disabled: false, className: css({ maxWidth: 'sm' }) },
+  args: { label: 'Volume', unit: '%', defaultValue: 65, step: 5, disabled: false, className: 'max-w-sm' },
   parameters: {
     docs: {
       description: {

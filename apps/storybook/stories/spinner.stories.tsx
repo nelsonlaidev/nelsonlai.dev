@@ -1,6 +1,5 @@
 import { Button } from '@detent/ui/components/button'
 import { Spinner } from '@detent/ui/components/spinner'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -12,22 +11,17 @@ const meta = preview.meta({
   },
   title: 'Feedback/Spinner',
   component: Spinner,
-  argTypes: {
-    className: {
-      control: 'select',
-      options: [css({ boxSize: '4' }), css({ boxSize: '5' }), css({ boxSize: '6' }), css({ boxSize: '8' })],
-    },
-  },
-  args: { 'aria-label': 'Saving', className: css({ boxSize: '5' }) },
+  argTypes: { className: { control: 'select', options: ['size-4', 'size-5', 'size-6', 'size-8'] } },
+  args: { 'aria-label': 'Saving', className: 'size-5' },
 })
 
 export const Playground = meta.story({})
 
 export const LabelsAndSizes = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '6', alignItems: 'center' })}>
+    <div className='flex items-center gap-6'>
       <Spinner />
-      <Spinner aria-label='Preparing preview' className={css({ boxSize: '8' })} />
+      <Spinner aria-label='Preparing preview' className='size-8' />
       <Button disabled aria-busy='true'>
         <Spinner aria-hidden='true' data-icon='inline-start' />
         Saving

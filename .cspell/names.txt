@@ -2,6 +2,7 @@ airpods
 antec
 asus
 bowser
+bradlc
 calleja
 cleanshot
 cobe
@@ -29,7 +30,6 @@ nelsonlai
 nelsonlaidev
 noto
 orbstack
-pandacss
 paraglide
 paralleldrive
 planetscale

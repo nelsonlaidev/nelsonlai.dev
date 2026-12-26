@@ -10,7 +10,7 @@
     grid-area: 1/1/2/2;
     z-index: -1;
     mask-image: linear-gradient(black 74%, transparent);
-    background: radial-gradient(var(--detent-colors-foreground) 0.74px, transparent 1px) center/16px 16px;
+    background: radial-gradient(var(--foreground) 0.74px, transparent 1px) center/16px 16px;
     opacity: 0.16;
   }
   & [data-machine] > :is(button, [role='slider']) {
@@ -34,7 +34,7 @@
     align-items: center;
   }
   & [data-deck] button[aria-pressed='true'] svg {
-    color: var(--detent-colors-signal-ink);
+    color: var(--signal-ink);
   }
   & [data-machine]::before {
     content: '';
@@ -84,7 +84,7 @@
     top: 0;
     width: 12px;
     height: 12px;
-    color: var(--detent-colors-detail);
+    color: var(--detail);
     background:
       linear-gradient(currentColor, currentColor) center/100% 1px no-repeat,
       linear-gradient(currentColor, currentColor) center/1px 100% no-repeat;
@@ -113,7 +113,7 @@
     justify-content: center;
     font-size: 0.875rem;
     letter-spacing: -0.02em;
-    color: var(--detent-colors-copy);
+    color: var(--copy);
     border-radius: var(--radius);
     border: 1px solid transparent;
     transition: var(--press);
@@ -124,21 +124,21 @@
   }
   @media (hover: hover) and (pointer: fine) {
     [data-deck] button:hover {
-      color: var(--detent-colors-foreground);
-      background: var(--detent-colors-muted);
+      color: var(--foreground);
+      background: var(--muted);
     }
   }
   [data-channels] [aria-pressed='true'] {
-    background: var(--detent-colors-panel);
-    color: var(--detent-colors-foreground);
-    border-color: var(--detent-colors-edge);
+    background: var(--panel);
+    color: var(--foreground);
+    border-color: var(--edge);
   }
   [data-channels] [aria-pressed='true'] svg {
-    color: var(--detent-colors-signal-ink);
+    color: var(--signal-ink);
   }
   @media (hover: hover) and (pointer: fine) {
     [data-channels] [aria-pressed='true']:hover {
-      border-color: var(--detent-colors-edge-hover);
+      border-color: var(--edge-hover);
     }
   }
   @media (prefers-reduced-motion: no-preference) {

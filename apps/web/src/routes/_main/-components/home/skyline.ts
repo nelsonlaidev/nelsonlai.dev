@@ -9,8 +9,8 @@ export function drawCity(c: CanvasRenderingContext2D) {
   const hour = (new Date().getUTCHours() + 8) % 24
   const night = hour < 6 || hour >= 18
   const style = getComputedStyle(document.documentElement)
-  const ink = style.getPropertyValue('--detent-colors-foreground').trim()
-  const background = style.getPropertyValue('--detent-colors-background').trim()
+  const ink = style.getPropertyValue('--foreground').trim()
+  const background = style.getPropertyValue('--background').trim()
 
   // Cut the crescent and mask rooflines on a separate sky layer. The gaps
   // between windows stay transparent without letting the sun or moon through.

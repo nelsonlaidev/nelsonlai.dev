@@ -1,9 +1,9 @@
 import type { WithStringClassName } from '../types'
 
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 
-import { hintPopupClassName } from './tooltip-styles'
+import { hintPopupClassName } from './popup-styles'
 
 type TooltipProviderProps = TooltipPrimitive.Provider.Props
 
@@ -48,24 +48,15 @@ export function TooltipContent(props: TooltipContentProps) {
         alignOffset={alignOffset}
         side={side}
         sideOffset={sideOffset}
-        className={css({ zIndex: 'var(--ui-tooltip-layer)', isolation: 'isolate' })}
+        className='isolate z-(--ui-tooltip-layer)'
       >
         <TooltipPrimitive.Popup
           data-slot='tooltip-content'
-          className={cx(
+          className={cn(
             hintPopupClassName,
-            css({
-              _motionSafe: {
-                '&[data-instant=focus]': { _open: { transitionDelay: '[80ms]', animationDelay: '[80ms]' } },
-              },
-              '&:has([data-slot=kbd])': { paddingRight: '1.5' },
-              '& [data-slot=kbd]': {
-                zIndex: 'overlay',
-                position: 'relative',
-                borderRadius: 'sm',
-                isolation: 'isolate',
-              },
-            }),
+            'motion-safe:data-[instant=focus]:data-open:delay-[80ms]',
+            'has-data-[slot=kbd]:pr-1.5',
+            '**:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
             className,
           )}
           {...rest}

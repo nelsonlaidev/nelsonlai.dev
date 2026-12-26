@@ -1,5 +1,5 @@
+import { cn } from '@detent/ui/cn'
 import { Avatar, AvatarFallback } from '@detent/ui/components/avatar'
-import { css, cx } from '@detent/ui/css'
 import { getInitials } from '@detent/utils'
 
 import {
@@ -24,8 +24,8 @@ export function UserAvatar(props: UserAvatarProps) {
 
   if (!id && !isAuthor && (avatarSeed === null || avatarSeed === undefined)) {
     return (
-      <Avatar className={cx(css({ containerType: 'inline-size' }), className)} {...rest}>
-        <AvatarFallback className={css({ fontSize: '[40cqi]' })}>{getInitials(name)}</AvatarFallback>
+      <Avatar className={cn('@container', className)} {...rest}>
+        <AvatarFallback className='text-[40cqi]'>{getInitials(name)}</AvatarFallback>
       </Avatar>
     )
   }
@@ -39,15 +39,12 @@ export function UserAvatar(props: UserAvatarProps) {
   const path = author ? authorPath : visitorPath(index)
 
   return (
-    <Avatar
-      className={cx(css({ _lowSpecificity: { borderRadius: 'lg', _after: { display: 'none' } } }), className)}
-      {...rest}
-    >
+    <Avatar className={cn('rounded-lg after:hidden', className)} {...rest}>
       <svg
         role='img'
         aria-label={name}
         viewBox={author ? authorViewBox : '-3 -3 17 17'}
-        className={css({ borderRadius: 'inherit', boxSize: 'full' })}
+        className='size-full rounded-[inherit]'
         style={{ backgroundColor: author ? '#ff7946' : color }}
         shapeRendering='crispEdges'
       >

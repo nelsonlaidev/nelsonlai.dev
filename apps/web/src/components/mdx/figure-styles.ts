@@ -1,11 +1,2 @@
-import { css, cx } from '@detent/ui/css'
-
-export const mediaFigure = cx(
-  'not-prose',
-  css({
-    borderRadius: 'panel',
-    overflow: 'hidden',
-    _lowSpecificity: { marginBottom: '5', marginTop: '7' },
-    _mobile: { borderRadius: 'xl', marginBottom: '4', marginTop: '6' },
-  }),
-)
+export const mediaFigure =
+  'not-prose mt-7 mb-5 overflow-hidden rounded-panel max-[801px]:mt-6 max-[801px]:mb-4 max-[801px]:rounded-xl'

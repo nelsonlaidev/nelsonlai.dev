@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Separator as SeparatorPrimitive } from '@base-ui/react/separator'
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 
 type SeparatorProps = WithStringClassName<SeparatorPrimitive.Props>
 
@@ -12,16 +12,8 @@ export function Separator(props: SeparatorProps) {
     <SeparatorPrimitive
       data-slot='separator'
       orientation={orientation}
-      className={cx(
-        css({
-          _lowSpecificity: {
-            flexShrink: '0',
-            backgroundColor: 'border',
-          },
-          '@media (forced-colors: active)': { backgroundColor: 'system.canvasText' },
-          _horizontal: { width: 'full', height: 'px' },
-          _vertical: { alignSelf: 'stretch', width: 'px' },
-        }),
+      className={cn(
+        'shrink-0 bg-border forced-colors:bg-[CanvasText] data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch',
         className,
       )}
       {...rest}

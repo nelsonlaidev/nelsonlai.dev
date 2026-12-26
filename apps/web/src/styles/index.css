@@ -1,5 +1,7 @@
-@layer reset, base, tokens, recipes, utilities;
 @import '@detent/ui/globals.css';
+
+@source '../**/*.{ts,tsx}';
+@source not '../tests';
 
 /* CJK text uses normal spacing unless the element has its own tracking. */
 @layer base {
@@ -80,7 +82,7 @@
           [data-slot='input-group-control']
         )
       ):focus-visible {
-      outline: 3px solid var(--detent-colors-ring);
+      outline: 3px solid var(--ring);
       outline-offset: 4px;
     }
 
@@ -93,7 +95,7 @@
         #directory-detail button,
         select
       ):focus-visible {
-      outline: 2px solid var(--detent-colors-ring);
+      outline: 2px solid var(--ring);
       outline-offset: 3px;
     }
   }
@@ -130,12 +132,12 @@
   --small: var(--control);
   --tap: var(--fast);
   --travel: var(--sheet);
-  --motion-out: var(--detent-easings-detent);
+  --motion-out: var(--ease-detent);
   --motion-travel: cubic-bezier(0.26, 0.68, 0.16, 1);
   --motion-return: cubic-bezier(0.22, 1.38, 0.38, 1);
 }
 
-@layer recipes {
+@layer components {
   @media (prefers-reduced-motion: no-preference) {
     [data-slot='dialog-content'][data-variant='panel']:not([data-shared])[data-open] {
       animation: var(--dialog-enter, surface-in var(--surface-duration) var(--motion-out));
@@ -178,10 +180,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(
-      color-mix(in srgb, var(--detent-colors-foreground) 36%, transparent) 0.75px,
-      transparent 0.95px
-    )
+  background: radial-gradient(color-mix(in srgb, var(--foreground) 36%, transparent) 0.75px, transparent 0.95px)
     center / 14px 14px;
   opacity: 0.68;
   mask-image: linear-gradient(black 55%, transparent);
@@ -194,7 +193,7 @@
 [data-passport] [data-pass-stage] {
   max-width: none;
   padding: 3.5rem 2.75rem 2.5rem;
-  background: linear-gradient(var(--detent-colors-muted), transparent);
+  background: linear-gradient(var(--muted), transparent);
   @media (width <= 800px) {
     padding: 3.5rem 2.12rem 2.06rem;
   }
@@ -259,7 +258,7 @@
   }
 }
 
-@layer recipes {
+@layer components {
   @media (prefers-reduced-motion: no-preference) {
     :is(.studio-action, button[data-press], a[data-press], #home a, header button, [data-pass-controls] button) {
       transition:
@@ -359,13 +358,7 @@
 
 [data-metric-loading] {
   border-radius: 0.28rem;
-  background: linear-gradient(
-      102deg,
-      var(--detent-colors-border) 26%,
-      var(--detent-colors-muted) 48%,
-      var(--detent-colors-border) 70%
-    )
-    100% 0/260% 100%;
+  background: linear-gradient(102deg, var(--border) 26%, var(--muted) 48%, var(--border) 70%) 100% 0/260% 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -387,13 +380,13 @@
 @keyframes metric-reveal {
   0% {
     color: transparent;
-    background-color: var(--detent-colors-border);
+    background-color: var(--border);
     border-radius: 0.28rem;
     opacity: 0.86;
   }
   42% {
     color: transparent;
-    background-color: var(--detent-colors-muted);
+    background-color: var(--muted);
     border-radius: 0.28rem;
   }
   100% {
@@ -481,8 +474,8 @@
   visibility: hidden;
   border-radius: 7px;
   padding: 0.38rem 0.62rem;
-  background: var(--detent-colors-foreground);
-  color: var(--detent-colors-background);
+  background: var(--foreground);
+  color: var(--background);
   font: 480 0.82rem/1.3 var(--font-sans);
   white-space: nowrap;
 }

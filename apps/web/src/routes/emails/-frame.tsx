@@ -1,5 +1,4 @@
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useEffect, useRef, useState } from 'react'
 
 import { m } from '@/paraglide/messages'
@@ -83,64 +82,19 @@ export function EmailFrame(props: EmailFrameProps) {
 
   return (
     <>
-      <div
-        className={css({
-          borderRadius: '[15px]',
-          width: '[min(100%, var(--paper-width))]',
-          marginInline: 'auto',
-          backgroundColor: 'white',
-          boxShadow: '[0 13px 32px -13px #17171f1c, 0 3px 7px #19191f08, 0 0 0 1px #11111812]',
-          overflow: 'hidden',
-          ':where(.group)[data-paper=dark] &': {
-            backgroundColor: 'emailPreview.paper',
-            boxShadow: '[0 12px 36px #0002, 0 0 0 1px #ffffff17]',
-          },
-        })}
-      >
+      <div className='mx-auto w-[min(100%,var(--paper-width))] overflow-hidden rounded-[15px] bg-white shadow-[0_13px_32px_-13px_#17171f1c,0_3px_7px_#19191f08,0_0_0_1px_#11111812] group-data-[paper=dark]:bg-[#18181b] group-data-[paper=dark]:shadow-[0_12px_36px_#0002,0_0_0_1px_#ffffff17]'>
         <iframe
           ref={frameRef}
-          className={css({ display: 'block', borderWidth: '0px', width: 'full', height: '[40.625rem]' })}
+          className='block h-162.5 w-full border-0'
           title={subject}
           srcDoc={source}
           sandbox='allow-same-origin'
         />
       </div>
-      <div
-        className={css({
-          display: 'flex',
-          gap: '3',
-          alignItems: 'center',
-          width: '[min(100%, var(--paper-width))]',
-          marginInline: 'auto',
-          marginTop: '4.5',
-          color: 'muted-foreground',
-          fontFamily: 'mono',
-          fontSize: '[.8rem]',
-          fontWeight: 'normal',
-          letterSpacing: 'heading',
-          lineHeight: 'body',
-          ':where(.group)[data-paper=dark] &': { color: 'emailPreview.caption' },
-          _below901: { display: 'none' },
-          '& > span': {
-            position: 'relative',
-            flex: '1',
-            height: 'px',
-            backgroundColor: 'currentColor',
-            opacity: 0.37,
-            _before: {
-              position: 'absolute',
-              top: '-1',
-              width: 'px',
-              height: '2.25',
-              backgroundColor: 'currentColor',
-              content: '""',
-            },
-          },
-        })}
-      >
-        <span className={css({ _before: { left: '0', content: '""' } })} />
+      <div className='mx-auto mt-4.5 flex w-[min(100%,var(--paper-width))] items-center gap-3 font-mono text-[.8rem]/[1.5] font-normal tracking-heading text-muted-foreground group-data-[paper=dark]:text-[#bfbfc6] max-[901px]:hidden [&>span]:relative [&>span]:h-px [&>span]:flex-1 [&>span]:bg-current [&>span]:opacity-37 [&>span]:before:absolute [&>span]:before:-top-1 [&>span]:before:h-2.25 [&>span]:before:w-px [&>span]:before:bg-current'>
+        <span className='before:left-0' />
         <output>{width ? `${width} px` : ''}</output>
-        <span className={css({ _before: { right: '0', content: '""' } })} />
+        <span className='before:right-0' />
       </div>
     </>
   )

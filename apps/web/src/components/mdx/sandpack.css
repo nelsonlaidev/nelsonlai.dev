@@ -14,9 +14,9 @@
     display: grid;
     grid-template-columns: minmax(0, calc(var(--sandbox-editor-share) - 0.5px)) minmax(0, 1fr);
     gap: 1px;
-    border: 1px solid var(--detent-colors-edge);
+    border: 1px solid var(--edge);
     border-radius: 14px;
-    background: var(--detent-colors-edge);
+    background: var(--edge);
 
     @container (width < 35rem) {
       grid-template-columns: minmax(0, 1fr);
@@ -39,16 +39,16 @@
       width: 4px;
       height: 26px;
       border-radius: 999px;
-      background: var(--detent-colors-input);
+      background: var(--input);
       content: '';
     }
 
     &:is(:hover, :active, :focus-visible)::after {
-      background: var(--detent-colors-signal-ink);
+      background: var(--signal-ink);
     }
 
     &:focus-visible::after {
-      outline: 1px solid var(--detent-colors-ring);
+      outline: 1px solid var(--ring);
       outline-offset: 3px;
     }
 
@@ -70,7 +70,7 @@
     display: grid;
     min-width: 0;
     grid-template-rows: 3rem 25.5rem;
-    background: var(--detent-colors-panel);
+    background: var(--panel);
 
     @container (width < 35rem) {
       grid-template-rows: 3rem 22rem;
@@ -87,8 +87,8 @@
     justify-content: space-between;
     gap: 0.25rem;
     padding-inline: 0.875rem 0.375rem;
-    border-bottom: 1px solid var(--detent-colors-edge);
-    background: var(--detent-colors-surface);
+    border-bottom: 1px solid var(--edge);
+    background: var(--surface);
   }
 
   .sp-editor,
@@ -100,10 +100,10 @@
 
   .sp-code-editor {
     min-height: 0;
-    background: var(--detent-colors-background);
+    background: var(--background);
 
     &:focus-within {
-      outline: 1px solid var(--detent-colors-ring);
+      outline: 1px solid var(--ring);
       outline-offset: -1px;
     }
   }
@@ -113,13 +113,13 @@
   }
 
   .sp-tabs {
-    border-bottom: 1px solid var(--detent-colors-edge);
+    border-bottom: 1px solid var(--edge);
   }
 
   .sp-preview-container {
     background:
-      radial-gradient(circle, var(--detent-colors-edge) 0.6px, transparent 0.85px) 0 0 / 12px 12px,
-      var(--detent-colors-surface);
+      radial-gradient(circle, var(--edge) 0.6px, transparent 0.85px) 0 0 / 12px 12px,
+      var(--surface);
   }
 
   .sp-preview-iframe {

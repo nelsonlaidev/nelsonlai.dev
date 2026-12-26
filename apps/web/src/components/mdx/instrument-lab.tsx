@@ -1,6 +1,5 @@
 import { Button } from '@detent/ui/components/button'
 import { Slider } from '@detent/ui/components/slider'
-import { css, cx } from '@detent/ui/css'
 import { useInView } from 'motion/react'
 import { useRef, useState } from 'react'
 
@@ -29,7 +28,7 @@ function Choices(props: { labels: string[]; active: number; choose: (index: numb
   const { labels, active, choose } = props
 
   return (
-    <div className={css({ display: 'flex', gap: '2', justifyContent: 'center', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap justify-center gap-2'>
       {labels.map((label, index) => (
         <Button
           key={label}
@@ -52,12 +51,12 @@ function Comparison() {
 
   return (
     <>
-      <div className={css({ position: 'relative', borderRadius: 'lg', overflow: 'hidden' })}>
+      <div className='relative overflow-hidden rounded-lg'>
         <img
           loading='lazy'
           width={1080}
           height={810}
-          className={css({ width: 'full' })}
+          className='w-full'
           src='/images/blog/blender-to-react/wire.webp'
           alt='NL–01 wireframe and finished enclosure in the same camera position'
         />
@@ -65,21 +64,12 @@ function Comparison() {
           loading='lazy'
           width={1080}
           height={810}
-          className={css({ inset: '0', position: 'absolute', width: 'full' })}
+          className='absolute inset-0 w-full'
           src='/images/blog/blender-to-react/render.webp'
           alt=''
           style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}
         />
-        <span
-          className={css({
-            insetBlock: '0',
-            position: 'absolute',
-            width: 'px',
-            backgroundColor: 'instrument.signal',
-            pointerEvents: 'none',
-          })}
-          style={{ left: `${split}%` }}
-        />
+        <span className='pointer-events-none absolute inset-y-0 w-px bg-[#ff6321]' style={{ left: `${split}%` }} />
       </div>
       <Slider label='Rendered area' unit='%' value={split} onValueChange={setSplit} />
     </>
@@ -122,25 +112,13 @@ function Display(props: { index: number; mode?: 'projects' | 'clock' | 'fm' }) {
   return (
     <button
       type='button'
-      className={css({
-        display: 'block',
-        borderRadius: '[6%]',
-        boxSize: 'full',
-        backgroundColor: 'instrument.screen',
-        overflow: 'hidden',
-        _focusVisible: {
-          outlineOffset: '[2px]',
-          outlineWidth: '2px',
-          outlineColor: 'instrument.signal',
-          outlineStyle: 'solid',
-        },
-      })}
+      className='block size-full overflow-hidden rounded-[6%] bg-[#101112] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6321]'
       aria-label={`${paused ? 'Resume' : 'Pause'} ${title} display`}
       onClick={() => {
         setPaused(!paused)
       }}
     >
-      <canvas className={css({ boxSize: 'full' })} ref={screenRef} width={900} height={534} />
+      <canvas className='size-full' ref={screenRef} width={900} height={534} />
     </button>
   )
 }
@@ -151,7 +129,7 @@ function ScreenLab() {
 
   return (
     <>
-      <div className={css({ aspectRatio: '[900/534]', maxWidth: '96', width: 'full', marginInline: 'auto' })}>
+      <div className='mx-auto aspect-900/534 w-full max-w-96'>
         <Display key={index} index={0} mode={modes[index] ?? 'projects'} />
       </div>
       <Choices labels={['Terrain', 'Spectrum', 'Clock']} active={index} choose={setIndex} />
@@ -176,11 +154,11 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
 
   return (
     <>
-      <div className={css({ display: 'grid', placeItems: 'center' })} style={{ aspectRatio: `${width}/${height}` }}>
-        <div className={css({ position: 'relative', userSelect: 'none' })} style={{ width: `${scale}%` }}>
+      <div className='grid place-items-center' style={{ aspectRatio: `${width}/${height}` }}>
+        <div className='relative select-none' style={{ width: `${scale}%` }}>
           <img
             loading='lazy'
-            className={css({ width: 'full', _dark: { display: 'none' } })}
+            className='w-full dark:hidden'
             width={width}
             height={height}
             src={instruments.nl01.src}
@@ -188,7 +166,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
           />
           <img
             loading='lazy'
-            className={css({ display: 'none', width: 'full', _dark: { display: 'block' } })}
+            className='hidden w-full dark:block'
             width={width}
             height={height}
             src={instruments.nl01.dark}
@@ -197,26 +175,13 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
           {guides && (
             <>
               <div
-                className={css({
-                  position: 'absolute',
-                  borderColor: 'white',
-                  borderWidth: '2px',
-                  backgroundColor: 'white/10',
-                  borderStyle: 'dashed',
-                })}
+                className='absolute border-2 border-dashed border-white bg-white/10'
                 style={{ ...style, transform: projected ? style.transform : 'translate(-50%, -50%)' }}
               />
               {screen.corners.map(([x = 0, y = 0]) => (
                 <span
                   key={x}
-                  className={css({
-                    position: 'absolute',
-                    translate: '[-50% -50%]',
-                    borderRadius: 'full',
-                    boxSize: '2.5',
-                    backgroundColor: 'instrument.signal',
-                    boxShadow: '[0 0 0 1px color-mix(in oklab, #000 50%, transparent)]',
-                  })}
+                  className='absolute size-2.5 -translate-1/2 rounded-full bg-[#ff6321] ring-1 ring-black/50'
                   style={{ left: `${(100 * x) / width}%`, top: `${(100 * y) / height}%` }}
                 />
               ))}
@@ -224,7 +189,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
           )}
           {live && (
             <>
-              <div className={css({ position: 'absolute' })} style={style}>
+              <div className='absolute' style={style}>
                 <Display key={index} index={index} />
               </div>
               <RotaryDial
@@ -241,11 +206,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
                 travel={0.46}
                 minimum={26}
               >
-                <svg
-                  aria-hidden='true'
-                  className={css({ boxSize: 'full', pointerEvents: 'none' })}
-                  viewBox='-180 -180 360 360'
-                >
+                <svg aria-hidden='true' className='pointer-events-none size-full' viewBox='-180 -180 360 360'>
                   <rect {...knob.needle} transform={`rotate(${angle})`} fill='#ff6321' />
                 </svg>
               </RotaryDial>
@@ -257,15 +218,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
       {lab === 'projection' && (
         <>
           <Choices labels={['Flat', 'Projected']} active={projected} choose={setProjected} />
-          <div
-            className={css({
-              color: 'copy',
-              fontFamily: 'mono',
-              fontSize: 'xs',
-              lineHeight: 'xs',
-              textAlign: 'center',
-            })}
-          >
+          <div className='text-center font-mono text-xs text-copy'>
             matrix({(projected ? screen.matrix : [1, 0, 0, 1]).map((n) => n.toFixed(3)).join(', ')}, 0, 0)
           </div>
           <Slider label='Panel width' min={45} max={100} unit='%' value={scale} onValueChange={setScale} />
@@ -274,15 +227,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
       {lab === 'dial' && (
         <>
           <Choices labels={scenes} active={index} choose={choose} />
-          <output
-            className={css({
-              color: 'copy',
-              fontFamily: 'mono',
-              fontSize: 'xs',
-              lineHeight: 'xs',
-              textAlign: 'center',
-            })}
-          >
+          <output className='text-center font-mono text-xs text-copy'>
             Index {index} · {angle}° · {scenes[index]}
           </output>
         </>
@@ -295,35 +240,8 @@ export default function InstrumentLab(props: { lab: Lab }) {
   const { lab } = props
 
   return (
-    <figure
-      className={cx(
-        'not-prose',
-        css({
-          display: 'grid',
-          gap: '4',
-          borderColor: 'edge',
-          borderRadius: 'xl',
-          borderWidth: '1px',
-          minWidth: '0',
-          marginBlock: '7',
-          padding: '4',
-          color: 'foreground',
-          backgroundColor: 'panel',
-          sm: { padding: '6' },
-        }),
-      )}
-    >
-      <figcaption
-        className={css({
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          color: 'copy',
-          fontFamily: 'mono',
-          fontSize: 'xs',
-          lineHeight: 'xs',
-        })}
-      >
+    <figure className='not-prose my-7 grid min-w-0 gap-4 rounded-xl border border-edge bg-panel p-4 text-foreground sm:p-6'>
+      <figcaption className='flex items-center justify-between font-mono text-xs text-copy'>
         <span>{labs[lab]}</span>
         <span>NL–01</span>
       </figcaption>

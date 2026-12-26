@@ -2,7 +2,6 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { AdminUserListOutput } from '../../types'
 import type { features } from '../table-features'
 
-import { css } from '@detent/ui/css'
 import { ShieldIcon } from 'lucide-react'
 
 import { UserAvatar } from '@/components/user-avatar'
@@ -19,47 +18,22 @@ export function getColumns(): Array<ColumnDef<typeof features, User>> {
       accessorKey: 'name',
       header: m.admin_users_table_user(),
       cell: ({ row }) => (
-        <div
-          className={css({
-            display: 'flex',
-            gap: '3.25',
-            alignItems: 'center',
-            minWidth: '0',
-            _below1151: { gap: '2.5' },
-            _adminMobile: { gap: '3' },
-          })}
-        >
+        <div className='flex min-w-0 items-center gap-3.25 max-[1151px]:gap-2.5 max-[701px]:gap-3'>
           <UserAvatar
             id={row.original.id}
             name={row.original.name}
             avatarSeed={row.original.avatarSeed}
             author={row.original.role === 'admin'}
             aria-hidden='true'
-            className={css({
-              boxSize: '9.25',
-              '@media (width < 821px)': { boxSize: '8' },
-              _adminMobile: { boxSize: '9' },
-            })}
+            className='size-9.25 max-[821px]:size-8 max-[701px]:size-9'
           />
-          <span className={css({ minWidth: '0' })}>
-            <strong
-              dir='auto'
-              className={css({ display: 'block', fontSize: 'admin.lg', fontWeight: 'semibold', truncate: true })}
-            >
+          <span className='min-w-0'>
+            <strong dir='auto' className='block truncate text-admin-lg font-semibold'>
               {row.original.name}
             </strong>
             <small
               dir='auto'
-              className={css({
-                display: 'block',
-                marginTop: 'px',
-                color: 'copy',
-                fontSize: 'admin.sm',
-                fontWeight: '[425]',
-                truncate: true,
-                '@media (width < 821px)': { fontSize: 'admin.xs' },
-                _adminMobile: { fontSize: 'admin.sm' },
-              })}
+              className='mt-px block truncate text-admin-sm font-[425] text-copy max-[821px]:text-admin-xs max-[701px]:text-admin-sm'
             >
               {row.original.email}
             </small>
@@ -72,19 +46,8 @@ export function getColumns(): Array<ColumnDef<typeof features, User>> {
       header: m.admin_users_table_role(),
       cell: ({ row }) =>
         row.original.role === 'admin' ? (
-          <span
-            className={css({
-              display: 'inline-flex',
-              gap: '1.5',
-              alignItems: 'center',
-              color: 'foreground',
-              fontWeight: 'emphasis',
-            })}
-          >
-            <ShieldIcon
-              aria-hidden='true'
-              className={css({ boxSize: '4', '@media (width < 821px)': { display: 'none' } })}
-            />
+          <span className='inline-flex items-center gap-1.5 font-emphasis text-foreground'>
+            <ShieldIcon aria-hidden='true' className='size-4 max-[821px]:hidden' />
             {m.admin_owner()}
           </span>
         ) : (

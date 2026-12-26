@@ -5,7 +5,7 @@
 /* The mobile reader shares the site's sticky header and drawer trigger. */
 @media (width <= 800px) and (prefers-reduced-motion: no-preference) {
   #site-shell > header:has(#reader-bar) {
-    transition: transform 210ms var(--detent-easings-detent);
+    transition: transform 210ms var(--ease-detent);
   }
 
   #reader-bar[data-reading='true'],
@@ -28,7 +28,7 @@
   bottom: -4px;
   width: 1px;
   height: 8px;
-  background: var(--detent-colors-edge-hover);
+  background: var(--edge-hover);
 }
 
 #post-head::after {
@@ -58,8 +58,8 @@
     transform: translateX(-50%);
     padding: 0.46rem 0.67rem;
     border-radius: 0.45rem;
-    color: var(--detent-colors-background);
-    background: var(--detent-colors-foreground);
+    color: var(--background);
+    background: var(--foreground);
     font-size: 0.875rem;
     line-height: 1.25;
     font-weight: 480;
@@ -199,7 +199,7 @@
   line-height: 1.78;
   letter-spacing: -0.012em;
   overflow-wrap: anywhere;
-  color: color-mix(in srgb, var(--detent-colors-foreground) 82%, var(--detent-colors-background));
+  color: color-mix(in srgb, var(--foreground) 82%, var(--background));
 
   @media (width <= 540px) {
     line-height: 1.72;
@@ -224,7 +224,7 @@
     line-height: 1.32;
     font-weight: 585;
     letter-spacing: -0.024em;
-    color: var(--detent-colors-foreground);
+    color: var(--foreground);
     margin-block: calc(2.3 * var(--reading-size)) 0.72em;
     scroll-margin-top: 2.1rem;
   }
@@ -244,13 +244,13 @@
       left: 100%;
       padding-left: 0.36em;
       bottom: 0;
-      color: var(--detent-colors-signal-ink);
+      color: var(--signal-ink);
       font: 400 0.82em var(--font-mono);
     }
   }
 
   & h3 > a:is(:hover, :focus-visible) {
-    color: var(--detent-colors-signal-ink);
+    color: var(--signal-ink);
   }
 
   & h2:first-child {
@@ -271,18 +271,18 @@
   }
 
   & strong {
-    color: var(--detent-colors-foreground);
+    color: var(--foreground);
     font-weight: 620;
   }
 
   & :is(p, li) a {
-    color: var(--detent-colors-foreground);
+    color: var(--foreground);
     font-weight: 500;
-    text-decoration: underline 1.3px var(--detent-colors-edge-hover);
+    text-decoration: underline 1.3px var(--edge-hover);
     text-underline-offset: 0.21em;
 
     &:hover {
-      text-decoration-color: var(--detent-colors-orange);
+      text-decoration-color: var(--orange);
     }
   }
 
@@ -292,9 +292,9 @@
 
   & :is(p, li) code {
     padding: 0.07em 0.29em;
-    border: 1px solid var(--detent-colors-border);
+    border: 1px solid var(--border);
     border-radius: 0.3em;
-    background: light-dark(var(--detent-colors-surface), var(--detent-colors-muted));
+    background: light-dark(var(--surface), var(--muted));
     font-size: 0.86em;
     font-weight: inherit;
     line-height: inherit;
@@ -313,7 +313,7 @@
     padding: 0;
 
     &::marker {
-      color: var(--detent-colors-signal-ink);
+      color: var(--signal-ink);
     }
   }
 
@@ -392,7 +392,7 @@
 
   & .highlighted {
     background: #ff7b2820;
-    box-shadow: inset 3px 0 var(--detent-colors-orange);
+    box-shadow: inset 3px 0 var(--orange);
   }
 
   & .line::before {

@@ -1,13 +1,13 @@
+import { cn } from '@detent/ui/cn'
 import { ExternalLink } from '@detent/ui/components/external-link'
 import { ResponsiveSelect } from '@detent/ui/components/select'
-import { css, cx } from '@detent/ui/css'
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { createFileRoute, notFound, useHydrated } from '@tanstack/react-router'
 import { ListFilterIcon, SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import * as z from 'zod'
 
-import { actionStyle, collectionAction } from '@/components/action-styles'
+import { collectionAction } from '@/components/action-styles'
 import { catalogIcon, catalogSearch, catalogSort, infoPage, infoTitle } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
 import { useCatalogSearch } from '@/features/pages/use-catalog-search'
@@ -104,85 +104,34 @@ function RouteComponent() {
   })
 
   return (
-    <div className={cx(infoPage, css({ paddingBottom: '24', _below761: { paddingBottom: '16' } }))}>
-      <div
-        className={css({
-          display: 'flex',
-          gap: '4',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          marginBottom: 'var(--page-gap)',
-          _below761: {
-            display: 'grid',
-            alignItems: 'center',
-            columnGap: '2',
-            gridTemplateColumns: 'minmax(0, 1fr) auto',
-            rowGap: '[.85rem]',
-          },
-        })}
-      >
-        <div className={css({ _below761: { display: 'contents' } })}>
-          <h1
-            className={css(infoTitle, {
-              _below761: { '&:lang(es)': { fontSize: '[clamp(2.2rem, 11.25vw, 4rem)]' } },
-            })}
-          >
+    <div className={cn(infoPage, 'pb-24 max-[761px]:pb-16')}>
+      <div className='mb-(--page-gap) flex items-end justify-between gap-4 max-[761px]:grid max-[761px]:grid-cols-[minmax(0,1fr)_auto] max-[761px]:items-center max-[761px]:gap-x-2 max-[761px]:gap-y-[.85rem]'>
+        <div className='max-[761px]:contents'>
+          <h1 className={cn(infoTitle, 'max-[761px]:[&:lang(es)]:text-[clamp(2.2rem,11.25vw,4rem)]')}>
             {m.nav_projects()}
           </h1>
-          <p
-            className={css({
-              marginTop: '4',
-              color: 'copy',
-              textWrap: 'pretty',
-              fontSize: '[clamp(1.05rem, 1.42vw, 1.25rem)]',
-              _below761: { gridColumn: '1 / -1', margin: '0', gridRowStart: '2' },
-            })}
-          >
+          <p className='mt-4 text-[clamp(1.05rem,1.42vw,1.25rem)] text-pretty text-copy max-[761px]:col-span-full max-[761px]:row-start-2 max-[761px]:m-0'>
             {m.command_projects()}
           </p>
         </div>
         <ExternalLink
           href={SITE.socials.github}
           aria-label='GitHub'
-          className={cx(
-            actionStyle,
-            css(collectionAction, {
-              flexShrink: '0',
-              _below761: {
-                gridColumnStart: '2',
-                paddingInline: '[.8rem]',
-                gridRowStart: '1',
-              },
-              _below481: { width: '11', paddingInline: '0', '& > svg': { boxSize: '5' } },
-            }),
+          className={cn(
+            collectionAction,
+            'shrink-0 max-[761px]:col-start-2 max-[761px]:row-start-1 max-[761px]:px-[.8rem] max-[481px]:w-11 max-[481px]:px-0 max-[481px]:[&>svg]:size-5',
           )}
         >
           <SiGithub aria-hidden='true' />
-          <span className={css({ _below481: { display: 'none' } })}>GitHub</span>
+          <span className='max-[481px]:hidden'>GitHub</span>
         </ExternalLink>
       </div>
       {!searching && featured.length > 0 && (
         <section
           aria-label={m.studio_featured()}
-          className={cx(
+          className={cn(
             displayCase,
-            css({
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              _before: {
-                zIndex: '[calc(1 * -1)]',
-                insetInline: '0',
-                position: 'absolute',
-                bottom: '0',
-                top: '[52%]',
-                backgroundImage: '[linear-gradient(transparent, var(--paper) 80%)]',
-                content: '""',
-              },
-              _below761: {
-                gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-                _before: { display: 'none', content: '""' },
-              },
-            }),
+            'grid grid-cols-3 before:absolute before:inset-x-0 before:top-[52%] before:bottom-0 before:-z-1 before:bg-[linear-gradient(transparent,var(--paper)_80%)] max-[761px]:grid-cols-1 max-[761px]:before:hidden',
           )}
         >
           {featured.map((project) => (
@@ -192,72 +141,25 @@ function RouteComponent() {
       )}
       <section
         aria-labelledby='archive-title'
-        className={
-          searching ? undefined : css({ marginTop: '[clamp(3.2rem, 5vw, 5rem)]', _below761: { marginTop: '10' } })
-        }
+        className={cn(!searching && 'mt-[clamp(3.2rem,5vw,5rem)] max-[761px]:mt-10')}
       >
-        <div
-          className={css({
-            display: 'flex',
-            gap: '4',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '[1.45rem]',
-            flexWrap: 'wrap',
-            _below761: { marginBottom: '[1.1rem]' },
-          })}
-        >
+        <div className='mb-[1.45rem] flex flex-wrap items-center justify-between gap-4 max-[761px]:mb-[1.1rem]'>
           <h2
             id='archive-title'
-            className={css({
-              display: 'flex',
-              gap: '[.85rem]',
-              alignItems: 'center',
-              fontSize: '[clamp(1.7rem, 2.3vw, 2.05rem)]',
-              fontWeight: 'heading',
-              letterSpacing: 'heading',
-              lineHeight: 'heading',
-              _cjk: { letterSpacing: 'normal' },
-              _below761: {
-                gap: '[.52rem]',
-                textWrap: 'balance',
-                fontSize: '[clamp(1.38rem, 6.25vw, 1.7rem)]',
-              },
-            })}
+            className='flex items-center gap-[.85rem] text-[clamp(1.7rem,2.3vw,2.05rem)] leading-heading font-heading tracking-heading max-[761px]:gap-[.52rem] max-[761px]:text-[clamp(1.38rem,6.25vw,1.7rem)] max-[761px]:text-balance cjk:tracking-normal'
           >
             {searching ? m.common_search_results() : m.studio_other_projects()}
             <output
               aria-live='polite'
-              className={css({
-                borderRadius: '[6px]',
-                paddingInline: '[.46rem]',
-                paddingBlock: '[.2rem]',
-                color: 'muted-foreground',
-                fontFamily: 'mono',
-                fontSize: '[.96rem]',
-                fontWeight: 'book',
-                letterSpacing: 'subheading',
-                lineHeight: 'normal',
-                backgroundColor: 'muted',
-              })}
+              className='rounded-[6px] bg-muted px-[.46rem] py-[.2rem] font-mono text-[.96rem]/[normal] font-book tracking-subheading text-muted-foreground'
             >
               {rows.length}
             </output>
           </h2>
           <div
-            className={cx(
-              css({
-                display: 'flex',
-                gap: '[.65rem]',
-                alignItems: 'center',
-                minWidth: '0',
-                _below761: { width: 'full' },
-                _below481: { gap: '2' },
-              }),
-              catalogIcon,
-            )}
+            className={cn('flex min-w-0 items-center gap-[.65rem] max-[761px]:w-full max-[481px]:gap-2', catalogIcon)}
           >
-            <label className={cx(catalogSearch, css({ _below481: { flex: '1' } }))}>
+            <label className={cn(catalogSearch, 'max-[481px]:flex-1')}>
               <SearchIcon aria-hidden='true' />
               <input
                 type='search'
@@ -268,60 +170,20 @@ function RouteComponent() {
                 onChange={(e) => {
                   setQuery(e.target.value)
                 }}
-                className={css({
-                  appearance: 'none',
-                  minWidth: '0',
-                  width: '[14.7rem]',
-                  height: 'full',
-                  paddingLeft: '10',
-                  paddingRight: '[.9rem]',
-                  outlineStyle: 'none',
-                  _placeholder: { color: 'muted-foreground' },
-                  _below761: { width: 'full', fontSize: 'md', lineHeight: 'body' },
-                })}
+                className='h-full w-[14.7rem] min-w-0 appearance-none pr-[.9rem] pl-10 outline-none! placeholder:text-muted-foreground max-[761px]:w-full max-[761px]:text-base'
                 placeholder={m.studio_search_projects()}
                 aria-label={m.studio_search_projects()}
               />
             </label>
             <ResponsiveSelect
-              containerClassName={cx(
+              containerClassName={cn(
                 catalogSort,
-                css({
-                  flexShrink: '0',
-                  _below761: { maxWidth: '[49%]' },
-                  _below481: {
-                    width: '11',
-                    overflow: 'clip',
-                    '& > svg:last-child': { display: 'none' },
-                  },
-                }),
+                'shrink-0 max-[761px]:max-w-[49%] max-[481px]:w-11 max-[481px]:overflow-clip max-[481px]:[&>svg:last-child]:hidden',
                 sort !== 'newest' &&
-                  css({
-                    _below481: {
-                      borderColor: 'foreground',
-                      backgroundColor: 'foreground',
-                      '& > svg': { color: 'background' },
-                    },
-                  }),
+                  'max-[481px]:border-foreground! max-[481px]:bg-foreground! max-[481px]:[&>svg]:text-background!',
               )}
-              startIcon={
-                <ListFilterIcon
-                  aria-hidden='true'
-                  className={css({ '@media (width >= 481px)': { '@media (width < 521px)': { display: 'none' } } })}
-                />
-              }
-              className={css({
-                '@media (width < 521px)': { paddingLeft: '3' },
-                _below481: {
-                  appearance: 'none',
-                  inset: '0',
-                  position: 'absolute',
-                  maxWidth: 'full',
-                  padding: '0',
-                  opacity: 0,
-                  overflow: 'hidden',
-                },
-              })}
+              startIcon={<ListFilterIcon aria-hidden='true' className='min-[481px]:max-[521px]:hidden' />}
+              className='max-[521px]:pl-3 max-[481px]:absolute max-[481px]:inset-0 max-[481px]:max-w-full max-[481px]:appearance-none! max-[481px]:overflow-hidden max-[481px]:p-0 max-[481px]:opacity-0'
               value={sort}
               title={`${m.studio_order()} · ${options[sort]}`}
               aria-label={m.studio_order()}
@@ -337,16 +199,11 @@ function RouteComponent() {
           <ProjectCard variant='row' project={project} key={project.slug} preview={!!preview} />
         ))}
         {rows.length === 0 && (
-          <div className={css({ borderBlockWidth: '1px', paddingBlock: '12', color: 'copy', textAlign: 'center' })}>
+          <div className='border-y py-12 text-center text-copy'>
             {m.command_none()}{' '}
             <button
               type='button'
-              className={css({
-                marginLeft: '4',
-                color: 'foreground',
-                textUnderlineOffset: '4px',
-                textDecorationLine: 'underline',
-              })}
+              className='ml-4 text-foreground underline underline-offset-4'
               onClick={() => {
                 setQuery('')
                 inputRef.current?.focus()

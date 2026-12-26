@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@detent/ui/components/
 import { panelVariants } from '@detent/ui/components/control-panel'
 import { Separator } from '@detent/ui/components/separator'
 import { UITheme } from '@detent/ui/components/ui-provider'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 import { ControlPanelDemo } from './control-panel'
@@ -14,17 +13,9 @@ const meta = preview.meta({ title: 'Detent/NL–11' })
 
 function Examples(props: { theme: 'light' | 'dark' }) {
   return (
-    <UITheme
-      theme={props.theme}
-      className={css({
-        padding: '6',
-        color: 'foreground',
-        backgroundColor: 'background',
-        '& > :where(:not(:last-child))': { marginBlockEnd: '8' },
-      })}
-    >
+    <UITheme theme={props.theme} className='space-y-8 bg-background p-6 text-foreground'>
       <ControlPanelDemo />
-      <div className={css({ display: 'flex', gap: '4', flexWrap: 'wrap' })}>
+      <div className='flex flex-wrap gap-4'>
         {panelVariants.map((variant) => (
           <Button variant={variant} key={variant}>
             {variant}
@@ -37,16 +28,13 @@ function Examples(props: { theme: 'light' | 'dark' }) {
         <CardHeader>
           <CardTitle>Nelson Lai</CardTitle>
         </CardHeader>
-        <CardContent className={css({ display: 'flex', gap: '3', alignItems: 'center', flexWrap: 'wrap' })}>
+        <CardContent className='flex flex-wrap items-center gap-3'>
           <Avatar>
             <AvatarFallback>NL</AvatarFallback>
           </Avatar>
           {(['neutral', 'info', 'success', 'warning', 'danger'] as const).map((variant) => (
             <Badge key={variant} variant={variant}>
-              <span
-                aria-hidden='true'
-                className={css({ borderRadius: 'full', boxSize: '1.5', backgroundColor: 'currentColor' })}
-              />
+              <span aria-hidden='true' className='size-1.5 rounded-full bg-current' />
               {variant}
             </Badge>
           ))}

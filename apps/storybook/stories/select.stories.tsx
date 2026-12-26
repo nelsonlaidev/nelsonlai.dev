@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@detent/ui/components/select'
-import { css } from '@detent/ui/css'
 import { createRange } from '@detent/utils'
 import { useState } from 'react'
 
@@ -37,7 +36,7 @@ function SelectExample(props: SelectExampleProps) {
   const [value, setValue] = useState<string | null>(null)
 
   return (
-    <div className={css({ maxWidth: 'sm', '& > :where(:not(:last-child))': { marginBlockEnd: '3' } })}>
+    <div className='max-w-sm space-y-3'>
       <Select value={value} onValueChange={setValue} disabled={disabled}>
         <SelectTrigger size={size} aria-label='Choose a component' aria-invalid={invalid}>
           <SelectValue placeholder='Choose a component' />
@@ -62,9 +61,7 @@ function SelectExample(props: SelectExampleProps) {
           </SelectGroup>
         </SelectContent>
       </Select>
-      <p className={css({ color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' })}>
-        Selected: {value ?? 'none'}
-      </p>
+      <p className='text-sm text-muted-foreground'>Selected: {value ?? 'none'}</p>
     </div>
   )
 }
@@ -100,12 +97,12 @@ function SortExample(props: { mode?: 'native' | 'custom' }) {
 export const Responsive = meta.story({ render: () => <SortExample /> })
 export const InputMethods = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '6', flexWrap: 'wrap' })}>
-      <div className={css({ display: 'grid', gap: '2', fontSize: 'sm', lineHeight: 'sm' })}>
+    <div className='flex flex-wrap gap-6'>
+      <div className='grid gap-2 text-sm'>
         Native
         <SortExample mode='native' />
       </div>
-      <div className={css({ display: 'grid', gap: '2', fontSize: 'sm', lineHeight: 'sm' })}>
+      <div className='grid gap-2 text-sm'>
         Custom
         <SortExample mode='custom' />
       </div>

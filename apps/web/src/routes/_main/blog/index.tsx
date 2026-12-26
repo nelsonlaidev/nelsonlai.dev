@@ -1,8 +1,8 @@
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { RssIcon } from 'lucide-react'
 
-import { actionStyle, collectionAction } from '@/components/action-styles'
+import { collectionAction } from '@/components/action-styles'
 import { infoPage, infoTitle } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
 import { FilteredPosts } from '@/features/posts/filtered-posts'
@@ -62,48 +62,17 @@ function RouteComponent() {
   const { posts } = Route.useLoaderData()
 
   return (
-    <div className={cx(infoPage, css({ paddingBottom: '24', _below761: { paddingBottom: '16' } }))}>
-      <header
-        className={css({
-          display: 'grid',
-          gap: '4',
-          alignItems: 'flex-end',
-          gridTemplateColumns: 'minmax(0, 1fr) auto',
-          marginBottom: 'var(--page-gap)',
-          _below761: { alignItems: 'center', columnGap: '2', rowGap: '[.85rem]' },
-        })}
-      >
-        <h1
-          className={css(infoTitle, {
-            _below761: { '&:lang(es)': { fontSize: '[clamp(2.2rem, 11.25vw, 4rem)]' } },
-          })}
-        >
-          {m.nav_blog()}
-        </h1>
-        <p
-          className={css({
-            gridColumnStart: '1',
-            color: 'copy',
-            textWrap: 'pretty',
-            fontSize: '[clamp(1.05rem, 1.42vw, 1.25rem)]',
-            _below761: { gridColumn: '1 / -1' },
-          })}
-        >
+    <div className={cn(infoPage, 'pb-24 max-[761px]:pb-16')}>
+      <header className='mb-(--page-gap) grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4 max-[761px]:items-center max-[761px]:gap-x-2 max-[761px]:gap-y-[.85rem]'>
+        <h1 className={cn(infoTitle, 'max-[761px]:[&:lang(es)]:text-[clamp(2.2rem,11.25vw,4rem)]')}>{m.nav_blog()}</h1>
+        <p className='col-start-1 text-[clamp(1.05rem,1.42vw,1.25rem)] text-pretty text-copy max-[761px]:col-span-full'>
           {m.blog_intro()}
         </p>
         <a
           href={getLocalizedUrl('/rss.xml', getLocale())}
-          className={cx(
-            actionStyle,
-            css(collectionAction, {
-              gridColumnStart: '2',
-              gridRowStart: '1',
-              _below721: { paddingInline: '[.85rem]' },
-              _from761: { gridRowEnd: '3' },
-            }),
-          )}
+          className={cn(collectionAction, 'col-start-2 row-start-1 max-[721px]:px-[.85rem] min-[761px]:row-end-3')}
         >
-          <RssIcon aria-hidden='true' className={css({ strokeWidth: '2.1', color: 'signal-ink' })} />
+          <RssIcon aria-hidden='true' className='stroke-[2.1]! text-signal-ink' />
           RSS
         </a>
       </header>

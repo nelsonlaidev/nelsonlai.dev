@@ -1,6 +1,6 @@
 import type { HEADER_LINKS } from '@/lib/navigation'
 
-import { css } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { useEffect, useState } from 'react'
 
 import { ProjectArt, projectCover } from '@/features/projects/project-art'
@@ -69,37 +69,15 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
   if (art === 'projects') {
     if (thumbnail && projectCover.model === 'scoutly-clear') {
       return (
-        <span
-          aria-hidden='true'
-          className={css({
-            display: 'block',
-            position: 'relative',
-            width: '[89%]',
-            filter: '[drop-shadow(1px 11px 8px #12131635)]',
-          })}
-        >
-          <img
-            loading={loading}
-            src={`${prefix}${projectCover.model}.webp`}
-            className={css({ width: 'full' })}
-            alt=''
-          />
-          <img
-            loading={loading}
-            src={`${directory}scoutly.svg`}
-            className={css({ inset: '0', position: 'absolute', width: 'full' })}
-            alt=''
-          />
+        <span aria-hidden='true' className='relative block w-[89%] drop-shadow-[1px_11px_8px_#12131635]'>
+          <img loading={loading} src={`${prefix}${projectCover.model}.webp`} className='w-full' alt='' />
+          <img loading={loading} src={`${directory}scoutly.svg`} className='absolute inset-0 w-full' alt='' />
         </span>
       )
     }
 
     return (
-      <ProjectArt
-        project={projectCover}
-        loading={loading}
-        className={css({ width: '[89%]', filter: '[drop-shadow(1px 11px 8px #12131635)]' })}
-      />
+      <ProjectArt project={projectCover} loading={loading} className='w-[89%] drop-shadow-[1px_11px_8px_#12131635]' />
     )
   }
 
@@ -108,25 +86,19 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
 
   return (
     <span
-      className={css({
-        display: 'block',
-        position: 'relative',
-        filter: '[drop-shadow(1px 11px 8px #12131635)]',
-        _lowSpecificity: {
-          width: '[81%]',
-          '&[data-art=nl03], &[data-art=nl04], &[data-art=nl06]': { width: '[95%]' },
-          '&[data-art=nl05]': { width: '[72%]' },
-        },
-        '& > *': { boxSize: 'full' },
-        '& > :not(:first-child)': { inset: '0', position: 'absolute' },
-      })}
+      className={cn(
+        'relative block w-[81%] drop-shadow-[1px_11px_8px_#12131635]',
+        'data-[art=nl03]:w-[95%] data-[art=nl04]:w-[95%]',
+        'data-[art=nl05]:w-[72%] data-[art=nl06]:w-[95%]',
+        '*:size-full [&>:not(:first-child)]:absolute [&>:not(:first-child)]:inset-0',
+      )}
       style={{ aspectRatio: device.ratio }}
       data-art={art}
       aria-hidden='true'
     >
       <img loading={loading} src={src.replace('/images/devices/', prefix)} alt='' />
       {art === 'nl01' && (
-        <svg viewBox={`0 0 ${instrument.size.join(' ')}`} className={css({ fontFamily: 'mono' })}>
+        <svg viewBox={`0 0 ${instrument.size.join(' ')}`} className='font-mono'>
           <g transform={clockTransform} fill='#ff773d'>
             <text x='58' y='120' fontSize='54'>
               {m.common_hong_kong()}
@@ -141,7 +113,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
         </svg>
       )}
       {art === 'nl05' && (
-        <svg viewBox='0 0 1760 1530' className={css({ fontFamily: 'mono' })}>
+        <svg viewBox='0 0 1760 1530' className='font-mono'>
           <image
             href={`${prefix}slide-desk.webp`}
             width='900'
@@ -162,7 +134,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
       {(art === 'nl02' || art === 'nl03' || art === 'nl04') && (
         <svg
           viewBox={{ nl02: '0 0 1456 1060', nl03: '0 0 1560 936', nl04: '0 0 2360 918' }[art]}
-          className={css({ stroke: 'none' })}
+          className='stroke-none'
           strokeWidth={1.7}
           strokeLinecap='round'
           strokeLinejoin='round'

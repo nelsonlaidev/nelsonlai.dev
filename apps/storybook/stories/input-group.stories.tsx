@@ -6,7 +6,6 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from '@detent/ui/components/input-group'
-import { css } from '@detent/ui/css'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
@@ -24,7 +23,7 @@ const meta = preview.meta({
 
 export const InlineAddons = meta.story({
   render: () => (
-    <div className={css({ maxWidth: 'md', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+    <div className='max-w-md space-y-4'>
       <InputGroup>
         <InputGroupAddon>
           <SearchIcon aria-hidden='true' />
@@ -58,20 +57,20 @@ export const InlineAddons = meta.story({
 
 export const BlockAddons = meta.story({
   render: () => (
-    <div className={css({ maxWidth: 'md', '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+    <div className='max-w-md space-y-4'>
       <InputGroup>
-        <InputGroupAddon align='block-start' className={css({ borderBottomWidth: '1px', paddingBottom: '2' })}>
+        <InputGroupAddon align='block-start' className='border-b'>
           <InputGroupText>Local draft</InputGroupText>
         </InputGroupAddon>
         <InputGroupTextarea aria-label='Draft text' placeholder='Write a longer draft…' />
-        <InputGroupAddon align='block-end' className={css({ borderTopWidth: '1px', paddingTop: '2' })}>
+        <InputGroupAddon align='block-end' className='border-t'>
           <InputGroupText>Plain text</InputGroupText>
-          <InputGroupButton className={css({ marginLeft: 'auto' })} variant='outline' size='sm'>
+          <InputGroupButton className='ml-auto' variant='outline' size='sm'>
             Save locally
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>
-      <div className={css({ display: 'flex', gap: '3' })}>
+      <div className='flex gap-3'>
         {(['xs', 'sm', 'icon-xs', 'icon-sm'] as const).map((size) => (
           <InputGroupButton key={size} size={size} aria-label={`Add item ${size}`}>
             <PlusIcon aria-hidden='true' data-icon={size.startsWith('icon') ? undefined : 'inline-start'} />

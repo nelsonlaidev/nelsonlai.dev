@@ -1,11 +1,11 @@
 import type { Session } from '@detent/auth'
 import type { useSiteTheme } from '@/hooks/use-site-theme'
 
+import { cn } from '@detent/ui/cn'
 import { Button } from '@detent/ui/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
 import { ResponsiveSelect } from '@detent/ui/components/select'
 import { Spinner } from '@detent/ui/components/spinner'
-import { css, cx } from '@detent/ui/css'
 import { CatchBoundary } from '@tanstack/react-router'
 import {
   BellIcon,
@@ -63,7 +63,7 @@ const ActiveSessions = lazy(async () => {
 function PanelError() {
   // React caches failed lazy imports. A fresh document also picks up a new asset manifest.
   return (
-    <div role='alert' className={css({ display: 'grid', gap: '3', justifyItems: 'start' })}>
+    <div role='alert' className='grid justify-items-start gap-3'>
       {m.error_something_went_wrong()}
       <Button
         onClick={() => {
@@ -120,24 +120,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
     ?.label()
   const local = current === 'general' || current === 'reading'
   const profileStatus = nameSaved ? m.design_saved() : m.account_unsaved()
-  const row = css({
-    display: 'flex',
-    position: 'relative',
-    gap: '3',
-    alignItems: 'center',
-    borderRadius: '[.56rem]',
-    minWidth: '0',
-    width: 'full',
-    paddingInline: '3',
-    paddingBlock: '3',
-    color: 'copy',
-    fontSize: '[.96rem]',
-    fontWeight: '[490]',
-    textAlign: 'left',
-    overflowWrap: 'anywhere',
-    _hover: { color: 'foreground', backgroundColor: 'muted' },
-    _mobile: { minHeight: '[3.25rem]', fontSize: 'md', lineHeight: 'body' },
-  })
+  const row =
+    'relative flex w-full min-w-0 items-center gap-3 rounded-[.56rem] px-3 py-3 text-left text-[.96rem] font-[490] wrap-anywhere text-copy hover:bg-muted hover:text-foreground max-[801px]:min-h-13 max-[801px]:text-base'
 
   return (
     <Dialog
@@ -165,59 +149,18 @@ export function SettingsDialog(props: SettingsDialogProps) {
             null
           )
         }}
-        className={css({
-          display: 'flex',
-          inset: '0',
-          translate: 'none',
-          gap: '0',
-          flexDirection: 'column',
-          borderRadius: '[1.25rem]',
-          borderWidth: '1px',
-          maxWidth: '[none]',
-          width: '[min(94vw, 51rem)]',
-          height: '[min(38rem, 92dvh)]',
-          maxHeight: '[none]',
-          margin: 'auto',
-          padding: '0',
-          backgroundColor: 'background',
-          overflow: 'hidden',
-          _mobile: {
-            top: 'auto',
-            borderBottomWidth: '0px',
-            borderBottomLeftRadius: 'none',
-            borderBottomRightRadius: 'none',
-            width: 'full',
-            height: '[94dvh]',
-            paddingBottom: '[env(safe-area-inset-bottom)]',
-          },
-        })}
+        className={cn(
+          'inset-0 m-auto flex h-[min(38rem,92dvh)] max-h-none w-[min(94vw,51rem)] max-w-none! translate-none flex-col gap-0 overflow-hidden rounded-[1.25rem] border bg-background p-0',
+          'max-[801px]:top-auto max-[801px]:h-[94dvh] max-[801px]:w-full max-[801px]:rounded-b-none max-[801px]:border-b-0 max-[801px]:pb-[env(safe-area-inset-bottom)]',
+        )}
       >
-        <div
-          className={css({
-            display: 'flex',
-            gap: '2',
-            alignItems: 'center',
-            flexShrink: '0',
-            borderBottomWidth: '1px',
-            paddingBlock: '3',
-            paddingLeft: '6',
-            paddingRight: '4',
-            _mobile: { paddingInline: '3', paddingBlock: '2' },
-          })}
-        >
+        <div className='flex shrink-0 items-center gap-2 border-b py-3 pr-4 pl-6 max-[801px]:px-3 max-[801px]:py-2'>
           {section && (
             <button
               ref={backRef}
               type='button'
               aria-label={m.common_back()}
-              className={css({
-                display: 'grid',
-                borderRadius: 'lg',
-                boxSize: '11',
-                placeItems: 'center',
-                _hover: { backgroundColor: 'muted' },
-                _desktop: { display: 'none' },
-              })}
+              className='grid size-11 place-items-center rounded-lg hover:bg-muted min-[801px]:hidden'
               onClick={() => {
                 onSectionChange(null)
                 requestAnimationFrame(() =>
@@ -225,78 +168,32 @@ export function SettingsDialog(props: SettingsDialogProps) {
                 )
               }}
             >
-              <ChevronLeftIcon aria-hidden='true' className={css({ boxSize: '5' })} />
+              <ChevronLeftIcon aria-hidden='true' className='size-5' />
             </button>
           )}
-          <DialogTitle
-            className={css({
-              marginRight: 'auto',
-              fontSize: '[1.36rem]',
-              fontWeight: 'heading',
-              letterSpacing: 'heading',
-              lineHeight: 'heading',
-              _cjk: { letterSpacing: 'normal' },
-              _mobile: { fontSize: 'xl', lineHeight: 'xl' },
-            })}
-          >
-            <span className={section ? css({ _mobile: { display: 'none' } }) : css({ _mobile: { paddingLeft: '2' } })}>
-              {m.common_labels_settings()}
-            </span>
-            {section && (
-              <span className={css({ _desktop: { display: 'none' } })}>{title ?? m.common_labels_settings()}</span>
-            )}
+          <DialogTitle className='mr-auto text-[1.36rem]/heading font-heading tracking-heading max-[801px]:text-xl cjk:tracking-normal'>
+            <span className={section ? 'max-[801px]:hidden' : 'max-[801px]:pl-2'}>{m.common_labels_settings()}</span>
+            {section && <span className='min-[801px]:hidden'>{title ?? m.common_labels_settings()}</span>}
           </DialogTitle>
           <DialogClose
             aria-label={m.common_labels_close()}
-            className={css({
-              display: 'grid',
-              borderRadius: 'lg',
-              boxSize: '11',
-              placeItems: 'center',
-              _hover: { backgroundColor: 'muted' },
-            })}
+            className='grid size-11 place-items-center rounded-lg hover:bg-muted'
           >
-            <XIcon aria-hidden='true' className={css({ boxSize: '5' })} />
+            <XIcon aria-hidden='true' className='size-5' />
           </DialogClose>
         </div>
-        <div
-          className={css({
-            display: 'grid',
-            flex: '1',
-            gridTemplateColumns: '27% minmax(0, 1fr)',
-            minHeight: '0',
-            _mobile: { gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-          })}
-        >
+        <div className='grid min-h-0 flex-1 grid-cols-[27%_minmax(0,1fr)] max-[801px]:grid-cols-1'>
           <nav
             ref={navigationRef}
             aria-label={m.common_labels_settings()}
-            className={css(
-              {
-                paddingInline: '3.5',
-                paddingBlock: '6',
-                overscrollBehavior: 'contain',
-                overflowY: 'auto',
-                '& > :where(:not(:last-child))': { marginBlockEnd: '7' },
-                _desktop: { borderRightWidth: '1px', backgroundColor: 'muted/30' },
-              },
-              section && { _mobile: { display: 'none' } },
+            className={cn(
+              'space-y-7 overflow-y-auto overscroll-contain px-3.5 py-6 min-[801px]:border-r min-[801px]:bg-muted/30',
+              section && 'max-[801px]:hidden',
             )}
           >
             {groups.map((group) => (
-              <div key={group.title} className={css({ display: 'grid', gap: '1' })}>
-                <h3
-                  className={css({
-                    marginBottom: '1',
-                    paddingInline: '3',
-                    color: 'muted-foreground',
-                    fontSize: 'sm',
-                    fontWeight: 'medium',
-                    lineHeight: 'sm',
-                  })}
-                >
-                  {group.title}
-                </h3>
+              <div key={group.title} className='grid gap-1'>
+                <h3 className='mb-1 px-3 text-sm font-medium text-muted-foreground'>{group.title}</h3>
                 {group.items.map(({ name, label, icon: Icon }) => (
                   <button
                     key={name}
@@ -305,26 +202,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                     onFocus={preloadPanel}
                     onPointerEnter={preloadPanel}
                     aria-pressed={name === 'login' ? undefined : current === name}
-                    className={cx(
+                    className={cn(
                       row,
-                      css({
-                        _desktop: {
-                          _pressed: {
-                            color: 'foreground',
-                            backgroundColor: 'muted',
-                            _before: {
-                              position: 'absolute',
-                              left: '0',
-                              borderRadius: 'full',
-                              width: '0.75',
-                              height: '4',
-                              backgroundColor: 'signal',
-                              content: '""',
-                            },
-                          },
-                          '&[aria-pressed=true] svg': { color: 'signal-ink' },
-                        },
-                      }),
+                      'min-[801px]:aria-pressed:bg-muted min-[801px]:aria-pressed:text-foreground min-[801px]:aria-pressed:[&_svg]:text-signal-ink',
+                      'min-[801px]:aria-pressed:before:absolute min-[801px]:aria-pressed:before:left-0 min-[801px]:aria-pressed:before:h-4 min-[801px]:aria-pressed:before:w-0.75 min-[801px]:aria-pressed:before:rounded-full min-[801px]:aria-pressed:before:bg-signal',
                     )}
                     onClick={() => {
                       if (name === 'login') {
@@ -339,16 +220,10 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       })
                     }}
                   >
-                    <Icon className={css({ flexShrink: '0', boxSize: '[1.12rem]' })} aria-hidden='true' />
+                    <Icon className='size-[1.12rem] shrink-0' aria-hidden='true' />
                     {label()}
                     <ChevronRightIcon
-                      className={css({
-                        flexShrink: '0',
-                        boxSize: '4',
-                        marginLeft: 'auto',
-                        color: 'muted-foreground',
-                        _desktop: { display: 'none' },
-                      })}
+                      className='ml-auto size-4 shrink-0 text-muted-foreground min-[801px]:hidden'
                       aria-hidden='true'
                     />
                   </button>
@@ -357,60 +232,22 @@ export function SettingsDialog(props: SettingsDialogProps) {
             ))}
           </nav>
 
-          <div
-            className={css(
-              { display: 'flex', flexDirection: 'column', minWidth: '0', minHeight: '0' },
-              !section && { _mobile: { display: 'none' } },
-            )}
-          >
+          <div className={cn('flex min-h-0 min-w-0 flex-col', !section && 'max-[801px]:hidden')}>
             <div
               key={current}
-              className={css(
-                {
-                  flex: '1',
-                  minHeight: '0',
-                  paddingInline: '7',
-                  paddingBlock: '6',
-                  overscrollBehavior: 'contain',
-                  overflowY: 'auto',
-                  '& [data-pass-stage]': { marginBottom: '2', marginTop: '-3' },
-                  _mobile: { padding: '5' },
-                },
-                section && {
-                  _motionSafe: {
-                    _mobile: {
-                      transitionDuration: 'control',
-                      animation: '[enter var(--control) ease]',
-                      '--enter-x': '2rem',
-                      '--enter-opacity': '1',
-                    },
-                  },
-                },
+              className={cn(
+                'min-h-0 flex-1 overflow-y-auto overscroll-contain px-7 py-6 **:data-pass-stage:-mt-3 **:data-pass-stage:mb-2 max-[801px]:p-5',
+                section &&
+                  'motion-safe:max-[801px]:animate-[enter_var(--control)_ease] motion-safe:max-[801px]:duration-(--control) motion-safe:max-[801px]:[--enter-opacity:1] motion-safe:max-[801px]:[--enter-x:2rem]',
               )}
             >
               {current === 'general' && (
                 <>
                   <fieldset>
-                    <legend
-                      className={css({
-                        width: 'full',
-                        marginBottom: '[.86rem]',
-                        fontSize: '[1.14rem]',
-                        fontWeight: '[565]',
-                        letterSpacing: '[-.032em]',
-                      })}
-                    >
+                    <legend className='mb-[.86rem] w-full text-[1.14rem] font-[565] tracking-[-.032em]'>
                       {m.command_mode()}
                     </legend>
-                    <div
-                      className={css({
-                        display: 'grid',
-                        gap: '[.9rem]',
-                        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                        marginBottom: '5',
-                        _mobile: { gap: '[.62rem]' },
-                      })}
-                    >
+                    <div className='mb-5 grid grid-cols-3 gap-[.9rem] max-[801px]:gap-[.62rem]'>
                       {(
                         [
                           { value: 'light', label: m.theme_light(), icon: SunIcon },
@@ -425,133 +262,40 @@ export function SettingsDialog(props: SettingsDialogProps) {
                           onClick={() => {
                             changeTheme(value)
                           }}
-                          className={cx(
-                            'group',
-                            css({
-                              minWidth: '0',
-                              fontSize: 'detail',
-                              fontWeight: '[480]',
-                              overflowWrap: 'anywhere',
-                              _mobile: { fontSize: '[.82rem]' },
-                            }),
-                          )}
+                          className='group min-w-0 text-detail font-[480] wrap-anywhere max-[801px]:text-[.82rem]'
                         >
                           <span
                             data-theme-preview=''
-                            className={cx(
-                              css({
-                                display: 'block',
-                                position: 'relative',
-                                borderColor: 'overlay.shadow',
-                                borderRadius: 'control',
-                                borderWidth: '1px',
-                                height: '[5.1rem]',
-                                marginInline: '0.75',
-                                marginBottom: '[.66rem]',
-                                marginTop: '0.75',
-                                overflow: 'hidden',
-                                _mobile: { height: '[4.3rem]' },
-                                ':where(.group)[aria-pressed=true] &': {
-                                  outlineOffset: '[2px]',
-                                  outlineWidth: '2px',
-                                  outlineColor: 'ring',
-                                  outlineStyle: 'solid',
-                                },
-                                _before: {
-                                  inset: '[16% -5% -5% 11%]',
-                                  position: 'absolute',
-                                  borderRadius: '[7px 0 0]',
-                                  background: 'var(--paper)',
-                                  boxShadow: '[0 1px 6px #0002]',
-                                  content: '""',
-                                },
-                                '& > *': { position: 'absolute', left: '[26%]', borderRadius: 'xs' },
-                              }),
-                              value === 'light' &&
-                                css({
-                                  backgroundColor: 'themePreview.light',
-                                  '--letter': '#181819',
-                                  '--paper': 'white',
-                                  '--rule': '#dfdfe1',
-                                }),
-                              value === 'dark' &&
-                                css({
-                                  backgroundColor: 'themePreview.dark',
-                                  '--letter': '#efefef',
-                                  '--paper': '#111113',
-                                  '--rule': '#373739',
-                                }),
-                              value === 'system' &&
-                                css(
-                                  {
-                                    backgroundImage: '[linear-gradient(90deg, #e7e7e9 50%, #27272b 50%)]',
-                                    backgroundOrigin: 'border-box',
-                                  },
-                                  { '--paper': 'linear-gradient(90deg, white 41.5%, #111113 41.5%)' },
-                                  { '--rule': 'linear-gradient(90deg, #ddd 37.5%, #38383a 37.5%)' },
-                                  { '--letter': 'linear-gradient(90deg, #222 63.15%, #fff 63.15%)' },
-                                ),
+                            className={cn(
+                              'relative mx-0.75 mt-0.75 mb-[.66rem] block h-[5.1rem] overflow-hidden rounded-control border border-[#0002] max-[801px]:h-[4.3rem]',
+                              'group-aria-pressed:outline-2 group-aria-pressed:outline-offset-2 group-aria-pressed:outline-ring',
+                              'before:absolute before:inset-[16%_-5%_-5%_11%] before:rounded-[7px_0_0] before:shadow-[0_1px_6px_#0002] before:[background:var(--paper)]',
+                              '*:absolute *:left-[26%] *:rounded-xs',
+                              value === 'light' && 'bg-[#e7e7e9] [--letter:#181819] [--paper:white] [--rule:#dfdfe1]',
+                              value === 'dark' && 'bg-[#27272b] [--letter:#efefef] [--paper:#111113] [--rule:#373739]',
+                              value === 'system' && [
+                                'bg-[linear-gradient(90deg,#e7e7e9_50%,#27272b_50%)] bg-origin-border',
+                                '[--paper:linear-gradient(90deg,white_41.5%,#111113_41.5%)]',
+                                '[--rule:linear-gradient(90deg,#ddd_37.5%,#38383a_37.5%)]',
+                                '[--letter:linear-gradient(90deg,#222_63.15%,#fff_63.15%)]',
+                              ],
                             )}
                           >
-                            <i
-                              className={css({
-                                top: '[33%]',
-                                width: '[38%]',
-                                height: '[11%]',
-                                background: 'var(--letter)',
-                              })}
-                            />
-                            <b
-                              className={css({
-                                top: '[55%]',
-                                width: '[64%]',
-                                height: '[5%]',
-                                background: 'var(--rule)',
-                              })}
-                            />
-                            <em
-                              className={css({
-                                top: '[74%]',
-                                width: '[25%]',
-                                height: '[12%]',
-                                backgroundColor: 'orange',
-                              })}
-                            />
+                            <i className='top-[33%] h-[11%] w-[38%] [background:var(--letter)]' />
+                            <b className='top-[55%] h-[5%] w-[64%] [background:var(--rule)]' />
+                            <em className='top-[74%] h-[12%] w-1/4 bg-orange' />
                           </span>
-                          <Icon
-                            className={css({
-                              display: 'inline',
-                              boxSize: '4',
-                              marginRight: '[.4rem]',
-                              _mobile: { display: 'none' },
-                            })}
-                          />
+                          <Icon className='mr-[.4rem] inline size-4 max-[801px]:hidden' />
                           {label}
                         </button>
                       ))}
                     </div>
                   </fieldset>
-                  <div
-                    className={css({
-                      display: 'flex',
-                      gap: '[.8rem]',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      borderTopWidth: '1px',
-                      minHeight: '[4.14rem]',
-                      fontSize: '[.96rem]',
-                      fontWeight: '[490]',
-                    })}
-                  >
-                    <span className={css({ minWidth: '0' })}>{m.nav_change_language()}</span>
+                  <div className='flex min-h-[4.14rem] items-center justify-between gap-[.8rem] border-t text-[.96rem] font-[490]'>
+                    <span className='min-w-0'>{m.nav_change_language()}</span>
                     <ResponsiveSelect
                       aria-label={m.nav_change_language()}
-                      containerClassName={css({
-                        borderColor: 'edge',
-                        maxWidth: '[55%]',
-                        fontSize: 'body',
-                        lineHeight: 'body',
-                      })}
+                      containerClassName='max-w-[55%] border-edge text-body'
                       value={locale}
                       options={locales.map((value) => ({ value, label: LOCALE_LABELS[value], lang: value }))}
                       onValueChange={changeLocale}
@@ -579,20 +323,8 @@ export function SettingsDialog(props: SettingsDialogProps) {
               </CatchBoundary>
             </div>
             {(local || (current === 'profile' && (draft !== undefined || nameSaved))) && (
-              <output
-                className={css({
-                  display: 'flex',
-                  gap: '2',
-                  alignItems: 'center',
-                  borderTopWidth: '1px',
-                  paddingInline: '6',
-                  paddingBlock: '4',
-                  color: 'muted-foreground',
-                  fontSize: 'sm',
-                  lineHeight: 'sm',
-                })}
-              >
-                {(local || nameSaved) && <CheckIcon aria-hidden='true' className={css({ boxSize: '4' })} />}
+              <output className='flex items-center gap-2 border-t px-6 py-4 text-sm text-muted-foreground'>
+                {(local || nameSaved) && <CheckIcon aria-hidden='true' className='size-4' />}
                 {local ? m.account_local() : profileStatus}
               </output>
             )}

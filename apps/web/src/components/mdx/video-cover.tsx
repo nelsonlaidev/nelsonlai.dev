@@ -1,4 +1,4 @@
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { PlayButton, useMedia } from '@videojs/react'
 import { usePlayer } from '@videojs/react/video'
 import { RotateCcwIcon } from 'lucide-react'
@@ -6,22 +6,11 @@ import { useCallback } from 'react'
 
 import { m } from '@/paraglide/messages'
 
-const tapeClassName = css({
-  position: 'absolute',
-  right: '[1.7%]',
-  top: '[50%]',
-  transform: 'translateY(-50%)',
-  maxWidth: '[none]',
-  width: '[57.5%]',
-  height: 'auto',
-  margin: '0',
-  transition: '[transform 320ms cubic-bezier(.16, .72, .36,1)]',
-  filter: '[drop-shadow(0 2.2cqw 1.5cqw #15151933) drop-shadow(0 .32cqw .25cqw #16151a21)]',
-  _motionReduce: { transition: '[none]' },
-  _pointerFine: {
-    '@media (hover: hover)': { ':where(.video-cover):hover &': { transform: 'translateY(-52%) rotate(-2deg)' } },
-  },
-})
+const tapeClassName = cn(
+  'absolute top-1/2 right-[1.7%] m-0 h-auto w-[57.5%] max-w-none transform-[translateY(-50%)]',
+  'filter-[drop-shadow(0_2.2cqw_1.5cqw_#15151933)_drop-shadow(0_.32cqw_.25cqw_#16151a21)]',
+  '[transition:transform_320ms_cubic-bezier(.16,.72,.36,1)] motion-reduce:[transition:none] pointer-fine:group-hover/cover:transform-[translateY(-52%)_rotate(-2deg)]',
+)
 
 export type VideoCoverProps = {
   title: string
@@ -57,33 +46,11 @@ export function VideoCover(props: VideoCoverProps) {
       ref={(button) => {
         if (failed && document.activeElement === document.body) button?.focus({ preventScroll: true })
       }}
-      className={cx(
-        'video-cover',
-        css({
-          inset: '0',
-          position: 'absolute',
-          boxSize: 'full',
-          color: 'videoCover.ink',
-          textAlign: 'left',
-          background:
-            '[radial-gradient(ellipse at 72% 20%, {colors.videoCover.highlight} 5%, transparent 60%), linear-gradient(135deg, {colors.videoCover.paper}, {colors.videoCover.shade})]',
-          overflow: 'hidden',
-          '& svg': { fill: 'none' },
-          _before: {
-            inset: '0',
-            position: 'absolute',
-            background: '[radial-gradient({colors.videoCover.grid} .8px, transparent 1px) center/2.45cqw 2.45cqw]',
-            maskImage: '[linear-gradient(95deg, transparent 15%, black 68%)]',
-            content: '""',
-          },
-          _focusVisible: {
-            outlineOffset: '[-5px]',
-            outlineWidth: '3px',
-            borderRadius: 'inherit',
-            outlineColor: 'videoCover.focus',
-            outlineStyle: 'solid',
-          },
-        }),
+      className={cn(
+        'group/cover absolute inset-0 size-full overflow-hidden text-left text-[#17171a] [&_svg]:fill-none',
+        '[background:radial-gradient(ellipse_at_72%_20%,#f8f8f9_5%,transparent_60%),linear-gradient(135deg,#f6f6f7,#dededf)]',
+        'before:absolute before:inset-0 before:mask-[linear-gradient(95deg,transparent_15%,black_68%)] before:[background:radial-gradient(#33333a40_.8px,transparent_1px)_center/2.45cqw_2.45cqw]',
+        'focus-visible:rounded-[inherit] focus-visible:outline-3 focus-visible:-outline-offset-5 focus-visible:outline-[#c03800]',
       )}
       label={`${action} · ${title}`}
       title={`${action} · ${title}`}
@@ -95,47 +62,18 @@ export function VideoCover(props: VideoCoverProps) {
       }}
     >
       <span
-        className={css({
-          display: 'grid',
-          position: 'absolute',
-          left: '[7%]',
-          top: '[50%]',
-          transform: 'translateY(-50%)',
-          gap: '[3.45cqw]',
-          justifyItems: 'start',
-          '@container (width < 455px)': { left: '[6.7%]', gap: '[3.15cqw]' },
-        })}
+        className='absolute top-1/2 left-[7%] grid transform-[translateY(-50%)] justify-items-start gap-[3.45cqw] @max-[455px]:left-[6.7%] @max-[455px]:gap-[3.15cqw]'
         aria-hidden='true'
       >
-        <span
-          className={css({
-            display: 'flex',
-            gap: '[.52em]',
-            alignItems: 'center',
-            maxWidth: '[33.5cqw]',
-            color: 'videoCover.label',
-            fontFamily: 'mono',
-            fontSize: '[max(12px, 2.14cqw)]',
-            fontWeight: 'emphasis',
-            letterSpacing: '[-.035em]',
-            lineHeight: '[1.2]',
-          })}
-        >
-          <svg viewBox='0 0 24 24' className={css({ flexShrink: '0', boxSize: '[1.18em]' })}>
+        <span className='flex max-w-[33.5cqw] items-center gap-[.52em] font-mono text-[max(12px,2.14cqw)]/[1.2] font-emphasis tracking-[-.035em] text-[#505054]'>
+          <svg viewBox='0 0 24 24' className='size-[1.18em] shrink-0'>
             <rect x='3' y='4' width='18' height='16' rx='2' />
             <path d='M7 4v16M17 4v16M3 9h4m10 0h4M3 15h4m10 0h4' />
           </svg>
-          <span className={css({ marginRight: '-0.5', paddingRight: '0.5', truncate: true })}>{name}</span>
+          <span className='-mr-0.5 truncate pr-0.5'>{name}</span>
         </span>
         <span
-          className={css({
-            maxWidth: '[33.5cqw]',
-            fontSize: '[8.35cqw]',
-            fontWeight: '[615]',
-            letterSpacing: '[-.066em]',
-            lineHeight: '[.98]',
-            overflowWrap: 'normal',
-          })}
+          className='max-w-[33.5cqw] text-[8.35cqw]/[.98] font-[615] tracking-[-.066em] wrap-normal'
           ref={fitHeading}
           key={title}
         >
@@ -143,47 +81,19 @@ export function VideoCover(props: VideoCoverProps) {
           {rest.length > 0 && (
             <>
               <br />
-              <b className={css({ color: 'videoCover.accent', fontWeight: '[510]', letterSpacing: '[-.13em]' })}>+</b>
+              <b className='font-[510] tracking-[-.13em] text-[#ec4d14]'>+</b>
               {` ${rest.join(' + ')}`}
             </>
           )}
         </span>
-        <span
-          className={css({
-            display: 'flex',
-            gap: '[2.1cqw]',
-            alignItems: 'center',
-            marginTop: '[.52cqw]',
-            fontFamily: 'mono',
-            fontSize: '[max(13px, 2.34cqw)]',
-            fontWeight: 'emphasis',
-            letterSpacing: 'heading',
-            lineHeight: 'none',
-            '@container (width < 455px)': { gap: '[3cqw]' },
-          })}
-        >
+        <span className='mt-[.52cqw] flex items-center gap-[2.1cqw] font-mono text-[max(13px,2.34cqw)]/none font-emphasis tracking-heading @max-[455px]:gap-[3cqw]'>
           <span
-            className={css({
-              display: 'grid',
-              position: 'relative',
-              borderRadius: '[max(5px, 1.25cqw)]',
-              minWidth: '11',
-              width: '[11cqw]',
-              height: '[6.25cqw]',
-              minHeight: '6.5',
-              color: 'videoCover.buttonInk',
-              backgroundImage: '[linear-gradient(#ff743e, #ff5516 86%)]',
-              boxShadow:
-                '[inset 0 1px 1px #ffb69b, 0 .45cqw 0 #bf3d0d, 0 .6cqw .8cqw #661e052e, 0 .22cqw 0 .47cqw #252529, 0 .28cqw 0 .69cqw #fff9]',
-              transition: '[transform 120ms, box-shadow 120ms]',
-              placeItems: 'center',
-              '& > svg': { boxSize: '[max(16px, 3.5cqw)]' },
-              ':where(.video-cover):active &': {
-                transform: 'translateY(.39cqw)',
-                boxShadow: '[inset 0 2px 2px #a53719, 0 -.13cqw 0 .47cqw #252529]',
-              },
-              _motionReduce: { transition: '[none]' },
-            })}
+            className={cn(
+              'relative grid h-[6.25cqw] min-h-6.5 w-[11cqw] min-w-11 place-items-center rounded-[max(5px,1.25cqw)] bg-[linear-gradient(#ff743e,#ff5516_86%)] text-[#201812] [&>svg]:size-[max(16px,3.5cqw)]',
+              'shadow-[inset_0_1px_1px_#ffb69b,0_.45cqw_0_#bf3d0d,0_.6cqw_.8cqw_#661e052e,0_.22cqw_0_.47cqw_#252529,0_.28cqw_0_.69cqw_#fff9]',
+              'group-active/cover:transform-[translateY(.39cqw)] group-active/cover:shadow-[inset_0_2px_2px_#a53719,0_-.13cqw_0_.47cqw_#252529]',
+              '[transition:transform_120ms,box-shadow_120ms] motion-reduce:[transition:none]',
+            )}
           >
             {failed ? (
               <RotateCcwIcon aria-hidden='true' />
@@ -197,30 +107,12 @@ export function VideoCover(props: VideoCoverProps) {
         </span>
       </span>
       <span
-        className={css({
-          insetInline: '[3%]',
-          insetBlock: '[4.7%]',
-          position: 'absolute',
-          pointerEvents: 'none',
-          '--cross': 'linear-gradient(#16161a62 0 0)',
-          '--marks':
-            'var(--cross) no-repeat center .7cqw/100% 1px, var(--cross) no-repeat center top/1px 1.42cqw, var(--cross) no-repeat center calc(100% - .7cqw)/100% 1px, var(--cross) no-repeat center bottom/1px 1.42cqw',
-          _before: {
-            insetBlock: '0',
-            position: 'absolute',
-            width: '[1.42cqw]',
-            background: 'var(--marks)',
-            content: '""',
-          },
-          _after: {
-            insetBlock: '0',
-            position: 'absolute',
-            right: '0',
-            width: '[1.42cqw]',
-            background: 'var(--marks)',
-            content: '""',
-          },
-        })}
+        className={cn(
+          'pointer-events-none absolute inset-x-[3%] inset-y-[4.7%] [--cross:linear-gradient(#16161a62_0_0)]',
+          'before:absolute before:inset-y-0 before:w-[1.42cqw] before:[background:var(--marks)]',
+          'after:absolute after:inset-y-0 after:right-0 after:w-[1.42cqw] after:[background:var(--marks)]',
+          '[--marks:var(--cross)_no-repeat_center_.7cqw/100%_1px,var(--cross)_no-repeat_center_top/1px_1.42cqw,var(--cross)_no-repeat_center_calc(100%-.7cqw)/100%_1px,var(--cross)_no-repeat_center_bottom/1px_1.42cqw]',
+        )}
         aria-hidden='true'
       />
       {artwork ? (
@@ -229,33 +121,14 @@ export function VideoCover(props: VideoCoverProps) {
         // The camera projection places both imprints on the same plane as the tape.
         <svg className={tapeClassName} aria-hidden='true' viewBox='0 0 880 733'>
           <image href='/video-tape-blank.webp' width='880' height='733' />
-          <g
-            className={css({
-              stroke: 'none',
-              fontFamily: 'print',
-              fontWeight: 'bold',
-              letterSpacing: 'normal',
-              filter: '[blur(.5px)]',
-              whiteSpace: 'pre',
-            })}
-          >
+          <g className='stroke-none font-[Arial,sans-serif] font-bold tracking-normal whitespace-pre blur-[.5px]'>
             <foreignObject
               transform='matrix(.936752 -.286761 .397627 .820559 353.903 424.161)'
               y='-12'
               width='207'
               height='24'
             >
-              <span
-                className={css({
-                  display: 'block',
-                  color: 'videoCover.caption',
-                  fontSize: '[16.3px]',
-                  letterSpacing: '[.55px]',
-                  lineHeight: '[1.5rem]',
-                  truncate: true,
-                  whiteSpace: 'pre',
-                })}
-              >
+              <span className='block truncate text-[16.3px]/6 tracking-[.55px] whitespace-pre text-[#515153]'>
                 {(shortTitle ?? title).replaceAll(' + ', '  +  ')}
               </span>
             </foreignObject>

@@ -1,5 +1,4 @@
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -17,14 +16,14 @@ const meta = preview.meta({
 
 export const AnatomyAndOverflow = meta.story({
   render: () => (
-    <div className={css({ maxWidth: '2xl' })}>
+    <div className='max-w-2xl'>
       <Table caption='Local component inventory'>
         <TableHeader>
           <TableRow>
             <TableHead scope='col'>Component</TableHead>
             <TableHead scope='col'>Category</TableHead>
             <TableHead scope='col'>Description</TableHead>
-            <TableHead scope='col' className={css({ textAlign: 'right' })}>
+            <TableHead scope='col' className='text-right'>
               Examples
             </TableHead>
           </TableRow>
@@ -36,17 +35,17 @@ export const AnatomyAndOverflow = meta.story({
             { name: 'Chart', category: 'Display', count: 3 },
           ].map((row) => (
             <TableRow key={row.name}>
-              <TableCell className={css({ fontWeight: 'medium' })}>{row.name}</TableCell>
+              <TableCell className='font-medium'>{row.name}</TableCell>
               <TableCell>{row.category}</TableCell>
               <TableCell>Long text to exercise the table overflow container on small screens.</TableCell>
-              <TableCell className={css({ textAlign: 'right' })}>{row.count}</TableCell>
+              <TableCell className='text-right'>{row.count}</TableCell>
             </TableRow>
           ))}
         </TableBody>
         <TableFooter>
           <TableRow>
             <TableCell colSpan={3}>Total examples</TableCell>
-            <TableCell className={css({ textAlign: 'right' })}>15</TableCell>
+            <TableCell className='text-right'>15</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
@@ -65,7 +64,7 @@ export const Empty = meta.story({
       </TableHeader>
       <TableBody>
         <TableRow data-state='empty'>
-          <TableCell colSpan={2} className={css({ height: '24', color: 'muted-foreground', textAlign: 'center' })}>
+          <TableCell colSpan={2} className='h-24 text-center text-muted-foreground'>
             No items to display.
           </TableCell>
         </TableRow>

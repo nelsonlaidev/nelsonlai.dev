@@ -1,4 +1,4 @@
-import { css } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { Link } from '@tanstack/react-router'
 
 export function Section(props: {
@@ -12,72 +12,20 @@ export function Section(props: {
   return (
     <section
       id={id}
-      className={css(
-        {
-          position: 'relative',
-          borderTopWidth: '1px',
-          paddingBottom: '[5.4rem]',
-          paddingTop: '14',
-          _before: {
-            position: 'absolute',
-            left: '0',
-            top: '-1',
-            width: 'px',
-            height: '1.75',
-            backgroundColor: 'detail',
-            content: '""',
-          },
-          _below1101: { paddingBottom: '16', paddingTop: '12' },
-          _mobile: { paddingBottom: '14', paddingTop: '10' },
-        },
-        id === 'about' && {
-          display: 'grid',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gridTemplateColumns: '50% 40%',
-          _mobile: { gap: '8', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-        },
+      className={cn(
+        'relative border-t pt-14 pb-[5.4rem] before:absolute before:-top-1 before:left-0 before:h-1.75 before:w-px before:bg-(--detail) max-[1101px]:pt-12 max-[1101px]:pb-16 max-[801px]:pt-10 max-[801px]:pb-14',
+        id === 'about' &&
+          'grid grid-cols-[50%_40%] items-center justify-between max-[801px]:grid-cols-1 max-[801px]:gap-8',
       )}
     >
       {link && (
-        <div
-          className={css({
-            display: 'flex',
-            gap: '4',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            marginBottom: '8',
-            _mobile: { marginBottom: '6' },
-            _below561: { gap: '1.75' },
-          })}
-        >
-          <h2
-            className={css({
-              textWrap: 'balance',
-              fontSize: '[clamp(1.8rem, 2.45vw, 2.35rem)]',
-              fontWeight: 'heading',
-              letterSpacing: 'heading',
-              lineHeight: 'heading',
-              _below561: { fontSize: '[1.58rem]' },
-              '@media (width < 376px)': { fontSize: '[1.38rem]' },
-            })}
-          >
+        <div className='mb-8 flex items-center justify-between gap-4 max-[801px]:mb-6 max-[561px]:gap-1.75'>
+          <h2 className='text-[clamp(1.8rem,2.45vw,2.35rem)] leading-heading font-heading tracking-heading text-balance max-[561px]:text-[1.58rem] max-[376px]:text-[1.38rem]'>
             {title}
           </h2>
           <Link
             to={id === 'projects' ? '/projects' : '/blog'}
-            className={css({
-              flexShrink: '0',
-              borderBottomWidth: '1px',
-              paddingTop: '1',
-              color: 'copy',
-              textWrap: 'balance',
-              fontSize: 'compact',
-              fontWeight: 'emphasis',
-              _hover: { borderColor: 'orange', color: 'foreground' },
-              _mobile: { maxWidth: '[40%]' },
-              _below561: { fontSize: '[.88rem]' },
-            })}
+            className='shrink-0 border-b pt-1 text-compact font-emphasis text-balance text-copy hover:border-orange hover:text-foreground max-[801px]:max-w-[40%] max-[561px]:text-[.88rem]'
           >
             {link}
           </Link>

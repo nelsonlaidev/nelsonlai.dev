@@ -4,7 +4,7 @@
     font-size: 1rem;
     line-height: 1.72;
     overflow-wrap: anywhere;
-    color: var(--detent-colors-copy);
+    color: var(--copy);
   }
 
   @scope (.prose) to (.not-prose) {
@@ -13,14 +13,14 @@
     }
 
     :where(.lead) {
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
       font-size: 1.25em;
       line-height: 1.6;
       margin-block: 1.2em;
     }
 
     :where(a) {
-      color: var(--detent-colors-link);
+      color: var(--link);
       text-decoration: underline;
       text-underline-offset: 0.25rem;
       font-weight: 500;
@@ -28,7 +28,7 @@
     }
 
     :where(strong, dt, thead th, code) {
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
       font-weight: 600;
     }
 
@@ -49,7 +49,7 @@
     }
 
     :where(li)::marker {
-      color: var(--detent-colors-muted-foreground);
+      color: var(--muted-foreground);
     }
 
     :where(ol > li)::marker {
@@ -82,21 +82,21 @@
     }
 
     :where(hr) {
-      border-color: var(--detent-colors-border);
+      border-color: var(--border);
       margin-block: 3em;
     }
 
     :where(blockquote) {
       font-style: normal;
       font-weight: 500;
-      color: var(--detent-colors-foreground);
-      border-inline-start: 0.25rem solid var(--detent-colors-border);
+      color: var(--foreground);
+      border-inline-start: 0.25rem solid var(--border);
       margin-block: 1.6em;
       padding-inline-start: 1em;
     }
 
     :where(h1, h2, h3, h4) {
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
       font-weight: 585;
       line-height: 1.2;
       letter-spacing: -0.036em;
@@ -159,7 +159,7 @@
     }
 
     :where(figcaption) {
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
       font-size: 0.875em;
       line-height: 1.4285714;
       margin-top: 0.8571429em;
@@ -169,10 +169,10 @@
       font: inherit;
       font-weight: 500;
       font-size: 0.875em;
-      color: var(--detent-colors-foreground);
+      color: var(--foreground);
       box-shadow:
-        0 0 0 1px var(--detent-colors-border),
-        0 3px var(--detent-colors-border);
+        0 0 0 1px var(--border),
+        0 3px var(--border);
       border-radius: 0.3125rem;
       padding: 0.1875em 0.375em;
     }
@@ -181,9 +181,9 @@
       padding: 0.125rem 0.25rem;
       font-family: var(--font-mono);
       font-size: 0.88em;
-      border-radius: var(--detent-radii-sm);
-      background: color-mix(in oklab, var(--detent-colors-secondary) 90%, transparent);
-      border: 1px solid var(--detent-colors-border);
+      border-radius: var(--radius-sm);
+      background: color-mix(in oklab, var(--secondary) 90%, transparent);
+      border: 1px solid var(--border);
     }
 
     :where(h1, h2, h3, h4, h5, h6, th) code {
@@ -196,8 +196,8 @@
     }
 
     :where(pre) {
-      color: var(--detent-colors-foreground);
-      background-color: var(--detent-colors-muted);
+      color: var(--foreground);
+      background-color: var(--muted);
       overflow-x: auto;
       font-weight: 400;
       margin-block: 1.7142857em;
@@ -219,11 +219,11 @@
     }
 
     :where(thead, tbody tr:not(:last-child)) {
-      border-bottom: 1px solid var(--detent-colors-border);
+      border-bottom: 1px solid var(--border);
     }
 
     :where(tfoot) {
-      border-top: 1px solid var(--detent-colors-border);
+      border-top: 1px solid var(--border);
     }
 
     :where(th, td) {

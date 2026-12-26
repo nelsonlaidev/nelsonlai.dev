@@ -1,7 +1,6 @@
 import type { AdminRecentActivityOutput } from './types'
 
 import { Dialog, DialogTrigger } from '@detent/ui/components/dialog'
-import { css } from '@detent/ui/css'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouter, useSearch } from '@tanstack/react-router'
 import { ChevronRightIcon, MessageSquareIcon, MessagesSquareIcon } from 'lucide-react'
@@ -32,50 +31,12 @@ export function AdminRecentActivity() {
   }
 
   return (
-    <section
-      id='recent'
-      className={css({
-        marginTop: '[clamp(37px, 3.63vw, 60px)]',
-        _adminMobile: { marginTop: '8.5' },
-      })}
-    >
-      <div
-        className={css({
-          display: 'flex',
-          gap: '3',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '5',
-          flexWrap: 'wrap',
-          _adminMobile: {
-            gap: '3.5',
-            alignItems: 'flex-start',
-            flexDirection: 'column',
-            marginBottom: '3.75',
-          },
-        })}
-      >
-        <h2
-          className={css({
-            fontSize: '[26px]',
-            fontWeight: '[610]',
-            letterSpacing: '[-.048em]',
-            lineHeight: '[1.2]',
-            _adminMobile: { fontSize: '[23px]' },
-          })}
-        >
+    <section id='recent' className='mt-[clamp(37px,3.63vw,60px)] max-[701px]:mt-8.5'>
+      <div className='mb-5 flex flex-wrap items-center justify-between gap-3 max-[701px]:mb-3.75 max-[701px]:flex-col max-[701px]:items-start max-[701px]:gap-3.5'>
+        <h2 className='text-[26px] leading-[1.2] font-[610] tracking-[-.048em] max-[701px]:text-[23px]'>
           {m.admin_dashboard_recent_activity_title()}
         </h2>
-        <div
-          className={css({
-            display: 'flex',
-            gap: '0.5',
-            borderRadius: '[10px]',
-            borderWidth: '1px',
-            padding: '0.75',
-            backgroundColor: 'muted',
-          })}
-        >
+        <div className='flex gap-0.5 rounded-[10px] border bg-muted p-0.75'>
           {(['all', 'comments', 'messages'] as const).map((key) => (
             <button
               type='button'
@@ -89,22 +50,7 @@ export function AdminRecentActivity() {
                   resetScroll: false,
                 })
               }}
-              className={css({
-                borderRadius: '[7px]',
-                minHeight: '[1.8125rem]',
-                paddingInline: '3.25',
-                color: 'copy',
-                fontSize: 'admin.sm',
-                fontWeight: 'emphasis',
-                letterSpacing: '[-.008em]',
-                _hover: { color: 'foreground' },
-                _pressed: {
-                  color: 'foreground',
-                  backgroundColor: 'background',
-                  boxShadow: '[0 1px 3px #0002, 0 0 0 1px #8882]',
-                },
-                '@media (width < 386px)': { paddingInline: '1.75', fontSize: 'admin.xs' },
-              })}
+              className='min-h-7.25 rounded-[7px] px-3.25 text-admin-sm font-emphasis tracking-[-.008em] text-copy hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_#0002,0_0_0_1px_#8882] max-[386px]:px-1.75 max-[386px]:text-admin-xs'
             >
               {labels[key]()}
             </button>
@@ -115,16 +61,14 @@ export function AdminRecentActivity() {
         <QueryErrorMessage
           query={query}
           message={m.error_failed_to_fetch_dashboard_data()}
-          className={css({ color: 'destructive', fontSize: 'sm', lineHeight: 'sm' })}
+          className='text-sm text-destructive'
         />
       )}
       {query.isPending && <LoadingStatus />}
       {activities?.length === 0 && (
-        <p className={css({ color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' })}>
-          {m.admin_dashboard_recent_activity_empty()}
-        </p>
+        <p className='text-sm text-muted-foreground'>{m.admin_dashboard_recent_activity_empty()}</p>
       )}
-      <ul className={css({ borderBlockWidth: '1px', '& > :where(:not(:last-child))': { borderBottomWidth: '1px' } })}>
+      <ul className='divide-y border-y'>
         {activities?.map((activity) => (
           <ActivityItem
             key={activity.type + activity.id}
@@ -154,7 +98,7 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
       name={name}
       author={user?.role === 'admin'}
       avatarSeed={user?.avatarSeed}
-      className={css({ boxSize: '9.25' })}
+      className='size-9.25'
     />
   )
   const body = activity.body || m.admin_deleted()
@@ -162,96 +106,43 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
   return (
     <li>
       <Dialog>
-        <DialogTrigger
-          className={css({
-            display: 'flex',
-            gap: '4',
-            alignItems: 'center',
-            width: 'full',
-            paddingBlock: '4.25',
-            color: 'muted-foreground',
-            fontWeight: '[425]',
-            textAlign: 'left',
-            transitionDuration: '[160ms]',
-            transitionProperty:
-              'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
-            transitionTimingFunction: 'default',
-            _hover: { backgroundColor: 'muted' },
-            _motionReduce: { transitionProperty: 'none' },
-            _adminMobile: { gap: '2.75', paddingBlock: '3.25' },
-          })}
-        >
+        <DialogTrigger className='flex w-full items-center gap-4 py-4.25 text-left font-[425] text-muted-foreground transition-colors duration-160 hover:bg-muted motion-reduce:transition-none max-[701px]:gap-2.75 max-[701px]:py-3.25'>
           {avatar}
-          <span className={css({ flex: '1', minWidth: '0' })}>
-            <strong
-              dir='auto'
-              className={css({ display: 'block', color: 'foreground', fontWeight: '[580]', truncate: true })}
-            >
+          <span className='min-w-0 flex-1'>
+            <strong dir='auto' className='block truncate font-[580] text-foreground'>
               {name}
             </strong>
-            <span
-              dir='auto'
-              className={css({ display: 'block', marginTop: '0.5', fontSize: 'admin.md', truncate: true })}
-            >
+            <span dir='auto' className='mt-0.5 block truncate text-admin-md'>
               {body}
             </span>
           </span>
-          <span
-            className={css({
-              display: 'flex',
-              gap: '2.25',
-              alignItems: 'center',
-              width: '[26%]',
-              marginLeft: '[2.5%]',
-              fontSize: 'admin.sm',
-              _below1121: { width: '[23%]' },
-              _below961: { display: 'none' },
-            })}
-          >
+          <span className='ml-[2.5%] flex w-[26%] items-center gap-2.25 text-admin-sm max-[1121px]:w-[23%] max-[961px]:hidden'>
             {activity.type === 'comment' ? (
-              <MessagesSquareIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '4' })} />
+              <MessagesSquareIcon aria-hidden='true' className='size-4 shrink-0' />
             ) : (
-              <MessageSquareIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '4' })} />
+              <MessageSquareIcon aria-hidden='true' className='size-4 shrink-0' />
             )}
-            <span className={css({ truncate: true })}>{source}</span>
+            <span className='truncate'>{source}</span>
           </span>
           <time
             dateTime={timestamp}
-            className={css({
-              minWidth: '[4.1875rem]',
-              fontSize: 'admin.sm',
-              textAlign: 'right',
-              _adminMobile: { minWidth: '0', fontSize: 'admin.xs' },
-            })}
+            className='min-w-16.75 text-right text-admin-sm max-[701px]:min-w-0 max-[701px]:text-admin-xs'
           >
             {time ?? absolute}
           </time>
-          <ChevronRightIcon aria-hidden='true' className={css({ boxSize: '4', _adminMobile: { display: 'none' } })} />
+          <ChevronRightIcon aria-hidden='true' className='size-4 max-[701px]:hidden' />
         </DialogTrigger>
         <AdminDialogContent
           title={activity.type === 'comment' ? m.admin_dashboard_stats_comments() : m.admin_dashboard_stats_messages()}
         >
-          <div
-            className={css({ display: 'flex', gap: '3', alignItems: 'center', paddingBlock: '2', fontWeight: '[540]' })}
-          >
+          <div className='flex items-center gap-3 py-2 font-[540]'>
             {avatar}
             <bdi>{name}</bdi>
           </div>
-          <p
-            dir='auto'
-            className={css({ marginBottom: '4.5', marginTop: '2.5', lineHeight: '[1.65]', whiteSpace: 'pre-wrap' })}
-          >
+          <p dir='auto' className='mt-2.5 mb-4.5 leading-[1.65] whitespace-pre-wrap'>
             {body}
           </p>
-          <small
-            className={css({
-              display: 'block',
-              color: 'muted-foreground',
-              fontSize: 'admin.sm',
-              fontWeight: '[425]',
-              '& a:hover': { textDecorationLine: 'underline' },
-            })}
-          >
+          <small className='block text-admin-sm font-[425] text-muted-foreground [&_a:hover]:underline'>
             {activity.type === 'comment' ? (
               <Link
                 to='/blog/$slug'

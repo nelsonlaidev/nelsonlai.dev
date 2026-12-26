@@ -1,6 +1,5 @@
 import type { PostDetail } from './types'
 
-import { css } from '@detent/ui/css'
 import { hashKey, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarIcon, ClockIcon, EyeIcon, HeartIcon, HistoryIcon } from 'lucide-react'
@@ -55,165 +54,60 @@ export function BlogHeader(props: BlogHeaderProps) {
   return (
     <header
       id='post-head'
-      className={css({
-        display: 'grid',
-        position: 'relative',
-        alignItems: 'center',
-        gridTemplateColumns: 'minmax(0, 1fr) 30%',
-        borderBottomWidth: '1px',
-        width: '[min(84%, 1180px)]',
-        marginInline: 'auto',
-        paddingBlock: '[2.1rem]',
-        '@media (width < 1251px)': { width: '[89%]' },
-        '@media (width < 1041px)': { paddingBlock: '[1.7rem]' },
-        _mobile: { display: 'block', width: '[90%]', paddingBottom: '[1.24rem]', paddingTop: '[1.45rem]' },
-      })}
+      className='relative mx-auto grid w-[min(84%,1180px)] grid-cols-[minmax(0,1fr)_30%] items-center border-b py-[2.1rem] max-[1251px]:w-[89%] max-[1041px]:py-[1.7rem] max-[801px]:block max-[801px]:w-[90%] max-[801px]:pt-[1.45rem] max-[801px]:pb-[1.24rem]'
     >
-      <div className={css({ minWidth: '0', paddingBlock: '4', _mobile: { paddingBlock: '0' } })}>
-        <div
-          className={css({
-            display: 'flex',
-            gap: '[.8rem]',
-            alignItems: 'center',
-            fontSize: '[.98rem]',
-            fontWeight: 'emphasis',
-            '@media (width < 541px)': { fontSize: 'compact' },
-          })}
-        >
+      <div className='min-w-0 py-4 max-[801px]:py-0'>
+        <div className='flex items-center gap-[.8rem] text-[.98rem] font-emphasis max-[541px]:text-compact'>
           <Link
             to='/blog'
-            className={css({
-              color: 'copy',
-              _hover: { color: 'foreground', textUnderlineOffset: '4px', textDecorationLine: 'underline' },
-              _mobile: {
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: '11',
-                marginBlock: '[min(0px, calc(.5lh - 1.375rem))]',
-              },
-            })}
+            className='text-copy hover:text-foreground hover:underline hover:underline-offset-4 max-[801px]:my-[min(0px,calc(.5lh-1.375rem))] max-[801px]:inline-flex max-[801px]:min-h-11 max-[801px]:items-center'
           >
             {m.nav_blog()}
           </Link>
-          <span className={css({ color: 'edge-hover', fontWeight: 'normal' })}>/</span>
+          <span className='font-normal text-edge-hover'>/</span>
           <span
             style={{ '--topic-color': color }}
-            className={css({
-              display: 'flex',
-              gap: '[.55rem]',
-              alignItems: 'center',
-              _before: { borderRadius: 'xs', boxSize: '2', backgroundColor: 'var(--topic-color)', content: '""' },
-            })}
+            className='flex items-center gap-[.55rem] before:size-2 before:rounded-xs before:bg-(--topic-color)'
           >
             {label}
           </span>
         </div>
         {post.locale !== getLocale() && (
-          <p className={css({ marginTop: '3', color: 'muted-foreground', fontSize: 'sm', lineHeight: 'sm' })}>
-            {m.blog_english_original()}
-          </p>
+          <p className='mt-3 text-sm text-muted-foreground'>{m.blog_english_original()}</p>
         )}
         <h1
           lang={post.locale}
           data-post-headline={post.slug}
-          className={css({
-            marginBottom: '[1.55rem]',
-            marginLeft: '[-.056em]',
-            marginTop: '5',
-            textWrap: 'balance',
-            fontSize: '[clamp(2.5rem, 4.24vw, 3.76rem)]',
-            fontWeight: '[580]',
-            letterSpacing: 'display',
-            lineHeight: '[1.09]',
-            overflowWrap: 'anywhere',
-            _after: {
-              display: 'inline-block',
-              borderRadius: '[.02em]',
-              boxSize: '[.117em]',
-              marginLeft: '[.063em]',
-              backgroundColor: 'orange',
-              content: '""',
-            },
-            _mobile: {
-              marginBottom: '[1.06rem]',
-              marginLeft: '0',
-              marginTop: '[.9rem]',
-              fontSize: '[clamp(2.2rem, 6.3vw, 2.9rem)]',
-            },
-            '@media (width < 541px)': { textWrap: 'pretty', ':where(:lang(zh)) &': { textWrap: 'balance' } },
-            '&:is(:lang(zh), :lang(ja))': {
-              fontSize: '[clamp(2rem, 3.5vw, 3.15rem)]',
-              letterSpacing: '[-.032em]',
-              lineHeight: 'tight',
-            },
-          })}
+          className='mt-5 mb-[1.55rem] ml-[-.056em] text-[clamp(2.5rem,4.24vw,3.76rem)] leading-[1.09] font-[580] tracking-display text-balance wrap-anywhere after:ml-[.063em] after:inline-block after:size-[.117em] after:rounded-[.02em] after:bg-orange max-[801px]:mt-[.9rem] max-[801px]:mb-[1.06rem] max-[801px]:ml-0 max-[801px]:text-[clamp(2.2rem,6.3vw,2.9rem)] max-[541px]:text-pretty max-[541px]:in-[:lang(zh)]:text-balance [:lang(zh),:lang(ja)]:text-[clamp(2rem,3.5vw,3.15rem)] [:lang(zh),:lang(ja)]:leading-tight [:lang(zh),:lang(ja)]:tracking-[-.032em]'
         >
           {post.title}
         </h1>
-        <div
-          className={css({
-            display: 'grid',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            columnGap: '4.5',
-            gridTemplateColumns: 'auto auto',
-            rowGap: '2',
-            color: 'copy',
-            fontFamily: 'mono',
-            fontSize: 'sm',
-            letterSpacing: 'heading',
-            lineHeight: 'body',
-            '& > *': { display: 'flex', alignItems: 'center' },
-            '@media (width < 1041px)': { fontSize: '[.84rem]' },
-            _mobile: {
-              rowGap: '[.32rem]',
-              fontSize: '[.8rem]',
-              letterSpacing: '[-.038em]',
-              '& svg': { boxSize: '[.94rem]' },
-            },
-            '@media (width < 361px)': { columnGap: '2' },
-            '& svg': { flexShrink: '0', boxSize: '4' },
-          })}
-        >
-          <time className={css({ gap: '[.53rem]', _mobile: { gap: '[.44rem]' } })} dateTime={post.publishedAt}>
+        <div className='grid grid-cols-[auto_auto] items-center justify-start gap-x-[1.125rem] gap-y-2 font-mono text-sm/normal tracking-heading text-copy *:flex *:items-center max-[1041px]:text-[.84rem] max-[801px]:gap-y-[.32rem] max-[801px]:text-[.8rem] max-[801px]:tracking-[-.038em] max-[361px]:gap-x-2 [&_svg]:size-4 [&_svg]:shrink-0 max-[801px]:[&_svg]:size-[.94rem]'>
+          <time className='gap-[.53rem] max-[801px]:gap-[.44rem]' dateTime={post.publishedAt}>
             <CalendarIcon aria-hidden='true' />
-            <span className={css({ srOnly: true })}>{m.blog_header_published_on()}</span>
+            <span className='sr-only'>{m.blog_header_published_on()}</span>
             {date}
           </time>
-          <span className={css({ gap: '[.53rem]', _mobile: { gap: '[.44rem]' } })}>
+          <span className='gap-[.53rem] max-[801px]:gap-[.44rem]'>
             <ClockIcon aria-hidden='true' />
             {m.blog_minutes({ minutes: post.minutes })}
           </span>
           <time
-            className={css({
-              gap: '[.53rem]',
-              color: 'muted-foreground',
-              _mobile: { gap: '[.44rem]', fontSize: '[.76rem]', '& svg': { boxSize: '[.86rem]' } },
-            })}
+            className='gap-[.53rem] text-muted-foreground max-[801px]:gap-[.44rem] max-[801px]:text-[.76rem] max-[801px]:[&_svg]:size-[.86rem]'
             dateTime={post.updatedAt}
           >
             <HistoryIcon aria-hidden='true' />
             {m.common_updated()} {updated}
           </time>
-          <span
-            className={css({
-              columnGap: '4',
-              rowGap: '1',
-              color: 'muted-foreground',
-              fontVariantNumeric: 'tabular-nums',
-              flexWrap: 'wrap',
-              '& > *': { display: 'flex', gap: '2', alignItems: 'center' },
-              '@media (width < 361px)': { columnGap: '2', '& > *': { gap: '1' } },
-            })}
-          >
+          <span className='flex-wrap gap-x-4 gap-y-1 text-muted-foreground tabular-nums *:flex *:items-center *:gap-2 max-[361px]:gap-x-2 max-[361px]:*:gap-1'>
             <span>
               <EyeIcon aria-hidden='true' />
-              <span className={css({ srOnly: true })}>{m.admin_dashboard_stats_views()} </span>
+              <span className='sr-only'>{m.admin_dashboard_stats_views()} </span>
               {data ? format.number(data.views) : '—'}
             </span>
             <span>
               <HeartIcon aria-hidden='true' />
-              <span className={css({ srOnly: true })}>{m.admin_dashboard_stats_likes()} </span>
+              <span className='sr-only'>{m.admin_dashboard_stats_likes()} </span>
               {totalLikes === undefined ? '—' : format.number(totalLikes)}
             </span>
           </span>
@@ -221,26 +115,7 @@ export function BlogHeader(props: BlogHeaderProps) {
       </div>
       <div
         id='reader-art'
-        className={css({
-          display: 'grid',
-          position: 'relative',
-          isolation: 'isolate',
-          placeItems: 'center',
-          _before: {
-            zIndex: '[calc(1 * -1)]',
-            inset: '[-10% -8%]',
-            position: 'absolute',
-            backgroundPosition: 'center',
-            backgroundImage: '[radial-gradient({colors.edge} .85px, transparent 1px)]',
-            backgroundSize: '15px 15px',
-            maskImage: '[radial-gradient(ellipse, #000 36%, transparent 78%)]',
-            content: '""',
-          },
-          _mobile: { display: 'none' },
-          '& img:last-child': { filter: '[drop-shadow(0 3px 2px #0008)]' },
-          '& svg': { opacity: 1 },
-          '& > span': { width: '[94%]' },
-        })}
+        className='relative isolate grid place-items-center before:absolute before:inset-[-10%_-8%] before:-z-1 before:bg-[radial-gradient(var(--edge)_.85px,transparent_1px)] before:mask-[radial-gradient(ellipse,#000_36%,transparent_78%)] before:bg-size-[15px_15px] before:bg-center max-[801px]:hidden [&_img:last-child]:drop-shadow-[0_3px_2px_#0008] [&_svg]:opacity-100 [&>span]:w-[94%]'
       >
         <Cartridge post={post} />
       </div>

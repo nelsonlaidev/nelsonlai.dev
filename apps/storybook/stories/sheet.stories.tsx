@@ -9,7 +9,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@detent/ui/components/sheet'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -43,9 +42,7 @@ function SheetExample(props: SheetExampleProps) {
             A longer explanation demonstrates text wrapping without connecting to account settings.
           </SheetDescription>
         </SheetHeader>
-        <div className={css({ paddingInline: '4', paddingBlock: '6', overflowY: 'auto' })}>
-          Sheet content stays within the selected viewport edge.
-        </div>
+        <div className='overflow-y-auto px-4 py-6'>Sheet content stays within the selected viewport edge.</div>
         <SheetFooter>
           <SheetClose render={<Button />}>Close sheet</SheetClose>
         </SheetFooter>
@@ -56,7 +53,7 @@ function SheetExample(props: SheetExampleProps) {
 
 export const Sides = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap gap-3'>
       {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
         <SheetExample key={side} side={side} />
       ))}

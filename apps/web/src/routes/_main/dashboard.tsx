@@ -1,5 +1,5 @@
+import { cn } from '@detent/ui/cn'
 import { ExternalLink } from '@detent/ui/components/external-link'
-import { css, cx } from '@detent/ui/css'
 import { SiGithub, SiSpotify } from '@icons-pack/react-simple-icons'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
@@ -64,24 +64,16 @@ export const Route = createFileRoute('/_main/dashboard')({
   component: RouteComponent,
 })
 
-const row = css({
-  display: 'flex',
-  gap: '[.7rem]',
-  alignItems: 'center',
-  minHeight: '[3.2rem]',
-  paddingBlock: '[.68rem]',
-  overflowWrap: 'anywhere',
-  '&:not(:first-child)': { borderTopWidth: '1px' },
-  '@media (hover: hover)': { '&:hover:is(a) > span': { textUnderlineOffset: '4px', textDecorationLine: 'underline' } },
-})
-const musicRow = cx(row, css({ gap: '[.95rem]', minHeight: '[4.6rem]', paddingBlock: '2' }))
+const row =
+  'flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+const musicRow = cn(row, 'min-h-[4.6rem] gap-[.95rem] py-2')
 const chartColors = ['#ff5b21', '#f2b548', '#a798ed', '#70a3dc', '#93bfa5']
 const heat = {
-  NONE: css({ backgroundColor: 'muted' }),
-  FIRST_QUARTILE: css({ backgroundColor: '[color-mix(in srgb, {colors.orange} 27%, {colors.muted})]' }),
-  SECOND_QUARTILE: css({ backgroundColor: '[color-mix(in srgb, {colors.orange} 54%, {colors.muted})]' }),
-  THIRD_QUARTILE: css({ backgroundColor: 'orange' }),
-  FOURTH_QUARTILE: css({ backgroundColor: 'signal-ink' }),
+  NONE: 'bg-muted',
+  FIRST_QUARTILE: 'bg-[color-mix(in_srgb,var(--orange)_27%,var(--muted))]',
+  SECOND_QUARTILE: 'bg-[color-mix(in_srgb,var(--orange)_54%,var(--muted))]',
+  THIRD_QUARTILE: 'bg-orange',
+  FOURTH_QUARTILE: 'bg-signal-ink',
 }
 
 function SpotifyArtwork(props: { src: string | null }) {
@@ -90,17 +82,7 @@ function SpotifyArtwork(props: { src: string | null }) {
 
   if (!src || failed === src) {
     return (
-      <span
-        className={css({
-          display: 'grid',
-          flexShrink: '0',
-          borderRadius: '[5px]',
-          boxSize: '12',
-          color: 'muted-foreground',
-          backgroundColor: 'muted',
-          placeItems: 'center',
-        })}
-      >
+      <span className='grid size-12 shrink-0 place-items-center rounded-[5px] bg-muted text-muted-foreground'>
         <MusicIcon aria-hidden='true' />
       </span>
     )
@@ -113,14 +95,7 @@ function SpotifyArtwork(props: { src: string | null }) {
       width={48}
       height={48}
       alt=''
-      className={css({
-        flexShrink: '0',
-        objectFit: 'contain',
-        objectPosition: 'center',
-        borderRadius: '[5px]',
-        boxSize: '12',
-        backgroundColor: 'muted',
-      })}
+      className='size-12 shrink-0 rounded-[5px] bg-muted object-contain object-center'
       referrerPolicy='no-referrer'
       onError={() => {
         setFailed(src)
@@ -131,9 +106,7 @@ function SpotifyArtwork(props: { src: string | null }) {
 
 function Ranking(props: { pending: boolean; artwork?: boolean; empty?: string; children: React.ReactElement | false }) {
   if (!props.pending) {
-    return (
-      props.children || <p className={css({ color: 'muted-foreground' })}>{props.empty ?? m.dashboard_unavailable()}</p>
-    )
+    return props.children || <p className='text-muted-foreground'>{props.empty ?? m.dashboard_unavailable()}</p>
   }
 
   return (
@@ -143,18 +116,13 @@ function Ranking(props: { pending: boolean; artwork?: boolean; empty?: string; c
         <div key={index} className={props.artwork ? musicRow : row} aria-hidden='true'>
           {props.artwork ? (
             <>
-              <span data-metric-loading='' className={css({ flexShrink: '0', boxSize: '12' })} />
-              <span data-metric-loading='' className={css({ width: '[48%]', height: '[1.55rem]' })} />
+              <span data-metric-loading='' className='size-12 shrink-0' />
+              <span data-metric-loading='' className='h-[1.55rem] w-[48%]' />
             </>
           ) : (
             <>
-              <span
-                data-metric-loading=''
-                className={
-                  index % 2 ? css({ width: '[52%]', height: '[.92em]' }) : css({ width: '[36%]', height: '[.92em]' })
-                }
-              />
-              <span data-metric-loading='' className={css({ width: '12', height: '[.95em]', marginLeft: 'auto' })} />
+              <span data-metric-loading='' className={index % 2 ? 'h-[.92em] w-[52%]' : 'h-[.92em] w-[36%]'} />
+              <span data-metric-loading='' className='ml-auto h-[.95em] w-12' />
             </>
           )}
         </div>
@@ -173,31 +141,22 @@ function Distribution(props: {
     return (
       <div aria-busy='true'>
         <LoadingStatus />
-        <div
-          data-metric-loading=''
-          className={css({ width: 'full', height: '[.63rem]', marginBottom: '[.86rem]', marginTop: '6' })}
-          aria-hidden='true'
-        />
+        <div data-metric-loading='' className='mt-6 mb-[.86rem] h-[.63rem] w-full' aria-hidden='true' />
         {[0, 1, 2, 3].map((index) => (
           <div key={index} className={row} aria-hidden='true'>
-            <span data-metric-loading='' className={css({ flexShrink: '0', boxSize: '[.56rem]' })} />
-            <span
-              data-metric-loading=''
-              className={
-                index % 2 ? css({ width: '[42%]', height: '[.92em]' }) : css({ width: '[30%]', height: '[.92em]' })
-              }
-            />
-            <span data-metric-loading='' className={css({ width: '10', height: '[.95em]', marginLeft: 'auto' })} />
+            <span data-metric-loading='' className='size-[.56rem] shrink-0' />
+            <span data-metric-loading='' className={index % 2 ? 'h-[.92em] w-[42%]' : 'h-[.92em] w-[30%]'} />
+            <span data-metric-loading='' className='ml-auto h-[.95em] w-10' />
           </div>
         ))}
       </div>
     )
   }
-  if (props.disconnected) return <p className={css({ color: 'muted-foreground' })}>{m.common_not_connected()}</p>
+  if (props.disconnected) return <p className='text-muted-foreground'>{m.common_not_connected()}</p>
   const { entries, counts } = props
   const sum = entries?.reduce((total, item) => total + item.value, 0)
 
-  if (!entries?.length || !sum) return <p className={css({ color: 'muted-foreground' })}>{m.dashboard_unavailable()}</p>
+  if (!entries?.length || !sum) return <p className='text-muted-foreground'>{m.dashboard_unavailable()}</p>
 
   const occurrences = new Map<string, number>()
   const segments = entries.map((entry) => {
@@ -209,13 +168,11 @@ function Distribution(props: {
 
   return (
     <>
-      <div
-        className={css({ display: 'flex', gap: '0.75', height: '[.63rem]', marginBottom: '[.86rem]', marginTop: '6' })}
-      >
+      <div className='mt-6 mb-[.86rem] flex h-[.63rem] gap-0.75'>
         {segments.map((item, index) => (
           <i
             key={item.key}
-            className={css({ borderRadius: 'xs' })}
+            className='rounded-xs'
             style={{
               width: `${counts ? (item.value / sum) * 100 : item.value}%`,
               background: chartColors[index % chartColors.length],
@@ -227,7 +184,7 @@ function Distribution(props: {
         {segments.map((item, index) => (
           <li className={row} key={item.key}>
             <i
-              className={css({ flexShrink: '0', borderRadius: 'xs', boxSize: '[.56rem]' })}
+              className='size-[.56rem] shrink-0 rounded-xs'
               style={{ background: chartColors[index % chartColors.length] }}
             />
             {item.name || '—'}
@@ -266,14 +223,7 @@ function RouteComponent() {
     if (!hydrated || hold || failed.length === 0) return null
     return (
       <button
-        className={css({
-          minHeight: '11',
-          marginTop: '3',
-          color: 'copy',
-          fontSize: 'sm',
-          lineHeight: 'sm',
-          _hover: { textDecorationLine: 'underline' },
-        })}
+        className='mt-3 min-h-11 text-sm text-copy hover:underline'
         type='button'
         disabled={failed.some((query) => query.isFetching)}
         onClick={() => {
@@ -288,57 +238,31 @@ function RouteComponent() {
   const contributionDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Asia/Hong_Kong' })
   const month = m.dashboard_time_span({ days: 30 })
   const pending = !hydrated || hold
-  const heading = cx(
+  const heading = cn(
     infoHeading,
-    css({
-      display: 'flex',
-      gap: '[.78rem]',
-      alignItems: 'center',
-      '& a': { textUnderlineOffset: '4px' },
-      '& a:hover': { textDecorationLine: 'underline' },
-      '& svg': { strokeWidth: '1.8', boxSize: '[1.84rem]' },
-      _below741: { '& svg': { boxSize: '[1.55rem]' } },
-    }),
+    'flex items-center gap-[.78rem] [&_a]:underline-offset-4 [&_a:hover]:underline [&_svg]:size-[1.84rem] [&_svg]:stroke-[1.8] max-[741px]:[&_svg]:size-[1.55rem]',
   )
 
   return (
-    <div data-dashboard='' className={cx(infoPage, css({ paddingBottom: '20', _below741: { paddingBottom: '7' } }))}>
-      <div
-        className={css({
-          display: 'flex',
-          position: 'relative',
-          gap: '4',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          marginBottom: 'var(--page-gap)',
-          _below1021: { marginBottom: '[1.8rem]' },
-          _below741: { display: 'block', marginBottom: '[1.15rem]' },
-        })}
-      >
+    <div data-dashboard='' className={cn(infoPage, 'pb-20 max-[741px]:pb-7')}>
+      <div className='relative mb-(--page-gap) flex items-end justify-between gap-4 max-[1021px]:mb-[1.8rem] max-[741px]:mb-[1.15rem] max-[741px]:block'>
         <div>
           <h1
-            className={css(deviceTitle, {
-              _below741: {
-                fontSize: '[clamp(2.55rem, 11.85vw, 4.5rem)]',
-                '&:is(:lang(es), :lang(pt))': { fontSize: '[min(10vw, 4rem)]' },
-              },
-            })}
+            className={cn(
+              deviceTitle,
+              'max-[741px]:text-[clamp(2.55rem,11.85vw,4.5rem)] max-[741px]:[:lang(es),:lang(pt)]:text-[min(10vw,4rem)]',
+            )}
           >
             {m.nav_dashboard()}
           </h1>
-          <p
-            className={cx(
-              infoIntro,
-              css({ maxWidth: '[none]', _below741: { marginTop: '[.72rem]', fontSize: '[1.02rem]' } }),
-            )}
-          >
+          <p className={cn(infoIntro, 'max-w-none max-[741px]:mt-[.72rem] max-[741px]:text-[1.02rem]')}>
             {m.dashboard_intro()}
           </p>
         </div>
         {hold && (
           <button
             type='button'
-            className={css({ minHeight: '11', fontSize: 'sm', lineHeight: 'sm', textDecorationLine: 'underline' })}
+            className='min-h-11 text-sm underline'
             onClick={() => {
               void navigate({
                 search: (previous) => ({ ...previous, preview: undefined }),
@@ -366,34 +290,13 @@ function RouteComponent() {
       <DashboardStats pending={pending} />
 
       <div
-        className={css({
-          '& b': {
-            marginLeft: 'auto',
-            color: 'copy',
-            fontFamily: 'mono',
-            fontSize: '[.91rem]',
-            fontWeight: 'book',
-            textAlign: 'right',
-          },
-          '& h3': { marginBottom: '4', fontSize: '[1.2rem]', fontWeight: 'heading', letterSpacing: 'subheading' },
-          _below741: {
-            '& h3': { fontSize: '[1.1rem]' },
-            '& section': { paddingBlock: '[2.3rem]' },
-            '& section > div:last-child': {
-              gap: '8',
-              gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-              marginTop: '[1.7rem]',
-            },
-          },
-          '& section': { paddingBottom: '[3.6rem]', paddingTop: '[3.1rem]' },
-          '& section > div:last-child': {
-            display: 'grid',
-            gap: '[8%]',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            marginTop: '[2.2rem]',
-          },
-          _below1021: { '& section > div:last-child': { gap: '[5%]' } },
-        })}
+        className={cn(
+          '[&_b]:ml-auto [&_b]:text-right [&_b]:font-mono [&_b]:text-[.91rem] [&_b]:font-book [&_b]:text-copy',
+          '[&_h3]:mb-4 [&_h3]:text-[1.2rem] [&_h3]:font-heading [&_h3]:tracking-subheading max-[741px]:[&_h3]:text-[1.1rem]',
+          '[&_section]:pt-[3.1rem] [&_section]:pb-[3.6rem] max-[741px]:[&_section]:py-[2.3rem]',
+          '[&_section>div:last-child]:mt-[2.2rem] [&_section>div:last-child]:grid [&_section>div:last-child]:grid-cols-2 [&_section>div:last-child]:gap-[8%]',
+          'max-[1021px]:[&_section>div:last-child]:gap-[5%] max-[741px]:[&_section>div:last-child]:mt-[1.7rem] max-[741px]:[&_section>div:last-child]:grid-cols-1 max-[741px]:[&_section>div:last-child]:gap-8',
+        )}
       >
         <section className={infoSection}>
           <h2 className={heading}>
@@ -423,7 +326,7 @@ function RouteComponent() {
             <div>
               <h3>{m.dashboard_traffic()}</h3>
               {!pending && traffic.data && (
-                <p className={css({ color: 'copy', fontSize: 'body' })}>
+                <p className='text-body text-copy'>
                   {traffic.data.visitors.toLocaleString(locale)} {m.dashboard_visitors()} · {month}
                 </p>
               )}
@@ -477,57 +380,24 @@ function RouteComponent() {
               <Ranking pending={pending || contributions.isPending}>
                 {Boolean(contributions.data?.weeks.length) && (
                   <>
-                    <div
-                      className={css({
-                        display: 'grid',
-                        gap: '0.75',
-                        gridAutoColumns: 'fr',
-                        gridAutoFlow: 'column',
-                        marginBottom: '[.8rem]',
-                        marginTop: '[1.6rem]',
-                        _below1021: { gap: '0.5' },
-                        _below741: { gap: '[1.5px]' },
-                      })}
-                    >
+                    <div className='mt-[1.6rem] mb-[.8rem] grid auto-cols-fr grid-flow-col gap-0.75 max-[1021px]:gap-0.5 max-[741px]:gap-[1.5px]'>
                       {contributions.data?.weeks.map((week) => (
-                        <div
-                          key={week.firstDay}
-                          className={css({
-                            display: 'grid',
-                            gridTemplateRows: 'repeat(7, minmax(0, 1fr))',
-                            rowGap: 'inherit',
-                          })}
-                        >
+                        <div key={week.firstDay} className='grid grid-rows-7 gap-y-[inherit]'>
                           {week.contributionDays.map((day) => (
                             <span
                               key={day.date}
                               style={{ gridRow: day.weekday + 1 }}
                               title={`${contributionDate.format(new Date(day.date))} · ${day.contributionCount.toLocaleString(locale)}`}
-                              className={cx(
-                                css({ aspectRatio: 'square', borderRadius: '[1.8px]' }),
-                                heat[day.contributionLevel],
-                              )}
+                              className={cn('aspect-square rounded-[1.8px]', heat[day.contributionLevel])}
                             />
                           ))}
                         </div>
                       ))}
                     </div>
-                    <div
-                      className={css({
-                        display: 'flex',
-                        gap: '[.29rem]',
-                        alignItems: 'center',
-                        justifyContent: 'flex-end',
-                        color: 'muted-foreground',
-                        fontSize: '[.82rem]',
-                      })}
-                    >
+                    <div className='flex items-center justify-end gap-[.29rem] text-[.82rem] text-muted-foreground'>
                       {m.dashboard_less()}
                       {Object.values(heat).map((color) => (
-                        <span
-                          key={color}
-                          className={cx(css({ borderRadius: '[1.8px]', boxSize: '[.66rem]' }), color)}
-                        />
+                        <span key={color} className={cn('size-[.66rem] rounded-[1.8px]', color)} />
                       ))}
                       {m.dashboard_more_heat()}
                     </div>
@@ -542,7 +412,7 @@ function RouteComponent() {
                   <div>
                     {github.data?.repositories.map((repo) => (
                       <ExternalLink key={repo.url} href={repo.url} className={row}>
-                        <SiGithub aria-hidden='true' className={css({ flexShrink: '0', boxSize: '[1.2rem]' })} />
+                        <SiGithub aria-hidden='true' className='size-[1.2rem] shrink-0' />
                         <span data-metric-ready=''>{repo.name}</span>
                         <b data-metric-ready=''>{repo.stars.toLocaleString(locale)}</b>
                       </ExternalLink>
@@ -574,11 +444,9 @@ function RouteComponent() {
                     {tracks.data?.map((track) => (
                       <ExternalLink key={track.songUrl} href={track.songUrl} className={musicRow}>
                         <SpotifyArtwork src={track.imageUrl} />
-                        <span data-metric-ready='' className={css({ minWidth: '0', overflowWrap: 'anywhere' })}>
-                          <strong className={css({ display: 'block', fontWeight: '[540]' })}>{track.title}</strong>
-                          <small className={css({ display: 'block', color: 'muted-foreground', fontSize: '[.93rem]' })}>
-                            {track.artist}
-                          </small>
+                        <span data-metric-ready='' className='min-w-0 wrap-anywhere'>
+                          <strong className='block font-[540]'>{track.title}</strong>
+                          <small className='block text-[.93rem] text-muted-foreground'>{track.artist}</small>
                         </span>
                       </ExternalLink>
                     ))}
@@ -600,10 +468,10 @@ function RouteComponent() {
                     {artists.data?.map((artist, index) => (
                       <ExternalLink key={artist.url} href={artist.url} className={musicRow}>
                         <SpotifyArtwork src={artist.imageUrl} />
-                        <span data-metric-ready='' className={css({ minWidth: '0' })}>
+                        <span data-metric-ready='' className='min-w-0'>
                           {artist.name}
                         </span>
-                        <b data-metric-ready='' className={css({ flexShrink: '0' })}>
+                        <b data-metric-ready='' className='shrink-0'>
                           {String(index + 1).padStart(2, '0')}
                         </b>
                       </ExternalLink>

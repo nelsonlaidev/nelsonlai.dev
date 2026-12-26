@@ -7,7 +7,6 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@detent/ui/components
 import { Input } from '@detent/ui/components/input'
 import { Spinner } from '@detent/ui/components/spinner'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
@@ -88,14 +87,7 @@ export function Profile(props: ProfileProps) {
       <form
         noValidate
         aria-busy={mutation.isPending}
-        className={css({
-          display: 'grid',
-          gap: '[.6rem]',
-          alignItems: 'flex-end',
-          gridTemplateColumns: 'minmax(0, 1fr) auto',
-          marginBottom: '4',
-          '& label': { fontSize: '[.92rem]', fontWeight: '[540]' },
-        })}
+        className='mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[.6rem] [&_label]:text-[.92rem] [&_label]:font-[540]'
         onSubmit={async (event) => {
           event.preventDefault()
           await form.handleSubmit()
@@ -116,15 +108,7 @@ export function Profile(props: ProfileProps) {
                     autoComplete='name'
                     required
                     dir='auto'
-                    className={css({
-                      borderRadius: 'lg',
-                      minWidth: '0',
-                      height: '[calc(1.3rem + 26px)]',
-                      paddingInline: '[.65rem]',
-                      fontSize: 'md',
-                      lineHeight: 'body',
-                      backgroundColor: 'panel',
-                    })}
+                    className='h-[calc(1.3rem+26px)] min-w-0 rounded-lg bg-panel! px-[.65rem] text-base!'
                     maxLength={DISPLAY_NAME_MAX_LENGTH}
                     value={field.state.value}
                     onBlur={field.handleBlur}
@@ -160,19 +144,7 @@ export function Profile(props: ProfileProps) {
           {(value) => (
             <Button
               data-press=''
-              className={css({
-                borderRadius: 'lg',
-                minHeight: '[2.65rem]',
-                marginBottom: '0.5',
-                paddingInline: '4',
-                color: 'background',
-                fontSize: 'md',
-                lineHeight: 'body',
-                backgroundColor: 'foreground',
-                _hover: { backgroundColor: 'foreground/90' },
-                _disabled: { opacity: 0.43 },
-                _mobile: { minWidth: '[4.07rem]', fontSize: 'compact' },
-              })}
+              className='mb-0.5 min-h-[2.65rem] rounded-lg bg-foreground px-4 text-base text-background hover:bg-foreground/90 disabled:opacity-43 max-[801px]:min-w-[4.07rem] max-[801px]:text-compact'
               type='submit'
               disabled={mutation.isPending || !value.trim() || value.trim() === name}
             >
@@ -182,44 +154,19 @@ export function Profile(props: ProfileProps) {
           )}
         </form.Subscribe>
       </form>
-      <dl
-        className={css({
-          display: 'grid',
-          gap: '3',
-          borderBlockWidth: '1px',
-          paddingBlock: '4',
-          fontSize: '[.92rem]',
-          overflowWrap: 'anywhere',
-        })}
-      >
-        <div
-          className={css({
-            display: 'flex',
-            justifyContent: 'space-between',
-            columnGap: '3',
-            rowGap: '1',
-            flexWrap: 'wrap',
-          })}
-        >
-          <dt className={css({ color: 'muted-foreground' })}>{m.account_email()}</dt>
+      <dl className='grid gap-3 border-y py-4 text-[.92rem] wrap-anywhere'>
+        <div className='flex flex-wrap justify-between gap-x-3 gap-y-1'>
+          <dt className='text-muted-foreground'>{m.account_email()}</dt>
           <dd dir='auto'>{user.email}</dd>
         </div>
-        <div
-          className={css({
-            display: 'flex',
-            justifyContent: 'space-between',
-            columnGap: '3',
-            rowGap: '1',
-            flexWrap: 'wrap',
-          })}
-        >
-          <dt className={css({ color: 'muted-foreground' })}>{m.account_account_created()}</dt>
+        <div className='flex flex-wrap justify-between gap-x-3 gap-y-1'>
+          <dt className='text-muted-foreground'>{m.account_account_created()}</dt>
           <dd>{createdAt ?? '–'}</dd>
         </div>
       </dl>
       <Button
         type='button'
-        className={css({ marginTop: '4' })}
+        className='mt-4'
         variant='outline'
         disabled={isSigningOut}
         onClick={() => {

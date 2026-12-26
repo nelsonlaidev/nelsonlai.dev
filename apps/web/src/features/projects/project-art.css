@@ -1,6 +1,6 @@
 [data-project-card],
 [data-project-detail] {
-  --project-stripe: repeating-linear-gradient(110deg, var(--detent-colors-detail) 0 1.5px, transparent 1.5px 5px);
+  --project-stripe: repeating-linear-gradient(110deg, var(--detail) 0 1.5px, transparent 1.5px 5px);
 }
 
 [data-project-model] {

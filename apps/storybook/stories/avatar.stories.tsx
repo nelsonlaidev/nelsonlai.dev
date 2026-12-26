@@ -6,7 +6,6 @@ import {
   AvatarGroupCount,
   AvatarImage,
 } from '@detent/ui/components/avatar'
-import { css } from '@detent/ui/css'
 import { CheckIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
@@ -36,7 +35,7 @@ export const Playground = meta.story({
 
 export const SizesAndFallbacks = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '6', alignItems: 'center', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap items-center gap-6'>
       {(['sm', 'default', 'lg'] as const).map((size) => (
         <Avatar key={size} size={size}>
           <AvatarImage src='./dial.svg' alt='Dial illustration' />

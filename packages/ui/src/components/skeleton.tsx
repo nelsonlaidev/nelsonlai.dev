@@ -1,4 +1,4 @@
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 
 type SkeletonProps = React.ComponentProps<'span'>
 
@@ -8,28 +8,12 @@ export function Skeleton(props: SkeletonProps) {
   return (
     <span
       data-slot='skeleton'
-      className={cx(
-        css({
-          backgroundColor: 'skeleton',
-          overflow: 'hidden',
-          isolation: 'isolate',
-          _lowSpecificity: { display: 'block', position: 'relative', borderRadius: 'lg' },
-        }),
-        className,
-      )}
+      className={cn('relative isolate block overflow-hidden rounded-lg bg-skeleton', className)}
       {...rest}
     >
       <span
         aria-hidden='true'
-        className={css({
-          inset: '0',
-          position: 'absolute',
-          borderRadius: 'inherit',
-          backgroundColor: 'foreground/9.5',
-          pointerEvents: 'none',
-          _motionSafe: { animation: 'skeleton-breathe' },
-          _dark: { backgroundColor: 'foreground/7.5' },
-        })}
+        className='pointer-events-none absolute inset-0 rounded-[inherit] bg-foreground/9.5 motion-safe:animate-skeleton-breathe dark:bg-foreground/7.5'
       />
       {children}
     </span>

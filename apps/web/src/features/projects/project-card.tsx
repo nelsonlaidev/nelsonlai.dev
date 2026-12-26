@@ -1,6 +1,6 @@
 import type { ProjectSummary, ProjectTransition } from './types'
 
-import { cx, sva } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { Link } from '@tanstack/react-router'
 
 import { projectCaption, stripe } from './catalog'
@@ -43,264 +43,10 @@ export function previewOptions(to: string, slug: string, shared: ProjectTransiti
   }
 }
 
-const projectCard = sva({
-  slots: [
-    'root',
-    'expand',
-    'frame',
-    'art',
-    'content',
-    'title',
-    'description',
-    'tags',
-    'rowTitle',
-    'summary',
-    'language',
-    'year',
-  ],
-  base: {
-    root: { position: 'relative', minWidth: '0', overflowWrap: 'anywhere', '& svg': { flexShrink: '0' } },
-    expand: {
-      height: '[1.2rem]',
-      _motionSafe: {
-        transitionDuration: '[215ms, 155ms]',
-        transitionProperty: 'translate, color',
-        transitionTimingFunction: '[{easings.detent}, ease]',
-        _groupHover: { translate: '[0.125rem -0.125rem]' },
-        ':where(.group):focus-visible &': { translate: '[0.125rem -0.125rem]' },
-      },
-    },
-    frame: { placeItems: 'center', display: 'grid' },
-    title: {
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      fontWeight: 'heading',
-    },
-    description: { color: 'copy', textWrap: 'pretty' },
-    tags: {
-      display: 'block',
-      marginTop: '[.9rem]',
-      color: 'muted-foreground',
-      fontFamily: 'mono',
-      fontSize: '[.8rem]',
-      letterSpacing: 'subheading',
-      lineHeight: 'normal',
-    },
-    rowTitle: {
-      display: 'flex',
-      gap: '4',
-      alignItems: 'center',
-      fontSize: '[1.14rem]',
-      fontWeight: '[550]',
-      letterSpacing: '[-.032em]',
-      _groupHover: {
-        textDecorationLine: 'underline',
-        textDecorationColor: 'orange',
-        textDecorationThickness: '1px',
-        textUnderlineOffset: '5px',
-        '& > svg': { color: 'signal-ink' },
-      },
-      _below961: { gap: '[.6rem]' },
-      '& > svg': { flexShrink: '0', strokeWidth: '1.7', boxSize: '[1.32rem]', color: 'copy' },
-    },
-    summary: {
-      color: 'copy',
-      _below761: { gridRowStart: '2', gridColumn: '1 / -1', paddingLeft: '[1.95rem]' },
-    },
-    language: {
-      display: 'flex',
-      gap: '[.6rem]',
-      alignItems: 'center',
-      color: 'copy',
-      fontFamily: 'mono',
-      fontSize: 'sm',
-      letterSpacing: '[-.035em]',
-      lineHeight: 'normal',
-      _before: { content: '""', borderRadius: 'full', boxSize: '2', backgroundColor: 'language.default' },
-      '&[data-language=Go]': { _before: { content: '""', backgroundColor: 'language.go' } },
-      '&[data-language=Rust]': { _before: { content: '""', backgroundColor: 'language.rust' } },
-      _below761: { display: 'none' },
-    },
-    year: {
-      marginRight: '6',
-      color: 'muted-foreground',
-      fontFamily: 'mono',
-      fontSize: 'sm',
-      letterSpacing: '[-.035em]',
-      lineHeight: 'normal',
-      textAlign: 'right',
-      _below761: { marginRight: '0' },
-      _from761: { _below961: { marginRight: '[.65rem]' } },
-    },
-  },
-  variants: {
-    variant: {
-      home: {
-        root: {
-          display: 'block',
-          alignSelf: 'flex-start',
-          borderRadius: '[17px]',
-          _from561: {
-            _mobile: { display: 'grid', gap: '[6%]', alignItems: 'center', gridTemplateColumns: '44% auto' },
-          },
-        },
-        expand: {
-          width: '4.25',
-          opacity: 0.56,
-          _groupHover: { opacity: 1 },
-          _motionSafe: { _groupHover: { transform: 'scale(1.14)' } },
-        },
-        frame: {
-          position: 'relative',
-          gridTemplateColumns: 'minmax(0, 1fr)',
-          gridTemplateRows: 'minmax(0, 1fr)',
-          aspectRatio: '[1.6]',
-          borderColor: 'rim',
-          borderRadius: '[1rem]',
-          borderWidth: '1px',
-          backgroundImage: '[radial-gradient(ellipse at 37% 10%, {colors.background} -28%, {colors.card} 92%)]',
-          overflow: 'hidden',
-          _dark: { backgroundImage: '[radial-gradient(ellipse at 65% 8%, #39393b, #1b1b1c 97%)]' },
-          _before: {
-            content: '""',
-            position: 'absolute',
-            left: '3.75',
-            top: '3.25',
-            width: '11.25',
-            height: '1.25',
-            backgroundImage: 'var(--project-stripe)',
-            opacity: 0.72,
-          },
-        },
-        art: { width: '[92%]' },
-        content: {
-          marginTop: '[1.15rem]',
-          _below561: { marginTop: '[.9rem]' },
-          _from561: { _mobile: { marginTop: '0' } },
-        },
-        title: {
-          fontSize: '[1.43rem]',
-          letterSpacing: '[-.045em]',
-          textDecorationThickness: '1px',
-          _groupHover: {
-            textDecorationLine: 'underline',
-            textDecorationColor: 'orange',
-            textUnderlineOffset: '5px',
-          },
-          _below921: { fontSize: 'xl' },
-          _below561: { fontSize: '[1.35rem]' },
-        },
-        description: {
-          maxWidth: '[34ch]',
-          marginTop: '[.38rem]',
-          fontSize: '[1.02rem]',
-          lineHeight: '[1.57]',
-          _mobile: { fontSize: 'md', lineHeight: '[1.57]' },
-          _below561: { maxWidth: '[none]', marginTop: '[.2rem]' },
-        },
-      },
-      gallery: {
-        root: {
-          display: 'flex',
-          flexDirection: 'column',
-          paddingTop: '[1.05rem]',
-          '&:not(:first-child)': {
-            _before: {
-              content: '""',
-              borderStyle: 'dashed',
-              position: 'absolute',
-              borderColor: 'edge',
-              _from761: { insetBlock: '5', left: '0', borderLeftWidth: '1px' },
-            },
-          },
-          _focusVisible: { outlineOffset: '[-4px]', borderRadius: '2xl' },
-          _below961: { _after: { content: '""', left: '[1.13rem]', top: '4', width: '8' } },
-          _below761: {
-            display: 'grid',
-            alignItems: 'center',
-            gridTemplateColumns: '43% 1fr',
-            paddingInline: '2',
-            paddingBlock: '[.7rem]',
-            '&:not(:first-child)': {
-              _before: {
-                content: '""',
-                insetInline: '4',
-                top: '0',
-                borderTopWidth: '1px',
-              },
-            },
-            _after: { content: '""', display: 'none' },
-          },
-          '@media (width < 391px)': { paddingInline: '[.2rem]', paddingBlock: '4' },
-        },
-        expand: {
-          width: '[1.1rem]',
-          color: 'muted-foreground',
-          _groupHover: { color: 'signal-ink' },
-          ':where(.group):focus-visible &': { color: 'signal-ink' },
-          _below761: { width: '4' },
-        },
-        art: { width: '[95%]', _below761: { width: 'full' } },
-        content: {
-          marginTop: '[.4rem]',
-          paddingInline: '[clamp(1.25rem, 2vw, 2.15rem)]',
-          paddingBottom: '[1.7rem]',
-          paddingTop: '[.1rem]',
-          _below961: { paddingInline: '[1.15rem]' },
-          _below761: {
-            margin: '0',
-            paddingBlock: '0',
-            paddingLeft: '[.55rem]',
-            paddingRight: '3',
-          },
-          '@media (width < 391px)': { paddingLeft: '1', paddingRight: '[.65rem]' },
-        },
-        title: {
-          fontSize: '[clamp(1.35rem, 1.9vw, 1.75rem)]',
-          letterSpacing: '[-.044em]',
-          lineHeight: 'heading',
-          '@media (width < 391px)': { fontSize: '[1.2rem]' },
-        },
-        description: {
-          marginTop: '[.35rem]',
-          _below761: { marginTop: '1', fontSize: 'body', lineHeight: 'control' },
-          '@media (width < 391px)': { fontSize: 'detail' },
-        },
-      },
-      row: {
-        root: {
-          display: 'grid',
-          gap: '4',
-          alignItems: 'center',
-          gridTemplateColumns: '20% 1fr 15% 8% 1.25rem',
-          borderTopWidth: '1px',
-          paddingInline: '[.2rem]',
-          paddingBlock: '[1.37rem]',
-          _last: { borderBottomWidth: '1px' },
-          _below761: {
-            columnGap: '[.8rem]',
-            gridTemplateColumns: '1fr auto 1.1rem',
-            rowGap: '[.35rem]',
-            paddingBlock: '[1.15rem]',
-          },
-          '@media (width < 521px)': { fontSize: 'body' },
-          _from761: {
-            _below961: { gap: '[.65rem]', gridTemplateColumns: '21% 1fr 16% 9% 1rem' },
-          },
-        },
-        expand: { width: '[1.1rem]', color: 'muted-foreground', _groupHover: { color: 'signal-ink' } },
-      },
-    },
-    preview: { false: { art: { viewTransitionName: 'var(--model-name)' } } },
-  },
-})
-
 export function ProjectCard(props: { project: ProjectSummary; variant: 'home' | 'gallery' | 'row'; preview: boolean }) {
   const { project, variant, preview } = props
   const { slug, title } = project
   const { card, tags, summary } = projectCaption(project)
-  const styles = projectCard({ variant, preview })
   const home = variant === 'home'
   const row = variant === 'row'
   const Heading = home ? 'h3' : 'h2'
@@ -314,7 +60,15 @@ export function ProjectCard(props: { project: ProjectSummary; variant: 'home' | 
       strokeWidth={1.7}
       strokeLinecap='round'
       strokeLinejoin='round'
-      className={styles.expand}
+      className={cn(
+        'h-[1.2rem] motion-safe:transition-[translate,color] motion-safe:duration-[215ms,155ms] motion-safe:ease-[var(--motion-out),ease] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-focus-visible:translate-x-0.5 motion-safe:group-focus-visible:-translate-y-0.5',
+        home
+          ? 'w-4.25 opacity-56 group-hover:opacity-100 motion-safe:group-hover:transform-[scale(1.14)]'
+          : cn(
+              'w-[1.1rem] text-muted-foreground group-hover:text-signal-ink',
+              !row && 'group-focus-visible:text-signal-ink max-[761px]:w-4',
+            ),
+      )}
     >
       <path d='M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5' />
     </svg>
@@ -325,33 +79,92 @@ export function ProjectCard(props: { project: ProjectSummary; variant: 'home' | 
       {...previewOptions(home ? '/' : '/projects', slug, row ? false : (project.featured ?? false))}
       data-project-card={variant}
       style={project.featured ? { '--model-name': `var(--transfer-${project.featured}, none)` } : undefined}
-      className={cx('group', styles.root, variant === 'gallery' && stripe)}
+      className={cn(
+        'group relative min-w-0 wrap-anywhere [&_svg]:shrink-0',
+        row &&
+          'grid grid-cols-[20%_1fr_15%_8%_1.25rem] items-center gap-4 border-t px-[.2rem] py-[1.37rem] last:border-b max-[761px]:grid-cols-[1fr_auto_1.1rem] max-[761px]:gap-x-[.8rem] max-[761px]:gap-y-[.35rem] max-[761px]:py-[1.15rem] max-[521px]:text-body min-[761px]:max-[961px]:grid-cols-[21%_1fr_16%_9%_1rem] min-[761px]:max-[961px]:gap-[.65rem]',
+        home &&
+          'block self-start rounded-[17px] min-[561px]:max-[801px]:grid min-[561px]:max-[801px]:grid-cols-[44%_auto] min-[561px]:max-[801px]:items-center min-[561px]:max-[801px]:gap-[6%]',
+        variant === 'gallery' && [
+          'flex flex-col pt-[1.05rem] not-first:before:absolute not-first:before:inset-y-5 not-first:before:left-0 not-first:before:border-l not-first:before:border-dashed not-first:before:border-edge focus-visible:rounded-2xl focus-visible:-outline-offset-4!',
+          stripe,
+          'max-[961px]:after:top-4 max-[961px]:after:left-[1.13rem] max-[961px]:after:w-8 max-[761px]:grid max-[761px]:grid-cols-[43%_1fr] max-[761px]:items-center max-[761px]:px-2 max-[761px]:py-[.7rem] max-[761px]:not-first:before:inset-x-4! max-[761px]:not-first:before:inset-y-auto! max-[761px]:not-first:before:top-0! max-[761px]:not-first:before:border-t max-[761px]:not-first:before:border-l-0! max-[761px]:after:hidden max-[391px]:px-[.2rem] max-[391px]:py-4',
+        ],
+      )}
     >
       {row ? (
         <>
-          <strong className={styles.rowTitle}>
+          <strong className='flex items-center gap-4 text-[1.14rem] font-[550] tracking-[-.032em] group-hover:underline group-hover:decoration-orange group-hover:decoration-1 group-hover:underline-offset-5 max-[961px]:gap-[.6rem] [&>svg]:size-[1.32rem] [&>svg]:shrink-0 [&>svg]:stroke-[1.7] [&>svg]:text-copy group-hover:[&>svg]:text-signal-ink'>
             <ProjectIcon icon={project.icon} />
             {title}
           </strong>
-          <span className={styles.summary}>{summary}</span>
-          <span className={styles.language} data-language={language}>
+          <span className='text-copy max-[761px]:col-span-full max-[761px]:row-start-2 max-[761px]:pl-[1.95rem]'>
+            {summary}
+          </span>
+          <span
+            className='flex items-center gap-[.6rem] font-mono text-sm/[normal] tracking-[-.035em] text-copy before:size-2 before:rounded-full before:bg-[#377ac1] data-[language=Go]:before:bg-[#00a5bf] data-[language=Rust]:before:bg-[#d77744] max-[761px]:hidden'
+            data-language={language}
+          >
             {language}
           </span>
-          <span className={styles.year}>{project.dateCreated.slice(0, 4)}</span>
+          <span className='mr-6 text-right font-mono text-sm/[normal] tracking-[-.035em] text-muted-foreground max-[761px]:mr-0 min-[761px]:max-[961px]:mr-[.65rem]'>
+            {project.dateCreated.slice(0, 4)}
+          </span>
           {expand}
         </>
       ) : (
         <>
-          <div className={styles.frame}>
-            <ProjectArt loading={home ? 'lazy' : 'eager'} project={project} className={styles.art} />
+          <div
+            className={cn(
+              'grid place-items-center',
+              home && [
+                'relative aspect-[1.6] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[1rem] border border-rim bg-[radial-gradient(ellipse_at_37%_10%,var(--background)_-28%,var(--card)_92%)] dark:bg-[radial-gradient(ellipse_at_65%_8%,#39393b,#1b1b1c_97%)]',
+                'before:absolute before:top-3.25 before:left-3.75 before:h-1.25 before:w-11.25 before:bg-(image:--project-stripe) before:opacity-72',
+              ],
+            )}
+          >
+            <ProjectArt
+              loading={home ? 'lazy' : 'eager'}
+              project={project}
+              className={cn(
+                home ? 'w-[92%]' : 'w-[95%] max-[761px]:w-full',
+                !preview && '[view-transition-name:var(--model-name)]',
+              )}
+            />
           </div>
-          <div className={styles.content}>
-            <Heading className={styles.title}>
+          <div
+            className={
+              home
+                ? 'mt-[1.15rem] max-[561px]:mt-[.9rem] min-[561px]:max-[801px]:mt-0'
+                : 'mt-[.4rem] px-[clamp(1.25rem,2vw,2.15rem)] pt-[.1rem] pb-[1.7rem] max-[961px]:px-[1.15rem] max-[761px]:m-0 max-[761px]:py-0 max-[761px]:pr-3 max-[761px]:pl-[.55rem] max-[391px]:pr-[.65rem] max-[391px]:pl-1'
+            }
+          >
+            <Heading
+              className={cn(
+                'flex items-center justify-between font-heading tracking-[-.045em]',
+                home
+                  ? 'text-[1.43rem] decoration-1 group-hover:underline group-hover:decoration-orange group-hover:underline-offset-5 max-[921px]:text-[1.25rem] max-[561px]:text-[1.35rem]'
+                  : 'text-[clamp(1.35rem,1.9vw,1.75rem)] leading-heading tracking-[-.044em] max-[391px]:text-[1.2rem]',
+              )}
+            >
               {title}
               {expand}
             </Heading>
-            <p className={styles.description}>{home ? card : summary}</p>
-            {home && <span className={styles.tags}>{tags}</span>}
+            <p
+              className={cn(
+                'text-pretty text-copy',
+                home
+                  ? 'mt-[.38rem] max-w-[34ch] text-[1.02rem]/[1.57] max-[801px]:text-base/[1.57] max-[561px]:mt-[.2rem] max-[561px]:max-w-none'
+                  : 'mt-[.35rem] max-[761px]:mt-1 max-[761px]:text-body/control max-[391px]:text-detail',
+              )}
+            >
+              {home ? card : summary}
+            </p>
+            {home && (
+              <span className='mt-[.9rem] block font-mono text-[.8rem]/[normal] tracking-subheading text-muted-foreground'>
+                {tags}
+              </span>
+            )}
           </div>
         </>
       )}

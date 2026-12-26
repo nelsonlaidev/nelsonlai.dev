@@ -1,5 +1,3 @@
-import { css } from '@detent/ui/css'
-
 export function EquipmentIcon(props: { src: string }) {
   const { src } = props
 
@@ -11,7 +9,7 @@ export function EquipmentIcon(props: { src: string }) {
       height={36}
       loading='lazy'
       decoding='async'
-      className={css({ flexShrink: '0', objectFit: 'contain', boxSize: '9' })}
+      className='size-9 shrink-0 object-contain'
     />
   )
 }

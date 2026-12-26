@@ -1,5 +1,5 @@
+import { cn } from '@detent/ui/cn'
 import { toast } from '@detent/ui/components/toast'
-import { css, cx } from '@detent/ui/css'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeftIcon, PlayIcon, RefreshCcwIcon, SearchIcon } from 'lucide-react'
 import { useInView } from 'motion/react'
@@ -223,104 +223,30 @@ export function Receiver(props: { retry?: () => void }) {
   return (
     <section
       data-receiver=''
-      className={cx(
+      className={cn(
         pageWidth,
-        css({
-          display: 'grid',
-          alignItems: 'center',
-          gridTemplateColumns: '45% 55%',
-          minHeight: '[clamp(39rem, 78svh, 54rem)]',
-          paddingBottom: '[clamp(4rem, 8vh, 7.5rem)]',
-          paddingTop: '[clamp(2.25rem, 5.6vh, 5.5rem)]',
-          '@media (width < 1051px)': { minHeight: 'xl' },
-          _mobile: {
-            gap: '[1.85rem]',
-            gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-            paddingBottom: '14',
-            paddingTop: '11',
-          },
-        }),
+        'grid min-h-[clamp(39rem,78svh,54rem)] grid-cols-[45%_55%] items-center pt-[clamp(2.25rem,5.6vh,5.5rem)] pb-[clamp(4rem,8vh,7.5rem)] max-[1051px]:min-h-144 max-[801px]:grid-cols-1 max-[801px]:gap-[1.85rem] max-[801px]:pt-11 max-[801px]:pb-14',
       )}
     >
-      <div
-        className={css({
-          zIndex: '[1]',
-          position: 'relative',
-          paddingBottom: '[.1rem]',
-          _mobile: { textAlign: 'center' },
-        })}
-      >
+      <div className='relative z-1 pb-[.1rem] max-[801px]:text-center'>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className={css(
-            {
-              marginLeft: '[-.056em]',
-              textWrap: 'balance',
-              fontWeight: 'heading',
-              letterSpacing: 'display',
-              overflowWrap: 'anywhere',
-              outlineStyle: 'none',
-              _cjk: { letterSpacing: 'normal' },
-            },
+          className={cn(
+            'ml-[-.056em] font-heading tracking-display text-balance wrap-anywhere outline-none cjk:tracking-normal',
             fault
-              ? {
-                  fontSize: '[clamp(3rem, 6.42vw, 5.9rem)]',
-                  _mobile: { fontSize: '[clamp(2.35rem, 12vw, 4.7rem)]' },
-                  _desktop: { '&:lang(ja)': { fontSize: '[min(4.6vw, 4rem)]' } },
-                }
-              : {
-                  fontSize: '[clamp(4.15rem, 7.05vw, 6.2rem)]',
-                  _mobile: { fontSize: '[clamp(3rem, 13.8vw, 5rem)]' },
-                  _desktop: { '&:lang(ja)': { fontSize: '[min(4.5vw, 4rem)]' } },
-                },
-            { lineHeight: 'display', _mobile: { '&:lang(ja)': { fontSize: '[min(9.6vw, 3.4rem)]' } } },
+              ? 'text-[clamp(3rem,6.42vw,5.9rem)] max-[801px]:text-[clamp(2.35rem,12vw,4.7rem)] min-[801px]:[&:lang(ja)]:text-[min(4.6vw,4rem)]'
+              : 'text-[clamp(4.15rem,7.05vw,6.2rem)] max-[801px]:text-[clamp(3rem,13.8vw,5rem)] min-[801px]:[&:lang(ja)]:text-[min(4.5vw,4rem)]',
+            'leading-display max-[801px]:[&:lang(ja)]:text-[min(9.6vw,3.4rem)]',
           )}
         >
           {fault ? m.fault_title() : m.receiver_title()}
-          <span
-            className={css({
-              display: 'inline-block',
-              borderRadius: '[20%]',
-              boxSize: '[.117em]',
-              marginLeft: '[.063em]',
-              backgroundColor: 'orange',
-            })}
-          />
+          <span className='ml-[.063em] inline-block size-[.117em] rounded-[20%] bg-orange' />
         </h1>
-        <p
-          className={css({
-            maxWidth: '[min(95%, 21em)]',
-            marginBottom: '[2.04rem]',
-            marginTop: '[1.4rem]',
-            color: 'copy',
-            textWrap: 'balance',
-            fontSize: '[clamp(1.12rem, 1.53vw, 1.39rem)]',
-            letterSpacing: '[-.019em]',
-            lineHeight: 'copy',
-            _below921: { fontSize: '[1.085rem]' },
-            _mobile: {
-              maxWidth: '[23em]',
-              marginInline: 'auto',
-              marginBottom: '[1.42rem]',
-              marginTop: '4',
-              fontSize: '[1.1rem]',
-            },
-            _below561: { fontSize: '[1.04rem]', lineHeight: '[1.56]' },
-          })}
-        >
+        <p className='mt-[1.4rem] mb-[2.04rem] max-w-[min(95%,21em)] text-[clamp(1.12rem,1.53vw,1.39rem)] leading-copy tracking-[-.019em] text-balance text-copy max-[921px]:text-[1.085rem] max-[801px]:mx-auto max-[801px]:mt-4 max-[801px]:mb-[1.42rem] max-[801px]:max-w-[23em] max-[801px]:text-[1.1rem] max-[561px]:text-[1.04rem]/[1.56]'>
           {fault ? m.fault_description() : m.receiver_description()}
         </p>
-        <div
-          className={css({
-            display: 'flex',
-            gap: '[.82rem]',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            _below921: { gap: '2.5' },
-            _mobile: { justifyContent: 'center' },
-          })}
-        >
+        <div className='flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5 max-[801px]:justify-center'>
           {fault && (
             <button type='button' className={primaryActionStyle} disabled={restarting} onClick={play}>
               <RefreshCcwIcon aria-hidden='true' />
@@ -346,46 +272,14 @@ export function Receiver(props: { retry?: () => void }) {
         </div>
       </div>
       <div
-        className={css(infoStage, {
-          display: 'grid',
-          gridTemplateColumns: '100%',
-          minWidth: '0',
-          width: 'full',
-          marginInline: 'auto',
-          paddingLeft: '[2%]',
-          justifyItems: 'center',
-          _before: {
-            maskImage: '[radial-gradient(ellipse at center, black 52%, transparent 78%)]',
-            content: '""',
-            gridArea: '1/1/2/2',
-          },
-          _dark: { _before: { opacity: 0.19, content: '""' } },
-          _mobile: { maxWidth: '[29rem]', paddingLeft: '0' },
-        })}
+        className={cn(
+          infoStage,
+          'mx-auto grid w-full min-w-0 grid-cols-[100%] justify-items-center pl-[2%] before:mask-[radial-gradient(ellipse_at_center,black_52%,transparent_78%)] before:[grid-area:1/1/2/2] max-[801px]:max-w-116 max-[801px]:pl-0 dark:before:opacity-19',
+        )}
       >
         <div
           aria-hidden='true'
-          className={css({
-            inset: '0',
-            position: 'absolute',
-            pointerEvents: 'none',
-            gridArea: '1/1/2/2',
-            '& > *': {
-              position: 'absolute',
-              left: '0',
-              top: '0',
-              boxSize: '3',
-              color: 'foreground/36',
-              backgroundPosition: 'center',
-              backgroundImage:
-                '[linear-gradient(currentColor, currentColor), linear-gradient(currentColor, currentColor)]',
-              backgroundRepeat: 'no-repeat',
-              backgroundSize: '100% 1px, 1px 100%',
-            },
-            '& > *:nth-child(even)': { left: 'auto', right: '0' },
-            _below561: { '& > *': { boxSize: '2.5' } },
-            '& > b:nth-child(n+3)': { bottom: '0', top: 'auto' },
-          })}
+          className='pointer-events-none absolute inset-0 [grid-area:1/1/2/2] *:absolute *:top-0 *:left-0 *:size-3 *:bg-[linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor)] *:bg-size-[100%_1px,1px_100%] *:bg-center *:bg-no-repeat *:text-foreground/36 *:even:right-0 *:even:left-auto max-[561px]:*:size-2.5 [&>b:nth-child(n+3)]:top-auto [&>b:nth-child(n+3)]:bottom-0'
         >
           <b />
           <b />
@@ -396,53 +290,14 @@ export function Receiver(props: { retry?: () => void }) {
           id='nl08'
           ref={machineRef}
           aria-label={devices.nl08.code}
-          className={css({
-            containerType: 'inline-size',
-            position: 'relative',
-            minWidth: '0',
-            width: '[min(92%, 36rem)]',
-            marginInline: 'auto',
-            userSelect: 'none',
-            isolation: 'isolate',
-            gridArea: '1/1',
-            '& > *': { position: 'absolute' },
-            _before: {
-              zIndex: '[calc(1 * -1)]',
-              position: 'absolute',
-              bottom: '[4.5%]',
-              left: '[9%]',
-              transform: 'rotate(6deg)',
-              borderRadius: '[50%]',
-              width: '[79%]',
-              height: '[11%]',
-              backgroundColor: 'receiver.shadow',
-              filter: '[blur(2.7cqw)]',
-              content: '""',
-            },
-            _mobile: { width: 'full' },
-            '& :is(button, div[role=slider]):focus-visible': {
-              outlineOffset: '[1px]',
-              outlineWidth: '2px',
-              outlineColor: 'white',
-              boxShadow: '[0 0 0 5px #222]',
-              outlineStyle: 'solid',
-            },
-            '& img': { pointerEvents: 'none' },
-            _dark: { '& img': { filter: '[brightness(80%) contrast(1.06)]' } },
-          })}
+          className='@container relative isolate mx-auto w-[min(92%,36rem)] min-w-0 select-none [grid-area:1/1] *:absolute before:absolute before:bottom-[4.5%] before:left-[9%] before:-z-1 before:h-[11%] before:w-[79%] before:transform-[rotate(6deg)] before:rounded-[50%] before:bg-[#1713155c] before:blur-[2.7cqw] max-[801px]:w-full [&_:is(button,div[role=slider]):focus-visible]:shadow-[0_0_0_5px_#222] [&_:is(button,div[role=slider]):focus-visible]:outline-2! [&_:is(button,div[role=slider]):focus-visible]:outline-offset-1! [&_:is(button,div[role=slider]):focus-visible]:outline-white! [&_img]:pointer-events-none dark:[&_img]:brightness-80 dark:[&_img]:contrast-[1.06]'
           style={{ aspectRatio: model.size.join('/') }}
         >
-          <img
-            src={devices.nl08.src}
-            fetchPriority='high'
-            draggable={false}
-            className={css({ inset: '0', boxSize: 'full' })}
-            alt=''
-          />
+          <img src={devices.nl08.src} fetchPriority='high' draggable={false} className='inset-0 size-full' alt='' />
           <img
             src='/images/devices/nl08-pressed.webp'
             draggable={false}
-            className={css({ opacity: 0, '[data-receiver]:has([data-play]:active) &': { opacity: 1 } })}
+            className='opacity-0 [[data-receiver]:has([data-play]:active)_&]:opacity-100'
             alt=''
             style={{
               left: `${left * 100}%`,
@@ -453,51 +308,25 @@ export function Receiver(props: { retry?: () => void }) {
             }}
           />
           <div
-            className={css({
-              borderRadius: '[10%/12%]',
-              backgroundColor: 'receiver.screen',
-              boxShadow: '[0 0 1cqw #000c]',
-              overflow: 'hidden',
-              pointerEvents: 'none',
-              _after: {
-                inset: '0',
-                position: 'absolute',
-                borderRadius: 'inherit',
-                backgroundImage:
-                  '[repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 3px), radial-gradient(ellipse closest-side at 26% -12%, #fff2 0%, transparent 100%)]',
-                boxShadow: '[inset 0 0 5cqw 1cqw #000b, inset .25cqw .32cqw .64cqw #ffffff38]',
-                content: '""',
-              },
-            })}
+            className={cn(
+              'pointer-events-none overflow-hidden rounded-[10%/12%] bg-[#09090b] shadow-[0_0_1cqw_#000c] after:absolute after:inset-0 after:rounded-[inherit]',
+              'after:bg-[repeating-linear-gradient(0deg,#0003_0_1px,transparent_1px_3px),radial-gradient(ellipse_closest-side_at_26%_-12%,#fff2_0%,transparent_100%)]',
+              'after:shadow-[inset_0_0_5cqw_1cqw_#000b,inset_.25cqw_.32cqw_.64cqw_#ffffff38]',
+            )}
             style={plane(model.screen)}
           >
             <canvas
-              className={css({
-                display: 'block',
-                boxSize: 'full',
-                _motionSafe: { _dark: { filter: '[brightness(1.065) saturate(1.06)]' } },
-              })}
+              className='block size-full motion-safe:dark:filter-[brightness(1.065)_saturate(1.06)]'
               ref={canvasRef}
               width={400}
               height={330}
               aria-hidden='true'
             />
-            <span className={css({ srOnly: true })}>{fault ? 500 : 404}</span>
+            <span className='sr-only'>{fault ? 500 : 404}</span>
           </div>
           <div
             aria-hidden='true'
-            className={css({
-              display: 'grid',
-              color: 'receiver.signal',
-              fontFamily: 'mono',
-              fontSize: '[2.45cqw]',
-              fontWeight: 'emphasis',
-              letterSpacing: '[.035em]',
-              lineHeight: 'none',
-              textShadow: '[0 0 .6cqw #ff622780]',
-              placeItems: 'center',
-              whiteSpace: 'nowrap',
-            })}
+            className='grid place-items-center font-mono text-[2.45cqw]/none font-emphasis tracking-[.035em] whitespace-nowrap text-[#ff7133] [text-shadow:0_0_.6cqw_#ff622780]'
             data-counter=''
             style={plane(model.counter)}
           >
@@ -517,38 +346,13 @@ export function Receiver(props: { retry?: () => void }) {
             style={plane(model.dial)}
           >
             <span
-              className={css({
-                inset: '0',
-                position: 'absolute',
-                transitionTimingFunction: '[cubic-bezier(.2, .74, .19,1)]',
-                _before: {
-                  position: 'absolute',
-                  left: '[47%]',
-                  top: '[7%]',
-                  borderRadius: '[.23cqw]',
-                  width: '[6%]',
-                  height: '[31%]',
-                  backgroundColor: 'receiver.case',
-                  boxShadow: '[0 .13cqw #fff6]',
-                  content: '""',
-                },
-                _motionSafe: {
-                  transitionDuration: '[190ms]',
-                  transitionProperty: 'transform, translate, scale, rotate',
-                  transitionTimingFunction: 'default',
-                  '[role=slider]:active &': { transitionDuration: '[80ms]' },
-                },
-              })}
+              className='absolute inset-0 ease-[cubic-bezier(.2,.74,.19,1)] before:absolute before:top-[7%] before:left-[47%] before:h-[31%] before:w-[6%] before:rounded-[.23cqw] before:bg-[#1c1b1c] before:shadow-[0_.13cqw_#fff6] motion-safe:transition-transform motion-safe:duration-190 motion-safe:[[role=slider]:active_&]:duration-80'
               style={{ transform: `rotate(${-135 + (channel * 270) / (names.length - 1)}deg)` }}
             />
           </RotaryDial>
           <button
             data-play=''
-            className={css({
-              borderRadius: '[1.2cqw]',
-              touchAction: 'manipulation',
-              _after: { insetInline: '[-7%]', insetBlock: '[-30%]', position: 'absolute', content: '""' },
-            })}
+            className='touch-manipulation rounded-[1.2cqw] after:absolute after:inset-x-[-7%] after:inset-y-[-30%]'
             type='button'
             style={plane(model.key)}
             title={fault ? m.common_retry() : openLabel}
@@ -559,41 +363,14 @@ export function Receiver(props: { retry?: () => void }) {
         </fieldset>
         <fieldset
           aria-label={tune}
-          className={css({
-            display: 'flex',
-            position: 'relative',
-            gap: '0.75',
-            alignItems: 'center',
-            justifyContent: 'center',
-            maxWidth: 'full',
-            minWidth: '0',
-            marginTop: '[1.24rem]',
-            color: 'copy',
-            fontFamily: 'mono',
-            fontSize: 'compact',
-            fontWeight: 'book',
-            lineHeight: 'none',
-            _mobile: { gap: '0.5', marginTop: '[.88rem]', '& button': { minWidth: '[min(9.6vw, 2.6rem)]' } },
-            '& button': { borderRadius: 'control', minWidth: '[2.6rem]', minHeight: '[2.6rem]' },
-            '@media (width < 1051px)': { '& button': { minWidth: '[2.32rem]' } },
-            '& button:not([aria-pressed=true]):hover': { color: 'foreground', backgroundColor: 'muted' },
-            '& button[aria-pressed=true]': {
-              position: 'relative',
-              color: 'background',
-              backgroundColor: 'foreground',
-              _before: {
-                position: 'absolute',
-                bottom: '1.25',
-                left: '[50%]',
-                translate: '[-50% 0]',
-                borderRadius: '[1px]',
-                width: '4',
-                height: '0.5',
-                backgroundColor: 'orange',
-                content: '""',
-              },
-            },
-          })}
+          className={cn(
+            'relative mt-[1.24rem] flex max-w-full min-w-0 items-center justify-center gap-0.75 font-mono text-compact/none font-book text-copy max-[801px]:mt-[.88rem] max-[801px]:gap-0.5',
+            '[&_button]:min-h-[2.6rem] [&_button]:min-w-[2.6rem] [&_button]:rounded-control max-[1051px]:[&_button]:min-w-[2.32rem] max-[801px]:[&_button]:min-w-[min(9.6vw,2.6rem)]',
+            '[&_button:not([aria-pressed=true]):hover]:bg-muted [&_button:not([aria-pressed=true]):hover]:text-foreground',
+            '[&_button]:aria-pressed:relative [&_button]:aria-pressed:bg-foreground [&_button]:aria-pressed:text-background',
+            '[&_button]:aria-pressed:before:absolute [&_button]:aria-pressed:before:bottom-1.25 [&_button]:aria-pressed:before:left-1/2 [&_button]:aria-pressed:before:-translate-x-1/2',
+            '[&_button]:aria-pressed:before:h-0.5 [&_button]:aria-pressed:before:w-4 [&_button]:aria-pressed:before:rounded-[1px] [&_button]:aria-pressed:before:bg-orange',
+          )}
         >
           {names.map((label, i) => (
             <button
@@ -610,24 +387,9 @@ export function Receiver(props: { retry?: () => void }) {
               0{i}
             </button>
           ))}
-          <span
-            className={css({
-              width: 'px',
-              height: '5',
-              marginInline: '[.6rem]',
-              backgroundColor: 'border',
-              _mobile: { marginInline: '[.27rem]' },
-            })}
-          />
+          <span className='mx-[.6rem] h-5 w-px bg-border max-[801px]:mx-[.27rem]' />
           {fault ? (
-            <output
-              className={css({
-                minWidth: '[8em]',
-                lineHeight: 'tight',
-                textAlign: 'center',
-                _mobile: { fontSize: '[.85rem]' },
-              })}
-            >
+            <output className='min-w-[8em] text-center leading-tight max-[801px]:text-[.85rem]'>
               {restarting ? m.fault_restarting() : name}
             </output>
           ) : (
@@ -638,30 +400,13 @@ export function Receiver(props: { retry?: () => void }) {
               data-press=''
               title={openLabel}
               aria-label={openLabel}
-              className={css({
-                display: 'flex',
-                gap: '[.65rem]',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                width: '[8.25rem]',
-                paddingInline: '[.65rem]',
-                fontFamily: 'sans',
-                fontSize: 'body',
-                fontWeight: '[520]',
-                letterSpacing: '[-.014em]',
-                lineHeight: 'tight',
-                '@media (width < 1051px)': { width: '[7.6rem]' },
-                _mobile: { gap: '1', width: '[min(32vw, 8rem)]', paddingInline: '[.27rem]', fontSize: '[.88rem]' },
-              })}
+              className='flex w-33 items-center justify-between gap-[.65rem] px-[.65rem] font-sans text-body/[1.25] font-[520] tracking-[-.014em] max-[1051px]:w-[7.6rem] max-[801px]:w-[min(32vw,8rem)] max-[801px]:gap-1 max-[801px]:px-[.27rem] max-[801px]:text-[.88rem]'
               onClick={play}
             >
-              <span aria-live='polite' className={css({ truncate: true })}>
+              <span aria-live='polite' className='truncate'>
                 {action}
               </span>
-              <PlayIcon
-                aria-hidden='true'
-                className={css({ flexShrink: '0', boxSize: '4', fill: 'orange', stroke: 'orange' })}
-              />
+              <PlayIcon aria-hidden='true' className='size-4 shrink-0 fill-orange stroke-orange' />
             </button>
           )}
         </fieldset>

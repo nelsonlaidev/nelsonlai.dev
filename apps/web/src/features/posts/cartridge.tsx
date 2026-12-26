@@ -1,7 +1,7 @@
 // cspell:words evenodd
 import type { PostSummary } from './types'
 
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 
 import { devices } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
@@ -93,29 +93,15 @@ export function PostIcon(props: { icon: keyof typeof labels; color: string; clas
 
   return (
     <span
-      className={cx(
-        css({
-          display: 'grid',
-          flexShrink: '0',
-          borderRadius: '[11px]',
-          boxSize: '[3.55rem]',
-          boxShadow: '[inset 0 0 0 1px #14141612, inset 0 2px 0 #ffffff40, inset 0 -3px 0 #0001]',
-          placeItems: 'center',
-          _below721: { boxSize: '12' },
-          '@media (width < 441px)': { borderRadius: 'control', boxSize: '[2.55rem]' },
-        }),
+      className={cn(
+        'grid size-[3.55rem] shrink-0 place-items-center rounded-[11px] shadow-[inset_0_0_0_1px_#14141612,inset_0_2px_0_#ffffff40,inset_0_-3px_0_#0001] max-[721px]:size-12 max-[441px]:size-[2.55rem] max-[441px]:rounded-control',
         className,
       )}
       style={{ backgroundColor: `color-mix(in srgb,${color} 87%,white)` }}
     >
       <svg
         aria-hidden='true'
-        className={css({
-          boxSize: '[1.85rem]',
-          fill: 'cartridge.ink',
-          _below721: { boxSize: '[1.55rem]' },
-          '@media (width < 441px)': { boxSize: '[1.4rem]' },
-        })}
+        className='size-[1.85rem] fill-[#222021] max-[721px]:size-[1.55rem] max-[441px]:size-[1.4rem]'
         viewBox='0 0 20 20'
       >
         {icon}
@@ -190,21 +176,14 @@ export function Cartridge(props: { post: PostSummary }) {
     <span
       aria-hidden='true'
       data-post-cartridge={post.slug}
-      className={css({
-        display: 'block',
-        position: 'relative',
-        width: 'full',
-        userSelect: 'none',
-        filter: '[drop-shadow(1px 4px 3px #11111623) drop-shadow(2px 19px 14px #11111635)]',
-        _dark: { filter: '[brightness(.93) drop-shadow(0 14px 16px #0009)]' },
-      })}
+      className='relative block w-full filter-[drop-shadow(1px_4px_3px_#11111623)_drop-shadow(2px_19px_14px_#11111635)] select-none dark:filter-[brightness(.93)_drop-shadow(0_14px_16px_#0009)]'
       style={{ aspectRatio: `${width}/${height}` }}
     >
-      <img alt='' src={devices.nl02.src} width={width} height={height} className={css({ width: 'full' })} />
+      <img alt='' src={devices.nl02.src} width={width} height={height} className='w-full' />
       <svg
         key={post.slug}
         viewBox={`0 0 ${width} ${height}`}
-        className={css({ inset: '0', position: 'absolute', boxSize: 'full', fill: 'cartridge.print', opacity: 0.95 })}
+        className='absolute inset-0 size-full fill-[#1b1a19] opacity-95'
       >
         <g transform={`matrix(${labelMatrix.join(' ')})`}>
           <rect x='12' y='12' width='322' height='324' rx='12' fill={color} />
@@ -222,18 +201,11 @@ export function Cartridge(props: { post: PostSummary }) {
             </text>
           ))}
           <rect x='374' y='239' width='453' height='4' />
-          <text x='370' y='308' className={css({ fontFamily: 'mono' })} fontSize='37' fontWeight='550'>
+          <text x='370' y='308' className='font-mono' fontSize='37' fontWeight='550'>
             {stamp}
           </text>
           <path d={barcode} />
-          <text
-            x='726.5'
-            y='326'
-            textAnchor='middle'
-            className={css({ fontFamily: 'mono' })}
-            fontSize='21'
-            letterSpacing='3'
-          >
+          <text x='726.5' y='326' textAnchor='middle' className='font-mono' fontSize='21' letterSpacing='3'>
             {serial}
           </text>
         </g>
@@ -245,7 +217,7 @@ export function Cartridge(props: { post: PostSummary }) {
         src='/images/devices/nl02-switch.webp'
         width={width}
         height={height}
-        className={css({ inset: '0', position: 'absolute', width: 'full', filter: '[drop-shadow(0 3px 2px #0009)]' })}
+        className='absolute inset-0 w-full drop-shadow-[0_3px_2px_#0009]'
       />
     </span>
   )

@@ -1,4 +1,4 @@
-import { css } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { deviceTitle, infoStage } from '@/features/pages/info-layout'
@@ -171,73 +171,31 @@ export function AboutAlbum() {
 
   return (
     <section
-      className={css({
-        display: 'grid',
-        alignItems: 'center',
-        gridTemplateColumns: '44% 56%',
-        gridTemplateRows: '1fr auto auto 1fr',
-        paddingBottom: '[clamp(2.8rem, 5vw, 5rem)]',
-        paddingTop: '[clamp(2.5rem, 4.4vw, 4.6rem)]',
-        '@media (width < 1001px)': { gridTemplateColumns: '46% 54%' },
-        _mobile: { display: 'block', paddingBottom: '[2.15rem]', paddingTop: 'var(--page-inset)' },
-      })}
+      className={cn(
+        'grid grid-cols-[44%_56%] grid-rows-[1fr_auto_auto_1fr] items-center pt-[clamp(2.5rem,4.4vw,4.6rem)]',
+        'pb-[clamp(2.8rem,5vw,5rem)] max-[1001px]:grid-cols-[46%_54%] max-[801px]:block',
+        'max-[801px]:pt-(--page-inset) max-[801px]:pb-[2.15rem]',
+      )}
     >
-      <div className={css({ gridColumnStart: '1', gridRowStart: '2' })}>
-        <h1 className={css(deviceTitle, { _desktop: { fontSize: '[clamp(3.5rem, 6.5vw, 5.95rem)]' } })}>
-          {m.about_title()}
-        </h1>
-        <p
-          className={css({
-            maxWidth: '[23em]',
-            marginBottom: '8',
-            marginTop: '[1.42rem]',
-            color: 'copy',
-            textWrap: 'pretty',
-            fontSize: '[clamp(1.09rem, 1.48vw, 1.34rem)]',
-            letterSpacing: 'interface',
-            lineHeight: '[1.57]',
-            '@media (width < 1001px)': { marginBottom: '[1.65rem]', marginTop: '[1.2rem]' },
-            _mobile: { maxWidth: '[31em]', marginBottom: '[1.3rem]', marginTop: '[1.1rem]' },
-          })}
-        >
+      <div className='col-start-1 row-start-2'>
+        <h1 className={cn(deviceTitle, 'min-[801px]:text-[clamp(3.5rem,6.5vw,5.95rem)]')}>{m.about_title()}</h1>
+        <p className='mt-[1.42rem] mb-8 max-w-[23em] text-[clamp(1.09rem,1.48vw,1.34rem)] leading-[1.57] tracking-interface text-pretty text-copy max-[1001px]:mt-[1.2rem] max-[1001px]:mb-[1.65rem] max-[801px]:mt-[1.1rem] max-[801px]:mb-[1.3rem] max-[801px]:max-w-[31em]'>
           {m.about_album_intro()}
         </p>
       </div>
       <div
-        className={css(infoStage, {
-          gridRow: 'span 4 / span 4',
-          gridColumnStart: '2',
-          gridRowStart: '1',
-          _before: {
-            left: '[1%]',
-            right: '[-2%]',
-            opacity: 0.17,
-            maskImage: '[radial-gradient(ellipse, black 61%, transparent 80%)]',
-            content: '""',
-          },
-          _mobile: { maxWidth: '[30rem]', marginInline: 'auto', marginBottom: '[1.65rem]' },
-        })}
+        className={cn(
+          infoStage,
+          'col-start-2 row-span-4 row-start-1 before:right-[-2%] before:left-[1%] before:mask-[radial-gradient(ellipse,black_61%,transparent_80%)] before:opacity-17 max-[801px]:mx-auto max-[801px]:mb-[1.65rem] max-[801px]:max-w-120',
+        )}
       >
         <fieldset
           ref={stageRef}
           id='nl05'
-          className={css({
-            containerType: 'inline-size',
-            position: 'relative',
-            width: '[96%]',
-            marginLeft: '[4%]',
-            userSelect: 'none',
-            _before: {
-              inset: '[19% 11% 7%]',
-              position: 'absolute',
-              transform: 'rotate(9deg) translateY(6%)',
-              borderRadius: '[9%]',
-              backgroundColor: 'album.shadow',
-              filter: '[blur(22px)]',
-              content: '""',
-            },
-            _mobile: { width: 'full', margin: '0' },
-          })}
+          className={cn(
+            '@container relative ml-[4%] w-[96%] select-none before:absolute before:inset-[19%_11%_7%] before:transform-[rotate(9deg)_translateY(6%)]',
+            'before:rounded-[9%] before:bg-[#1a111044] before:blur-[22px] max-[801px]:m-0 max-[801px]:w-full',
+          )}
           aria-label={devices.nl05.code}
         >
           <img
@@ -247,34 +205,17 @@ export function AboutAlbum() {
             height={height}
             draggable={false}
             fetchPriority='high'
-            className={css({
-              position: 'relative',
-              width: 'full',
-              filter: '[drop-shadow(0 9px 7px #16101328)]',
-              _motionSafe: { _dark: { filter: '[brightness(.9) drop-shadow(0 10px 11px #0008)]' } },
-            })}
+            className='relative w-full drop-shadow-[0_9px_7px_#16101328] motion-safe:dark:filter-[brightness(.9)_drop-shadow(0_10px_11px_#0008)]'
           />
           <button
             aria-label={`${slide.title()} · ${m.about_album_next()}`}
             type='button'
-            className={css({
-              cursor: 'grab',
-              position: 'absolute',
-              borderRadius: '[1.65%]',
-              backgroundColor: 'album.background',
-              overflow: 'hidden',
-              touchAction: '[pan-y pinch-zoom]',
-              _motionSafe: { _dark: { filter: '[brightness(1.065) saturate(1.06)]' } },
-              _after: {
-                inset: '0',
-                position: 'absolute',
-                borderRadius: 'inherit',
-                backgroundImage: '[linear-gradient(115deg, #fff3, transparent 38%, transparent 68%, #ffffff0b)]',
-                boxShadow: '[inset 0 0 1.6cqw .25cqw #140e0c94, inset 0 0 .5cqw #000b]',
-                content: '""',
-              },
-              _active: { cursor: 'grabbing' },
-            })}
+            className={cn(
+              'absolute cursor-grab touch-pan-y touch-pinch-zoom overflow-hidden rounded-[1.65%] bg-[#1e120d] motion-safe:dark:filter-[brightness(1.065)_saturate(1.06)]',
+              'after:absolute after:inset-0 after:rounded-[inherit]',
+              'after:bg-[linear-gradient(115deg,#fff3,transparent_38%,transparent_68%,#ffffff0b)]',
+              'after:shadow-[inset_0_0_1.6cqw_.25cqw_#140e0c94,inset_0_0_.5cqw_#000b] active:cursor-grabbing',
+            )}
             style={placement(size, layout.gate)}
             onKeyDown={navigate}
             onClick={(event) => {
@@ -303,7 +244,7 @@ export function AboutAlbum() {
                 src={transition.from}
                 alt=''
                 draggable={false}
-                className={css({ inset: '0', position: 'absolute', objectFit: 'cover', boxSize: 'full' })}
+                className='absolute inset-0 size-full object-cover'
               />
             )}
             <img
@@ -312,24 +253,13 @@ export function AboutAlbum() {
               fetchPriority='high'
               src={thumbnail ?? full}
               alt={slide.alt()}
-              className={css({ inset: '0', position: 'absolute', objectFit: 'cover', boxSize: 'full' })}
+              className='absolute inset-0 size-full object-cover'
               draggable={false}
             />
           </button>
           <div
             style={placement(size, layout.counter)}
-            className={css({
-              display: 'grid',
-              position: 'absolute',
-              color: 'album.accent',
-              fontFamily: 'mono',
-              fontSize: '[2.57cqw]',
-              fontWeight: 'emphasis',
-              letterSpacing: '[.018em]',
-              lineHeight: 'none',
-              textShadow: '[0 0 1cqw #ff4500b3]',
-              placeItems: 'center',
-            })}
+            className='absolute grid place-items-center font-mono text-[2.57cqw] leading-none font-emphasis tracking-[.018em] text-[#ff8746] [text-shadow:0_0_1cqw_#ff4500b3]'
             aria-hidden='true'
           >
             {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
@@ -340,17 +270,10 @@ export function AboutAlbum() {
             ref={knobRef}
             draggable={false}
             style={{ transform: `translate(${dx * pull}%,${dy * pull}%)` }}
-            className={css(
-              {
-                inset: '0',
-                position: 'absolute',
-                width: 'full',
-                filter: '[drop-shadow(.26cqw .85cqw .47cqw #25130580)]',
-                pointerEvents: 'none',
-                _motionSafe: { _dark: { filter: '[brightness(.9) drop-shadow(.26cqw .85cqw .47cqw #0008)]' } },
-                '&:has(+ button:hover)': { filter: '[brightness(1.07) drop-shadow(.27cqw .85cqw .45cqw #2e120685)]' },
-              },
-              !pull && { _motionSafe: { transition: '[transform .22s cubic-bezier(.15, 1.2, .35,1), filter .18s]' } },
+            className={cn(
+              'pointer-events-none absolute inset-0 w-full drop-shadow-[.26cqw_.85cqw_.47cqw_#25130580] motion-safe:dark:filter-[brightness(.9)_drop-shadow(.26cqw_.85cqw_.47cqw_#0008)]',
+              '[&:has(+button:hover)]:brightness-[1.07] [&:has(+button:hover)]:drop-shadow-[.27cqw_.85cqw_.45cqw_#2e120685]',
+              !pull && 'motion-safe:[transition:transform_.22s_cubic-bezier(.15,1.2,.35,1),filter_.18s]',
             )}
           />
           <button
@@ -358,13 +281,7 @@ export function AboutAlbum() {
             aria-label={m.about_album_next()}
             title={m.about_album_next()}
             style={placement(size, layout.track)}
-            className={css({
-              cursor: 'grab',
-              position: 'absolute',
-              borderRadius: '[1.6cqw]',
-              touchAction: 'none',
-              _active: { cursor: 'grabbing' },
-            })}
+            className='absolute cursor-grab touch-none rounded-[1.6cqw] active:cursor-grabbing'
             onKeyDown={navigate}
             onClick={(event) => {
               if (event.detail === 0) changeSlide(index + 1)
@@ -395,15 +312,11 @@ export function AboutAlbum() {
           />
         </fieldset>
       </div>
-      <div className={css({ gridColumnStart: '1', gridRowStart: '3' })}>
+      <div className='col-start-1 row-start-3'>
         <fieldset
           ref={thumbsRef}
           aria-label={m.about_album_slides()}
-          className={css({
-            display: 'flex',
-            gap: '[clamp(10px, 1.15vw, 18px)]',
-            _mobile: { gap: '[4.1%]', justifyContent: 'center' },
-          })}
+          className='flex gap-[clamp(10px,1.15vw,18px)] max-[801px]:justify-center max-[801px]:gap-[4.1%]'
         >
           {slides.map((frame, i) => (
             <button
@@ -415,117 +328,41 @@ export function AboutAlbum() {
               onClick={() => {
                 changeSlide(i)
               }}
-              className={css({
-                position: 'relative',
-                borderColor: 'album.border',
-                borderRadius: 'md',
-                borderWidth: '1px',
-                width: '[clamp(62px, 6vw, 86px)]',
-                paddingInline: '1.75',
-                paddingTop: '1.75',
-                backgroundImage: '[linear-gradient(130deg, #fcfbf5, #e1ded6)]',
-                boxShadow: '[inset 0 1px 1px white, 0 1px 0 #a7a49c, 0 3px 4px #201c1521]',
-                _hover: { translate: '[0 -0.1875rem]' },
-                _active: { translate: '[0 1px]' },
-                _pressed: {
-                  _before: {
-                    inset: '-1.25',
-                    position: 'absolute',
-                    borderColor: 'orange',
-                    borderRadius: 'control',
-                    borderWidth: '2px',
-                    content: '""',
-                  },
-                },
-                _motionSafe: {
-                  transitionDuration: '[180ms]',
-                  transitionProperty: 'transform, translate, scale, rotate',
-                  transitionTimingFunction: '[ease]',
-                },
-                _mobile: { width: '[min(20%, 78px)]', paddingInline: '1.25', paddingTop: '1.25' },
-              })}
+              className={cn(
+                'relative w-[clamp(62px,6vw,86px)] rounded-md border border-[#2522212b] bg-linear-[130deg,#fcfbf5,#e1ded6]',
+                'px-1.75 pt-1.75 shadow-[inset_0_1px_1px_white,0_1px_0_#a7a49c,0_3px_4px_#201c1521] hover:-translate-y-0.75',
+                'active:translate-y-px aria-pressed:before:absolute aria-pressed:before:-inset-1.25',
+                'aria-pressed:before:rounded-control aria-pressed:before:border-2 aria-pressed:before:border-orange',
+                'motion-safe:transition-transform motion-safe:duration-180 motion-safe:ease-[ease] max-[801px]:w-[min(20%,78px)] max-[801px]:px-1.25 max-[801px]:pt-1.25',
+              )}
             >
               <img
                 src={`/images/navigation/thumb-slide-${frame.id}.webp`}
                 alt=''
-                className={css({
-                  aspectRatio: 'square',
-                  objectFit: 'cover',
-                  borderRadius: 'xs',
-                  width: 'full',
-                  boxShadow: '[0 -1px 1px #070502]',
-                })}
+                className='aspect-square w-full rounded-xs object-cover shadow-[0_-1px_1px_#070502]'
                 draggable={false}
               />
               <span
                 aria-hidden='true'
-                className={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  color: 'album.caption',
-                  fontFamily: 'mono',
-                  fontSize: 'xs',
-                  fontWeight: 'emphasis',
-                  lineHeight: '[1.125rem]',
-                  _before: {
-                    width: '[30%]',
-                    height: '1.25',
-                    backgroundImage: '[repeating-linear-gradient(110deg, #888 0 1px, transparent 1px 3px)]',
-                    content: '""',
-                  },
-                })}
+                className='flex items-center justify-between font-mono text-xs/4.5 font-emphasis text-[#565555] before:h-1.25 before:w-[30%] before:bg-[repeating-linear-gradient(110deg,#888_0_1px,transparent_1px_3px)]'
               >
                 0{i + 1}
               </span>
             </button>
           ))}
         </fieldset>
-        <div
-          aria-live='polite'
-          aria-atomic='true'
-          className={css({ display: 'grid', marginTop: '[1.6rem]', _mobile: { marginTop: '5' } })}
-        >
+        <div aria-live='polite' aria-atomic='true' className='mt-[1.6rem] grid max-[801px]:mt-5'>
           {slides.map((frame, i) => (
             <div
               key={frame.id}
               aria-hidden={index !== i}
-              className={css({
-                display: 'flex',
-                alignContent: 'flex-start',
-                alignItems: 'baseline',
-                columnGap: '[.82em]',
-                gridColumnStart: '1',
-                rowGap: '[.15em]',
-                fontSize: '[.965rem]',
-                gridRowStart: '1',
-                flexWrap: 'wrap',
-                '&[aria-hidden=true]': { visibility: 'hidden' },
-                _mobile: { justifyContent: 'center', textAlign: 'center' },
-              })}
+              className='col-start-1 row-start-1 flex flex-wrap content-start items-baseline gap-x-[.82em] gap-y-[.15em] text-[.965rem] aria-hidden:invisible max-[801px]:justify-center max-[801px]:text-center'
             >
-              <strong className={css({ fontWeight: '[560]' })}>{frame.title()}</strong>
-              <span
-                className={css({
-                  color: 'muted-foreground',
-                  fontFamily: 'mono',
-                  fontSize: '[.81rem]',
-                  lineHeight: '[1.7]',
-                  _mobile: { flexBasis: 'full' },
-                })}
-              >
+              <strong className='font-[560]'>{frame.title()}</strong>
+              <span className='font-mono text-[.81rem]/[1.7] text-muted-foreground max-[801px]:basis-full'>
                 {m.common_hong_kong()} · {frame.year} · {m.about_album_art()}
               </span>
-              <p
-                className={css({
-                  flexBasis: 'full',
-                  maxWidth: '[31em]',
-                  color: 'copy',
-                  textWrap: 'pretty',
-                  fontSize: '[.98rem]',
-                  lineHeight: 'copy',
-                })}
-              >
+              <p className='max-w-[31em] basis-full text-[.98rem] leading-copy text-pretty text-copy'>
                 {frame.caption()}
               </p>
             </div>

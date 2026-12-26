@@ -12,11 +12,10 @@ import {
   useSandpack,
   useSandpackNavigation,
 } from '@codesandbox/sandpack-react'
+import { cn } from '@detent/ui/cn'
 import { Button } from '@detent/ui/components/button'
+import { buttonVariants } from '@detent/ui/components/button-styles'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
-import { css, cx } from '@detent/ui/css'
-import { button } from '@detent/ui/recipes'
-import { token } from '@detent/ui/tokens'
 import {
   CheckIcon,
   CopyIcon,
@@ -40,26 +39,26 @@ import { canvasCounterFiles } from './examples/canvas-counter-files'
 const theme: SandpackTheme = {
   colors: {
     surface1: '#fcfcfc',
-    surface2: token.var('colors.surface'),
-    surface3: token.var('colors.muted'),
-    disabled: token.var('colors.muted-foreground'),
-    base: token.var('colors.foreground'),
-    clickable: token.var('colors.copy'),
-    hover: token.var('colors.foreground'),
-    accent: token.var('colors.signal-ink'),
-    error: token.var('colors.destructive'),
-    errorSurface: token.var('colors.panel'),
+    surface2: 'var(--surface)',
+    surface3: 'var(--muted)',
+    disabled: 'var(--muted-foreground)',
+    base: 'var(--foreground)',
+    clickable: 'var(--copy)',
+    hover: 'var(--foreground)',
+    accent: 'var(--signal-ink)',
+    error: 'var(--destructive)',
+    errorSurface: 'var(--panel)',
   },
   syntax: {
-    plain: token.var('colors.foreground'),
-    punctuation: token.var('colors.copy'),
-    comment: { color: token.var('colors.muted-foreground'), fontStyle: 'italic' },
-    keyword: token.var('colors.destructive'),
-    definition: token.var('colors.chart-4'),
-    property: token.var('colors.info'),
-    tag: token.var('colors.positive'),
-    static: token.var('colors.info'),
-    string: token.var('colors.positive'),
+    plain: 'var(--foreground)',
+    punctuation: 'var(--copy)',
+    comment: { color: 'var(--muted-foreground)', fontStyle: 'italic' },
+    keyword: 'var(--destructive)',
+    definition: 'var(--chart-4)',
+    property: 'var(--info)',
+    tag: 'var(--positive)',
+    static: 'var(--info)',
+    string: 'var(--positive)',
   },
   font: {
     body: 'var(--font-sans)',
@@ -70,11 +69,7 @@ const theme: SandpackTheme = {
 }
 
 const darkTheme = { ...theme, colors: { ...theme.colors, surface1: '#101011' } }
-const tool = css({
-  boxSize: '11',
-  sm: { boxSize: '8.5' },
-  _pressed: { color: 'signal-ink', backgroundColor: 'muted' },
-})
+const tool = 'size-11 sm:size-8.5 aria-pressed:bg-muted aria-pressed:text-signal-ink'
 const minimumEditorShare = 35
 const maximumEditorShare = 65
 
@@ -172,25 +167,14 @@ function SandboxPanels() {
         if (expanded && event.key === 'Escape') setExpanded(false)
       }}
     >
-      <div ref={tooltipLayerRef} className={css({ inset: '0', position: 'absolute', pointerEvents: 'none' })} />
+      <div ref={tooltipLayerRef} className='pointer-events-none absolute inset-0' />
       <div id={editorId} data-sandbox-pane=''>
         <div data-sandbox-bar=''>
-          <span
-            className={css({
-              display: 'flex',
-              gap: '2',
-              alignItems: 'center',
-              minWidth: '0',
-              color: 'foreground',
-              fontFamily: 'mono',
-              fontSize: 'xs',
-              lineHeight: 'xs',
-            })}
-          >
-            {!multipleFiles && <img alt='' className={css({ flexShrink: '0', boxSize: '4' })} src={fileIconSource} />}
-            <span className={css({ truncate: true })}>{multipleFiles ? m.blog_sandbox_code() : fileName}</span>
+          <span className='flex min-w-0 items-center gap-2 font-mono text-xs text-foreground'>
+            {!multipleFiles && <img alt='' className='size-4 shrink-0' src={fileIconSource} />}
+            <span className='truncate'>{multipleFiles ? m.blog_sandbox_code() : fileName}</span>
           </span>
-          <div className={css({ display: 'flex', alignItems: 'center' })}>
+          <div className='flex items-center'>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -225,11 +209,7 @@ function SandboxPanels() {
                   />
                 }
               >
-                {copied ? (
-                  <CheckIcon aria-hidden='true' className={css({ color: 'positive' })} />
-                ) : (
-                  <CopyIcon aria-hidden='true' />
-                )}
+                {copied ? <CheckIcon aria-hidden='true' className='text-positive' /> : <CopyIcon aria-hidden='true' />}
               </TooltipTrigger>
               <TooltipContent container={tooltipContainer}>{copyLabel}</TooltipContent>
             </Tooltip>
@@ -289,25 +269,11 @@ function SandboxPanels() {
       {/* oxlint-enable jsx-a11y/prefer-tag-over-role */}
       <div data-sandbox-pane=''>
         <div data-sandbox-bar=''>
-          <span
-            className={css({
-              display: 'flex',
-              gap: '2.5',
-              alignItems: 'center',
-              minWidth: '0',
-              color: 'foreground',
-              fontSize: 'xs',
-              fontWeight: 'medium',
-              lineHeight: 'xs',
-            })}
-          >
-            <span
-              aria-hidden='true'
-              className={css({ borderRadius: 'full', width: '0.5', height: '2.5', backgroundColor: 'signal' })}
-            />
+          <span className='flex min-w-0 items-center gap-2.5 text-xs font-medium text-foreground'>
+            <span aria-hidden='true' className='h-2.5 w-0.5 rounded-full bg-signal' />
             {m.blog_sandbox_preview()}
           </span>
-          <div className={css({ display: 'flex', alignItems: 'center' })}>
+          <div className='flex items-center'>
             <Tooltip>
               <TooltipTrigger
                 render={
@@ -345,10 +311,10 @@ function SandboxPanels() {
               <TooltipContent container={tooltipContainer}>{fullscreenLabel}</TooltipContent>
             </Tooltip>
             <Tooltip>
-              <TooltipTrigger render={<span className={css({ display: 'inline-flex' })} />}>
+              <TooltipTrigger render={<span className='inline-flex' />}>
                 <UnstyledOpenInCodeSandboxButton
                   aria-label={m.blog_sandbox_open()}
-                  className={cx(button({ size: 'icon-sm', variant: 'ghost' }), tool)}
+                  className={cn(buttonVariants({ size: 'icon-sm', variant: 'ghost' }), tool)}
                   title=''
                 >
                   <ExternalLinkIcon aria-hidden='true' />
@@ -373,7 +339,7 @@ export default function MdxSandpack(props: SandboxProps) {
   const dark = use(SiteControlsContext)?.dark
 
   return (
-    <figure className={cx('not-prose', css({ minWidth: '0', marginBlock: '7' }))} data-mdx-sandbox=''>
+    <figure className='not-prose my-7 min-w-0' data-mdx-sandbox=''>
       <SandpackProvider
         template={template}
         theme={dark ? darkTheme : theme}

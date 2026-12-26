@@ -2,10 +2,10 @@ import './instrument.css'
 
 import type { ProjectSummary } from '@/features/projects/types'
 
+import { cn } from '@detent/ui/cn'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
 import { ExternalLink } from '@detent/ui/components/external-link'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
-import { css, cx } from '@detent/ui/css'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useHydrated } from '@tanstack/react-router'
 import { ChartColumnIcon, ClockIcon, LayersIcon, MusicIcon, Volume2Icon, VolumeXIcon, XIcon } from 'lucide-react'
@@ -476,22 +476,8 @@ export function Instrument(props: {
   }
 
   return (
-    <div
-      data-instrument=''
-      className={css({
-        display: 'grid',
-        position: 'relative',
-        alignSelf: 'center',
-        minWidth: '0',
-        isolation: 'isolate',
-        justifyItems: 'center',
-      })}
-    >
-      <div
-        data-marks=''
-        className={css({ inset: '0', position: 'absolute', pointerEvents: 'none', gridArea: '1/1/2/2' })}
-        aria-hidden='true'
-      >
+    <div data-instrument='' className='relative isolate grid min-w-0 justify-items-center self-center'>
+      <div data-marks='' className='pointer-events-none absolute inset-0 [grid-area:1/1/2/2]' aria-hidden='true'>
         <b />
         <b />
         <b />
@@ -502,13 +488,7 @@ export function Instrument(props: {
         aria-label={devices.nl01.code}
         data-machine=''
         data-hydrated={hydrated ? '' : undefined}
-        className={css({
-          position: 'relative',
-          width: '[93%]',
-          userSelect: 'none',
-          gridArea: '1/1/2/2',
-          _mobile: { width: '[96%]' },
-        })}
+        className='relative w-[93%] select-none [grid-area:1/1/2/2] max-[801px]:w-[96%]'
         style={{ aspectRatio: size.join('/'), '--shadow-angle': shadowAngle }}
         onPointerMove={(event) => {
           if (reduced || event.buttons !== 0 || event.pointerType !== 'mouse') return
@@ -532,7 +512,7 @@ export function Instrument(props: {
           width={size[0]}
           height={size[1]}
           data-hardware='light'
-          className={dayReady && !nightReady ? undefined : css({ _dark: { display: 'none' } })}
+          className={dayReady && !nightReady ? undefined : 'dark:hidden'}
         />
         <img
           src={instrumentArtwork.dark}
@@ -542,12 +522,12 @@ export function Instrument(props: {
           width={size[0]}
           height={size[1]}
           data-hardware='dark'
-          className={nightReady && !dayReady ? undefined : css({ display: 'none', _dark: { display: 'block' } })}
+          className={nightReady && !dayReady ? undefined : 'hidden dark:block'}
         />
         <svg
           aria-hidden='true'
           viewBox={`0 0 ${size.join(' ')}`}
-          className={css({ inset: '0', position: 'absolute', boxSize: 'full', pointerEvents: 'none' })}
+          className='pointer-events-none absolute inset-0 size-full'
         >
           <defs>
             <filter id={edgeId}>
@@ -580,7 +560,7 @@ export function Instrument(props: {
           <g transform={`matrix(${[...knob.matrix, ...knob.center].join(' ')})`}>
             <g
               data-needle=''
-              className={css({ strokeWidth: '1.7', stroke: 'currentColor' })}
+              className='stroke-current stroke-[1.7]'
               style={{ transform: `rotate(${knob.sweep * (active / Math.max(1, count - 1) - 0.5)}deg)` }}
             >
               <rect {...knob.needle} fill='#ff5a18' />
@@ -590,7 +570,7 @@ export function Instrument(props: {
         <button
           type='button'
           style={placement(size, controls.etch)}
-          className={css({ minHeight: '6.5' })}
+          className='min-h-6.5'
           aria-label={extra === 'boat' ? devices.nl01.code : `${devices.nl01.code} · ${m.studio_boat()}`}
           title={extra === 'boat' ? devices.nl01.code : `${devices.nl01.code} · ${m.studio_boat()}`}
           aria-pressed={extra === 'boat'}
@@ -601,12 +581,12 @@ export function Instrument(props: {
         <button
           type='button'
           style={placement(size, controls.screen)}
-          className={css({ borderRadius: '[6%]', overflow: 'hidden' })}
+          className='overflow-hidden rounded-[6%]'
           aria-label={keyLabels.play}
           title={keyLabels.play}
           onClick={play}
         >
-          <canvas className={css({ boxSize: 'full' })} ref={screenRef} width='900' height='534' />
+          <canvas className='size-full' ref={screenRef} width='900' height='534' />
         </button>
         <RotaryDial
           label={dial}
@@ -633,7 +613,7 @@ export function Instrument(props: {
                 style={placement(size, controls.grille)}
                 aria-label={grilleLabel}
                 title={grilleLabel}
-                className={css({ borderRadius: 'lg', minHeight: '10' })}
+                className='min-h-10 rounded-lg'
                 aria-pressed={extra === 'fm'}
                 onClick={() => {
                   select(mode, extra === 'fm' ? null : 'fm')
@@ -646,7 +626,7 @@ export function Instrument(props: {
             <button
               key={key}
               type='button'
-              className={css({ borderRadius: '[14%]' })}
+              className='rounded-[14%]'
               style={placement(size, controls[key])}
               aria-label={keyLabels[key]}
               title={keyLabels[key]}
@@ -690,15 +670,8 @@ export function Instrument(props: {
           )
         })}
       </fieldset>
-      <div
-        data-deck=''
-        className={css({ display: 'flex', alignItems: 'center', justifyContent: 'center', maxWidth: 'full' })}
-      >
-        <fieldset
-          aria-label={devices.nl01.code}
-          data-channels=''
-          className={css({ display: 'flex', alignItems: 'center' })}
-        >
+      <div data-deck='' className='flex max-w-full items-center justify-center'>
+        <fieldset aria-label={devices.nl01.code} data-channels='' className='flex items-center'>
           {modes.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -713,7 +686,7 @@ export function Instrument(props: {
             </button>
           ))}
         </fieldset>
-        <span data-divider='' className={css({ width: 'px', height: '5', backgroundColor: 'border' })} />
+        <span data-divider='' className='h-5 w-px bg-border' />
         <Tooltip>
           <TooltipTrigger
             type='button'
@@ -731,7 +704,7 @@ export function Instrument(props: {
           <TooltipContent side='bottom'>{m.studio_clicks()}</TooltipContent>
         </Tooltip>
       </div>
-      <output className={css({ srOnly: true })}>{audioError ? m.studio_sound_error() : name}</output>
+      <output className='sr-only'>{audioError ? m.studio_sound_error() : name}</output>
       <Dialog
         open={panel.open}
         onOpenChange={(open) => {
@@ -750,39 +723,13 @@ export function Instrument(props: {
           variant='panel'
           data-instrument-panel={panel.kind}
           showCloseButton={false}
-          className={css({
-            display: 'block',
-            borderRadius: 'dialog',
-            borderWidth: '1px',
-            maxWidth: '[33rem]',
-            width: '[min(92vw, 100vw - 38px)]',
-            maxHeight: '[88dvh]',
-            paddingInline: '[1.9rem]',
-            paddingBottom: '8',
-            paddingTop: '[1.65rem]',
-            color: 'foreground',
-            fontSize: 'md',
-            lineHeight: 'body',
-            backgroundColor: 'background',
-            overflow: 'auto',
-            _below561: { padding: '[1.4rem]' },
-            sm: { maxWidth: '[33rem]' },
-          })}
+          className='block max-h-[88dvh] w-[min(92vw,100vw-38px)] max-w-132 overflow-auto rounded-dialog border bg-background px-[1.9rem] pt-[1.65rem] pb-8 text-base text-foreground max-[561px]:p-[1.4rem] sm:max-w-132'
         >
           <DialogClose
             aria-label={m.common_labels_close()}
-            className={css({
-              display: 'grid',
-              position: 'absolute',
-              right: '4',
-              top: '4',
-              borderRadius: 'lg',
-              boxSize: '10',
-              placeItems: 'center',
-              _hover: { backgroundColor: 'muted' },
-            })}
+            className='absolute top-4 right-4 grid size-10 place-items-center rounded-lg hover:bg-muted'
           >
-            <XIcon aria-hidden='true' className={css({ strokeWidth: '1.7', boxSize: '[1.2rem]' })} />
+            <XIcon aria-hidden='true' className='size-[1.2rem] stroke-[1.7]' />
           </DialogClose>
           <DialogTitle className={infoHeading}>
             {panel.kind === 'report' ? m.studio_overview() : devices.nl01.code}
@@ -790,7 +737,7 @@ export function Instrument(props: {
 
           {panel.kind === 'report' ? (
             <>
-              <div className={css({ display: 'grid', borderTopWidth: '1px', marginBlock: '[1.4rem]' })}>
+              <div className='my-[1.4rem] grid border-t'>
                 {metrics.map(([label, value, provider, query, url], index) => {
                   const checked = query.data && 'checkedAt' in query.data ? query.data.checkedAt : query.dataUpdatedAt
                   const unavailable = query.data === null ? m.common_not_connected() : m.nav_unavailable()
@@ -799,40 +746,15 @@ export function Instrument(props: {
                     <div
                       key={label}
                       aria-current={index === active || undefined}
-                      className={css({
-                        display: 'grid',
-                        position: 'relative',
-                        gap: '[.6rem]',
-                        alignItems: 'center',
-                        gridTemplateColumns: '1fr auto',
-                        borderBottomWidth: '1px',
-                        minHeight: '[4.25rem]',
-                        '&[aria-current=true]': {
-                          _before: {
-                            position: 'absolute',
-                            left: '-3.25',
-                            borderRadius: '[3px]',
-                            width: '1',
-                            height: '5',
-                            backgroundColor: 'orange',
-                            content: '""',
-                          },
-                        },
-                        _below561: { minHeight: '[4.5rem]' },
-                      })}
+                      className='relative grid min-h-17 grid-cols-[1fr_auto] items-center gap-[.6rem] border-b aria-current:before:absolute aria-current:before:-left-3.25 aria-current:before:h-5 aria-current:before:w-1 aria-current:before:rounded-[3px] aria-current:before:bg-orange max-[561px]:min-h-18'
                     >
-                      <div
-                        className={css({
-                          '& > a': { display: 'block', fontWeight: '[520]', textUnderlineOffset: '3px' },
-                          '& > a:hover': { textDecorationLine: 'underline' },
-                        })}
-                      >
+                      <div className='[&>a]:block [&>a]:font-[520] [&>a]:underline-offset-3 [&>a:hover]:underline'>
                         {url === '/blog' ? (
                           <Link to='/blog'>{label}</Link>
                         ) : (
                           <ExternalLink href={url}>{label}</ExternalLink>
                         )}
-                        <small className={css({ display: 'block', color: 'muted-foreground', fontSize: '[.81rem]' })}>
+                        <small className='block text-[.81rem] text-muted-foreground'>
                           {provider}
                           {value &&
                             checked > 0 &&
@@ -842,16 +764,11 @@ export function Instrument(props: {
                       <output
                         aria-busy={query.isPending}
                         data-metric-ready={query.isPending ? undefined : ''}
-                        className={css(
-                          { textAlign: 'right', _below561: { maxWidth: '32' } },
+                        className={cn(
+                          'text-right max-[561px]:max-w-32',
                           value
-                            ? {
-                                fontFamily: 'mono',
-                                fontSize: '[.97rem]',
-                                fontWeight: 'emphasis',
-                                lineHeight: 'normal',
-                              }
-                            : { color: 'muted-foreground', fontSize: '[.85rem]', lineHeight: 'normal' },
+                            ? 'font-mono text-[.97rem]/[normal] font-emphasis'
+                            : 'text-[.85rem]/[normal] text-muted-foreground',
                         )}
                       >
                         {value ?? (query.isPending ? m.nav_loading() : unavailable)}
@@ -860,19 +777,10 @@ export function Instrument(props: {
                   )
                 })}
               </div>
-              <div
-                className={css({
-                  display: 'flex',
-                  gap: '[.82rem]',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  _below921: { gap: '2.5' },
-                })}
-              >
+              <div className='flex flex-wrap items-center justify-between gap-[.82rem] max-[921px]:gap-2.5'>
                 <button
                   type='button'
-                  className={cx(actionStyle, css({ _disabled: { cursor: 'wait', opacity: 0.55 } }))}
+                  className={cn(actionStyle, 'disabled:cursor-wait disabled:opacity-55')}
                   disabled={refreshing}
                   onClick={() => {
                     void Promise.all([total.refetch(), week.refetch(), github.refetch(), views.refetch()])
@@ -887,33 +795,15 @@ export function Instrument(props: {
             </>
           ) : (
             <>
-              <p className={css({ marginTop: '4', color: 'copy', lineHeight: 'copy' })}>{m.studio_controls()}</p>
+              <p className='mt-4 leading-copy text-copy'>{m.studio_controls()}</p>
               {channel === 'music' && track && (
-                <div
-                  className={css({
-                    display: 'flex',
-                    gap: '3',
-                    alignItems: 'center',
-                    maxWidth: '[26.25rem]',
-                    width: 'full',
-                    marginInline: 'auto',
-                    marginTop: '4',
-                  })}
-                >
-                  <span className={css({ display: 'flex', gap: '1.5', alignItems: 'center', flexShrink: '0' })}>
-                    <MusicIcon aria-hidden='true' className={css({ boxSize: '5.25' })} /> Spotify
+                <div className='mx-auto mt-4 flex w-full max-w-105 items-center gap-3'>
+                  <span className='flex shrink-0 items-center gap-1.5'>
+                    <MusicIcon aria-hidden='true' className='size-5.25' /> Spotify
                   </span>
                   <ExternalLink
                     href={track.songUrl}
-                    className={css({
-                      display: 'flex',
-                      gap: '2.75',
-                      alignItems: 'center',
-                      minWidth: '0',
-                      fontSize: 'detail',
-                      lineHeight: 'control',
-                      _hover: { '& strong': { textDecorationLine: 'underline' } },
-                    })}
+                    className='flex min-w-0 items-center gap-2.75 text-detail/control hover:[&_strong]:underline'
                   >
                     {track.imageUrl && (
                       <img
@@ -922,17 +812,15 @@ export function Instrument(props: {
                         alt=''
                         width={54}
                         height={54}
-                        className={css({ objectFit: 'contain', boxSize: '[3.375rem]' })}
+                        className='size-13.5 object-contain'
                         onError={(event) => {
                           event.currentTarget.hidden = true
                         }}
                       />
                     )}
-                    <span className={css({ minWidth: '0', overflowWrap: 'anywhere' })}>
-                      <strong className={css({ display: 'block' })}>{track.title}</strong>
-                      <small className={css({ display: 'block', color: 'muted-foreground', fontSize: '[.86rem]' })}>
-                        {track.artist}
-                      </small>
+                    <span className='min-w-0 wrap-anywhere'>
+                      <strong className='block'>{track.title}</strong>
+                      <small className='block text-[.86rem] text-muted-foreground'>{track.artist}</small>
                     </span>
                   </ExternalLink>
                 </div>
@@ -941,38 +829,13 @@ export function Instrument(props: {
                 <fieldset
                   data-hour-format=''
                   aria-label={m.studio_change()}
-                  className={css({
-                    display: 'flex',
-                    gap: '0.5',
-                    borderRadius: 'lg',
-                    borderWidth: '1px',
-                    width: 'fit',
-                    marginTop: '4',
-                    padding: '0.5',
-                    backgroundColor: 'muted',
-                  })}
+                  className='mt-4 flex w-fit gap-0.5 rounded-lg border bg-muted p-0.5'
                 >
                   {[12, 24].map((hours) => (
                     <button
                       key={hours}
                       type='button'
-                      className={css({
-                        borderRadius: '[6px]',
-                        minWidth: '[3.6rem]',
-                        minHeight: '8',
-                        color: 'muted-foreground',
-                        fontFamily: 'mono',
-                        fontSize: '[.85rem]',
-                        fontWeight: 'emphasis',
-                        lineHeight: 'normal',
-                        _hover: { color: 'foreground' },
-                        _pressed: {
-                          color: 'foreground',
-                          backgroundColor: 'panel',
-                          boxShadow: '[0 0 0 1px {colors.edge}]',
-                        },
-                        _pointerCoarse: { minHeight: '11' },
-                      })}
+                      className='min-h-8 min-w-[3.6rem] rounded-[6px] font-mono text-[.85rem]/[normal] font-emphasis text-muted-foreground hover:text-foreground aria-pressed:bg-panel aria-pressed:text-foreground aria-pressed:shadow-[0_0_0_1px_var(--edge)] pointer-coarse:min-h-11'
                       aria-pressed={hour12 === (hours === 12)}
                       onClick={() => {
                         if (hour12 !== (hours === 12)) play()
@@ -986,37 +849,7 @@ export function Instrument(props: {
               <button
                 type='button'
                 data-display-motion=''
-                className={css({
-                  display: 'flex',
-                  gap: '4',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  borderBlockWidth: '1px',
-                  width: 'full',
-                  minHeight: '11',
-                  marginTop: '[.9rem]',
-                  fontWeight: '[520]',
-                  textAlign: 'left',
-                  _after: {
-                    flexShrink: '0',
-                    borderRadius: 'full',
-                    width: '9',
-                    height: '5',
-                    backgroundColor: 'muted-foreground',
-                    backgroundImage: '[radial-gradient(circle at 10px center, {colors.panel} 6px, transparent 7px)]',
-                    content: '""',
-                  },
-                  _disabled: { cursor: 'default', color: 'muted-foreground' },
-                  _pressed: {
-                    _after: {
-                      backgroundColor: 'foreground',
-                      backgroundImage:
-                        '[radial-gradient(circle at 26px center, {colors.background} 6px, transparent 7px)]',
-                      content: '""',
-                    },
-                  },
-                  '@media (forced-colors: active)': { _after: { borderWidth: '2px', content: '""' } },
-                })}
+                className='mt-[.9rem] flex min-h-11 w-full items-center justify-between gap-4 border-y text-left font-[520] after:h-5 after:w-9 after:shrink-0 after:rounded-full after:bg-muted-foreground after:bg-[radial-gradient(circle_at_10px_center,var(--panel)_6px,transparent_7px)] disabled:cursor-default disabled:text-muted-foreground aria-pressed:after:bg-foreground aria-pressed:after:bg-[radial-gradient(circle_at_26px_center,var(--background)_6px,transparent_7px)] forced-colors:after:border-2'
                 disabled={reduced}
                 aria-pressed={!paused && !reduced}
                 onClick={() => {
@@ -1025,53 +858,27 @@ export function Instrument(props: {
               >
                 {m.studio_motion()}
               </button>
-              <div data-modes='' className={css({ marginInline: '-2.5', marginTop: '4' })}>
+              <div data-modes='' className='-mx-2.5 mt-4'>
                 {modes.map(({ id, icon: Icon, label, description }) => (
                   <button
                     type='button'
                     key={id}
-                    className={css({
-                      display: 'flex',
-                      gap: '[1.2rem]',
-                      alignItems: 'center',
-                      borderRadius: 'lg',
-                      width: 'full',
-                      paddingInline: '[.6rem]',
-                      paddingBlock: '[.76rem]',
-                      textAlign: 'left',
-                      _hover: { backgroundColor: 'muted' },
-                      _motionSafe: { _active: { translate: '[0 1px]' } },
-                    })}
+                    className='flex w-full items-center gap-[1.2rem] rounded-lg px-[.6rem] py-[.76rem] text-left hover:bg-muted motion-safe:active:translate-y-px'
                     onClick={() => {
                       select(id)
                       focusModeRef.current = true
                       setPanel({ ...panel, open: false })
                     }}
                   >
-                    <Icon
-                      className={css({ flexShrink: '0', strokeWidth: '1.7', boxSize: '[1.2rem]', marginLeft: '1' })}
-                    />
+                    <Icon className='ml-1 size-[1.2rem] shrink-0 stroke-[1.7]' />
                     <span>
-                      <b className={css({ display: 'block', fontWeight: '[560]' })}>{label()}</b>
-                      <small className={css({ color: 'muted-foreground', fontSize: '[.89rem]' })}>
-                        {description()}
-                      </small>
+                      <b className='block font-[560]'>{label()}</b>
+                      <small className='text-[.89rem] text-muted-foreground'>{description()}</small>
                     </span>
                   </button>
                 ))}
               </div>
-              <p
-                className={css({
-                  borderTopWidth: '1px',
-                  marginTop: '2',
-                  paddingTop: '4',
-                  color: 'copy',
-                  fontSize: '[.89rem]',
-                  lineHeight: 'copy',
-                })}
-              >
-                {m.studio_secret_tip()}
-              </p>
+              <p className='mt-2 border-t pt-4 text-[.89rem]/copy text-copy'>{m.studio_secret_tip()}</p>
             </>
           )}
         </DialogContent>

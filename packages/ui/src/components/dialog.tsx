@@ -1,8 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
-import { css, cx } from '@detent/ui/css'
-import { dialog } from '@detent/ui/recipes'
+import { cn } from '@detent/ui/cn'
 import { XIcon } from 'lucide-react'
 
 import { Button } from './button'
@@ -42,7 +41,15 @@ export function DialogOverlay(props: DialogOverlayProps) {
   return (
     <DialogPrimitive.Backdrop
       data-slot='dialog-overlay'
-      className={cx(dialog({ variant: panel ? 'panel' : 'default' }).overlay, className)}
+      className={
+        panel
+          ? cn('fixed inset-0 isolate z-50 bg-[#11111560] backdrop-blur-[5px]', className)
+          : cn(
+              'fixed inset-0 isolate z-50 bg-backdrop/35 duration-(--control) ease-detent supports-backdrop-filter:backdrop-blur-xs dark:bg-backdrop/65',
+              'data-open:animate-enter data-closed:animate-exit',
+              className,
+            )
+      }
       {...rest}
     />
   )
@@ -74,19 +81,32 @@ export function DialogContent(props: DialogContentProps) {
       <DialogPrimitive.Popup
         data-slot='dialog-content'
         data-variant={variant}
-        className={cx(dialog({ variant }).content, className)}
+        className={
+          variant === 'panel'
+            ? cn(
+                'fixed top-1/2 left-1/2 z-50 grid max-h-[88dvh] w-[min(92vw,33rem)] -translate-1/2 gap-6 overflow-y-auto overscroll-contain',
+                'rounded-dialog border bg-background p-6 text-base text-foreground shadow-modal outline-none',
+                className,
+              )
+            : cn(
+                'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-1/2 gap-6',
+                'max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl bg-popover p-5 text-sm text-popover-foreground shadow-dialog duration-(--control) ease-detent outline-none sm:p-6',
+                'sm:max-w-md',
+                'data-open:animate-enter data-open:[--enter-scale:.98]',
+                'data-closed:animate-exit data-closed:[--exit-scale:.98]',
+                className,
+              )
+        }
         {...rest}
       >
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot='dialog-close'
-            render={
-              <Button variant='ghost' className={css({ position: 'absolute', right: '4', top: '4' })} size='icon-sm' />
-            }
+            render={<Button variant='ghost' className='absolute top-4 right-4' size='icon-sm' />}
           >
             <XIcon aria-hidden='true' />
-            <span className={css({ srOnly: true })}>{label}</span>
+            <span className='sr-only'>{label}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -99,7 +119,7 @@ type DialogHeaderProps = React.ComponentProps<'div'>
 export function DialogHeader(props: DialogHeaderProps) {
   const { className, ...rest } = props
 
-  return <div data-slot='dialog-header' className={cx(dialog().header, className)} {...rest} />
+  return <div data-slot='dialog-header' className={cn('flex min-w-0 flex-col gap-2 pe-8', className)} {...rest} />
 }
 
 type DialogFooterProps = {
@@ -112,7 +132,11 @@ export function DialogFooter(props: DialogFooterProps) {
   const label = useUITranslation('close', closeLabel, showCloseButton)
 
   return (
-    <div data-slot='dialog-footer' className={cx(dialog().footer, className)} {...rest}>
+    <div
+      data-slot='dialog-footer'
+      className={cn('flex flex-col-reverse gap-2 sm:flex-row sm:justify-end', className)}
+      {...rest}
+    >
       {children}
       {showCloseButton && <DialogPrimitive.Close render={<Button variant='outline' />}>{label}</DialogPrimitive.Close>}
     </div>
@@ -124,7 +148,13 @@ type DialogTitleProps = WithStringClassName<DialogPrimitive.Title.Props>
 export function DialogTitle(props: DialogTitleProps) {
   const { className, ...rest } = props
 
-  return <DialogPrimitive.Title data-slot='dialog-title' className={cx(dialog().title, className)} {...rest} />
+  return (
+    <DialogPrimitive.Title
+      data-slot='dialog-title'
+      className={cn('font-sans text-lg/snug font-semibold tracking-tight text-balance', className)}
+      {...rest}
+    />
+  )
 }
 
 type DialogDescriptionProps = WithStringClassName<DialogPrimitive.Description.Props>
@@ -135,7 +165,10 @@ export function DialogDescription(props: DialogDescriptionProps) {
   return (
     <DialogPrimitive.Description
       data-slot='dialog-description'
-      className={cx(dialog().description, className)}
+      className={cn(
+        'text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground',
+        className,
+      )}
       {...rest}
     />
   )

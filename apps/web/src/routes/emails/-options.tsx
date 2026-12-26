@@ -1,10 +1,10 @@
 import type * as z from 'zod'
 import type { getEmailPreview, selection } from './-preview.functions'
 
+import { cn } from '@detent/ui/cn'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@detent/ui/components/dialog'
 import { ResponsiveSelect } from '@detent/ui/components/select'
 import { Switch } from '@detent/ui/components/switch'
-import { css } from '@detent/ui/css'
 import {
   BoxIcon,
   CheckIcon,
@@ -69,23 +69,9 @@ export function EmailOptions(props: EmailOptionsProps) {
   const imagesId = useId()
 
   return (
-    <div
-      className={css({
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: 'full',
-        paddingInline: 'var(--sub)',
-        paddingBottom: '5.5',
-        paddingTop: '[1.8125rem]',
-        _below901: {
-          paddingInline: '6',
-          paddingBottom: '[max(env(safe-area-inset-bottom), 22px)]',
-          paddingTop: '5',
-        },
-      })}
-    >
-      <section className={css({ marginInline: '-2.5', _below901: { display: 'none' } })}>
-        <h2 className={css({ marginBottom: '3', paddingLeft: '2.5' })}>{m.email_templates()}</h2>
+    <div className='flex min-h-full flex-col px-(--sub) pt-7.25 pb-5.5 max-[901px]:px-6 max-[901px]:pt-5 max-[901px]:pb-[max(env(safe-area-inset-bottom),22px)]'>
+      <section className='-mx-2.5 max-[901px]:hidden'>
+        <h2 className='mb-3 pl-2.5'>{m.email_templates()}</h2>
         {templates.map(({ value, icon: Icon, name }) => (
           <button
             key={value}
@@ -94,39 +80,21 @@ export function EmailOptions(props: EmailOptionsProps) {
             onClick={() => {
               onChange({ template: value })
             }}
-            className={css({
-              gap: '3',
-              justifyContent: 'flex-start',
-              width: 'full',
-              minHeight: '11.25',
-              marginTop: '0.75',
-              paddingInline: '3',
-              color: 'emailPreview.label',
-              _pressed: { color: 'foreground', backgroundColor: 'emailPreview.selected' },
-            })}
+            className='mt-0.75 min-h-11.25 w-full justify-start gap-3 px-3 text-[#515155] aria-pressed:bg-[#f3f3f4] aria-pressed:text-foreground'
           >
-            <Icon className={template === value ? css({ color: 'emailPreview.accent' }) : undefined} />
+            <Icon className={cn(template === value && 'text-[#e54a0f]')} />
             {name()}
             <CheckIcon
               aria-hidden='true'
-              className={css(
-                { strokeWidth: '2.2', width: '4', marginLeft: 'auto' },
-                template !== value && { visibility: 'hidden' },
-              )}
+              className={cn('ml-auto w-4 stroke-[2.2]', template !== value && 'invisible')}
             />
           </button>
         ))}
       </section>
 
-      <section
-        className={css({
-          display: 'grid',
-          gap: '5.25',
-          _from901: { borderTopWidth: '1px', marginTop: '6.25', paddingTop: '6.25' },
-        })}
-      >
+      <section className='grid gap-5.25 min-[901px]:mt-6.25 min-[901px]:border-t min-[901px]:pt-6.25'>
         <div>
-          <label className={css({ display: 'block', fontSize: '[.91rem]', fontWeight: '[560]' })} htmlFor={languageId}>
+          <label className='block text-[.91rem] font-[560]' htmlFor={languageId}>
             {m.email_language()}
           </label>
           <ResponsiveSelect
@@ -135,20 +103,8 @@ export function EmailOptions(props: EmailOptionsProps) {
             popupTheme='light'
             value={locale}
             startIcon={<GlobeIcon aria-hidden='true' />}
-            containerClassName={css({
-              borderColor: 'emailPreview.border',
-              borderRadius: 'control',
-              width: 'full',
-              height: 'auto',
-              marginTop: '2.5',
-              fontSize: '[.925rem]',
-              lineHeight: '[1.3]',
-              boxShadow: '[0 1px 2px #1111]',
-              _hover: { borderColor: 'emailPreview.hover' },
-              _below901: { fontSize: 'md', lineHeight: 'body' },
-              '& > svg:last-child': { color: 'foreground' },
-            })}
-            className={css({ paddingBlock: '2.75', paddingLeft: '9.75', paddingRight: '8', fontWeight: 'book' })}
+            containerClassName='mt-2.5 h-auto w-full rounded-control border-[#d9d9de] text-[.925rem]/[1.3] shadow-[0_1px_2px_#1111] hover:border-[#aeaeaf] max-[901px]:text-base [&>svg:last-child]:text-foreground'
+            className='py-2.75 pr-8 pl-9.75 font-book'
             onValueChange={(next) => {
               if (isLocale(next)) onChange({ locale: next })
             }}
@@ -159,7 +115,7 @@ export function EmailOptions(props: EmailOptionsProps) {
           <fieldset
             data-toggle=''
             aria-label={m.email_length()}
-            className={css({ marginTop: '2.5', '& > button': { flex: '1', minHeight: '8.5' } })}
+            className='mt-2.5 [&>button]:min-h-8.5 [&>button]:flex-1'
           >
             {(['short', 'long'] as const).map((value) => (
               <button
@@ -177,16 +133,7 @@ export function EmailOptions(props: EmailOptionsProps) {
         </div>
         <label
           htmlFor={imagesId}
-          className={css({
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            minHeight: '7.5',
-            fontSize: '[.925rem]',
-            fontWeight: '[510]',
-            _below901: { minHeight: '11' },
-          })}
+          className='flex min-h-7.5 cursor-pointer items-center justify-between text-[.925rem] font-[510] max-[901px]:min-h-11'
         >
           {m.email_images()}
           <Switch
@@ -199,101 +146,51 @@ export function EmailOptions(props: EmailOptionsProps) {
         </label>
       </section>
 
-      <section
-        className={css({
-          flex: '1',
-          borderTopWidth: '1px',
-          marginTop: '6.25',
-          paddingBottom: '8',
-          paddingTop: '6.25',
-          _below901: { paddingBottom: '5' },
-        })}
-      >
-        <h2 className={css({ marginBottom: '4' })}>
+      <section className='mt-6.25 flex-1 border-t pt-6.25 pb-8 max-[901px]:pb-5'>
+        <h2 className='mb-4'>
           <InboxIcon aria-hidden='true' />
           {m.email_inbox()}
         </h2>
         {preview && (
-          <div className={css({ fontSize: 'detail', lineHeight: '[1.47]', overflowWrap: 'anywhere' })} lang={locale}>
-            <strong className={css({ fontWeight: '[580]' })}>{preview.subject}</strong>
-            <p className={css({ marginTop: '1.25', color: 'muted-foreground', lineClamp: 3 })}>{preview.snippet}</p>
+          <div className='text-detail/[1.47] wrap-anywhere' lang={locale}>
+            <strong className='font-[580]'>{preview.subject}</strong>
+            <p className='mt-1.25 line-clamp-3 text-muted-foreground'>{preview.snippet}</p>
           </div>
         )}
       </section>
 
       <Dialog>
-        <DialogTrigger
-          className={css({
-            display: 'flex',
-            justifyContent: 'flex-start',
-            borderTopWidth: '1px',
-            borderRadius: 'none',
-            width: 'full',
-            minHeight: '11.25',
-            paddingTop: '4.25',
-            color: 'muted-foreground',
-            fontSize: '[.85rem]',
-            lineHeight: 'heading',
-            textAlign: 'left',
-            _hover: { color: 'foreground', backgroundColor: 'transparent' },
-          })}
-        >
+        <DialogTrigger className='flex min-h-11.25 w-full justify-start rounded-none border-t pt-4.25 text-left text-[.85rem]/heading text-muted-foreground hover:bg-transparent hover:text-foreground'>
           <BoxIcon aria-hidden='true' />
-          <span
-            className={css({ color: 'foreground', fontFamily: 'mono', letterSpacing: 'tighter', whiteSpace: 'nowrap' })}
-          >
-            {devices.nl10.code}
-          </span>
+          <span className='font-mono tracking-tighter whitespace-nowrap text-foreground'>{devices.nl10.code}</span>
           <span>{m.email_receiver()}</span>
-          <MaximizeIcon aria-hidden='true' className={css({ width: '3.75', marginLeft: 'auto' })} />
+          <MaximizeIcon aria-hidden='true' className='ml-auto w-3.75' />
         </DialogTrigger>
         <DialogContent
           variant='panel'
           data-email-dialog='unit'
           data-theme='light'
           showCloseButton={false}
-          className={css({
-            display: 'block',
-            inset: '0',
-            translate: 'none',
-            borderRadius: '[18px]',
-            width: '[min(95%, 510px)]',
-            height: 'fit',
-            maxHeight: '[calc(100% - 36px)]',
-            margin: 'auto',
-            padding: '0',
-            backgroundColor: 'white',
-          })}
+          className='inset-0 m-auto block h-fit max-h-[calc(100%-36px)] w-[min(95%,510px)] translate-none rounded-[18px] bg-white p-0'
         >
-          <div
-            className={css({
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderBottomWidth: '1px',
-              paddingBlock: '3',
-              paddingLeft: '5.75',
-              paddingRight: '4',
-            })}
-          >
+          <div className='flex items-center justify-between border-b py-3 pr-4 pl-5.75'>
             <DialogTitle>
-              {devices.nl10.code}{' '}
-              <span className={css({ color: 'muted-foreground', fontWeight: '[440]' })}>{m.email_receiver()}</span>
+              {devices.nl10.code} <span className='font-[440] text-muted-foreground'>{m.email_receiver()}</span>
             </DialogTitle>
-            <DialogClose className={css({ boxSize: '10' })} aria-label={m.common_labels_close()}>
+            <DialogClose className='size-10' aria-label={m.common_labels_close()}>
               <XIcon aria-hidden='true' />
             </DialogClose>
           </div>
-          <div data-stage='' className={css({ display: 'grid', padding: '4', placeItems: 'center' })}>
+          <div data-stage='' className='grid place-items-center p-4'>
             <img
               src={`/images/email/nl10-${template}.png`}
               width={370}
               height={370}
               alt={devices.nl10.code}
-              className={css({ display: 'block', width: '[min(100%, 370px)]', height: 'auto' })}
+              className='block h-auto w-[min(100%,370px)]'
             />
           </div>
-          <div className={css({ width: 'fit', marginInline: 'auto', marginBlock: '3.75' })}>
+          <div className='mx-auto my-3.75 w-fit'>
             <TemplateToggle settings={settings} onChange={onChange} />
           </div>
         </DialogContent>

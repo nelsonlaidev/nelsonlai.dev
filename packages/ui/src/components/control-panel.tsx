@@ -3,7 +3,7 @@ import './control-panel/nl11.css'
 import type { RefObject } from 'react'
 import type { PanelControls, PanelLabels, PanelOptions, PanelState } from './control-panel/nl11'
 
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { CheckIcon, SaveIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef } from 'react'
 
@@ -52,7 +52,7 @@ export function ControlPanel(props: ControlPanelProps) {
       ref={hostRef}
       data-nl11=''
       data-phase={state.phase}
-      className={cx(css({ _lowSpecificity: { minWidth: '0', width: 'full' } }), className)}
+      className={cn('w-full min-w-0', className)}
       aria-label={`NL–11 · ${title}`}
     >
       <PanelArtwork state={state} />

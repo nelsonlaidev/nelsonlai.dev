@@ -1,7 +1,7 @@
-import type { InputGroupAddonVariant, InputGroupButtonVariant } from '@detent/ui/recipes'
+import type { VariantProps } from 'class-variance-authority'
 
-import { css, cx } from '@detent/ui/css'
-import { inputGroup, inputGroupAddon, inputGroupButton } from '@detent/ui/recipes'
+import { cn } from '@detent/ui/cn'
+import { cva } from 'class-variance-authority'
 
 import { Button } from './button'
 import { Input } from './input'
@@ -18,13 +18,55 @@ export function InputGroup(props: InputGroupProps) {
       // Preserve the div-based grouping API.
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role='group'
-      className={cx(inputGroup(), className)}
+      className={cn(
+        'group/input-group detent-control relative flex h-10 w-full min-w-0 items-center rounded-lg border border-input shadow-none outline-offset-2 hover:border-foreground/35',
+        'in-data-[slot=combobox-content]:-outline-offset-2',
+        'has-[[data-slot=input-group-control]:disabled]:border-input/50 has-[[data-slot=input-group-control]:disabled]:bg-muted',
+        'has-[[data-slot=input-group-control]:focus-visible]:focus-outline',
+        'has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2',
+        'has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col',
+        'has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col',
+        'has-[>textarea]:h-auto',
+        'bg-panel',
+        'has-[[data-slot][aria-invalid=true]]:ring-destructive/15',
+        'has-[>[data-align=block-end]]:[&>input]:pt-3',
+        'has-[>[data-align=block-start]]:[&>input]:pb-3',
+        'has-[>[data-align=inline-end]]:[&>input]:pr-1.5',
+        'has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
+        className,
+      )}
       {...rest}
     />
   )
 }
 
-type InputGroupAddonProps = React.ComponentProps<'div'> & InputGroupAddonVariant
+const inputGroupAddonVariants = cva(
+  [
+    'flex h-auto cursor-text items-center justify-center gap-2 py-1.5 text-sm font-normal text-muted-foreground select-none',
+    'group-has-[[data-slot=input-group-control]:disabled]/input-group:opacity-50',
+    'group-data-[disabled=true]/input-group:opacity-50',
+    '[&>kbd]:rounded-sm',
+    'group-has-[[data-slot=input-group-control]:disabled]/input-group:[&_button:disabled]:opacity-100',
+    'group-data-[disabled=true]/input-group:[&_button:disabled]:opacity-100',
+    "[&>svg:not([class*='size-'])]:size-4",
+  ],
+  {
+    variants: {
+      align: {
+        'inline-start': 'order-first pl-2 has-[>button]:-ml-1 has-[>kbd]:ml-[-0.15rem]',
+        'inline-end': 'order-last pr-2 has-[>button]:-mr-1 has-[>kbd]:mr-[-0.15rem]',
+        'block-start':
+          'order-first w-full justify-start px-2.5 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2',
+        'block-end': 'order-last w-full justify-start px-2.5 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2',
+      },
+    },
+    defaultVariants: {
+      align: 'inline-start',
+    },
+  },
+)
+
+type InputGroupAddonProps = React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>
 
 export function InputGroupAddon(props: InputGroupAddonProps) {
   const { className, align = 'inline-start', onClick, ...rest } = props
@@ -38,7 +80,7 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
       role='group'
       data-slot='input-group-addon'
       data-align={align}
-      className={cx(inputGroupAddon({ align }), className)}
+      className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(event) => {
         onClick?.(event)
         if (event.defaultPrevented) return
@@ -55,10 +97,24 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
   )
 }
 
+const inputGroupButtonVariants = cva('flex gap-2 shadow-none', {
+  variants: {
+    size: {
+      xs: "h-6 gap-1 rounded-sm px-1.5 [&>svg:not([class*='size-'])]:size-3.5",
+      sm: '',
+      'icon-xs': 'size-6 rounded-sm p-0 has-[>svg]:p-0',
+      'icon-sm': 'size-8 p-0 has-[>svg]:p-0',
+    },
+  },
+  defaultVariants: {
+    size: 'xs',
+  },
+})
+
 type InputGroupButtonProps = {
   type?: 'button' | 'submit' | 'reset'
 } & Omit<React.ComponentProps<typeof Button>, 'size' | 'type'> &
-  InputGroupButtonVariant
+  VariantProps<typeof inputGroupButtonVariants>
 
 export function InputGroupButton(props: InputGroupButtonProps) {
   const { className, type = 'button', variant = 'ghost', size = 'xs', ...rest } = props
@@ -68,7 +124,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
       type={type}
       data-size={size}
       variant={variant}
-      className={cx(inputGroupButton({ size }), css({ _lowSpecificity: { boxShadow: 'none' } }), className)}
+      className={cn(inputGroupButtonVariants({ size }), className)}
       {...rest}
     />
   )
@@ -81,19 +137,8 @@ export function InputGroupText(props: InputGroupTextProps) {
 
   return (
     <span
-      className={cx(
-        css({
-          _lowSpecificity: {
-            display: 'flex',
-            gap: '2',
-            alignItems: 'center',
-            color: 'muted-foreground',
-            fontSize: 'sm',
-            lineHeight: 'sm',
-          },
-          '& svg': { pointerEvents: 'none' },
-          '& :where(svg)': { boxSize: '4' },
-        }),
+      className={cn(
+        "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...rest}
@@ -101,14 +146,23 @@ export function InputGroupText(props: InputGroupTextProps) {
   )
 }
 
+const inputGroupControl =
+  'flex-1 rounded-none border-0 bg-transparent shadow-none outline-none disabled:bg-transparent aria-invalid:ring-0'
+
 type InputGroupInputProps = React.ComponentProps<'input'>
 
 export function InputGroupInput(props: InputGroupInputProps) {
-  return <Input data-slot='input-group-control' {...props} />
+  const { className, ...rest } = props
+
+  return <Input data-slot='input-group-control' className={cn(inputGroupControl, className)} {...rest} />
 }
 
 type InputGroupTextareaProps = React.ComponentProps<'textarea'>
 
 export function InputGroupTextarea(props: InputGroupTextareaProps) {
-  return <Textarea data-slot='input-group-control' {...props} />
+  const { className, ...rest } = props
+
+  return (
+    <Textarea data-slot='input-group-control' className={cn(inputGroupControl, 'resize-none', className)} {...rest} />
+  )
 }

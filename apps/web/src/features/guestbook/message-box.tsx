@@ -5,7 +5,6 @@ import { Button } from '@detent/ui/components/button'
 import { Field, FieldError, FieldLabel } from '@detent/ui/components/field'
 import { InputGroup, InputGroupTextarea } from '@detent/ui/components/input-group'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { use, useId, useState } from 'react'
@@ -62,24 +61,15 @@ export function MessageBox(props: MessageBoxProps) {
   const isBusy = mutation.isPending
 
   return (
-    <div className={css({ display: 'flex', gap: '2', flexDirection: 'column-reverse' })}>
-      <div
-        className={css({
-          display: 'flex',
-          gap: '3',
-          alignItems: 'center',
-          color: 'muted-foreground',
-          fontSize: 'sm',
-          lineHeight: 'sm',
-        })}
-      >
+    <div className='flex flex-col-reverse gap-2'>
+      <div className='flex items-center gap-3 text-sm text-muted-foreground'>
         {user ? (
           <>
             <UserAvatar id={user.id} name={user.name} avatarSeed={user.avatarSeed} author={user.role === 'admin'} />
             <span>{user.name}</span>
           </>
         ) : (
-          <div className={css({ display: 'flex', gap: '2', alignItems: 'center' })}>
+          <div className='flex items-center gap-2'>
             <span>{m.guestbook_signin_description()}</span>
             <span aria-hidden='true'>·</span>
             <SignIn />
@@ -88,30 +78,21 @@ export function MessageBox(props: MessageBoxProps) {
       </div>
       <form
         noValidate
-        className={css({ width: 'full' })}
+        className='w-full'
         aria-busy={isBusy}
         onSubmit={async (event) => {
           event.preventDefault()
           await form.handleSubmit()
         }}
       >
-        <InputGroup
-          className={css({
-            alignItems: 'stretch',
-            flexDirection: 'column',
-            borderColor: 'edge',
-            borderRadius: 'panel',
-            height: 'auto',
-            overflow: 'hidden',
-          })}
-        >
+        <InputGroup className='h-auto flex-col items-stretch overflow-hidden rounded-panel border-edge'>
           <form.Field name='body'>
             {(field) => {
               const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
               return (
                 <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor={inputId} className={css({ srOnly: true })}>
+                  <FieldLabel htmlFor={inputId} className='sr-only'>
                     {m.guestbook_placeholder()}
                   </FieldLabel>
                   <InputGroupTextarea
@@ -129,27 +110,11 @@ export function MessageBox(props: MessageBoxProps) {
                     required
                     maxLength={GUESTBOOK_MESSAGE_MAX_LENGTH}
                     disabled={isBusy}
-                    className={css({
-                      flex: 'none',
-                      borderRadius: 'none',
-                      borderWidth: '0px',
-                      height: '[calc(3lh + 1.4rem)]',
-                      minHeight: '0',
-                      paddingInline: '[1.1rem]',
-                      paddingBottom: '[.4rem]',
-                      paddingTop: '4',
-                      fontSize: 'md',
-                      letterSpacing: 'normal',
-                      lineHeight: '[1.52]',
-                      backgroundColor: 'transparent',
-                      boxShadow: 'none',
-                      resize: 'none',
-                      _focusVisible: { boxShadow: 'none' },
-                    })}
+                    className='h-[calc(3lh+1.4rem)] min-h-0 flex-none px-[1.1rem] pt-4 pb-[.4rem] text-base leading-[1.52] tracking-normal md:text-base'
                   />
                   {isInvalid && (
                     <FieldError
-                      className={css({ paddingInline: '4' })}
+                      className='px-4'
                       id={errorId}
                       errors={field.state.meta.errors.map((error) => {
                         if (error && 'code' in error) {
@@ -166,37 +131,15 @@ export function MessageBox(props: MessageBoxProps) {
               )
             }}
           </form.Field>
-          <div
-            className={css({
-              display: 'flex',
-              gap: '2',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingInline: '3.5',
-              paddingBottom: '3.5',
-              paddingTop: '2.5',
-            })}
-          >
+          <div className='flex items-center justify-between gap-2 px-3.5 pt-2.5 pb-3.5'>
             <form.Subscribe selector={(state) => state.values.body.length}>
               {(length) => (
-                <p
-                  className={css({
-                    color: 'muted-foreground',
-                    fontFamily: 'mono',
-                    fontSize: '[.84rem]',
-                    lineHeight: 'normal',
-                  })}
-                >
+                <p className='font-mono text-[.84rem]/[normal] text-muted-foreground'>
                   {length}/{GUESTBOOK_MESSAGE_MAX_LENGTH}
                 </p>
               )}
             </form.Subscribe>
-            <Button
-              type='submit'
-              disabled={isBusy}
-              data-press=''
-              className={css({ minHeight: '10', color: 'background', backgroundColor: 'foreground' })}
-            >
+            <Button type='submit' disabled={isBusy} data-press='' className='min-h-10 bg-foreground text-background'>
               {mutation.isPending ? m.common_loading() : m.guestbook_message_submit()}
             </Button>
           </div>

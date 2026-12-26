@@ -1,3 +1,4 @@
+import { cn } from '@detent/ui/cn'
 import { Button } from '@detent/ui/components/button'
 import {
   Dialog,
@@ -28,7 +29,6 @@ import { Slider } from '@detent/ui/components/slider'
 import { Switch } from '@detent/ui/components/switch'
 import { toast } from '@detent/ui/components/toast'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
-import { css } from '@detent/ui/css'
 import { useHydrated } from '@tanstack/react-router'
 import { CheckCircleIcon, ChevronDownIcon, CopyIcon, InfoIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useId, useState } from 'react'
@@ -72,43 +72,21 @@ export function DesignShowcase() {
 
   const preview = (
     <div
-      className={css(
-        {
-          display: 'flex',
-          gap: '3',
-          alignItems: 'center',
-          borderWidth: '1px',
-          minWidth: '0',
-          padding: '4',
-          backgroundColor: 'panel',
-        },
-        !sample.border && { borderColor: 'transparent' },
-      )}
+      className={cn('flex min-w-0 items-center gap-3 border bg-panel p-4', !sample.border && 'border-transparent')}
       style={{ borderRadius: sample.radius }}
     >
       {sample.avatar && (
-        <UserAvatar id={sample.name || 'NL–11'} name={sample.name || 'Nelson Lai'} className={css({ boxSize: '10' })} />
+        <UserAvatar id={sample.name || 'NL–11'} name={sample.name || 'Nelson Lai'} className='size-10' />
       )}
-      <div className={css({ flex: '1', minWidth: '0', overflowWrap: 'anywhere' })}>
-        <div className={css({ display: 'flex', gap: '2', alignItems: 'center', fontWeight: 'medium' })}>
+      <div className='min-w-0 flex-1 wrap-anywhere'>
+        <div className='flex items-center gap-2 font-medium'>
           <span
             aria-hidden='true'
-            className={css(
-              { flexShrink: '0', borderRadius: 'full', boxSize: '2' },
-              sample.ink ? { backgroundColor: 'foreground' } : { backgroundColor: 'signal' },
-            )}
+            className={cn('size-2 shrink-0 rounded-full', sample.ink ? 'bg-foreground' : 'bg-signal')}
           />
           {sample.name.trim() || 'Nelson Lai'}
         </div>
-        <p
-          className={css({
-            marginTop: '0.5',
-            color: 'muted-foreground',
-            fontSize: 'sm',
-            lineHeight: 'sm',
-            whiteSpace: 'pre-wrap',
-          })}
-        >
+        <p className='mt-0.5 text-sm whitespace-pre-wrap text-muted-foreground'>
           {sample.message.trim() || m.design_showcase_ready()}
         </p>
       </div>
@@ -119,19 +97,10 @@ export function DesignShowcase() {
     <>
       <div className={componentRow}>
         <h3>{m.design_showcase_controls()}</h3>
-        <div
-          className={css({
-            display: 'grid',
-            gap: '4',
-            minWidth: '0',
-            fontSize: 'sm',
-            lineHeight: 'sm',
-            sm: { alignItems: 'center', columnGap: '8', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-          })}
-        >
+        <div className='grid min-w-0 gap-4 text-sm sm:grid-cols-2 sm:items-center sm:gap-x-8'>
           <div>
-            <div className={css({ display: 'flex', alignItems: 'center', columnGap: '5', flexWrap: 'wrap' })}>
-              <label className={css({ display: 'flex', gap: '2', alignItems: 'center', minHeight: '11' })}>
+            <div className='flex flex-wrap items-center gap-x-5'>
+              <label className='flex min-h-11 items-center gap-2'>
                 <Switch
                   checked={sample.avatar}
                   onCheckedChange={(avatar) => {
@@ -140,10 +109,10 @@ export function DesignShowcase() {
                 />
                 {m.design_showcase_avatar()}
               </label>
-              <label className={css({ display: 'flex', gap: '2', alignItems: 'center', minHeight: '11' })}>
+              <label className='flex min-h-11 items-center gap-2'>
                 <input
                   type='checkbox'
-                  className={css({ boxSize: '4', accentColor: 'foreground' })}
+                  className='size-4 accent-foreground'
                   checked={sample.border}
                   onChange={(event) => {
                     setSample({ ...sample, border: event.target.checked })
@@ -152,19 +121,13 @@ export function DesignShowcase() {
                 {m.design_showcase_border()}
               </label>
             </div>
-            <fieldset
-              className={css({ display: 'flex', columnGap: '5', flexWrap: 'wrap' })}
-              aria-label={m.design_color()}
-            >
+            <fieldset className='flex flex-wrap gap-x-5' aria-label={m.design_color()}>
               {[m.design_signal(), m.design_ink()].map((label, index) => (
-                <label
-                  key={label}
-                  className={css({ display: 'flex', gap: '2', alignItems: 'center', minHeight: '11' })}
-                >
+                <label key={label} className='flex min-h-11 items-center gap-2'>
                   <input
                     type='radio'
                     name={colorId}
-                    className={css({ boxSize: '4', accentColor: 'foreground' })}
+                    className='size-4 accent-foreground'
                     checked={sample.ink === Boolean(index)}
                     onChange={() => {
                       setSample({ ...sample, ink: Boolean(index) })
@@ -175,7 +138,7 @@ export function DesignShowcase() {
               ))}
             </fieldset>
             <Slider
-              className={css({ marginTop: '2' })}
+              className='mt-2'
               label={m.design_radius()}
               unit='px'
               min={0}
@@ -186,25 +149,14 @@ export function DesignShowcase() {
               }}
             />
           </div>
-          <div className={css({ borderRadius: 'xl', minWidth: '0', padding: '5', backgroundColor: 'muted/60' })}>
-            {preview}
-          </div>
+          <div className='min-w-0 rounded-xl bg-muted/60 p-5'>{preview}</div>
         </div>
       </div>
 
       <div className={componentRow}>
         <h3>{m.design_showcase_forms()}</h3>
-        <div
-          className={css({
-            display: 'grid',
-            gap: '4',
-            minWidth: '0',
-            fontSize: 'sm',
-            lineHeight: 'sm',
-            sm: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-          })}
-        >
-          <label className={css({ display: 'grid', gap: '2', minWidth: '0' })}>
+        <div className='grid min-w-0 gap-4 text-sm sm:grid-cols-2'>
+          <label className='grid min-w-0 gap-2'>
             {m.account_display_name()}
             <Input
               autoComplete='off'
@@ -217,7 +169,7 @@ export function DesignShowcase() {
               }}
             />
           </label>
-          <div className={css({ display: 'grid', gap: '2', minWidth: '0' })}>
+          <div className='grid min-w-0 gap-2'>
             <label htmlFor={toneId}>{m.admin_status()}</label>
             <Select
               items={tones}
@@ -226,7 +178,7 @@ export function DesignShowcase() {
                 if (tone) setSample({ ...sample, tone })
               }}
             >
-              <SelectTrigger id={toneId} className={css({ width: 'full' })}>
+              <SelectTrigger id={toneId} className='w-full'>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -238,7 +190,7 @@ export function DesignShowcase() {
               </SelectContent>
             </Select>
           </div>
-          <InputGroup className={css({ sm: { gridColumn: 'span 2 / span 2' } })}>
+          <InputGroup className='sm:col-span-2'>
             <InputGroupTextarea
               aria-label={m.design_showcase_message()}
               disabled={!hydrated}
@@ -249,10 +201,7 @@ export function DesignShowcase() {
                 setSample({ ...sample, message: event.target.value })
               }}
             />
-            <InputGroupAddon
-              align='block-end'
-              className={css({ justifyContent: 'flex-end', fontFamily: 'mono', fontSize: 'xs', lineHeight: 'xs' })}
-            >
+            <InputGroupAddon align='block-end' className='justify-end font-mono text-xs'>
               {sample.message.length}/120
             </InputGroupAddon>
           </InputGroup>
@@ -261,7 +210,7 @@ export function DesignShowcase() {
 
       <div className={componentRow}>
         <h3>{m.design_showcase_overlays()}</h3>
-        <div className={css({ display: 'flex', gap: '2', alignItems: 'center', minWidth: '0', flexWrap: 'wrap' })}>
+        <div className='flex min-w-0 flex-wrap items-center gap-2'>
           <DropdownMenu>
             <DropdownMenuTrigger render={<Button variant='outline' />}>
               {m.design_showcase_menu()}
@@ -301,7 +250,7 @@ export function DesignShowcase() {
               <InfoIcon aria-hidden='true' />
               {m.design_showcase_details()}
             </PopoverTrigger>
-            <PopoverContent className={css({ gap: '1', width: '[min(19rem, 85vw)]' })}>
+            <PopoverContent className='w-[min(19rem,85vw)] gap-1'>
               <PopoverTitle>NL–11 · {m.design_panel_panel()}</PopoverTitle>
               <PopoverDescription>{m.design_showcase_local()}</PopoverDescription>
             </PopoverContent>
@@ -327,67 +276,36 @@ export function DesignShowcase() {
 
       <div className={componentRow}>
         <h3>{m.design_showcase_feedback()}</h3>
-        <div
-          className={css({
-            display: 'grid',
-            gap: '4',
-            alignItems: 'center',
-            minWidth: '0',
-            sm: { gridTemplateColumns: '1fr auto' },
-          })}
-        >
-          <output className={css({ display: 'block', minWidth: '0' })}>
+        <div className='grid min-w-0 items-center gap-4 sm:grid-cols-[1fr_auto]'>
+          <output className='block min-w-0'>
             {loading ? (
-              <div className={css({ display: 'flex', gap: '3', alignItems: 'center', height: '14' })}>
-                <Skeleton className={css({ boxSize: '9' })} />
-                <div className={css({ display: 'grid', flex: '1', gap: '2' })}>
-                  <Skeleton className={css({ width: '[60%]', height: '2.5' })} />
-                  <Skeleton className={css({ width: '[80%]', height: '2' })} />
+              <div className='flex h-14 items-center gap-3'>
+                <Skeleton className='size-9' />
+                <div className='grid flex-1 gap-2'>
+                  <Skeleton className='h-2.5 w-3/5' />
+                  <Skeleton className='h-2 w-4/5' />
                 </div>
-                <span className={css({ srOnly: true })}>{m.common_aria_labels_loading()}</span>
+                <span className='sr-only'>{m.common_aria_labels_loading()}</span>
               </div>
             ) : (
-              <div
-                className={css({
-                  display: 'flex',
-                  gap: '3',
-                  alignItems: 'center',
-                  borderRadius: 'lg',
-                  borderWidth: '1px',
-                  minHeight: '14',
-                  paddingInline: '4',
-                  paddingBlock: '2',
-                  fontSize: 'sm',
-                  lineHeight: 'sm',
-                })}
-              >
+              <div className='flex min-h-14 items-center gap-3 rounded-lg border px-4 py-2 text-sm'>
                 {sample.tone === 'success' ? (
-                  <CheckCircleIcon aria-hidden='true' className={css({ boxSize: '4', color: 'positive' })} />
+                  <CheckCircleIcon aria-hidden='true' className='size-4 text-positive' />
                 ) : (
-                  <InfoIcon
-                    aria-hidden='true'
-                    className={css({ boxSize: '4' }, sample.tone === 'warning' && { color: 'signal' })}
-                  />
+                  <InfoIcon aria-hidden='true' className={cn('size-4', sample.tone === 'warning' && 'text-signal')} />
                 )}
                 {notice}
               </div>
             )}
             <progress
-              className={css({
-                display: 'block',
-                borderRadius: 'full',
-                width: 'full',
-                height: '1',
-                marginTop: '2',
-                overflow: 'hidden',
-              })}
+              className='mt-2 block h-1 w-full overflow-hidden rounded-full'
               aria-label={m.design_loading()}
               value={loading ? undefined : 1}
               max={1}
             />
           </output>
           <Button
-            className={css({ justifySelf: 'flex-start' })}
+            className='justify-self-start'
             disabled={loading}
             onClick={() => {
               setLoading(true)

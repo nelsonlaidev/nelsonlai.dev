@@ -1,8 +1,8 @@
 import type { Locale } from '@/paraglide/runtime'
 
+import { cn } from '@detent/ui/cn'
 import { Logo } from '@detent/ui/components/logo'
 import { ResponsiveSelect } from '@detent/ui/components/select'
-import { css, cx } from '@detent/ui/css'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ExternalLinkIcon } from 'lucide-react'
 
@@ -99,76 +99,24 @@ function BrandPage() {
   if (!current) return null
   const { id, path, socialTitle: previewTitle, description, ogVersion } = current
   const url = getOgImagePath(path, locale, 'webp', ogVersion)
-  const image = <img src={url} width={1200} height={630} alt={previewTitle} className={css({ width: 'full' })} />
+  const image = <img src={url} width={1200} height={630} alt={previewTitle} className='w-full' />
 
   function change(part: Selection) {
     void navigate({ search: { ...search, ...part }, replace: true, resetScroll: false })
   }
 
   return (
-    <div
-      className={cx(
-        infoPage,
-        css({
-          paddingBottom: '24',
-          _below901: {
-            paddingBottom: '[4.5rem]',
-            paddingTop: '[2.4rem]',
-            '&&': { width: '[min(90%, 690px)]' },
-          },
-        }),
-      )}
-    >
-      <div
-        className={css({
-          display: 'flex',
-          gap: '3',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 'var(--page-gap)',
-          _below901: { marginBottom: '6' },
-          _below481: { gap: '2' },
-        })}
-      >
-        <h1
-          className={css({
-            marginLeft: '[-.056em]',
-            textWrap: 'balance',
-            fontSize: '[clamp(3rem, 5.25vw, 4.9rem)]',
-            fontWeight: 'heading',
-            letterSpacing: 'display',
-            lineHeight: 'display',
-            _below641: { fontSize: '[clamp(1.75rem, 7.6vw, 3rem)]', lineHeight: '[1.1]' },
-            _below481: { '&:lang(ja)': { fontSize: '[clamp(1.23rem, 5.97vw, 1.77rem)]' } },
-          })}
-        >
+    <div className={cn(infoPage, 'pb-24 max-[901px]:w-[min(90%,690px)]! max-[901px]:pt-[2.4rem] max-[901px]:pb-18')}>
+      <div className='mb-(--page-gap) flex items-center justify-between gap-3 max-[901px]:mb-6 max-[481px]:gap-2'>
+        <h1 className='ml-[-.056em] text-[clamp(3rem,5.25vw,4.9rem)] leading-display font-heading tracking-display text-balance max-[641px]:text-[clamp(1.75rem,7.6vw,3rem)] max-[641px]:leading-[1.1] max-[481px]:[&:lang(ja)]:text-[clamp(1.23rem,5.97vw,1.77rem)]'>
           {m.brand_title()}
-          <span
-            className={css({
-              display: 'inline-block',
-              borderRadius: '[20%]',
-              boxSize: '[.117em]',
-              marginLeft: '[.063em]',
-              backgroundColor: 'orange',
-            })}
-          />
+          <span className='ml-[.063em] inline-block size-[.117em] rounded-[20%] bg-orange' />
         </h1>
-        <div className={css({ display: 'flex', gap: '1.75', _below641: { gap: '1' } })}>
+        <div className='flex gap-1.75 max-[641px]:gap-1'>
           {[-1, 1].map((step) => (
             <button
               key={step}
-              className={css({
-                display: 'grid',
-                borderRadius: '[10px]',
-                borderWidth: '1px',
-                boxSize: '10.5',
-                backgroundColor: 'panel',
-                placeItems: 'center',
-                _hover: { backgroundColor: 'muted' },
-                _active: { translate: '[0 1px]' },
-                _below641: { width: '10' },
-                '& svg': { boxSize: '5' },
-              })}
+              className='grid size-10.5 place-items-center rounded-[10px] border bg-panel hover:bg-muted active:translate-y-px max-[641px]:w-10 [&_svg]:size-5'
               type='button'
               aria-label={step < 0 ? m.brand_previous() : m.brand_next()}
               onClick={() => {
@@ -180,217 +128,71 @@ function BrandPage() {
           ))}
         </div>
       </div>
-      <div
-        className={css({
-          display: 'grid',
-          gap: '[clamp(32px, 4vw, 68px)]',
-          gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 30%)',
-          _below901: { gap: '5.5', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-          _from901: {
-            _below1101: { gap: '6.5', gridTemplateColumns: 'minmax(0, 1fr) minmax(285px, 32%)' },
-          },
-        })}
-      >
-        <figure className={css({ minWidth: '0' })}>
+      <div className='grid grid-cols-[minmax(0,1fr)_minmax(320px,30%)] gap-[clamp(32px,4vw,68px)] max-[901px]:grid-cols-1 max-[901px]:gap-5.5 min-[901px]:max-[1101px]:grid-cols-[minmax(0,1fr)_minmax(285px,32%)] min-[901px]:max-[1101px]:gap-6.5'>
+        <figure className='min-w-0'>
           <div
             lang={locale}
-            className={css(
-              {
-                display: 'flex',
-                position: 'relative',
-                alignItems: 'center',
-                flexDirection: 'column',
-                justifyContent: 'center',
-                aspectRatio: '[1200/630]',
-                borderRadius: '2xl',
-                backgroundColor: 'muted',
-                boxShadow: '[0 1px 4px {colors.rim}]',
-                overflow: 'hidden',
-                isolation: 'isolate',
-                _after: {
-                  inset: '0',
-                  position: 'absolute',
-                  borderColor: 'rim',
-                  borderRadius: 'inherit',
-                  borderWidth: '1px',
-                  content: '""',
-                  pointerEvents: 'none',
-                },
-                _below641: { borderRadius: '[10px]' },
-              },
-              platform !== 'image' && {
-                containerType: 'inline-size',
-                backgroundPosition: 'center',
-                backgroundImage: '[radial-gradient({colors.border} 1px, transparent 1.2px)]',
-                backgroundSize: '14px 14px',
-                '& > div': {
-                  position: 'relative',
-                  fontSize: '[2.2cqw]',
-                  lineHeight: '[1.35]',
-                  boxShadow: '[0 1cqw 3cqw #0001, 0 0 0 1px {colors.rim}]',
-                  overflow: 'hidden',
-                },
-                '& small': {
-                  display: 'block',
-                  fontWeight: 'normal',
-                  letterSpacing: 'label',
-                  lineHeight: 'body',
-                },
-                '& strong': { display: 'block', fontWeight: '[580]' },
-              },
+            className={cn(
+              'relative isolate flex aspect-1200/630 flex-col items-center justify-center overflow-hidden rounded-2xl bg-muted shadow-[0_1px_4px_var(--rim)] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-rim max-[641px]:rounded-[10px]',
+              platform !== 'image' &&
+                '@container bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-size-[14px_14px] bg-center [&_small]:block [&_small]:leading-normal [&_small]:font-normal [&_small]:tracking-label [&_strong]:block [&_strong]:font-[580] [&>div]:relative [&>div]:overflow-hidden [&>div]:text-[2.2cqw]/[1.35] [&>div]:shadow-[0_1cqw_3cqw_#0001,0_0_0_1px_var(--rim)]',
             )}
           >
             {platform === 'image' && image}
             {platform === 'x' && (
               <>
-                <div className={css({ borderRadius: '[2cqw]', width: '[75%]' })}>
+                <div className='w-3/4 rounded-[2cqw]'>
                   {image}
-                  <span
-                    className={css({
-                      position: 'absolute',
-                      bottom: '[1.3cqw]',
-                      left: '[1.3cqw]',
-                      borderRadius: '[.5cqw]',
-                      maxWidth: '[92%]',
-                      paddingInline: '[.8cqw]',
-                      paddingBlock: '[.45cqw]',
-                      color: 'white',
-                      fontSize: '[1.9cqw]',
-                      truncate: true,
-                      backgroundColor: 'black/80',
-                    })}
-                  >
+                  <span className='absolute bottom-[1.3cqw] left-[1.3cqw] max-w-[92%] truncate rounded-[.5cqw] bg-black/80 px-[.8cqw] py-[.45cqw] text-[1.9cqw] text-white'>
                     {previewTitle}
                   </span>
                 </div>
-                <small
-                  className={css({
-                    width: '[75%]',
-                    marginTop: '[.8cqw]',
-                    color: 'muted-foreground',
-                    fontSize: '[1.75cqw]',
-                  })}
-                >
+                <small className='mt-[.8cqw] w-3/4 text-[1.75cqw] text-muted-foreground'>
                   {new URL(ENV.SITE_URL).host}
                 </small>
               </>
             )}
             {platform === 'linkedin' && (
-              <div className={css({ width: '[68%]', backgroundColor: 'panel' })}>
+              <div className='w-[68%] bg-panel'>
                 {image}
-                <div className={css({ paddingInline: '[2cqw]', paddingBlock: '[1.4cqw]' })}>
+                <div className='px-[2cqw] py-[1.4cqw]'>
                   <strong>{previewTitle}</strong>
-                  <small className={css({ color: 'muted-foreground', fontSize: '[1.75cqw]' })}>
-                    {new URL(ENV.SITE_URL).host}
-                  </small>
+                  <small className='text-[1.75cqw] text-muted-foreground'>{new URL(ENV.SITE_URL).host}</small>
                 </div>
               </div>
             )}
             {platform === 'discord' && (
-              <div
-                className={css({
-                  borderColor: 'orange',
-                  borderLeftWidth: '.65cqw',
-                  borderRadius: '[1cqw]',
-                  width: '[56%]',
-                  paddingInline: '[2.4cqw]',
-                  paddingBlock: '[1.8cqw]',
-                  color: 'discord.text',
-                  backgroundColor: 'discord.background',
-                  '& img': { borderRadius: '[1cqw]' },
-                })}
-              >
-                <small className={css({ color: 'discord.host', fontSize: '[1.5cqw]' })}>
-                  {new URL(ENV.SITE_URL).host}
-                </small>
-                <strong className={css({ marginBlock: '[.6cqw]', color: 'discord.link', fontSize: '[1.95cqw]' })}>
-                  {previewTitle}
-                </strong>
-                <p className={css({ marginBottom: '[1.5cqw]', fontSize: '[1.65cqw]', lineHeight: '[1.35]' })}>
-                  {description}
-                </p>
+              <div className='w-[56%] rounded-[1cqw] border-l-[.65cqw] border-orange bg-[#26262b] px-[2.4cqw] py-[1.8cqw] text-[#fdfdff] [&_img]:rounded-[1cqw]'>
+                <small className='text-[1.5cqw] text-[#d0d0d7]'>{new URL(ENV.SITE_URL).host}</small>
+                <strong className='my-[.6cqw] text-[1.95cqw] text-[#82bbff]'>{previewTitle}</strong>
+                <p className='mb-[1.5cqw] text-[1.65cqw] leading-[1.35]'>{description}</p>
                 {image}
               </div>
             )}
           </div>
-          <figcaption
-            className={css({
-              display: 'flex',
-              gap: '3',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginTop: '[.95rem]',
-              color: 'muted-foreground',
-              fontFamily: 'mono',
-              fontSize: '[.84rem]',
-              letterSpacing: 'label',
-              lineHeight: 'normal',
-              _below641: { marginTop: '3' },
-            })}
-          >
-            <small
-              className={css({
-                color: 'muted-foreground',
-                fontFamily: 'mono',
-                fontSize: '[.8rem]',
-                letterSpacing: 'label',
-                lineHeight: 'control',
-                order: 9999,
-                _below641: { fontSize: '[.69rem]' },
-              })}
-            >
+          <figcaption className='mt-[.95rem] flex items-center justify-between gap-3 font-mono text-[.84rem]/[normal] tracking-label text-muted-foreground max-[641px]:mt-3'>
+            <small className='order-last font-mono text-[.8rem]/control tracking-label text-muted-foreground max-[641px]:text-[.69rem]'>
               1200 × 630 px
             </small>
             {id !== '500' && (
               <a
                 target='_blank'
                 rel='noopener'
-                className={css({
-                  display: 'flex',
-                  gap: '1.5',
-                  alignItems: 'center',
-                  fontSize: '[.92rem]',
-                  fontWeight: 'emphasis',
-                  textUnderlineOffset: '4px',
-                  _hover: { textDecorationLine: 'underline' },
-                  _below641: { minHeight: '11', marginBlock: '-2' },
-                })}
+                className='flex items-center gap-1.5 text-[.92rem] font-emphasis underline-offset-4 hover:underline max-[641px]:-my-2 max-[641px]:min-h-11'
                 href={localizeHref(path, { locale })}
               >
                 {m.brand_open()}
-                <ExternalLinkIcon aria-hidden='true' className={css({ boxSize: '4' })} />
+                <ExternalLinkIcon aria-hidden='true' className='size-4' />
               </a>
             )}
           </figcaption>
         </figure>
-        <div
-          className={css({
-            display: 'flex',
-            gap: '[1.38rem]',
-            flexDirection: 'column',
-            minWidth: '0',
-            fontSize: '[.92rem]',
-            fontWeight: '[535]',
-            _below901: { display: 'grid', gap: '4.5', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-            _below641: { gap: '3.5', gridTemplateColumns: 'repeat(1, minmax(0, 1fr))' },
-            _from901: { _below1101: { gap: '3.5' } },
-          })}
-        >
+        <div className='flex min-w-0 flex-col gap-[1.38rem] text-[.92rem] font-[535] max-[901px]:grid max-[901px]:grid-cols-2 max-[901px]:gap-4.5 max-[641px]:grid-cols-1 max-[641px]:gap-3.5 min-[901px]:max-[1101px]:gap-3.5'>
           <label>
             {m.brand_page()}
             <ResponsiveSelect
-              containerClassName={css({
-                display: 'flex',
-                borderRadius: '[10px]',
-                width: 'full',
-                height: '12',
-                marginTop: '[.52rem]',
-                fontSize: '[.96rem]',
-                lineHeight: 'body',
-                _hover: { borderColor: 'muted-foreground' },
-                _below641: { height: '11', marginTop: '1.5' },
-              })}
-              className={css({ paddingLeft: '3.5', fontWeight: 'book', letterSpacing: 'label' })}
+              containerClassName='mt-[.52rem] flex h-12 w-full rounded-[10px] text-[.96rem] hover:border-muted-foreground max-[641px]:mt-1.5 max-[641px]:h-11'
+              className='pl-3.5 font-book tracking-label'
               aria-label={m.brand_page()}
               value={id}
               options={[
@@ -410,18 +212,8 @@ function BrandPage() {
           <label>
             {m.brand_language()}
             <ResponsiveSelect
-              containerClassName={css({
-                display: 'flex',
-                borderRadius: '[10px]',
-                width: 'full',
-                height: '12',
-                marginTop: '[.52rem]',
-                fontSize: '[.96rem]',
-                lineHeight: 'body',
-                _hover: { borderColor: 'muted-foreground' },
-                _below641: { height: '11', marginTop: '1.5' },
-              })}
-              className={css({ paddingLeft: '3.5', fontWeight: 'book', letterSpacing: 'label' })}
+              containerClassName='mt-[.52rem] flex h-12 w-full rounded-[10px] text-[.96rem] hover:border-muted-foreground max-[641px]:mt-1.5 max-[641px]:h-11'
+              className='pl-3.5 font-book tracking-label'
               aria-label={m.brand_language()}
               value={locale}
               options={locales.map((value) => ({ value, label: LOCALE_LABELS[value], lang: value }))}
@@ -432,39 +224,13 @@ function BrandPage() {
           </label>
           <fieldset>
             <legend>{m.brand_platform()}</legend>
-            <div
-              className={css({
-                display: 'flex',
-                gap: '0.5',
-                borderRadius: '[11px]',
-                marginTop: '[.52rem]',
-                padding: '1',
-                backgroundColor: 'muted',
-                _below641: { marginTop: '1.5' },
-              })}
-            >
+            <div className='mt-[.52rem] flex gap-0.5 rounded-[11px] bg-muted p-1 max-[641px]:mt-1.5'>
               {['image', 'x', 'linkedin', 'discord'].map((key, i) => (
                 <button
                   type='button'
                   key={key}
                   aria-pressed={platform === key}
-                  className={css({
-                    flex: '[1 0 auto]',
-                    borderRadius: 'lg',
-                    height: '9.5',
-                    paddingInline: '1.75',
-                    color: 'copy',
-                    fontSize: 'sm',
-                    fontWeight: 'emphasis',
-                    letterSpacing: 'label',
-                    lineHeight: 'normal',
-                    _hover: { color: 'foreground' },
-                    _pressed: {
-                      color: 'foreground',
-                      backgroundColor: 'panel',
-                      boxShadow: '[0 1px 3px #0002, 0 0 0 1px {colors.rim}]',
-                    },
-                  })}
+                  className='h-9.5 flex-[1_0_auto] rounded-lg px-1.75 text-sm/[normal] font-emphasis tracking-label text-copy hover:text-foreground aria-pressed:bg-panel aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_#0002,0_0_0_1px_var(--rim)]'
                   onClick={() => {
                     change({ platform: key })
                   }}
@@ -477,71 +243,23 @@ function BrandPage() {
           <a
             href={getOgImagePath(path, locale, 'jpg', ogVersion)}
             download={`nelson-lai-${id}-${locale}.jpg`}
-            className={cx(
-              primaryActionStyle,
-              css({
-                borderRadius: '[11px]',
-                marginTop: '[.36rem]',
-                _below901: { alignSelf: 'flex-end', height: '12' },
-              }),
-            )}
+            className={cn(primaryActionStyle, 'mt-[.36rem] max-[901px]:h-12 max-[901px]:self-end')}
           >
             <DownloadIcon aria-hidden='true' />
             {m.brand_download()}
           </a>
         </div>
       </div>
-      <div
-        className={css({
-          display: 'flex',
-          gap: '3',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderTopWidth: '1px',
-          marginBottom: '[1.6rem]',
-          marginTop: '[clamp(40px, 4.2vw, 64px)]',
-          paddingTop: '[2.6rem]',
-          flexWrap: 'wrap',
-          _below641: { marginBottom: '[1.1rem]', paddingTop: '8' },
-        })}
-      >
-        <h2
-          className={cx(
-            infoHeading,
-            css({
-              marginRight: 'auto',
-              _below641: { fontSize: '2xl' },
-              _below481: { width: 'full' },
-            }),
-          )}
-        >
-          {m.common_assets()}
-        </h2>
+      <div className='mt-[clamp(40px,4.2vw,64px)] mb-[1.6rem] flex flex-wrap items-center justify-between gap-3 border-t pt-[2.6rem] max-[641px]:mb-[1.1rem] max-[641px]:pt-8'>
+        <h2 className={cn(infoHeading, 'mr-auto max-[641px]:text-[1.5rem] max-[481px]:w-full')}>{m.common_assets()}</h2>
         <Link
           to='/design'
-          className={css({
-            display: 'flex',
-            gap: '1.5',
-            alignItems: 'center',
-            fontSize: '[.92rem]',
-            fontWeight: 'emphasis',
-            textUnderlineOffset: '4px',
-            _hover: { textDecorationLine: 'underline' },
-            _below641: { minHeight: '11', marginBlock: '-2' },
-          })}
+          className='flex items-center gap-1.5 text-[.92rem] font-emphasis underline-offset-4 hover:underline max-[641px]:-my-2 max-[641px]:min-h-11'
         >
-          {m.nav_design()} <ExternalLinkIcon aria-hidden='true' className={css({ boxSize: '4' })} />
+          {m.nav_design()} <ExternalLinkIcon aria-hidden='true' className='size-4' />
         </Link>
       </div>
-      <div
-        className={css({
-          display: 'grid',
-          gap: '[1.6rem]',
-          _below641: { gap: '6' },
-          '@media (width >= 641px)': { _below1101: { gap: '4' } },
-          _from901: { gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' },
-        })}
-      >
+      <div className='grid gap-[1.6rem] max-[641px]:gap-6 min-[641px]:max-[1101px]:gap-4 min-[901px]:grid-cols-3'>
         {[
           [m.brand_logo(), '/mark.svg'],
           [m.brand_favicon(), '/favicon.svg', '/favicon.ico'],
@@ -549,57 +267,20 @@ function BrandPage() {
         ].map(([label, ...files], i) => (
           <div key={label}>
             <div
-              className={css(
-                {
-                  display: 'flex',
-                  position: 'relative',
-                  gap: '8',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: 'panel',
-                  height: '[clamp(154px, 14vw, 195px)]',
-                  _after: {
-                    inset: '0',
-                    position: 'absolute',
-                    borderColor: 'rim',
-                    borderRadius: 'inherit',
-                    borderWidth: '1px',
-                    content: '""',
-                    pointerEvents: 'none',
-                  },
-                  _from901: { _below1101: { gap: '[1.2rem]' } },
-                },
-                i === 0 && { backgroundColor: 'logo.dark' },
-                i === 1 && { backgroundColor: 'muted' },
-                i === 2 && {
-                  backgroundPosition: 'center',
-                  backgroundColor: 'panel',
-                  backgroundImage: '[radial-gradient({colors.border} 1px, transparent 1.2px)]',
-                  backgroundSize: '13px 13px',
-                },
+              className={cn(
+                'relative flex h-[clamp(154px,14vw,195px)] items-center justify-center gap-8 rounded-panel after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-rim min-[901px]:max-[1101px]:gap-[1.2rem]',
+                i === 0 && 'bg-[#181818]',
+                i === 1 && 'bg-muted',
+                i === 2 &&
+                  'bg-panel bg-[radial-gradient(var(--border)_1px,transparent_1.2px)] bg-size-[13px_13px] bg-center',
               )}
             >
-              {i === 0 && (
-                <Logo aria-hidden='true' variant='dark' className={css({ width: '[6.625rem]', height: 'auto' })} />
-              )}
+              {i === 0 && <Logo aria-hidden='true' variant='dark' className='h-auto w-26.5' />}
               {i === 1 &&
                 [16, 32, 64].map((size) => (
-                  <span
-                    className={css({ display: 'grid', gap: '3', gridTemplateRows: '64px 18px', placeItems: 'center' })}
-                    key={size}
-                  >
+                  <span className='grid grid-rows-[64px_18px] place-items-center gap-3' key={size}>
                     <img src={files[0]} width={size} height={size} alt='' />
-                    <small
-                      className={css({
-                        color: 'copy',
-                        fontFamily: 'mono',
-                        fontSize: '[.72rem]',
-                        letterSpacing: 'label',
-                        lineHeight: 'control',
-                      })}
-                    >
-                      {size}px
-                    </small>
+                    <small className='font-mono text-[.72rem]/control tracking-label text-copy'>{size}px</small>
                   </span>
                 ))}
               {i === 2 && (
@@ -608,47 +289,21 @@ function BrandPage() {
                   width={86}
                   height={86}
                   alt=''
-                  className={css({ borderRadius: '[22%]', boxShadow: '[0 4px 8px #0002, 0 20px 20px -14px #0005]' })}
+                  className='rounded-[22%] shadow-[0_4px_8px_#0002,0_20px_20px_-14px_#0005]'
                 />
               )}
             </div>
-            <div
-              className={css({
-                display: 'flex',
-                gap: '2',
-                alignItems: 'center',
-                marginTop: '[.8rem]',
-                fontSize: '[1.1rem]',
-                fontWeight: '[550]',
-                _below1101: { fontSize: 'body' },
-                _below641: { marginTop: '2.5' },
-                _below481: { flexWrap: 'wrap' },
-              })}
-            >
-              <span className={css({ marginRight: 'auto' })}>{label}</span>
+            <div className='mt-[.8rem] flex items-center gap-2 text-[1.1rem] font-[550] max-[1101px]:text-body max-[641px]:mt-2.5 max-[481px]:flex-wrap'>
+              <span className='mr-auto'>{label}</span>
               {files.map((file) => (
                 <a
-                  className={css({
-                    display: 'flex',
-                    gap: '1.25',
-                    alignItems: 'center',
-                    borderRadius: 'lg',
-                    borderWidth: '1px',
-                    padding: '2',
-                    fontFamily: 'mono',
-                    fontSize: '[.77rem]',
-                    fontWeight: 'normal',
-                    letterSpacing: 'label',
-                    lineHeight: 'control',
-                    _hover: { backgroundColor: 'muted' },
-                    _below641: { minHeight: '11' },
-                  })}
+                  className='flex items-center gap-1.25 rounded-lg border p-2 font-mono text-[.77rem]/control font-normal tracking-label hover:bg-muted max-[641px]:min-h-11'
                   href={file}
                   aria-label={`${label} ${file.split('.').at(-1)?.toUpperCase()}`}
                   download
                   key={file}
                 >
-                  <DownloadIcon aria-hidden='true' className={css({ boxSize: '4' })} />
+                  <DownloadIcon aria-hidden='true' className='size-4' />
                   {file.split('.').at(-1)?.toUpperCase()}
                 </a>
               ))}

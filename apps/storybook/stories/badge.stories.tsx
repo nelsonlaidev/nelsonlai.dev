@@ -1,5 +1,4 @@
 import { Badge } from '@detent/ui/components/badge'
-import { css } from '@detent/ui/css'
 import { CheckIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
@@ -23,7 +22,7 @@ export const Playground = meta.story({})
 
 export const Variants = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap gap-3'>
       {(['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'] as const).map((variant) => (
         <Badge key={variant} variant={variant}>
           {variant}
@@ -35,7 +34,7 @@ export const Variants = meta.story({
 
 export const Composition = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap gap-3'>
       <Badge>
         <CheckIcon aria-hidden='true' data-icon='inline-start' />
         Published

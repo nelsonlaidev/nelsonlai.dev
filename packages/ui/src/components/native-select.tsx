@@ -1,8 +1,7 @@
-import { css, cx } from '@detent/ui/css'
-import { selectControl } from '@detent/ui/recipes'
+import { cn } from '@detent/ui/cn'
 import { ChevronDownIcon } from 'lucide-react'
 
-export const { frame: selectFrame, field: selectField } = selectControl()
+import { selectField, selectFrame } from './field-styles'
 
 type NativeSelectProps = React.ComponentProps<'select'> & {
   /** Let the parent supply the visible trigger, including its focus ring. */
@@ -17,9 +16,10 @@ export function NativeSelect(props: NativeSelectProps) {
   const select = (
     <select
       data-slot='native-select'
-      className={cx(
-        css({ _lowSpecificity: { cursor: 'pointer', minWidth: '0' }, _disabled: { cursor: 'not-allowed' } }),
+      className={cn(
+        'min-w-0 cursor-pointer disabled:cursor-not-allowed',
         framed && selectField,
+        framed && startIcon && 'pl-[2.35rem]',
         className,
       )}
       {...rest}
@@ -29,10 +29,10 @@ export function NativeSelect(props: NativeSelectProps) {
   if (!framed) return select
 
   return (
-    <span data-slot='native-select-control' className={cx(selectFrame, containerClassName)}>
+    <span data-slot='native-select-control' className={cn(selectFrame, containerClassName)}>
       {startIcon}
       {select}
-      <ChevronDownIcon aria-hidden='true' className={css({ right: '3' })} />
+      <ChevronDownIcon aria-hidden='true' className='right-3' />
     </span>
   )
 }

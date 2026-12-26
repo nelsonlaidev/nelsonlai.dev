@@ -1,4 +1,3 @@
-import { css } from '@detent/ui/css'
 import { useRef } from 'react'
 
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
@@ -70,13 +69,7 @@ export function RotaryDial(props: RotaryDialProps) {
       aria-valuemax={first + count - 1}
       aria-valuenow={first + active}
       aria-valuetext={value}
-      className={css({
-        cursor: 'grab',
-        zIndex: '[2]',
-        borderRadius: 'full',
-        touchAction: 'none',
-        _active: { cursor: 'grabbing' },
-      })}
+      className='z-2 cursor-grab touch-none rounded-full active:cursor-grabbing'
       style={style}
       onPointerDown={(e) => {
         if (!e.isPrimary || e.button !== 0 || dragRef.current) return

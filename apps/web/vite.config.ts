@@ -4,8 +4,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import contentCollections from '@content-collections/vite'
-import pandacss from '@pandacss/vite'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
+import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import { varlockVitePlugin } from '@varlock/vite-integration'
@@ -132,7 +132,7 @@ const config = defineConfig({
       },
       traceDeps: ['@takumi-rs/core*', 'sharp*'],
     }),
-    pandacss(),
+    tailwindcss(),
     tanstackStart(),
     viteReact({ compiler: true }),
     sentryTanstackStart({

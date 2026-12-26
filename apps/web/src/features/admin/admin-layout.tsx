@@ -1,7 +1,6 @@
 import './admin-motion.css'
 
 import { SidebarProvider } from '@detent/ui/components/sidebar'
-import { css } from '@detent/ui/css'
 
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
 import { SkipNav } from '@/routes/_main/-components/skip-nav'
@@ -19,43 +18,12 @@ export function AdminLayout(props: AdminLayoutProps) {
     <SidebarProvider
       mobileQuery='(width < 961px)'
       id='site-shell'
-      className={css({
-        color: 'foreground',
-        fontSize: 'admin.lg',
-        letterSpacing: 'interface',
-        lineHeight: 'compact',
-        backgroundColor: 'background',
-        '--gutter': 'clamp(36px, 4.55vw, 84px)',
-        '--sidebar-width': 'clamp(213px, 17.7vw, 265px)',
-        _below1121: { '--gutter': '3.5vw', '--sidebar-width': '195px' },
-        _below961: { flexDirection: 'column' },
-        _adminMobile: { '--gutter': '5vw' },
-      })}
+      className='bg-background text-admin-lg leading-compact tracking-interface text-foreground [--gutter:clamp(36px,4.55vw,84px)] [--sidebar-foreground:var(--foreground)] [--sidebar-width:clamp(213px,17.7vw,265px)]! max-[1121px]:[--gutter:3.5vw] max-[1121px]:[--sidebar-width:195px]! max-[961px]:flex-col max-[701px]:[--gutter:5vw]'
     >
       <SkipNav />
       <AdminSidebar />
-      <div
-        className={css({
-          display: 'flex',
-          flexDirection: 'column',
-          maxWidth: '[calc(1130px + var(--gutter) * 2)]',
-          minWidth: '0',
-          width: 'full',
-          marginInline: 'auto',
-          paddingInline: 'var(--gutter)',
-          paddingBottom: '[5.625rem]',
-          _adminMobile: { maxWidth: '[35rem]', '&:has([data-directory])': { maxWidth: '[none]' } },
-        })}
-      >
-        <main
-          id='main-content'
-          tabIndex={-1}
-          className={css({
-            paddingTop: '[clamp(40px, 3.8vw, 68px)]',
-            outlineStyle: 'none',
-            _below961: { paddingTop: '8' },
-          })}
-        >
+      <div className='mx-auto flex w-full max-w-[calc(1130px+var(--gutter)*2)] min-w-0 flex-col px-(--gutter) pb-22.5 max-[701px]:max-w-140 max-[701px]:has-data-directory:max-w-none'>
+        <main id='main-content' tabIndex={-1} className='pt-[clamp(40px,3.8vw,68px)] outline-none max-[961px]:pt-8'>
           {children}
         </main>
       </div>

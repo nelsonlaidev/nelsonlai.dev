@@ -8,7 +8,6 @@ import { InfoPopover } from '@detent/ui/components/info-popover'
 import { Skeleton } from '@detent/ui/components/skeleton'
 import { Spinner } from '@detent/ui/components/spinner'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { createRange } from '@detent/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Bowser from 'bowser'
@@ -51,20 +50,13 @@ export function ActiveSessions(props: ActiveSessionsProps) {
   const requiresSignIn = requiresSessionSignIn(query.error) || requiresSessionSignIn(mutation.error)
 
   return (
-    <section
-      className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '6' } })}
-      aria-labelledby='sessions-heading'
-      aria-busy={isBusy}
-    >
-      <h2
-        id='sessions-heading'
-        className={css({ fontSize: 'xl', fontWeight: 'emphasis', letterSpacing: 'tight', lineHeight: 'xl' })}
-      >
+    <section className='space-y-6' aria-labelledby='sessions-heading' aria-busy={isBusy}>
+      <h2 id='sessions-heading' className='text-xl font-emphasis tracking-tight'>
         {m.account_active_sessions()}
       </h2>
       {requiresSignIn ? (
         <Card>
-          <CardContent className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+          <CardContent className='space-y-4'>
             <p role='alert'>{m.account_sessions_sign_in_required()}</p>
             <DialogTrigger
               onClick={() => {
@@ -79,7 +71,7 @@ export function ActiveSessions(props: ActiveSessionsProps) {
         </Card>
       ) : (
         (query.isError || mutation.isError) && (
-          <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+          <div className='space-y-4'>
             <p role='alert'>{getMutationErrorMessage(mutation.error ?? query.error, m.error_something_went_wrong())}</p>
             {query.isError && (
               <Button
@@ -98,18 +90,18 @@ export function ActiveSessions(props: ActiveSessionsProps) {
         )
       )}
       {!requiresSignIn && query.isPending && (
-        <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+        <div className='space-y-4'>
           <LoadingStatus />
           {createRange(3).map((index) => (
-            <Skeleton key={index} className={css({ borderRadius: 'xl', width: 'full', height: '32' })} />
+            <Skeleton key={index} className='h-32 w-full rounded-xl' />
           ))}
         </div>
       )}
       {!requiresSignIn && query.data?.length === 0 && (
-        <Card className={css({ paddingBlock: '12', textAlign: 'center' })}>{m.account_no_active_sessions()}</Card>
+        <Card className='py-12 text-center'>{m.account_no_active_sessions()}</Card>
       )}
       {!requiresSignIn && query.data && query.data.length > 0 && (
-        <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+        <div className='space-y-4'>
           {query.data.map((session) => (
             <SessionCard
               key={session.id}
@@ -161,64 +153,28 @@ function SessionCard(props: SessionCardProps) {
 
   return (
     <Card>
-      <CardContent
-        className={css({
-          gap: '4',
-          justifyContent: 'space-between',
-          overflowWrap: 'anywhere',
-          sm: { alignItems: 'flex-start', flexDirection: 'row' },
-        })}
-      >
-        <div className={css({ display: 'flex', gap: '4', minWidth: '0' })}>
-          <div
-            className={css({
-              display: 'none',
-              alignItems: 'center',
-              flexShrink: '0',
-              justifyContent: 'center',
-              borderRadius: 'full',
-              boxSize: '12',
-              backgroundColor: 'secondary',
-              md: { display: 'flex' },
-            })}
-          >
-            <PlatformIcon aria-hidden='true' className={css({ boxSize: '6' })} />
+      <CardContent className='justify-between gap-4 wrap-anywhere sm:flex-row sm:items-start'>
+        <div className='flex min-w-0 gap-4'>
+          <div className='hidden size-12 shrink-0 items-center justify-center rounded-full bg-secondary md:flex'>
+            <PlatformIcon aria-hidden='true' className='size-6' />
           </div>
-          <div className={css({ minWidth: '0', '& > :where(:not(:last-child))': { marginBlockEnd: '2' } })}>
-            <div className={css({ display: 'flex', gap: '2', alignItems: 'center', flexWrap: 'wrap' })}>
-              <h3 className={css({ fontSize: 'lg', fontWeight: 'strong', lineHeight: 'lg' })}>
-                {parsed?.os.name ?? m.common_unknown()}
-              </h3>
+          <div className='min-w-0 space-y-2'>
+            <div className='flex flex-wrap items-center gap-2'>
+              <h3 className='text-lg font-strong'>{parsed?.os.name ?? m.common_unknown()}</h3>
               {session.isCurrentSession && <Badge>{m.account_this_device()}</Badge>}
             </div>
-            <div
-              className={css({
-                fontSize: 'sm',
-                lineHeight: 'sm',
-                '& > :where(:not(:last-child))': { marginBlockEnd: '1' },
-              })}
-            >
+            <div className='space-y-1 text-sm'>
               <p dir='auto'>
                 {parsed?.browser.name ?? m.common_unknown()}{' '}
-                {parsed?.browser.version && (
-                  <span className={css({ color: 'muted-foreground' })}>v{parsed.browser.version}</span>
-                )}
+                {parsed?.browser.version && <span className='text-muted-foreground'>v{parsed.browser.version}</span>}
               </p>
-              <div
-                className={css({
-                  display: 'flex',
-                  gap: '1.5',
-                  alignItems: 'center',
-                  overflowWrap: 'break-word',
-                  flexWrap: 'wrap',
-                })}
-              >
+              <div className='flex flex-wrap items-center gap-1.5 wrap-break-word'>
                 {session.ipAddress ?? m.common_unknown()}{' '}
                 {session.location && (
-                  <div className={css({ display: 'flex', gap: '2', alignItems: 'center' })}>
-                    <span className={css({ color: 'muted-foreground' })}>{session.location}</span>
+                  <div className='flex items-center gap-2'>
+                    <span className='text-muted-foreground'>{session.location}</span>
                     <InfoPopover label={session.location} content={m.account_location_not_accurate()}>
-                      <InfoIcon className={css({ boxSize: '4', color: 'muted-foreground' })} aria-hidden='true' />
+                      <InfoIcon className='size-4 text-muted-foreground' aria-hidden='true' />
                     </InfoPopover>
                   </div>
                 )}

@@ -1,5 +1,3 @@
-import { css } from '@detent/ui/css'
-
 import { m } from '@/paraglide/messages'
 
 export function DirectoryStatus(props: { account: boolean; flagged: boolean | null }) {
@@ -10,17 +8,7 @@ export function DirectoryStatus(props: { account: boolean; flagged: boolean | nu
   return (
     <span
       data-flagged={flagged}
-      className={css({
-        display: 'inline-flex',
-        gap: '2',
-        alignItems: 'center',
-        fontSize: 'admin.sm',
-        fontWeight: 'emphasis',
-        _before: { borderRadius: 'full', boxSize: '1.75', backgroundColor: 'positive', content: '""' },
-        '&[data-flagged=true]': { color: 'copy', _before: { backgroundColor: 'warning', content: '""' } },
-        _adminMobile: { fontSize: 'admin.xs' },
-        '@media (width < 431px)': { gap: '1.25', fontSize: '[11px]' },
-      })}
+      className='inline-flex items-center gap-2 text-admin-sm font-emphasis before:size-1.75 before:rounded-full before:bg-positive data-[flagged=true]:text-copy data-[flagged=true]:before:bg-warning max-[701px]:text-admin-xs max-[431px]:gap-1.25 max-[431px]:text-[11px]'
     >
       {flagged ? hidden() : visible()}
     </span>

@@ -1,5 +1,6 @@
-@layer reset, base, tokens, recipes, utilities;
 @import '@detent/ui/globals.css';
+
+@source './**/*.tsx';
 
 .sb-show-main {
   min-width: 0;

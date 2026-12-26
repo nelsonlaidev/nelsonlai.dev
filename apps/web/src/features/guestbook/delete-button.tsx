@@ -12,7 +12,6 @@ import {
 import { Button } from '@detent/ui/components/button'
 import { Spinner } from '@detent/ui/components/spinner'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useHydrated } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -48,7 +47,7 @@ export function DeleteButton(props: DeleteButtonProps) {
   const pending = reply?.pending ?? mutation.isPending
 
   return (
-    <div className={css({ marginLeft: 'auto' })}>
+    <div className='ml-auto'>
       <AlertDialog
         open={open}
         onOpenChange={(nextOpen, details) => {

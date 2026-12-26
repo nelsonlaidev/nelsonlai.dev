@@ -1,12 +1,12 @@
 import { COMMENT_MAX_LENGTH, CreateCommentInputSchema } from '@detent/api/schema/comments'
 import { authClient } from '@detent/auth/client'
+import { cn } from '@detent/ui/cn'
 import { Button } from '@detent/ui/components/button'
 import { DialogTrigger } from '@detent/ui/components/dialog'
 import { Field, FieldError, FieldLabel } from '@detent/ui/components/field'
 import { InputGroup } from '@detent/ui/components/input-group'
 import { Skeleton } from '@detent/ui/components/skeleton'
 import { toast } from '@detent/ui/components/toast'
-import { css, cx } from '@detent/ui/css'
 import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CornerUpLeftIcon } from 'lucide-react'
@@ -49,21 +49,9 @@ export function CommentComposer(props: CommentComposerProps) {
   const user = session.data?.user
   const queryClient = useQueryClient()
 
-  const action = cx(
-    'studio-action',
+  const action = cn(
     primaryStyle,
-    css({
-      borderRadius: 'control',
-      height: 'auto',
-      minHeight: '[2.4rem]',
-      paddingInline: '4',
-      fontSize: '[.92rem]',
-      fontWeight: 'medium',
-      letterSpacing: 'label',
-      lineHeight: 'body',
-      _disabled: { opacity: 0.45 },
-      _below561: { marginLeft: 'auto' },
-    }),
+    'studio-action h-auto min-h-[2.4rem] rounded-control px-4 text-[.92rem] leading-normal font-medium tracking-label disabled:opacity-45 max-[561px]:ml-auto',
   )
 
   const form = useForm({
@@ -107,7 +95,7 @@ export function CommentComposer(props: CommentComposerProps) {
 
   if (session.isPending)
     return (
-      <Skeleton className={css({ width: 'full', height: '36' })}>
+      <Skeleton className='h-36 w-full'>
         <LoadingStatus />
       </Skeleton>
     )
@@ -118,14 +106,7 @@ export function CommentComposer(props: CommentComposerProps) {
         event.preventDefault()
         await form.handleSubmit()
       }}
-      className={css({
-        display: 'grid',
-        alignItems: 'flex-start',
-        columnGap: '[.95rem]',
-        gridTemplateColumns: '2.4rem minmax(0, 1fr)',
-        ':where([data-replies]) &': { columnGap: '[.78rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
-        _below561: { columnGap: '[.68rem]', gridTemplateColumns: '2rem minmax(0, 1fr)' },
-      })}
+      className='grid grid-cols-[2.4rem_minmax(0,1fr)] items-start gap-x-[.95rem] in-data-replies:grid-cols-[2rem_minmax(0,1fr)] in-data-replies:gap-x-[.78rem] max-[561px]:grid-cols-[2rem_minmax(0,1fr)] max-[561px]:gap-x-[.68rem]!'
       aria-busy={mutation.isPending}
     >
       {user ? (
@@ -135,60 +116,34 @@ export function CommentComposer(props: CommentComposerProps) {
           name={user.name}
           avatarSeed={user.avatarSeed}
           author={user.role === 'admin'}
-          className={css({ aspectRatio: 'square', borderRadius: 'control', boxSize: 'auto', width: 'full' })}
+          className='aspect-square size-auto w-full rounded-control'
         />
       ) : (
         <svg
           aria-hidden='true'
           viewBox='-2 -2 18 18'
-          className={css({
-            borderRadius: 'control',
-            width: 'full',
-            fill: 'guestAvatar.ink',
-            backgroundColor: 'guestAvatar.background',
-          })}
+          className='w-full rounded-control bg-[#9cc7eb] fill-[#162634]'
           shapeRendering='crispEdges'
         >
           <path d='M4 3h2v4H4zm4 0h2v4H8zM2 8h2v2h6V8h2v2h-1v1H9v1H5v-1H3v-1H2z' />
         </svg>
       )}
-      <InputGroup
-        className={css({
-          alignItems: 'stretch',
-          flexDirection: 'column',
-          borderColor: 'edge',
-          borderRadius: 'control',
-          minWidth: '0',
-          height: 'auto',
-          overflow: 'hidden',
-        })}
-      >
+      <InputGroup className='h-auto min-w-0 flex-col items-stretch overflow-hidden rounded-control border-edge!'>
         <form.Field name='body'>
           {(field) => {
             const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
 
             return (
-              <Field data-invalid={isInvalid} className={css({ gap: '0' })}>
-                <FieldLabel htmlFor={inputId} className={css({ srOnly: true })}>
+              <Field data-invalid={isInvalid} className='gap-0'>
+                <FieldLabel htmlFor={inputId} className='sr-only'>
                   {parentId ? m.blog_comments_reply_to_comment() : m.blog_comments_placeholder()}
                 </FieldLabel>
                 {replyingTo && (
                   <span
                     id={hintId}
-                    className={css({
-                      display: 'flex',
-                      gap: '[.4rem]',
-                      alignItems: 'center',
-                      minWidth: '0',
-                      paddingInline: '4',
-                      paddingTop: '[.8rem]',
-                      color: 'muted-foreground',
-                      fontSize: 'sm',
-                      lineHeight: 'control',
-                      overflowWrap: 'anywhere',
-                    })}
+                    className='flex min-w-0 items-center gap-[.4rem] px-4 pt-[.8rem] text-sm leading-control wrap-anywhere text-muted-foreground'
                   >
-                    <CornerUpLeftIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '[1.02rem]' })} />
+                    <CornerUpLeftIcon aria-hidden='true' className='size-[1.02rem] shrink-0' />
                     {replyingTo}
                   </span>
                 )}
@@ -215,7 +170,7 @@ export function CommentComposer(props: CommentComposerProps) {
                 {isInvalid && (
                   <FieldError
                     id={errorId}
-                    className={css({ paddingInline: '4', fontSize: 'sm', lineHeight: 'sm' })}
+                    className='px-4 text-sm'
                     errors={field.state.meta.errors.map((error) => {
                       if (error && 'code' in error) {
                         if (error.code === 'too_small') {
@@ -231,49 +186,18 @@ export function CommentComposer(props: CommentComposerProps) {
                     })}
                   />
                 )}
-                <div
-                  className={css({
-                    display: 'flex',
-                    gap: '[.85rem]',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingBottom: '[.85rem]',
-                    paddingLeft: '[1.05rem]',
-                    paddingRight: '[.85rem]',
-                    paddingTop: '[.55rem]',
-                    _below561: {
-                      paddingInline: '[.72rem]',
-                      paddingBottom: '[.7rem]',
-                      paddingTop: '2',
-                      flexWrap: 'wrap',
-                    },
-                  })}
-                >
+                <div className='flex items-center justify-between gap-[.85rem] pt-[.55rem] pr-[.85rem] pb-[.85rem] pl-[1.05rem] max-[561px]:flex-wrap max-[561px]:px-[.72rem] max-[561px]:pt-2 max-[561px]:pb-[.7rem]'>
                   {parentId ? (
                     <button
                       type='button'
-                      className={css({
-                        minHeight: '[2.2rem]',
-                        color: 'copy',
-                        textUnderlineOffset: '3px',
-                        _hover: { color: 'foreground', textDecorationLine: 'underline' },
-                        _below561: { minHeight: '[2.6rem]' },
-                      })}
+                      className='min-h-[2.2rem] text-copy underline-offset-3 hover:text-foreground hover:underline max-[561px]:min-h-[2.6rem]'
                       disabled={mutation.isPending}
                       onClick={onCancel}
                     >
                       {m.common_cancel()}
                     </button>
                   ) : (
-                    <small
-                      id={hintId}
-                      className={css({
-                        maxWidth: '[36ch]',
-                        color: 'muted-foreground',
-                        fontSize: '[.81rem]',
-                        lineHeight: 'compact',
-                      })}
-                    >
+                    <small id={hintId} className='max-w-[36ch] text-[.81rem]/compact text-muted-foreground'>
                       {user ? m.blog_comment_hint() : m.blog_comment_sign_in()}
                     </small>
                   )}

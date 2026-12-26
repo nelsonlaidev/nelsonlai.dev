@@ -1,6 +1,5 @@
 import { authClient } from '@detent/auth/client'
 import { Skeleton } from '@detent/ui/components/skeleton'
-import { css } from '@detent/ui/css'
 
 import { LoadingStatus } from '@/components/loading-status'
 
@@ -10,9 +9,9 @@ export function MessageBoard(props: { onCreated?: (id: string) => void }) {
   const session = authClient.useSession()
 
   return (
-    <div className={css({ maxWidth: '2xl', width: 'full', marginInline: 'auto' })}>
+    <div className='mx-auto w-full max-w-2xl'>
       {session.isPending ? (
-        <Skeleton className={css({ borderRadius: 'panel', width: 'full', height: '52' })}>
+        <Skeleton className='h-52 w-full rounded-panel'>
           <LoadingStatus />
         </Skeleton>
       ) : (

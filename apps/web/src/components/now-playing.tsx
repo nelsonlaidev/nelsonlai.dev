@@ -1,5 +1,4 @@
 import { ExternalLink } from '@detent/ui/components/external-link'
-import { css } from '@detent/ui/css'
 import { SiSpotify } from '@icons-pack/react-simple-icons'
 import { useQuery } from '@tanstack/react-query'
 
@@ -22,39 +21,21 @@ export function NowPlaying(props: { nearby: boolean }) {
   return (
     <div
       data-live={nearby ? '' : undefined}
-      className={css({
-        display: 'flex',
-        gap: '1.75',
-        alignItems: 'center',
-        maxWidth: 'full',
-        minHeight: '6',
-        marginTop: '[.12rem]',
-        color: 'muted-foreground',
-        _from561: { _mobile: { maxWidth: '[17rem]', marginLeft: 'auto' } },
-      })}
+      className='mt-[.12rem] flex min-h-6 max-w-full items-center gap-1.75 text-muted-foreground min-[561px]:max-[801px]:ml-auto min-[561px]:max-[801px]:max-w-68'
     >
-      <SiSpotify size='1.2rem' className={css({ flexShrink: '0', marginTop: '0.5' })} />
+      <SiSpotify size='1.2rem' className='mt-0.5 shrink-0' />
       <span
         aria-hidden='true'
         data-equalizer=''
-        className={css({
-          display: 'inline-flex',
-          gap: '0.5',
-          alignItems: 'center',
-          flexShrink: '0',
-          width: '4',
-          height: '[.88rem]',
-          marginLeft: '[.1rem]',
-          '& > b': { width: '0.5', height: 'full', backgroundColor: 'orange' },
-        })}
+        className='ml-[.1rem] inline-flex h-[.88rem] w-4 shrink-0 items-center gap-0.5 [&>b]:h-full [&>b]:w-0.5 [&>b]:bg-orange'
       >
         <b />
         <b />
         <b />
         <b />
       </span>
-      <ExternalLink href={track.songUrl} className={css({ minWidth: '0' })}>
-        <span className={css({ display: 'block', truncate: true })}>
+      <ExternalLink href={track.songUrl} className='min-w-0'>
+        <span className='block truncate'>
           {track.title} · {track.artist}
         </span>
       </ExternalLink>

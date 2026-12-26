@@ -9,7 +9,6 @@ import type { Formats } from 'use-intl'
 import { Toaster } from '@detent/ui/components/toast'
 import { TooltipProvider } from '@detent/ui/components/tooltip'
 import { detentThemeProps, UIProvider } from '@detent/ui/components/ui-provider'
-import { css } from '@detent/ui/css'
 import geistLatinFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistMonoLatinFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
 import { TanStackDevtools } from '@tanstack/react-devtools'
@@ -124,7 +123,7 @@ function RootDocument(props: RootDocumentProps) {
     <html
       lang={locale}
       {...detentThemeProps('light')}
-      className={css({ '&:has([data-video-expanded])': { overflow: 'hidden' } })}
+      className='has-data-video-expanded:overflow-hidden'
       suppressHydrationWarning
     >
       <head>

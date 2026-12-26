@@ -15,7 +15,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@detent/ui/components/dropdown-menu'
-import { css } from '@detent/ui/css'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'
@@ -38,7 +37,7 @@ function MenuExample() {
   const [action, setAction] = useState('No action')
 
   return (
-    <div className={css({ '& > :where(:not(:last-child))': { marginBlockEnd: '4' } })}>
+    <div className='space-y-4'>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant='outline' />}>Draft options</DropdownMenuTrigger>
         <DropdownMenuContent>
@@ -77,7 +76,7 @@ function MenuExample() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <output className={css({ display: 'block', color: 'copy', fontSize: 'sm', lineHeight: 'sm' })}>
+      <output className='block text-sm text-copy'>
         {action}; grid {grid ? 'on' : 'off'}; {density}
       </output>
     </div>
@@ -90,10 +89,10 @@ export const ItemsAndSubmenu = meta.story({
 
 export const NarrowViewport = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', justifyContent: 'flex-end' })}>
+    <div className='flex justify-end'>
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant='outline' />}>Article options</DropdownMenuTrigger>
-        <DropdownMenuContent align='end' className={css({ width: '60' })}>
+        <DropdownMenuContent align='end' className='w-60'>
           <DropdownMenuGroup>
             <DropdownMenuLabel>Reading preferences</DropdownMenuLabel>
             <DropdownMenuCheckboxItem defaultChecked>

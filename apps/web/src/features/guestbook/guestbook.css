@@ -33,7 +33,7 @@
 
 #guest-stream article:is([data-flash='true'], :focus-visible)::before,
 #guestbook:has([data-lit='true']) #guest-stream [data-linked='true']::before {
-  background: color-mix(in srgb, var(--detent-colors-orange) 8%, transparent);
+  background: color-mix(in srgb, var(--orange) 8%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {

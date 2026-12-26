@@ -1,5 +1,5 @@
+import { cn } from '@detent/ui/cn'
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
-import { css, cx } from '@detent/ui/css'
 import MarkdownToJSX from 'markdown-to-jsx'
 import { memo } from 'react'
 
@@ -32,14 +32,7 @@ export const CommentMarkdown = memo((props: CommentMarkdownProps) => {
   const { children, className, ...rest } = props
 
   return (
-    <div
-      className={cx(
-        'prose',
-        css({ minWidth: '0', marginLeft: '0.5', paddingBlock: '3', overflowWrap: 'break-word' }),
-        className,
-      )}
-      {...rest}
-    >
+    <div className={cn('prose ml-0.5 min-w-0 py-3 wrap-break-word', className)} {...rest}>
       <MarkdownToJSX
         options={{
           overrides: {

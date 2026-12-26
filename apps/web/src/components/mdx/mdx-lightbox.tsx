@@ -4,7 +4,6 @@ import '@/styles/mdx-lightbox.css'
 import type { KeyboardEvent } from 'react'
 import type { GalleryImage } from './mdx-gallery'
 
-import { css, cx } from '@detent/ui/css'
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useRef } from 'react'
 import Lightbox, { useController } from 'yet-another-react-lightbox'
@@ -21,7 +20,7 @@ type MdxLightboxProps = {
 
 const iconProps = {
   'aria-hidden': true,
-  className: cx('yarl__icon', css({ display: 'block', pointerEvents: 'none' })),
+  className: 'yarl__icon pointer-events-none block size-6!',
   focusable: false,
   strokeWidth: 1.6,
 } as const
@@ -114,26 +113,10 @@ export default function MdxLightbox(props: MdxLightboxProps) {
         iconNext: () => <ChevronRightIcon {...iconProps} />,
         iconZoomIn: () => <ZoomInIcon {...iconProps} />,
         iconZoomOut: () => <ZoomOutIcon {...iconProps} />,
-        iconError: () => <span className={css({ color: 'copy', lineHeight: 'body' })}>{m.common_error()}</span>,
+        iconError: () => <span className='leading-normal text-copy'>{m.common_error()}</span>,
         slideFooter: ({ slide }) =>
           slide.alt ? (
-            <div
-              className={css({
-                insetInline: '20',
-                position: 'absolute',
-                bottom: '[max(2rem, env(safe-area-inset-bottom))]',
-                width: 'fit',
-                marginInline: 'auto',
-                paddingInline: '2.5',
-                paddingBlock: '1',
-                color: 'copy',
-                textAlign: 'center',
-                backgroundColor: 'background/95',
-                overflowWrap: 'anywhere',
-                pointerEvents: 'none',
-                md: { bottom: '[max(1.25rem, env(safe-area-inset-bottom))]' },
-              })}
-            >
+            <div className='pointer-events-none absolute inset-x-20 bottom-[max(--spacing(8),env(safe-area-inset-bottom))] mx-auto w-fit bg-background/95 px-2.5 py-1 text-center wrap-anywhere text-copy md:bottom-[max(--spacing(5),env(safe-area-inset-bottom))]'>
               {slide.alt}
             </div>
           ) : null,

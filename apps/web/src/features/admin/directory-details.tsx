@@ -14,7 +14,6 @@ import { Button } from '@detent/ui/components/button'
 import { Dialog } from '@detent/ui/components/dialog'
 import { Spinner } from '@detent/ui/components/spinner'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {
@@ -97,88 +96,40 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
       }}
     >
       <AdminDialogContent drawer title={account ? m.admin_user_info() : m.admin_comment_info()}>
-        <div
-          className={css({
-            display: 'flex',
-            gap: '3.5',
-            alignItems: 'center',
-            paddingBlock: '5.5',
-            _adminMobile: { paddingTop: '2.5' },
-          })}
-        >
+        <div className='flex items-center gap-3.5 py-5.5 max-[701px]:pt-2.5'>
           <UserAvatar
             aria-hidden='true'
             name={name}
             id={user?.id}
             avatarSeed={user?.avatarSeed}
             author={user?.role === 'admin'}
-            className={css({ borderRadius: 'xl', boxSize: '[3.3125rem]' })}
+            className='size-13.25 rounded-xl'
           />
-          <div className={css({ minWidth: '0' })}>
-            <strong
-              dir='auto'
-              className={css({
-                display: 'block',
-                fontSize: 'xl',
-                fontWeight: '[580]',
-                letterSpacing: 'heading',
-                lineHeight: 'compact',
-              })}
-            >
+          <div className='min-w-0'>
+            <strong dir='auto' className='block text-xl leading-compact font-[580] tracking-heading'>
               {name}
             </strong>
-            <span
-              dir='auto'
-              className={css({ display: 'block', color: 'copy', fontSize: 'admin.sm', fontWeight: '[425]' })}
-            >
+            <span dir='auto' className='block text-admin-sm font-[425] text-copy'>
               {user?.email}
             </span>
           </div>
         </div>
 
         {!account && entry.parentId && (
-          <blockquote
-            className={css({
-              borderLeftWidth: '3px',
-              marginBottom: '4',
-              paddingInline: '4',
-              color: 'copy',
-              fontSize: 'admin.md',
-            })}
-          >
-            <strong dir='auto' className={css({ display: 'block', marginBottom: '1.5', fontWeight: 'emphasis' })}>
+          <blockquote className='mb-4 border-l-3 px-4 text-admin-md text-copy'>
+            <strong dir='auto' className='mb-1.5 block font-emphasis'>
               {m.admin_parent()} · {entry.parentName ?? m.common_labels_deleted_user()}
             </strong>
             {(entry.parentBody ?? '') || m.admin_deleted()}
           </blockquote>
         )}
         {!account && (
-          <p
-            dir='auto'
-            className={css({ marginBottom: '6', fontSize: '[17px]', lineHeight: 'copy', whiteSpace: 'pre-wrap' })}
-          >
+          <p dir='auto' className='mb-6 text-[17px] leading-copy whitespace-pre-wrap'>
             {entry.body || m.admin_deleted()}
           </p>
         )}
 
-        <dl
-          className={css({
-            borderBlockWidth: '1px',
-            marginBottom: '6.25',
-            marginTop: '2',
-            paddingBlock: '3',
-            fontSize: 'admin.md',
-            '& dd': { maxWidth: '[66%]', fontWeight: '[490]', textAlign: 'right' },
-            '& dt': { color: 'copy' },
-            '& > div': {
-              display: 'flex',
-              gap: '5',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              paddingBlock: '2.5',
-            },
-          })}
-        >
+        <dl className='mt-2 mb-6.25 border-y py-3 text-admin-md [&_dd]:max-w-[66%] [&_dd]:text-right [&_dd]:font-[490] [&_dt]:text-copy [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-5 [&>div]:py-2.5'>
           <div>
             <dt>{account ? m.admin_uid() : m.admin_cid()}</dt>
             <dd>{entry.id}</dd>
@@ -199,30 +150,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
           </div>
         </dl>
 
-        <div
-          className={css({
-            display: 'flex',
-            gap: '2.25',
-            fontSize: 'admin.md',
-            flexWrap: 'wrap',
-            '& > *': {
-              display: 'inline-flex',
-              flex: 'auto',
-              gap: '2.25',
-              alignItems: 'center',
-              justifyContent: 'center',
-              borderRadius: 'control',
-              borderWidth: '1px',
-              minHeight: '10.5',
-              paddingInline: '3.25',
-              fontWeight: 'emphasis',
-              backgroundColor: 'transparent',
-              boxShadow: 'none',
-            },
-            '@media (hover: hover)': { '& > *:hover': { backgroundColor: 'sidebar-accent' } },
-            '& a svg': { boxSize: '4.75' },
-          })}
-        >
+        <div className='flex flex-wrap gap-2.25 text-admin-md *:inline-flex *:min-h-10.5 *:flex-auto *:items-center *:justify-center *:gap-2.25 *:rounded-control *:border *:bg-transparent *:px-3.25 *:font-emphasis *:shadow-none *:hover:bg-sidebar-accent [&_svg]:size-4.75'>
           {account ? (
             <>
               <Button
@@ -262,19 +190,8 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
         </div>
 
         {account && entry.role === 'admin' ? (
-          <p
-            className={css({
-              display: 'flex',
-              gap: '1.75',
-              alignItems: 'center',
-              marginBottom: '3.5',
-              marginTop: '5.5',
-              color: 'copy',
-              fontSize: 'admin.sm',
-              fontWeight: '[425]',
-            })}
-          >
-            <LockIcon aria-hidden='true' className={css({ flexShrink: '0', boxSize: '4.75' })} />
+          <p className='mt-5.5 mb-3.5 flex items-center gap-1.75 text-admin-sm font-[425] text-copy'>
+            <LockIcon aria-hidden='true' className='size-4.75 shrink-0' />
             {m.admin_protected()}
           </p>
         ) : (
@@ -294,28 +211,16 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
                   <Button
                     variant='outline'
                     data-flagged={flagged}
-                    className={css({
-                      gap: '2.25',
-                      borderColor: 'border',
-                      borderRadius: 'control',
-                      width: 'full',
-                      minHeight: '10.5',
-                      marginBottom: '3.75',
-                      marginTop: '5.5',
-                      backgroundColor: 'transparent',
-                      boxShadow: 'none',
-                      _hover: { backgroundColor: 'sidebar-accent' },
-                      '&[data-flagged=false]': { borderColor: 'signal/35', color: 'signal-ink' },
-                    })}
+                    className='mt-5.5 mb-3.75 min-h-10.5 w-full gap-2.25 rounded-control border-border bg-transparent shadow-none hover:bg-sidebar-accent data-[flagged=false]:border-signal/35 data-[flagged=false]:text-signal-ink'
                   />
                 }
               >
-                <ActionIcon aria-hidden='true' className={css({ boxSize: '4.75' })} />
+                <ActionIcon aria-hidden='true' className='size-4.75' />
                 {label}
               </AlertDialogTrigger>
               <AlertDialogContent aria-busy={mutation.isPending}>
                 <AlertDialogTitle>{confirmation}</AlertDialogTitle>
-                <AlertDialogDescription className={css({ lineClamp: 4, overflowWrap: 'anywhere' })}>
+                <AlertDialogDescription className='line-clamp-4 wrap-anywhere'>
                   {account ? entry.email : entry.body}
                 </AlertDialogDescription>
                 <AlertDialogFooter>

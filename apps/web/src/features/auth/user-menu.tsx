@@ -1,4 +1,5 @@
 import { authClient } from '@detent/auth/client'
+import { cn } from '@detent/ui/cn'
 import { Button } from '@detent/ui/components/button'
 import { DialogTrigger } from '@detent/ui/components/dialog'
 import {
@@ -10,7 +11,6 @@ import {
   DropdownMenuTrigger,
 } from '@detent/ui/components/dropdown-menu'
 import { Skeleton } from '@detent/ui/components/skeleton'
-import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
 import { LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from 'lucide-react'
 
@@ -37,7 +37,7 @@ export function UserMenu(
   if (onMobileAccount || isPending || !session) {
     if (isPending)
       return (
-        <Skeleton className={css({ width: '16', height: '9' })}>
+        <Skeleton className='h-9 w-16'>
           <LoadingStatus />
         </Skeleton>
       )
@@ -48,19 +48,11 @@ export function UserMenu(
         aria-label={session ? `${m.common_labels_account()} · ${session.user.name}` : undefined}
         className={
           session
-            ? css({ padding: '1' })
-            : css({
-                borderRadius: '[10px]',
-                minHeight: '[2.8rem]',
-                paddingInline: '[.65rem]',
-                paddingBlock: '2.25',
-                color: 'background',
-                fontSize: 'body',
-                fontWeight: 'medium',
-                backgroundColor: 'foreground',
-                _hover: { textUnderlineOffset: '4px', textDecorationLine: 'underline' },
-                '@media (width < 371px)': { paddingInline: '[.45rem]', lineHeight: '[1.15]' },
-              })
+            ? 'p-1'
+            : cn(
+                'min-h-[2.8rem] rounded-[10px] bg-foreground px-[.65rem] py-2.25 text-body font-medium text-background hover:underline hover:underline-offset-4',
+                'max-[371px]:px-[.45rem] max-[371px]:leading-[1.15]',
+              )
         }
         onClick={() => {
           onMobileAccount(() => {
@@ -102,61 +94,23 @@ export function UserMenu(
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={css({ display: 'block', padding: '1' })}
-        aria-label={`${m.common_labels_account()} · ${user.name}`}
-      >
+      <DropdownMenuTrigger className='block p-1' aria-label={`${m.common_labels_account()} · ${user.name}`}>
         {avatar}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align='end'
         sideOffset={8.8}
-        className={css({
-          borderRadius: 'panel',
-          maxWidth: '[94vw]',
-          width: '[17rem]',
-          maxHeight: '[min(var(--available-height), 100dvh - var(--bar) - 1rem)]',
-          '& [data-slot=dropdown-menu-item]': {
-            gap: '[.8rem]',
-            minHeight: '[2.7rem]',
-            paddingInline: '3',
-            fontSize: 'body',
-            fontWeight: '[480]',
-          },
-          _motionSafe: {
-            _closed: { animation: '[none]' },
-            _open: { animation: '[control-tip {durations.control} {easings.detent}]' },
-          },
-        })}
+        className={cn(
+          'max-h-[min(var(--available-height),100dvh-var(--bar)-1rem)] w-68 max-w-[94vw] rounded-panel',
+          '**:data-[slot=dropdown-menu-item]:min-h-[2.7rem] **:data-[slot=dropdown-menu-item]:gap-[.8rem] **:data-[slot=dropdown-menu-item]:px-3 **:data-[slot=dropdown-menu-item]:text-body **:data-[slot=dropdown-menu-item]:font-[480] [&_[role=menuitem]_svg]:size-4.25',
+          'motion-safe:data-open:animate-[control-tip_var(--control)_var(--ease-detent)]! motion-safe:data-closed:animate-none!',
+        )}
       >
-        <div
-          className={css({
-            display: 'flex',
-            gap: '2.75',
-            alignItems: 'center',
-            borderBottomWidth: '1px',
-            marginBottom: '[.35rem]',
-            paddingInline: '3',
-            paddingBottom: '4',
-            paddingTop: '[.85rem]',
-            '& > [data-slot=avatar]': { boxSize: '10' },
-          })}
-        >
+        <div className='mb-[.35rem] flex items-center gap-2.75 border-b px-3 pt-[.85rem] pb-4 *:data-[slot=avatar]:size-10'>
           {avatar}
-          <div className={css({ minWidth: '0' })}>
-            <strong className={css({ display: 'block', truncate: true })}>{user.name}</strong>
-            <small
-              className={css({
-                display: 'block',
-                color: 'muted-foreground',
-                fontSize: '[.81rem]',
-                fontWeight: '[420]',
-                lineHeight: 'body',
-                truncate: true,
-              })}
-            >
-              {user.email}
-            </small>
+          <div className='min-w-0'>
+            <strong className='block truncate'>{user.name}</strong>
+            <small className='block truncate text-[.81rem]/[1.5] font-[420] text-muted-foreground'>{user.email}</small>
           </div>
         </div>
 
@@ -179,7 +133,7 @@ export function UserMenu(
             </DropdownMenuItem>
           )}
         </DropdownMenuGroup>
-        <DropdownMenuSeparator className={css({ marginInline: '2.5', marginBlock: '0.5' })} />
+        <DropdownMenuSeparator className='mx-2.5 my-0.5' />
         <DropdownMenuGroup>
           <DropdownMenuItem
             disabled={isSigningOut}

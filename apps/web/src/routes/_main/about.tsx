@@ -1,4 +1,4 @@
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { ParaglideMessage } from '@inlang/paraglide-js-react'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { MailIcon, MessageSquareIcon } from 'lucide-react'
@@ -55,64 +55,33 @@ function RouteComponent() {
 
   const equipment = getEquipment()
   const name = (id: string) => equipment.find((item) => item.id === id)?.name
-  const section = cx(
+  const section = cn(
     infoSection,
-    css({
-      display: 'grid',
-      gridTemplateColumns: '38% 1fr',
-      paddingBlock: '[clamp(2.8rem, 5.2vw, 4.6rem)]',
-      '@media (width < 1001px)': { gridTemplateColumns: '33% 1fr' },
-      _mobile: { display: 'block' },
-    }),
+    'grid grid-cols-[38%_1fr] py-[clamp(2.8rem,5.2vw,4.6rem)] max-[1001px]:grid-cols-[33%_1fr] max-[801px]:block',
   )
-  const line = css({
-    display: 'flex',
-    gap: '[2em]',
-    alignItems: 'baseline',
-    '&:not(:first-child)': { borderTopWidth: '1px', marginTop: '4', paddingTop: '4' },
-    _mobile: { gap: '[1.15em]' },
-  })
+  const line = 'flex items-baseline gap-[2em] not-first:mt-4 not-first:border-t not-first:pt-4 max-[801px]:gap-[1.15em]'
 
   return (
     <div className={pageWidth}>
       <AboutAlbum />
 
       <div
-        className={css({
-          '& a:not(.studio-action)': {
-            color: 'foreground',
-            textDecorationColor: 'edge',
-            textUnderlineOffset: '4px',
-            textDecorationLine: 'underline',
-          },
-          '& a:not(.studio-action):hover': { textDecorationColor: 'orange' },
-          _mobile: { '& h2': { marginBottom: '[1.3rem]' }, '& section > div': { fontSize: '[1.06rem]' } },
-          '& section > div': {
-            maxWidth: '[39em]',
-            color: 'copy',
-            fontSize: '[clamp(1.09rem, 1.38vw, 1.23rem)]',
-            letterSpacing: '[-.015em]',
-            lineHeight: '[1.7]',
-          },
-        })}
+        className={cn(
+          '[&_a:not(.inline-flex)]:text-foreground [&_a:not(.inline-flex)]:underline [&_a:not(.inline-flex)]:decoration-edge [&_a:not(.inline-flex)]:underline-offset-4',
+          '[&_a:not(.inline-flex):hover]:decoration-orange',
+          'max-[801px]:[&_h2]:mb-[1.3rem] [&_section>div]:max-w-[39em]',
+          '[&_section>div]:text-[clamp(1.09rem,1.38vw,1.23rem)] [&_section>div]:leading-[1.7]',
+          '[&_section>div]:tracking-[-.015em] [&_section>div]:text-copy max-[801px]:[&_section>div]:text-[1.06rem]',
+        )}
       >
         <section className={section}>
           <h2 className={infoHeading}>{page.toc[0]?.title}</h2>
-          <Mdx
-            unstyled
-            code={page.code}
-            className={css({ '& p + p': { marginTop: '[1.3em]' } })}
-            components={aboutComponents}
-          />
+          <Mdx unstyled code={page.code} className='[&_p+p]:mt-[1.3em]' components={aboutComponents} />
         </section>
         <section className={section}>
           <h2 className={infoHeading}>{m.about_album_experience()}</h2>
           <div>
-            <ol
-              className={css({
-                '& time': { color: 'muted-foreground', fontFamily: 'mono', fontSize: '[.91rem]', lineHeight: '[1.6]' },
-              })}
-            >
+            <ol className='[&_time]:font-mono [&_time]:text-[.91rem]/[1.6] [&_time]:text-muted-foreground'>
               <li className={line}>
                 <time>2026</time>
                 <Link to='/projects/$slug' params={{ slug: 'uprest' }}>
@@ -152,14 +121,7 @@ function RouteComponent() {
         <section className={section}>
           <h2 className={infoHeading}>{m.about_album_setup()}</h2>
           <div>
-            <dl
-              className={css({
-                marginBottom: '6',
-                '& dd': { color: 'muted-foreground', fontFamily: 'mono', fontSize: '[.91rem]', lineHeight: '[1.6]' },
-                '& div': { gap: '2', justifyContent: 'space-between', flexWrap: 'wrap' },
-                '& dt': { color: 'foreground', fontWeight: '[520]' },
-              })}
-            >
+            <dl className='mb-6 [&_dd]:font-mono [&_dd]:text-[.91rem]/[1.6] [&_dd]:text-muted-foreground [&_div]:flex-wrap [&_div]:justify-between [&_div]:gap-2 [&_dt]:font-[520] [&_dt]:text-foreground'>
               <div className={line}>
                 <dt>{name('gear-laptop')}</dt>
                 <dd>M4 Max · 36 GB</dd>
@@ -181,17 +143,7 @@ function RouteComponent() {
           <h2 className={infoHeading}>{m.about_album_contact()}</h2>
           <div>
             <p>{m.about_album_hello()}</p>
-            <div
-              className={css({
-                display: 'flex',
-                gap: '[.82rem]',
-                alignItems: 'center',
-                marginTop: '[1.3em]',
-                flexWrap: 'wrap',
-                _below921: { gap: '2.5' },
-                _mobile: { justifyContent: 'center' },
-              })}
-            >
+            <div className='mt-[1.3em] flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5 max-[801px]:justify-center'>
               <a href={`mailto:${SITE.email}`} className={primaryActionStyle}>
                 <MailIcon aria-hidden='true' size={18} />
                 {SITE.email}

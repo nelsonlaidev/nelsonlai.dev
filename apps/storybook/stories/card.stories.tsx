@@ -8,7 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@detent/ui/components/card'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -24,7 +23,7 @@ const meta = preview.meta({
   title: 'Essentials/Card',
   component: Card,
   argTypes: { size: { control: 'radio', options: ['sm', 'default'] } },
-  args: { size: 'default', className: css({ maxWidth: 'sm' }) },
+  args: { size: 'default', className: 'max-w-sm' },
 })
 
 export const Playground = meta.story({
@@ -41,14 +40,7 @@ export const Playground = meta.story({
 
 export const SizesAndAnatomy = meta.story({
   render: () => (
-    <div
-      className={css({
-        display: 'grid',
-        gap: '6',
-        maxWidth: '3xl',
-        sm: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
-      })}
-    >
+    <div className='grid max-w-3xl gap-6 sm:grid-cols-2'>
       {(['default', 'sm'] as const).map((size) => (
         <Card key={size} size={size}>
           <CardHeader>
@@ -61,7 +53,7 @@ export const SizesAndAnatomy = meta.story({
             </CardAction>
           </CardHeader>
           <CardContent>Use a card to group related content and its actions.</CardContent>
-          <CardFooter className={css({ borderTopWidth: '1px', paddingTop: 'var(--card-spacing)' })}>
+          <CardFooter className='border-t'>
             <Button variant='outline'>Local action</Button>
           </CardFooter>
         </Card>
@@ -72,7 +64,7 @@ export const SizesAndAnatomy = meta.story({
 
 export const WithImage = meta.story({
   render: () => (
-    <Card className={css({ maxWidth: 'sm' })}>
+    <Card className='max-w-sm'>
       <img src='./dial.svg' alt='Illustrated dial' />
       <CardHeader>
         <CardTitle>Dial study</CardTitle>

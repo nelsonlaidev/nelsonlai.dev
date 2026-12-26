@@ -1,4 +1,4 @@
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import { CatchBoundary, useHydrated } from '@tanstack/react-router'
 import { lazy, Suspense, useId } from 'react'
 import videoDurations from 'virtual:video-durations'
@@ -55,56 +55,14 @@ export function Video(props: VideoProps) {
     <fieldset
       id={id}
       data-video=''
-      className={cx(
+      className={cn(
         mediaFigure,
-        css({
-          containerType: 'inline-size',
-          display: 'block',
-          position: 'relative',
-          minWidth: '0',
-          color: 'white',
-          fontFamily: 'sans',
-          lineHeight: 'none',
-          backgroundColor: 'video.background',
-          scrollMarginTop: '[4.7rem]',
-          isolation: 'isolate',
-          '--vp-accent': '#ff5b21',
-          '&:has([data-video-expanded])': { aspectRatio: 'var(--vp-ratio)' },
-          _after: {
-            inset: '0',
-            position: 'absolute',
-            borderRadius: 'inherit',
-            boxShadow: '[inset 0 0 0 1px #15151a25]',
-            content: '""',
-            pointerEvents: 'none',
-          },
-          '& button': {
-            cursor: 'pointer',
-            appearance: 'none',
-            borderWidth: '0px',
-            margin: '0',
-            padding: '0',
-            touchAction: 'manipulation',
-            WebkitTapHighlightColor: 'transparent',
-            font: 'inherit',
-          },
-          '& svg': {
-            display: 'block',
-            strokeLinecap: 'round',
-            strokeLinejoin: 'round',
-            strokeWidth: '1.9',
-            stroke: 'currentColor',
-          },
-          '& video': {
-            display: 'block',
-            objectFit: 'contain',
-            borderRadius: 'none',
-            borderWidth: '0px',
-            width: 'full',
-            height: 'auto',
-            margin: '0',
-          },
-        }),
+        '@container relative isolate block min-w-0 scroll-mt-[4.7rem] bg-[#151517] font-sans leading-none text-white',
+        '[--vp-accent:#ff5b21] has-data-video-expanded:aspect-(--vp-ratio)',
+        'after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_#15151a25]',
+        '[&_video]:m-0 [&_video]:block [&_video]:h-auto [&_video]:w-full [&_video]:rounded-none [&_video]:border-0 [&_video]:object-contain',
+        '[&_button]:m-0 [&_button]:cursor-pointer [&_button]:touch-manipulation [&_button]:appearance-none [&_button]:border-0 [&_button]:p-0 [&_button]:[-webkit-tap-highlight-color:transparent] [&_button]:[font:inherit]',
+        '[&_svg]:block [&_svg]:stroke-current [&_svg]:stroke-[1.9] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round]',
       )}
       style={{ '--vp-ratio': `${media.width} / ${media.height}` }}
       aria-label={caption}
@@ -130,7 +88,7 @@ export function Video(props: VideoProps) {
         fallback
       )}
       {description && (
-        <span id={descriptionId} className={css({ srOnly: true })}>
+        <span id={descriptionId} className='sr-only'>
           {description}
         </span>
       )}

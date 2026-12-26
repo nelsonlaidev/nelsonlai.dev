@@ -9,7 +9,6 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from '@detent/ui/components/popover'
-import { css } from '@detent/ui/css'
 
 import preview from '../.storybook/preview'
 
@@ -27,16 +26,11 @@ const meta = preview.meta({
 
 export const Positioned = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '4', paddingBlock: '16', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap gap-4 py-16'>
       {(['top', 'right', 'bottom', 'left'] as const).map((side) => (
         <Popover key={side}>
           <PopoverTrigger render={<Button variant='outline' />}>Open {side} popover</PopoverTrigger>
-          <PopoverContent
-            side={side}
-            align='start'
-            collisionPadding={12}
-            className={css({ maxWidth: '[calc(100vw - 24px)]' })}
-          >
+          <PopoverContent side={side} align='start' collisionPadding={12} className='max-w-[calc(100vw-24px)]'>
             <PopoverHeader>
               <PopoverTitle>Local dimensions</PopoverTitle>
               <PopoverDescription>Positioned at the {side}; edges can flip to stay visible.</PopoverDescription>

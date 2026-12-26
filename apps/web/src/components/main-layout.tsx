@@ -1,6 +1,5 @@
 import type { SitePanel } from '@/features/account/use-site-panels'
 
-import { css } from '@detent/ui/css'
 import { createContext, useEffect, useMemo } from 'react'
 
 import { SettingsDialog } from '@/features/account/settings-dialog'
@@ -73,31 +72,10 @@ export function MainLayout(props: { children: React.ReactNode }) {
   }, [account, setPanel])
 
   return (
-    <div
-      id='site-shell'
-      className={css({
-        display: 'flex',
-        flexDirection: 'column',
-        minHeight: '[100svh]',
-        color: 'foreground',
-        backgroundColor: 'background',
-        isolation: 'isolate',
-      })}
-    >
+    <div id='site-shell' className='isolate flex min-h-svh flex-col bg-background text-foreground'>
       <Header panel={activePanel} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
 
-      <main
-        id='main-content'
-        tabIndex={-1}
-        className={css({
-          position: 'relative',
-          flex: '1',
-          width: 'full',
-          marginInline: 'auto',
-          isolation: 'isolate',
-          outlineStyle: 'none',
-        })}
-      >
+      <main id='main-content' tabIndex={-1} className='relative isolate mx-auto w-full flex-1 outline-none'>
         <SiteControlsContext value={controls}>{children}</SiteControlsContext>
       </main>
 

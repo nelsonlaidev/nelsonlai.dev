@@ -4,7 +4,6 @@ import { Logo } from '@detent/ui/components/logo'
 import { Slider } from '@detent/ui/components/slider'
 import { Switch } from '@detent/ui/components/switch'
 import { Tabs, TabsList, TabsTrigger } from '@detent/ui/components/tabs'
-import { css, cx } from '@detent/ui/css'
 import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -28,8 +27,8 @@ export function WorkbenchPanel() {
   }, [running, beats, tempo])
 
   function lamp(index: number) {
-    if (step !== index) return css({ backgroundColor: 'workbench.step' })
-    return accent && index === 0 ? css({ backgroundColor: 'signal' }) : css({ backgroundColor: 'neutral.pearl' })
+    if (step !== index) return 'bg-[#444447]'
+    return accent && index === 0 ? 'bg-signal' : 'bg-[#eee]'
   }
 
   function reset() {
@@ -41,141 +40,54 @@ export function WorkbenchPanel() {
   }
 
   return (
-    <main className={css({ maxWidth: '5xl', marginInline: 'auto' })}>
-      <header
-        className={css({
-          display: 'flex',
-          gap: '4',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottomWidth: '1px',
-          paddingBottom: '5',
-        })}
-      >
-        <h1
-          className={css({
-            fontSize: '[clamp(2.5rem, 6vw, 4.25rem)]',
-            fontWeight: 'semibold',
-            letterSpacing: '[-.065em]',
-            lineHeight: 'none',
-          })}
-        >
-          Detent<span className={css({ color: 'signal' })}>.</span>
+    <main className='mx-auto max-w-5xl'>
+      <header className='flex items-center justify-between gap-4 border-b pb-5'>
+        <h1 className='text-[clamp(2.5rem,6vw,4.25rem)] leading-none font-semibold tracking-[-.065em]'>
+          Detent<span className='text-signal'>.</span>
         </h1>
-        <Logo aria-label='Nelson Lai' className={css({ width: '9' })} />
+        <Logo aria-label='Nelson Lai' className='w-9' />
       </header>
-      <div
-        className={css({
-          display: 'grid',
-          gap: '7',
-          alignItems: 'center',
-          marginTop: '7',
-          md: { gap: '12', gridTemplateColumns: '1.3fr 1fr' },
-        })}
-      >
-        <section
-          aria-label='Live meter'
-          className={css({
-            borderRadius: '2xl',
-            borderWidth: '1px',
-            minWidth: '0',
-            padding: '2',
-            backgroundColor: 'card',
-            boxShadow: 'key',
-          })}
-        >
-          <div
-            className={css({
-              borderRadius: 'xl',
-              paddingInline: '6',
-              paddingBlock: '5',
-              color: 'workbench.digits',
-              fontFamily: 'mono',
-              backgroundColor: 'workbench.display',
-              boxShadow: '[0 0 0 1px color-mix(in oklab, #000 15%, transparent)]',
-            })}
-          >
-            <div
-              className={css({
-                display: 'flex',
-                justifyContent: 'space-between',
-                color: 'workbench.label',
-                fontSize: 'xs',
-                lineHeight: 'xs',
-              })}
-            >
-              <span className={css({ display: 'flex', gap: '2', alignItems: 'center' })}>
+      <div className='mt-7 grid items-center gap-7 md:grid-cols-[1.3fr_1fr] md:gap-12'>
+        <section aria-label='Live meter' className='min-w-0 rounded-2xl border bg-card p-2 shadow-key'>
+          <div className='rounded-xl bg-[#151516] px-6 py-5 font-mono text-[#fafafa] ring-1 ring-black/15'>
+            <div className='flex justify-between text-xs text-[#b8b8b9]'>
+              <span className='flex items-center gap-2'>
                 <span
                   aria-hidden='true'
-                  className={
-                    running
-                      ? css({ borderRadius: 'full', boxSize: '2', backgroundColor: 'signal' })
-                      : css({ borderRadius: 'full', boxSize: '2', backgroundColor: 'workbench.indicator' })
-                  }
+                  className={running ? 'size-2 rounded-full bg-signal' : 'size-2 rounded-full bg-[#8b8b90]'}
                 />
                 {running ? 'Running' : 'Standby'}
               </span>
               <span>{beats}/4</span>
             </div>
-            <div className={css({ display: 'flex', gap: '3', alignItems: 'baseline', paddingBlock: '6' })}>
-              <span
-                className={css({
-                  fontSize: '[clamp(4rem, 10vw, 6.5rem)]',
-                  fontVariantNumeric: 'tabular-nums',
-                  letterSpacing: '[-.08em]',
-                  lineHeight: 'none',
-                })}
-              >
+            <div className='flex items-baseline gap-3 py-6'>
+              <span className='text-[clamp(4rem,10vw,6.5rem)] leading-none tracking-[-.08em] tabular-nums'>
                 {tempo}
               </span>
-              <span className={css({ color: 'workbench.label', fontSize: 'sm', lineHeight: 'sm' })}>BPM</span>
+              <span className='text-sm text-[#b8b8b9]'>BPM</span>
             </div>
-            <div
-              aria-hidden='true'
-              className={css({
-                display: 'flex',
-                position: 'relative',
-                alignItems: 'flex-end',
-                justifyContent: 'space-between',
-                height: '8',
-                marginBottom: '5',
-              })}
-            >
+            <div aria-hidden='true' className='relative mb-5 flex h-8 items-end justify-between'>
               {divisions.map((i) => (
-                <i
-                  key={i}
-                  className={
-                    i % 10 === 0
-                      ? css({ width: 'px', height: '5', backgroundColor: 'neutral.silver' })
-                      : css({ width: 'px', height: '2', backgroundColor: 'neutral.gray' })
-                  }
-                />
+                <i key={i} className={i % 10 === 0 ? 'h-5 w-px bg-[#ccc]' : 'h-2 w-px bg-[#777]'} />
               ))}
               <span
-                className={css({
-                  position: 'absolute',
-                  bottom: '0',
-                  translate: '[-50% 0]',
-                  width: '0.75',
-                  height: '8',
-                  backgroundColor: 'signal',
-                })}
+                className='absolute bottom-0 h-8 w-0.75 -translate-x-1/2 bg-signal'
                 style={{ left: `${(tempo - 40) / 1.6}%` }}
               />
             </div>
-            <div aria-hidden='true' className={css({ display: 'flex', gap: '2' })}>
+            <div aria-hidden='true' className='flex gap-2'>
               {Array.from({ length: beats }, (_, index) => (
-                <span key={index} className={cx(css({ flex: '1', borderRadius: 'sm', height: '1.5' }), lamp(index))} />
+                <span key={index} className={`h-1.5 flex-1 rounded-sm ${lamp(index)}`} />
               ))}
             </div>
           </div>
-          <div className={css({ display: 'flex', gap: '2', paddingTop: '2' })}>
+          <div className='flex gap-2 pt-2'>
             <Button size='icon-lg' variant='outline' aria-label='Reset metronome' onClick={reset}>
               <RotateCcwIcon aria-hidden='true' />
             </Button>
             <Button
               size='lg'
-              className={css({ flex: '1' })}
+              className='flex-1'
               onClick={() => {
                 setRunning((value) => !value)
               }}
@@ -185,28 +97,14 @@ export function WorkbenchPanel() {
             </Button>
           </div>
         </section>
-        <section className={css({ minWidth: '0', '& > :where(:not(:last-child))': { marginBlockEnd: '5' } })}>
+        <section className='min-w-0 space-y-5'>
           <div>
-            <h2 className={css({ fontSize: '2xl', fontWeight: 'semibold', letterSpacing: 'tight', lineHeight: '2xl' })}>
-              Visual metronome
-            </h2>
-            <p className={css({ marginTop: '1', color: 'copy', fontSize: 'sm', lineHeight: 'sm' })}>
-              Set a tempo and follow the beat in silence.
-            </p>
+            <h2 className='text-2xl font-semibold tracking-tight'>Visual metronome</h2>
+            <p className='mt-1 text-sm text-copy'>Set a tempo and follow the beat in silence.</p>
           </div>
           <Slider label='Tempo' min={40} max={200} value={tempo} unit='BPM' onValueChange={setTempo} />
-          <div
-            className={css({
-              display: 'flex',
-              gap: '3',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderTopWidth: '1px',
-              paddingTop: '5',
-              flexWrap: 'wrap',
-            })}
-          >
-            <span className={css({ fontSize: 'sm', fontWeight: 'medium', lineHeight: 'sm' })}>Beats per bar</span>
+          <div className='flex flex-wrap items-center justify-between gap-3 border-t pt-5'>
+            <span className='text-sm font-medium'>Beats per bar</span>
             <Tabs
               value={beats}
               onValueChange={(value) => {
@@ -223,16 +121,7 @@ export function WorkbenchPanel() {
               </TabsList>
             </Tabs>
           </div>
-          <div
-            className={css({
-              display: 'flex',
-              gap: '3',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderTopWidth: '1px',
-              paddingTop: '5',
-            })}
-          >
+          <div className='flex items-center justify-between gap-3 border-t pt-5'>
             <Label htmlFor='accent'>Accent first beat</Label>
             <Switch id='accent' checked={accent} onCheckedChange={setAccent} />
           </div>

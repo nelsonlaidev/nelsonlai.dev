@@ -1,4 +1,3 @@
-import { css } from '@detent/ui/css'
 import { Link } from '@tanstack/react-router'
 import { PanelTopIcon } from 'lucide-react'
 
@@ -13,53 +12,16 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
   const { title, description } = props
 
   return (
-    <div
-      className={css({
-        display: 'flex',
-        gap: '5',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        minHeight: '8.5',
-        marginBottom: '[clamp(34px, 3.3vw, 55px)]',
-        '&:has(+ [data-directory])': { marginBottom: '[clamp(30px, 3vw, 50px)]' },
-        _adminMobile: { gap: '2.5', marginBottom: '7', flexWrap: 'wrap' },
-        '@media (width < 541px)': { '&:has(+ [data-directory])': { minHeight: '0', marginBottom: '1.25' } },
-        '@media (width < 386px)': { gap: '2', minHeight: '0' },
-      })}
-    >
-      <h1
-        className={css({
-          fontSize: '[clamp(39px, 3.54vw, 56px)]',
-          fontWeight: '[620]',
-          letterSpacing: '[-.058em]',
-          lineHeight: '[1.08]',
-          overflowWrap: 'anywhere',
-          _adminMobile: { fontSize: '[clamp(27px, 7.9vw, 37px)]' },
-        })}
-      >
+    <div className='flex min-h-8.5 items-center justify-between gap-5 has-[+[data-directory]]:mb-[clamp(30px,3vw,50px)] max-[701px]:mb-7 max-[701px]:flex-wrap max-[701px]:gap-2.5 max-[541px]:has-[+[data-directory]]:mb-1.25 max-[541px]:has-[+[data-directory]]:min-h-0 max-[386px]:min-h-0 max-[386px]:gap-2'>
+      <h1 className='text-[clamp(39px,3.54vw,56px)] leading-[1.08] font-[620] tracking-[-.058em] wrap-anywhere max-[701px]:text-[clamp(27px,7.9vw,37px)]'>
         {title}
       </h1>
-      <p className={css({ srOnly: true })}>{description}</p>
+      <p className='sr-only'>{description}</p>
       <Link
         to='/'
-        className={css({
-          display: 'inline-flex',
-          gap: '2.25',
-          alignItems: 'center',
-          flexShrink: '0',
-          borderRadius: 'control',
-          borderWidth: '1px',
-          height: '9.5',
-          paddingInline: '3.5',
-          fontSize: 'admin.md',
-          fontWeight: 'emphasis',
-          backgroundColor: 'background',
-          boxShadow: '[0 1px 2px #0000000d, inset 0 1px #ffffff15]',
-          _hover: { backgroundColor: 'muted', boxShadow: '[0 2px 4px #0001]' },
-          _adminMobile: { gap: '1.25', height: '8.25', paddingInline: '2.25', fontSize: 'admin.sm' },
-        })}
+        className='inline-flex h-9.5 shrink-0 items-center gap-2.25 rounded-control border bg-background px-3.5 text-admin-md font-emphasis shadow-[0_1px_2px_#0000000d,inset_0_1px_#ffffff15] hover:bg-muted hover:shadow-[0_2px_4px_#0001] max-[701px]:h-8.25 max-[701px]:gap-1.25 max-[701px]:px-2.25 max-[701px]:text-admin-sm'
       >
-        {m.admin_site()} <PanelTopIcon aria-hidden='true' className={css({ boxSize: '4' })} />
+        {m.admin_site()} <PanelTopIcon aria-hidden='true' className='size-4' />
       </Link>
     </div>
   )

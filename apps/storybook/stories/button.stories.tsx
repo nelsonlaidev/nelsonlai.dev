@@ -1,6 +1,5 @@
 import { Button } from '@detent/ui/components/button'
 import { Spinner } from '@detent/ui/components/spinner'
-import { css } from '@detent/ui/css'
 import { ArrowRightIcon, PlusIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'
@@ -28,7 +27,7 @@ export const Playground = meta.story({})
 
 export const Variants = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap gap-3'>
       {(['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const).map((variant) => (
         <Button key={variant} variant={variant}>
           {variant}
@@ -40,7 +39,7 @@ export const Variants = meta.story({
 
 export const Sizes = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', alignItems: 'center', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap items-center gap-3'>
       {(['xs', 'sm', 'default', 'lg'] as const).map((size) => (
         <Button key={size} size={size}>
           {size}
@@ -57,7 +56,7 @@ export const Sizes = meta.story({
 
 export const StatesAndComposition = meta.story({
   render: () => (
-    <div className={css({ display: 'flex', gap: '3', alignItems: 'center', flexWrap: 'wrap' })}>
+    <div className='flex flex-wrap items-center gap-3'>
       <Button disabled>Disabled</Button>
       <Button disabled aria-busy='true'>
         <Spinner aria-hidden='true' data-icon='inline-start' />

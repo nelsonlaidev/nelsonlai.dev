@@ -2,7 +2,7 @@ import './project-art.css'
 
 import type { ProjectArtwork } from './types'
 
-import { css, cx } from '@detent/ui/css'
+import { cn } from '@detent/ui/cn'
 import {
   BookOpenIcon,
   BoxesIcon,
@@ -58,7 +58,7 @@ export function RadarPrint() {
               key={i}
               transform={`rotate(${-i * 0.96})`}
               d='M0 0 L0 -1.34 L.024 -1.34Z'
-              className={css({ fill: 'orange' })}
+              className='fill-orange'
               opacity={0.96 - i * 0.027}
             />
           ))}
@@ -89,10 +89,7 @@ export function ProjectArt(props: { project: ProjectArtwork; className?: string;
     return (
       <div
         aria-hidden='true'
-        className={cx(
-          css({ display: 'grid', aspectRatio: '[1100/740]', color: 'muted-foreground', placeItems: 'center' }),
-          className,
-        )}
+        className={cn('grid aspect-1100/740 place-items-center text-muted-foreground', className)}
       >
         <ProjectIcon aria-hidden='true' icon={project.icon} />
       </div>
@@ -103,20 +100,8 @@ export function ProjectArt(props: { project: ProjectArtwork; className?: string;
     <div
       aria-hidden='true'
       data-project-model=''
-      className={cx(
-        css({
-          position: 'relative',
-          aspectRatio: '[1100/740]',
-          pointerEvents: 'none',
-          '& > svg': {
-            inset: '0',
-            position: 'absolute',
-            strokeLinecap: 'round',
-            strokeLinejoin: 'round',
-            boxSize: 'full',
-            overflow: 'visible',
-          },
-        }),
+      className={cn(
+        'pointer-events-none relative aspect-1100/740 w-full [&>svg]:absolute [&>svg]:inset-0 [&>svg]:size-full [&>svg]:overflow-visible [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]',
         className,
       )}
     >
@@ -132,7 +117,7 @@ export function ProjectArt(props: { project: ProjectArtwork; className?: string;
         }}
         width='1100'
         height='740'
-        className={css({ boxSize: 'full' })}
+        className='size-full'
         src={`/images/devices/${file}.webp`}
         alt=''
       />

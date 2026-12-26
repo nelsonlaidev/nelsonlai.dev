@@ -5,70 +5,25 @@
   "type": "module",
   "exports": {
     "./assets/*": "./src/assets/*",
+    "./cn": "./src/cn.ts",
+    "./components/button-styles": "./src/components/button-styles.ts",
     "./components/*": "./src/components/*.tsx",
-    "./globals.css": "./src/styles/globals.css",
-    "./panda/*": "./dist/panda/*",
-    "./css": {
-      "types": "./styled-system/css/index.d.ts",
-      "default": "./styled-system/css/index.js"
-    },
-    "./css/*": {
-      "types": "./styled-system/css/*.d.ts",
-      "default": "./styled-system/css/*.js"
-    },
-    "./recipes": {
-      "types": "./styled-system/recipes/index.d.ts",
-      "default": "./styled-system/recipes/index.js"
-    },
-    "./recipes/*": {
-      "types": "./styled-system/recipes/*.d.ts",
-      "default": "./styled-system/recipes/*.js"
-    },
-    "./patterns": {
-      "types": "./styled-system/patterns/index.d.ts",
-      "default": "./styled-system/patterns/index.js"
-    },
-    "./patterns/*": {
-      "types": "./styled-system/patterns/*.d.ts",
-      "default": "./styled-system/patterns/*.js"
-    },
-    "./jsx": {
-      "types": "./styled-system/jsx/index.d.ts",
-      "default": "./styled-system/jsx/index.js"
-    },
-    "./jsx/*": {
-      "types": "./styled-system/jsx/*.d.ts",
-      "default": "./styled-system/jsx/*.js"
-    },
-    "./tokens": {
-      "types": "./styled-system/tokens/index.d.ts",
-      "default": "./styled-system/tokens/index.js"
-    },
-    "./helpers": {
-      "types": "./styled-system/helpers.d.ts",
-      "default": "./styled-system/helpers.js"
-    },
-    "./types": {
-      "types": "./styled-system/types/index.d.ts"
-    }
+    "./globals.css": "./src/styles/globals.css"
   },
   "scripts": {
-    "build": "panda codegen && panda lib",
-    "codegen": "panda codegen",
-    "dev": "panda codegen && panda lib --watch",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ark-ui/react": "catalog:",
     "@base-ui/react": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
     "lucide-react": "catalog:",
-    "recharts": "catalog:"
+    "recharts": "catalog:",
+    "tailwindcss": "catalog:"
   },
   "devDependencies": {
     "@nelsonlaidev/typescript-config": "catalog:",
-    "@pandacss/dev": "catalog:",
-    "@pandacss/preset-base": "catalog:",
-    "@pandacss/preset-panda": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -78,7 +33,6 @@
     "typescript": "catalog:"
   },
   "peerDependencies": {
-    "@pandacss/dev": "catalog:peers",
     "react": "catalog:",
     "react-dom": "catalog:"
   }

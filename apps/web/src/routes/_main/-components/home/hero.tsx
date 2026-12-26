@@ -1,7 +1,7 @@
 import type { ProjectSummary } from '@/features/projects/types'
 
+import { cn } from '@detent/ui/cn'
 import { ExternalLink } from '@detent/ui/components/external-link'
-import { css } from '@detent/ui/css'
 import { SiGithub, SiX } from '@icons-pack/react-simple-icons'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookOpenIcon, LayersIcon, MailIcon } from 'lucide-react'
@@ -20,121 +20,48 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
   return (
     <section
       id='home'
-      className={css({
-        display: 'grid',
-        alignItems: 'center',
-        gridTemplateColumns: '46% 54%',
-        minHeight: '[clamp(520px, 44.7vw, 662px)]',
-        paddingBottom: '[clamp(3rem, 4.55vw, 5.5rem)]',
-        paddingTop: '[clamp(2.6rem, 4.1vw, 5rem)]',
-        _below1101: { gridTemplateColumns: '47% 53%', minHeight: '[30.625rem]' },
-        _below921: { minHeight: '[28.75rem]' },
-        _mobile: {
-          gap: '8',
-          gridTemplateColumns: 'repeat(1, minmax(0, 1fr))',
-          paddingBottom: '[2.8rem]',
-          paddingTop: '[3.2rem]',
-        },
-        '@media (width < 541px)': { gap: '[1.65rem]', paddingBottom: '[2.3rem]', paddingTop: '[2.7rem]' },
-        _shortPhone: { gap: '[1.05rem]', paddingBottom: '8', paddingTop: '[1.65rem]' },
-        _shortScreen: {
-          minHeight: '0',
-          paddingBottom: '[1.65rem]',
-          paddingTop: '[1.4rem]',
-          '@media (width < 541px)': { gap: '[1.05rem]' },
-        },
-        _phoneLandscape: { gap: '4', gridTemplateColumns: 'minmax(0, 47fr) minmax(0, 53fr)' },
-      })}
+      className={cn(
+        'grid min-h-[clamp(520px,44.7vw,662px)] grid-cols-[46%_54%] items-center pt-[clamp(2.6rem,4.1vw,5rem)] pb-[clamp(3rem,4.55vw,5.5rem)]',
+        'max-[1101px]:min-h-122.5 max-[1101px]:grid-cols-[47%_53%] max-[921px]:min-h-115',
+        'max-[801px]:grid-cols-1 max-[801px]:gap-8 max-[801px]:pt-[3.2rem] max-[801px]:pb-[2.8rem]',
+        'max-[541px]:gap-[1.65rem] max-[541px]:pt-[2.7rem] max-[541px]:pb-[2.3rem]',
+        'short-phone:gap-[1.05rem] short-phone:pt-[1.65rem] short-phone:pb-8',
+        'short-screen:min-h-0 short-screen:pt-[1.4rem] short-screen:pb-[1.65rem] short-screen:max-[541px]:gap-[1.05rem]',
+        'phone-landscape:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] phone-landscape:gap-4',
+      )}
     >
-      <div
-        className={css({
-          zIndex: '[1]',
-          position: 'relative',
-          minWidth: '0',
-          paddingBottom: '[.1rem]',
-          _mobile: { textAlign: 'center' },
-          _phoneLandscape: { textAlign: 'start' },
-        })}
-      >
+      <div className='relative z-1 min-w-0 pb-[.1rem] max-[801px]:text-center phone-landscape:text-start'>
         <h1
           id='home-title'
           lang='en'
-          className={css({
-            marginLeft: '[-0.056em]',
-            fontSize: '[clamp(4.4rem, 7.44vw, 6.75rem)]',
-            fontWeight: 'heading',
-            letterSpacing: 'display',
-            lineHeight: 'display',
-            whiteSpace: 'nowrap',
-            _below921: { fontSize: '[7.72vw]' },
-            _mobile: { fontSize: '[clamp(3.1rem, 13.7vw, 5.5rem)]' },
-            _phoneLandscape: { fontSize: '[7.15vw]' },
-          })}
+          className={cn(
+            'ml-[-0.056em] text-[clamp(4.4rem,7.44vw,6.75rem)] leading-display font-heading tracking-display whitespace-nowrap',
+            'max-[921px]:text-[7.72vw] max-[801px]:text-[clamp(3.1rem,13.7vw,5.5rem)] phone-landscape:text-[7.15vw]',
+          )}
         >
           {SITE.author}
-          <span
-            className={css({
-              display: 'inline-block',
-              borderRadius: '[20%]',
-              boxSize: '[.117em]',
-              marginLeft: '[.063em]',
-              backgroundColor: 'orange',
-            })}
-          />
+          <span className='ml-[.063em] inline-block size-[.117em] rounded-[20%] bg-orange' />
         </h1>
         <p
-          className={css({
-            maxWidth: '[min(94%, 22.8em)]',
-            marginBottom: '[2.04rem]',
-            marginTop: '[1.4rem]',
-            color: 'copy',
-            textWrap: 'balance',
-            fontSize: '[clamp(1.12rem, 1.53vw, 1.39rem)]',
-            letterSpacing: '[-.019em]',
-            lineHeight: 'copy',
-            _below1101: { maxWidth: '[94%]' },
-            _below921: { fontSize: '[1.085rem]' },
-            _mobile: {
-              maxWidth: '[25em]',
-              marginInline: 'auto',
-              marginBottom: '[1.6rem]',
-              marginTop: '[1.15rem]',
-              fontSize: '[1.1rem]',
-            },
-            _below561: { maxWidth: '[23em]', fontSize: '[1.04rem]', lineHeight: '[1.56]' },
-            _shortPhone: { marginBottom: '[1.15rem]', marginTop: '[.95rem]', fontSize: 'md', lineHeight: '[1.48]' },
-            _shortScreen: {
-              marginInline: 'auto',
-              marginBottom: '4',
-              marginTop: '[.8rem]',
-              fontSize: 'md',
-              lineHeight: 'compact',
-            },
-            _phoneLandscape: { maxWidth: '[32ch]', marginInline: '0' },
-          })}
+          className={cn(
+            'mt-[1.4rem] mb-[2.04rem] max-w-[min(94%,22.8em)] text-[clamp(1.12rem,1.53vw,1.39rem)] leading-copy tracking-[-.019em] text-balance text-copy',
+            'max-[1101px]:max-w-[94%] max-[921px]:text-[1.085rem]',
+            'max-[801px]:mx-auto max-[801px]:mt-[1.15rem] max-[801px]:mb-[1.6rem] max-[801px]:max-w-[25em] max-[801px]:text-[1.1rem]',
+            'max-[561px]:max-w-[23em] max-[561px]:text-[1.04rem]/[1.56]',
+            'short-phone:mt-[.95rem] short-phone:mb-[1.15rem] short-phone:text-base/[1.48]',
+            'short-screen:mx-auto short-screen:mt-[.8rem] short-screen:mb-4 short-screen:text-base/compact',
+            'phone-landscape:mx-0 phone-landscape:max-w-[32ch]',
+          )}
         >
           {m.metadata_site_description()}
         </p>
         <div
-          className={css({
-            display: 'flex',
-            gap: '[.82rem]',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            _below921: { gap: '2.5' },
-            _mobile: { justifyContent: 'center' },
-            '@media (width < 366px)': { gap: '2', '& > a': { paddingInline: '2.5' } },
-            _phoneLandscape: {
-              gap: '[.4rem]',
-              justifyContent: 'flex-start',
-              '& > a': {
-                gap: '[.4rem]',
-                minHeight: '11',
-                paddingInline: '[clamp(8px, 2.4vw - 7px, 14px)]',
-                fontSize: '[.86rem]',
-              },
-            },
-          })}
+          className={cn(
+            'flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5 max-[801px]:justify-center',
+            'max-[366px]:gap-2 max-[366px]:[&>a]:px-2.5',
+            'phone-landscape:justify-start phone-landscape:gap-[.4rem] phone-landscape:[&>a]:min-h-11',
+            'phone-landscape:[&>a]:gap-[.4rem] phone-landscape:[&>a]:px-[clamp(8px,2.4vw-7px,14px)] phone-landscape:[&>a]:text-[.86rem]',
+          )}
         >
           <Link to='/projects' className={primaryActionStyle}>
             <LayersIcon aria-hidden='true' />
@@ -146,51 +73,21 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
           </Link>
         </div>
         <div
-          className={css({
-            display: 'flex',
-            gap: '5',
-            alignItems: 'center',
-            marginTop: '[1.74rem]',
-            color: 'copy',
-            _below921: { gap: '4' },
-            '& a': {
-              marginInline: '-0.5',
-              paddingInline: '0.5',
-              paddingBlock: '2.5',
-              transitionDuration: 'normal',
-              transitionProperty:
-                'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke',
-              transitionTimingFunction: 'default',
-            },
-            '& a:hover': { color: 'foreground' },
-            _lowSpecificity: { '& svg': { boxSize: '[1.29rem]' } },
-            _mobile: {
-              gap: '[.38rem]',
-              justifyContent: 'center',
-              marginTop: '[1.08rem]',
-              '& a': {
-                display: 'grid',
-                minWidth: '10',
-                minHeight: '11',
-                paddingInline: '0.75',
-                paddingBlock: '3',
-                placeItems: 'center',
-              },
-            },
-            _shortPhone: { marginTop: '[.55rem]' },
-            _shortScreen: { marginTop: '[.45rem]' },
-            _phoneLandscape: {
-              gap: '[.4rem]',
-              justifyContent: 'flex-start',
-              '& a': { display: 'grid', minWidth: '9.5', minHeight: '10', padding: '0', placeItems: 'center' },
-            },
-          })}
+          className={cn(
+            'mt-[1.74rem] flex items-center gap-5 text-copy max-[921px]:gap-4',
+            '[&_a]:-mx-0.5 [&_a]:px-0.5 [&_a]:py-2.5 [&_a]:transition-colors [&_a:hover]:text-foreground [&_svg]:size-[1.29rem]',
+            'max-[801px]:mt-[1.08rem] max-[801px]:justify-center max-[801px]:gap-[.38rem]',
+            'max-[801px]:[&_a]:grid max-[801px]:[&_a]:min-h-11 max-[801px]:[&_a]:min-w-10 max-[801px]:[&_a]:place-items-center max-[801px]:[&_a]:px-0.75 max-[801px]:[&_a]:py-3',
+            'short-phone:mt-[.55rem] short-screen:mt-[.45rem]',
+            'phone-landscape:justify-start phone-landscape:gap-[.4rem] phone-landscape:[&_a]:grid phone-landscape:[&_a]:place-items-center',
+            'phone-landscape:[&_a]:min-h-10 phone-landscape:[&_a]:min-w-9.5 phone-landscape:[&_a]:p-0',
+          )}
         >
           <ExternalLink href={SITE.socials.github} aria-label='GitHub'>
             <SiGithub aria-hidden='true' />
           </ExternalLink>
           <ExternalLink href={SITE.socials.twitter} aria-label='X'>
-            <SiX aria-hidden='true' className={css({ width: '[1.09rem]' })} />
+            <SiX aria-hidden='true' className='w-[1.09rem]!' />
           </ExternalLink>
           <a href={`mailto:${SITE.email}`} aria-label={m.account_email()}>
             <MailIcon aria-hidden='true' />

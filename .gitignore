@@ -4,10 +4,6 @@ node_modules/
 # Turborepo
 .turbo/
 
-# Panda CSS
-styled-system/
-packages/ui/dist/
-
 # TypeScript
 tsconfig.tsbuildinfo
 

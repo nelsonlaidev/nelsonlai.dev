@@ -1,4 +1,3 @@
-import { css } from '@detent/ui/css'
 import { CatchBoundary } from '@tanstack/react-router'
 import { createContext, lazy, Suspense, use, useCallback, useMemo, useRef, useState, useTransition } from 'react'
 import { createPortal } from 'react-dom'
@@ -95,18 +94,10 @@ export function MdxGallery(props: MdxGalleryProps) {
             getResetKey={() => selection}
             errorComponent={() =>
               createPortal(
-                <span
-                  className={css({
-                    display: 'block',
-                    marginTop: '2',
-                    color: 'foreground',
-                    fontSize: 'sm',
-                    lineHeight: 'sm',
-                  })}
-                >
+                <span className='mt-2 block text-sm text-foreground'>
                   <span role='alert'>{m.blog_image_viewer_error()}</span>{' '}
                   <a
-                    className={css({ color: 'copy', textDecorationLine: 'underline' })}
+                    className='text-copy underline'
                     href={selection.images[selection.index]?.src}
                     target='_blank'
                     rel='noopener noreferrer'

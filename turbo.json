@@ -8,12 +8,6 @@
     "build": {
       "dependsOn": ["^build"]
     },
-    "@detent/ui#build": {
-      "outputs": ["styled-system/**", "dist/panda/**"]
-    },
-    "@detent/ui#typecheck": {
-      "dependsOn": ["build", "^typecheck"]
-    },
     "@detent/web#build": {
       "dependsOn": ["^build", "env:generate", "i18n:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "!project.inlang/.gitignore", "!src/paraglide/**"],

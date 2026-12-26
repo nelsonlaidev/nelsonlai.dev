@@ -8,7 +8,6 @@ import {
 } from '@detent/ui/components/dialog'
 import { Textarea } from '@detent/ui/components/textarea'
 import { toast } from '@detent/ui/components/toast'
-import { css } from '@detent/ui/css'
 import { useRef } from 'react'
 
 import { m } from '@/paraglide/messages'
@@ -36,7 +35,7 @@ export function ManualCopyDialog() {
   return (
     <DialogPrimitive.Root handle={manualCopy}>
       {({ payload }) => (
-        <DialogContent initialFocus={fieldRef} className={css({ maxWidth: 'md' })}>
+        <DialogContent initialFocus={fieldRef} className='max-w-md'>
           <DialogHeader>
             <DialogTitle>{m.common_copy_manually()}</DialogTitle>
             <DialogDescription>{m.common_copy_instructions()}</DialogDescription>
@@ -50,11 +49,11 @@ export function ManualCopyDialog() {
             onFocus={(event) => {
               event.currentTarget.select()
             }}
-            className={css({ maxHeight: '[42dvh]', minHeight: '20', fontFamily: 'mono', userSelect: 'text' })}
+            className='max-h-[42dvh] min-h-20 font-mono select-text'
           />
           <Button
             variant='outline'
-            className={css({ justifySelf: 'flex-end' })}
+            className='justify-self-end'
             onClick={() => {
               fieldRef.current?.focus()
               fieldRef.current?.select()
