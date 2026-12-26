@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import config from './playwright.config'
+import config, { memberState } from './playwright.config'
 
 const profiles = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'], forcedColors: 'active' } },
@@ -16,11 +16,21 @@ export default defineConfig({
   // Touch profiles can load multiple pages in a single test on a shared CI runner.
   timeout: 60_000,
   expect: { ...config.expect, timeout: 12_000 },
-  testMatch: 'unauthenticated/devices.test.ts',
   use: { ...config.use, permissions: [] },
   projects: [
     { name: 'setup', testMatch: '**/*.setup.ts', teardown: 'teardown' },
-    ...profiles.map((profile) => ({ ...profile, dependencies: ['setup'] })),
+    ...profiles.flatMap(({ name, use }) => {
+      const files = name === 'firefox' || name === 'webkit' ? '**/*.test.ts' : 'devices.test.ts'
+      return [
+        { name, use, testMatch: `unauthenticated/${files}`, dependencies: ['setup'] },
+        {
+          name: `${name}-authenticated`,
+          use: { ...use, storageState: memberState },
+          testMatch: `authenticated/${files}`,
+          dependencies: ['setup'],
+        },
+      ]
+    }),
     { name: 'teardown', testMatch: '**/*.teardown.ts' },
   ],
 })

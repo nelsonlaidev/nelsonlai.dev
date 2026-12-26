@@ -1,6 +1,9 @@
 import type { ListGuestbookMessagesOutputSchema } from '@detent/api/schema/guestbook'
 import type * as z from 'zod'
 
+import assert from 'node:assert/strict'
+
+import { GUESTBOOK_MESSAGE_MAX_LENGTH } from '@detent/api/schema/guestbook'
 import { users } from '@detent/db/schema/auth'
 import { guestbookMessages } from '@detent/db/schema/guestbook'
 import { createRange } from '@detent/utils'
@@ -12,7 +15,8 @@ import { db } from '@/lib/db'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'
-import { rejectRpc, toastTitle } from '../utils/toast'
+import { rejectRpc } from '../utils/rpc'
+import { toastTitle } from '../utils/toast'
 
 type MessageListOutput = z.infer<typeof ListGuestbookMessagesOutputSchema>
 
@@ -66,7 +70,44 @@ test.describe('guestbook page', () => {
     await expect(page.getByTestId('guestbook-messages-list').getByText(body, { exact: true })).toBeVisible()
   })
 
-  test('submits a message', async ({ page }) => {
+  test('empty and whitespace messages fail inline and a valid edit clears the error', async ({
+    page,
+    isolatedSession,
+  }) => {
+    await page.goto('/guestbook')
+    const input = page.getByPlaceholder(en.guestbook_placeholder)
+    const send = page.getByRole('button', { name: en.guestbook_message_submit })
+    await input.fill('  \n  ')
+    await send.click()
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(page.getByText(en.error_message_cannot_be_empty)).toBeVisible()
+    const message = `Reader ${createId()}`
+    await input.fill(`  ${message}  `)
+    await send.click()
+    await expect(page.getByText(en.error_message_cannot_be_empty)).toBeHidden()
+    await expect(input).toHaveValue('')
+    await expect(page.getByTestId('guestbook-messages-list').getByText(message, { exact: true })).toBeVisible()
+    expect(
+      await db.query.guestbookMessages.findFirst({ where: { body: message, userId: isolatedSession.userId } }),
+    ).toBeDefined()
+  })
+
+  test('the counter and stored message agree at the guestbook length limit', async ({ page, isolatedSession }) => {
+    const body = 'x'.repeat(GUESTBOOK_MESSAGE_MAX_LENGTH)
+    await page.goto('/guestbook')
+    const editor = page.getByPlaceholder(en.guestbook_placeholder)
+    await editor.fill(`${body}extra`)
+    await expect(editor).toHaveValue(body)
+    await expect(page.getByText(`${GUESTBOOK_MESSAGE_MAX_LENGTH}/${GUESTBOOK_MESSAGE_MAX_LENGTH}`)).toBeVisible()
+    await page.getByRole('button', { name: en.guestbook_message_submit }).click()
+    await expect(page.getByTestId('guestbook-messages-list').getByText(body, { exact: true })).toBeVisible()
+    await expect(page.getByText(`0/${GUESTBOOK_MESSAGE_MAX_LENGTH}`, { exact: true })).toBeVisible()
+    const rejected = await page.request.post('/api/rpc/guestbook/create', { data: { json: { body: `${body}x` } } })
+    expect(rejected.status()).toBe(400)
+    expect(await db.$count(guestbookMessages, eq(guestbookMessages.userId, isolatedSession.userId))).toBe(1)
+  })
+
+  test('submits a message', async ({ page, isolatedSession }) => {
     const message = createId()
 
     await page.goto('/guestbook')
@@ -77,6 +118,60 @@ test.describe('guestbook page', () => {
     await expect(page.getByText(en.success_message_created, { exact: true })).toContainText(en.success_message_created)
 
     await expect(page.getByTestId('guestbook-messages-list').getByText(message)).toBeVisible()
+    expect(await db.query.guestbookMessages.findFirst({ where: { body: message } })).toMatchObject({
+      userId: isolatedSession.userId,
+    })
+  })
+
+  test('the member posting limit rejects the eleventh message and preserves the unsent draft', async ({
+    page,
+    isolatedSession,
+  }) => {
+    await page.goto('/guestbook')
+    const editor = page.getByPlaceholder(en.guestbook_placeholder)
+    const draft = `Unsent ${createId()}`
+    await editor.fill(draft)
+
+    // The sliding window rounds down the previous bucket's weighted count.
+    // Keep the entire burst in one ten-minute bucket to test the exact limit.
+    const windowMs = 10 * 60_000
+    await expect.poll(() => windowMs - (Date.now() % windowMs), { timeout: 12_000 }).toBeGreaterThan(10_000)
+    const posts = await Promise.all(
+      Array.from({ length: 10 }, async (_, index) =>
+        page.request.post('/api/rpc/guestbook/create', { data: { json: { body: `Note ${index}` } } }),
+      ),
+    )
+    await Promise.all(posts.map(async (response) => expect(response).toBeOK()))
+
+    const submitted = page.waitForResponse('**/api/rpc/guestbook/create')
+    await page.getByRole('button', { name: en.guestbook_message_submit }).click()
+    const response = await submitted
+    expect(response.status()).toBe(429)
+    await expect(toastTitle(page, 'error', en.error_too_many_requests)).toBeVisible()
+    await expect(editor).toHaveValue(draft)
+    expect(await db.$count(guestbookMessages, eq(guestbookMessages.userId, isolatedSession.userId))).toBe(10)
+  })
+
+  test('guestbook likes persist, can be removed and roll back after an error', async ({ page }) => {
+    const id = createId()
+    await db.insert(guestbookMessages).values({ id, userId: TEST_UNIQUE_ID, body: `Message ${id}` })
+    await page.goto('/guestbook')
+    const like = page.getByTestId(`message-${id}`).getByRole('button', { name: en.common_like })
+    await expect(like).toHaveAttribute('aria-pressed', 'false')
+    await like.click()
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect(like).toBeEnabled()
+    await page.reload()
+    await expect(like).toHaveAttribute('aria-pressed', 'true')
+    await expect(like).toHaveAccessibleDescription(`${en.admin_dashboard_stats_likes} 1`)
+    await like.click()
+    await expect(like).toHaveAttribute('aria-pressed', 'false')
+    await expect(like).toBeEnabled()
+    await rejectRpc(page, 'guestbook/like', 'INTERNAL_SERVER_ERROR')
+    await like.click()
+    await expect(page.locator('[data-slot="toast"][data-type="error"]')).toBeVisible()
+    await expect(like).toHaveAttribute('aria-pressed', 'false')
+    await expect(like).toHaveAccessibleDescription(`${en.admin_dashboard_stats_likes} 0`)
   })
 
   test('deletes a message', async ({ page }) => {
@@ -212,6 +307,59 @@ test.describe('guestbook page', () => {
           // oxlint-enable no-await-in-loop
         })
       })
+    }
+  })
+
+  test('recent visitors link to their newest message and support paging and message sorting', async ({ page }) => {
+    const accounts = Array.from({ length: 16 }, (_, i) => ({
+      id: createId(),
+      name: `Guest reader ${i}`,
+      email: `${createId()}@example.invalid`,
+      emailVerified: true,
+      role: 'user',
+    }))
+    const now = Date.now()
+    const notes = accounts.map((user, i) => ({
+      id: createId(),
+      userId: user.id,
+      body: `Test note ${user.id}`,
+      createdAt: new Date(now - i * 1000),
+    }))
+    const newest = accounts[0]
+    const latest = notes[0]
+    assert.ok(newest && latest, 'Missing visitor data')
+    const previous = { id: createId(), userId: newest.id, body: 'Previous note', createdAt: new Date(now - 17_000) }
+    await db.insert(users).values(accounts)
+    try {
+      await db.insert(guestbookMessages).values([...notes, previous])
+      await page.goto('/guestbook')
+      const display = page.locator('#visitor-display')
+      const visitor = display.locator(`#visitor-${newest.id}`)
+      await expect(visitor).toHaveCount(1)
+      await expect(visitor).toHaveAccessibleName(new RegExp(latest.body))
+      const next = page.getByRole('button', { name: en.guestbook_next })
+      await next.click()
+      await expect(visitor).toHaveCount(0)
+      await page.getByRole('button', { name: en.guestbook_prev }).click()
+      await visitor.click()
+      const message = page.getByTestId(`message-${latest.id}`)
+      await expect(message).toHaveAttribute('data-flash', 'true')
+      await expect(message).toBeInViewport()
+      const sort = page.getByRole('combobox', { name: en.blog_comments_sort_by })
+      await sort.click()
+      await page.getByRole('option', { name: en.studio_oldest }).click()
+      const first = page.getByTestId('guestbook-messages-list').locator('[data-testid^="message-"]').first()
+      await expect(first).not.toHaveAttribute('data-testid', `message-${latest.id}`)
+      await sort.click()
+      await page.getByRole('option', { name: en.studio_newest }).click()
+      await expect(first).toHaveAttribute('data-testid', `message-${latest.id}`)
+    } finally {
+      await db.delete(users).where(
+        inArray(
+          users.id,
+          accounts.map((user) => user.id),
+        ),
+      )
     }
   })
 

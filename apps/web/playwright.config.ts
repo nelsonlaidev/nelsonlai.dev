@@ -4,9 +4,13 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { ENV } from './src/env'
 
-const port = '3000'
+const port = new URL(ENV.SITE_URL).port || '3000'
 const baseURL = `http://localhost:${port}`
-const preview = `env -u __VARLOCK_ENV pnpm preview --host localhost --port ${port} --strictPort`
+const preview = `env -u __VARLOCK_ENV NODE_OPTIONS=--import=./src/tests/e2e/oauth-provider.ts pnpm preview --host localhost --port ${port} --strictPort`
+
+export const memberState = './src/tests/e2e/.auth/user.json'
+
+const touch = { ...devices['Pixel 7'], permissions: [], reducedMotion: 'reduce' as const }
 
 export default defineConfig({
   testDir: './src/tests/e2e',
@@ -28,17 +32,32 @@ export default defineConfig({
     {
       name: 'authenticated',
       testMatch: 'authenticated/**/*.test.ts',
-      use: { storageState: './src/tests/e2e/.auth/user.json' },
+      use: { storageState: memberState },
       dependencies: ['setup'],
     },
     {
       name: 'touch',
       testMatch: 'unauthenticated/devices.test.ts',
-      use: { ...devices['Pixel 7'], permissions: [], reducedMotion: 'reduce' },
+      use: touch,
+      dependencies: ['setup'],
+      timeout: 60_000,
+    },
+    {
+      name: 'touch-authenticated',
+      testMatch: 'authenticated/devices.test.ts',
+      use: { ...touch, storageState: memberState },
       dependencies: ['setup'],
       timeout: 60_000,
     },
     { name: 'unauthenticated', testMatch: 'unauthenticated/**/*.test.ts', dependencies: ['setup'] },
+    {
+      name: 'visual',
+      testMatch: 'visual/**/*.test.ts',
+      dependencies: ['setup'],
+      use: { reducedMotion: 'reduce', timezoneId: 'UTC' },
+      snapshotPathTemplate: '{testDir}/visual/snapshots/{platform}/{arg}{ext}',
+      expect: { toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.001 } },
+    },
     { name: 'teardown', testMatch: '**/*.teardown.ts' },
   ],
   webServer: {
@@ -48,6 +67,20 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       BETTER_AUTH_URL: baseURL,
+      GITHUB_CLIENT_ID: 'playwright-github',
+      GITHUB_CLIENT_SECRET: 'test-github-secret',
+      GOOGLE_CLIENT_ID: 'playwright-google',
+      GOOGLE_CLIENT_SECRET: 'test-google-secret',
+      GITHUB_TOKEN: '',
+      SPOTIFY_CLIENT_ID: '',
+      SPOTIFY_CLIENT_SECRET: '',
+      SPOTIFY_REFRESH_TOKEN: '',
+      WAKATIME_API_KEY: '',
+      UMAMI_URL: '',
+      UMAMI_WEBSITE_ID: '',
+      UMAMI_API_TOKEN: '',
+      SENTRY_DSN: '',
+      NELSONLAI_API_KEY: '',
       DISCORD_WEBHOOK_URL: '',
       AUTHOR_EMAIL: '',
       RESEND_API_KEY: '',

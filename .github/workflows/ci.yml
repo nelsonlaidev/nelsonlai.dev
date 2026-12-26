@@ -71,9 +71,28 @@ jobs:
         run: pnpm test:unit
 
   e2e:
-    name: ${{ github.event_name == 'workflow_dispatch' && 'Cross-browser and device checks' || 'End-to-end tests' }}
+    name: End-to-end tests (${{ matrix.suite }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: chromium
+            browsers: chromium
+            command: test:e2e
+          - suite: firefox
+            browsers: firefox
+            command: test:e2e:devices --project='firefox*'
+          - suite: webkit
+            browsers: webkit
+            command: test:e2e:devices --project='webkit*'
+          - suite: devices
+            browsers: chromium webkit
+            command: test:e2e:devices --project='chromium*' --project='iphone*' --project='android*' --project='ipad*'
+    env:
+      GITHUB_CLIENT_ID: playwright-github
+      GOOGLE_CLIENT_ID: playwright-google
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -88,7 +107,7 @@ jobs:
 
       - parallel:
           - name: Install browsers and system dependencies
-            run: pnpm --filter @detent/web exec playwright install --with-deps chromium ${{ github.event_name == 'workflow_dispatch' && 'firefox webkit' || '' }}
+            run: pnpm --filter @detent/web exec playwright install --with-deps ${{ matrix.browsers }}
 
           - name: Start services
             run: docker compose up -d --wait
@@ -105,13 +124,13 @@ jobs:
         run: pnpm db:seed
 
       - name: Run end-to-end tests
-        run: pnpm --filter @detent/web ${{ github.event_name == 'workflow_dispatch' && 'test:e2e:devices' || 'test:e2e' }}
+        run: pnpm --filter @detent/web ${{ matrix.command }}
 
       - name: Upload Playwright report and failure diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.suite }}
           path: |
             apps/web/playwright-report/
             apps/web/test-results/

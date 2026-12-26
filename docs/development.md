@@ -38,7 +38,22 @@ To resume development later, run `docker compose up -d --wait` and `pnpm dev`. S
 
 Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @detent/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
 
-For browser tests, leave the database services running and stop the dev server to free port 3000. Run `pnpm test:e2e:install` once, then `pnpm test:e2e`.
+### Browser tests
+
+Keep the disposable database and Redis services running. Stop the dev server to free the port in `SITE_URL` (3000 by default). Each Playwright run builds the site locally and starts its own preview server. Run one suite at a time because they share the database and sign-in state.
+
+Run `pnpm test:e2e:install` once, then `pnpm test:e2e` for Chromium, including touch interactions and visual comparisons. The OAuth tests simulate GitHub and Google consent and provider responses. They exercise the site's callback, account, and session handling without provider credentials.
+
+To check Firefox and WebKit on desktop and run the focused keyboard and touch tests with forced colors, iPhone, Android, and iPad profiles, run the following commands.
+
+```bash
+pnpm --filter @detent/web exec playwright install chromium firefox webkit
+pnpm --filter @detent/web test:e2e:devices
+```
+
+Limit a run to one browser with `pnpm --filter @detent/web test:e2e:devices --project='webkit*'`. The wildcard includes signed-in tests.
+
+Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Review differences in `apps/web/test-results` before updating a baseline. For an intentional layout change, run `pnpm test:e2e --project=visual --update-snapshots` on both macOS and Linux and review the changed images in [the snapshot directory](../apps/web/src/tests/e2e/visual/snapshots/).
 
 ## Optional integrations
 

@@ -3,6 +3,7 @@ argb
 checkmark
 codegen
 colourspace
+contenteditable
 coroot
 cqmin
 dokploy
@@ -42,6 +43,8 @@ symbolication
 tanstackstart
 techstack
 unstub
+valuenow
+valuetext
 videojs
 vitesse
 wcag

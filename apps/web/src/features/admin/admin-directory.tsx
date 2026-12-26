@@ -7,7 +7,7 @@ import { Input } from '@detent/ui/components/input'
 import { ResponsiveSelect } from '@detent/ui/components/select'
 import { css, cx } from '@detent/ui/css'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
+import { useHydrated, useRouter } from '@tanstack/react-router'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 
@@ -38,6 +38,7 @@ const directorySelect = css({
 
 export function AdminDirectory(props: { users: boolean; search: Search }) {
   const { users, search } = props
+  const hydrated = useHydrated()
   const router = useRouter()
   const locale = getLocale()
   const toolbarRef = useRef<HTMLDivElement>(null)
@@ -404,6 +405,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           <Input
             aria-label={searchLabel}
             type='search'
+            disabled={!hydrated}
             maxLength={120}
             className={css({
               borderColor: 'border',

@@ -88,7 +88,10 @@ export function VideoCover(props: VideoCoverProps) {
       label={`${action} · ${title}`}
       title={`${action} · ${title}`}
       onClick={() => {
-        if (failed && media instanceof HTMLVideoElement) media.load()
+        if (!(media instanceof HTMLVideoElement)) return
+
+        // WebKit can report an immediate end when playing a suspended preload="none" video.
+        if (failed || media.readyState === HTMLMediaElement.HAVE_NOTHING) media.load()
       }}
     >
       <span

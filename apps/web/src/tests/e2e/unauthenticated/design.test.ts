@@ -1,0 +1,106 @@
+import en from '@messages/en.json' with { type: 'json' }
+
+import { expect, test } from '../fixtures/test'
+import { toastTitle } from '../utils/toast'
+
+test.use({ clipboard: 'granted' })
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/design')
+  await expect(page.getByRole('button', { name: en.design_tokens })).toBeEnabled()
+})
+
+test('token export follows the rendered palette and keeps CSS references intact', async ({ page }) => {
+  const main = page.getByRole('main')
+  const copy = main.getByRole('button', { name: en.design_tokens })
+  await copy.click()
+  await expect(toastTitle(page, 'success', en.design_copied)).toBeVisible()
+  const light = await page.evaluate(async () => navigator.clipboard.readText())
+  expect(light).toContain('--ink: #131313;')
+  expect(light).toContain('--bg: #fcfcfc;')
+  expect(light).toContain('--focus: #bd390a;')
+  const dark = main.getByRole('button', { name: en.theme_dark, exact: true })
+  await dark.click()
+  await expect(dark).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(main.getByRole('button', { name: `${en.design_ink} #f6f6f7` })).toBeVisible()
+  await copy.click()
+  await expect
+    .poll(async () => page.evaluate(async () => navigator.clipboard.readText()))
+    .toContain('--focus: #ff976c;')
+  const night = await page.evaluate(async () => navigator.clipboard.readText())
+  expect(night).toContain('--ink: #f6f6f7;')
+  expect(night).toContain('--bg: #101011;')
+  for (const tokens of [light, night]) {
+    expect(tokens).toMatch(/^:root \{/)
+    expect(tokens).toContain('--orange: #ff561c;')
+    expect(tokens).toMatch(/--edge: color-mix\(in srgb,\s*var\(--ink\) 17%,\s*var\(--bg\)\);/)
+    expect(tokens).toContain('--tap: 95ms;')
+    expect(tokens).not.toContain('undefined')
+  }
+})
+
+test('swatches and icons copy reusable values', async ({ page }) => {
+  await page.getByRole('button', { name: `${en.design_signal} #ff561c` }).click()
+  await expect(toastTitle(page, 'success', `${en.design_copied} · #ff561c`)).toBeVisible()
+  expect(await page.evaluate(async () => navigator.clipboard.readText())).toBe('#ff561c')
+  await page.getByRole('main').getByRole('button', { name: 'globe', exact: true }).click()
+  await expect(toastTitle(page, 'success', en.design_copied)).toBeVisible()
+  const icon = await page.evaluate(async () => navigator.clipboard.readText())
+  expect(icon).toMatch(/^<svg .+<\/svg>$/)
+  expect(icon).toContain('viewBox="0 0 24 24"')
+})
+
+test('typography links, editable text, font selection and size remain in sync', async ({ page }) => {
+  const navigation = page.getByRole('navigation', { name: en.nav_design })
+  const type = navigation.getByRole('link', { name: en.design_type })
+  await type.click()
+  await expect(page).toHaveURL('/design#type')
+  await expect(type).toHaveAttribute('aria-current', 'location')
+  const sample = page.getByRole('textbox', { name: en.design_edit })
+  await sample.fill('Detent 123')
+  const mono = page.getByRole('button', { name: 'Geist Mono' })
+  await mono.click()
+  await expect(mono).toHaveAttribute('aria-pressed', 'true')
+  await expect(sample).toHaveCSS('font-family', /Geist Mono/i)
+  const range = page.getByRole('slider', { name: en.design_size })
+  await range.press('End')
+  await expect(range).toHaveValue('96')
+  await expect(sample).toHaveCSS('font-size', '96px')
+  await expect(sample).toHaveValue('Detent 123')
+})
+
+test('hardware and form controls update the same button and reset together', async ({ page }) => {
+  const panel = page.getByRole('group', { name: new RegExp(en.design_panel_panel) })
+  const style = panel.getByRole('slider', { name: en.design_panel_style })
+  const variant = page.getByRole('combobox', { name: en.design_panel_style })
+  await style.press('ArrowRight')
+  await expect(variant.locator('[data-slot=select-value]')).toHaveText(en.design_panel_secondary)
+  await variant.click()
+  await page.getByRole('option', { name: en.design_panel_outline }).click()
+  await expect(style).toHaveValue('2')
+  await panel.getByRole('slider', { name: en.design_panel_size }).press('Home')
+  await expect(page.getByRole('button', { name: 'XS', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const icon = panel.getByRole('switch', { name: en.design_panel_show_icon })
+  await icon.click()
+  await expect(icon).not.toBeChecked()
+  await page.getByRole('button', { name: en.common_reset, exact: true }).first().click()
+  await expect(variant.locator('[data-slot=select-value]')).toHaveText(en.design_panel_primary)
+  await expect(icon).toBeChecked()
+  await expect(page.getByRole('button', { name: 'M', exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('the showcase renders edits in its preview dialog and returns focus after dismissal', async ({ page }) => {
+  await page.getByRole('textbox', { name: en.account_display_name }).fill('Test reader')
+  await page.getByRole('textbox', { name: en.design_showcase_message }).fill('Preview message')
+  const preview = page.getByRole('button', { name: en.design_showcase_preview, exact: true })
+  await preview.click()
+  const dialog = page.getByRole('dialog', { name: en.design_showcase_preview })
+  await expect(dialog).toContainText('Test reader')
+  await expect(dialog).toContainText('Preview message')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(preview).toBeFocused()
+  await page.getByRole('button', { name: en.design_showcase_notification }).click()
+  await expect(page.locator('[data-slot="toast"]')).toContainText(en.design_showcase_ready)
+})

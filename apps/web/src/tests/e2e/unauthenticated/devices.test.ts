@@ -1,14 +1,8 @@
-import type { Locator } from '@playwright/test'
-
 import en from '@messages/en.json' with { type: 'json' }
 
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
-
-// Exercise touch hit targets on mobile and the keyboard activation path on desktop.
-async function activate(control: Locator, touch: boolean) {
-  await (touch ? control.tap() : control.press('Enter'))
-}
+import { activate } from '../utils/interaction'
 
 test('navigation opens search and returns one level from languages', async ({ page, hasTouch }) => {
   await page.setViewportSize({ width: 390, height: 740 })

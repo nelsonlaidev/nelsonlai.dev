@@ -33,7 +33,7 @@ test('opens sign-in when a guest likes a comment', async ({ page, savedComment }
 })
 
 test.describe('clipboard denial', () => {
-  test.use({ permissions: [] })
+  test.use({ permissions: [], clipboard: 'denied' })
 
   test('offers manual copying for a comment link', async ({ page, savedComment }) => {
     await page.goto(`/blog/${savedComment.postSlug}?comment=${savedComment.id}`)

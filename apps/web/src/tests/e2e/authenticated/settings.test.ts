@@ -8,7 +8,8 @@ import { db } from '@/lib/db'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'
-import { rejectRpc, toastTitle } from '../utils/toast'
+import { rejectRpc } from '../utils/rpc'
+import { toastTitle } from '../utils/toast'
 
 test.describe('account settings', () => {
   // These tests update the same user's commentNotificationPreferences.

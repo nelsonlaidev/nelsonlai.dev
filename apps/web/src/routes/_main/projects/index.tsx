@@ -263,6 +263,7 @@ function RouteComponent() {
                 type='search'
                 autoComplete='off'
                 ref={inputRef}
+                disabled={!hydrated}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value)

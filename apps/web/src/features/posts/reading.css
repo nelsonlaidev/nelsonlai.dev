@@ -291,21 +291,15 @@
   }
 
   & :is(p, li) code {
-    padding: 0;
-    border: 0;
-    background: transparent;
+    padding: 0.07em 0.29em;
+    border: 1px solid var(--detent-colors-border);
+    border-radius: 0.3em;
+    background: light-dark(var(--detent-colors-surface), var(--detent-colors-muted));
     font-size: 0.86em;
     font-weight: inherit;
     line-height: inherit;
     letter-spacing: -0.02em;
     color: inherit;
-  }
-
-  & :is(p, li) code {
-    padding: 0.07em 0.29em;
-    border: 1px solid var(--detent-colors-border);
-    border-radius: 0.3em;
-    background: var(--detent-colors-muted);
   }
 
   & ul {

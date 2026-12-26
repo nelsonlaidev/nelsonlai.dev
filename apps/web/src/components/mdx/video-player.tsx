@@ -180,7 +180,15 @@ function VideoSkin(props: PlayerProps) {
         },
       )}
     >
-      <Video {...media} fallback={null} />
+      <Video
+        {...media}
+        fallback={null}
+        onError={(event) => {
+          // A failed load can leave paused false, making the retry button toggle playback off.
+          event.currentTarget.pause()
+          media.onError?.(event)
+        }}
+      />
       {active ? (
         <>
           <Hotkey keys='k' action='togglePaused' />

@@ -1,5 +1,6 @@
-import type { Page } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 
+import { DISPLAY_NAME_MAX_LENGTH } from '@detent/auth/schema'
 import { users } from '@detent/db/schema/auth'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
@@ -10,7 +11,8 @@ import { LOCALE_LABELS } from '@/lib/locales'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'
-import { rejectRpc, toastTitle } from '../utils/toast'
+import { rejectRpc } from '../utils/rpc'
+import { toastTitle } from '../utils/toast'
 
 async function chooseAvatar(page: Page) {
   await page.goto('/account')
@@ -28,6 +30,49 @@ async function avatarSeed() {
 }
 
 test.describe('profile toasts', () => {
+  test('blank and unchanged names cannot be submitted and display names honor the length limit', async ({ page }) => {
+    await page.goto('/account')
+    const name = page.getByRole('textbox', { name: en.account_display_name })
+    const save = page.getByRole('button', { name: en.common_save, exact: true })
+    await expect(save).toBeDisabled()
+    const previous = await name.inputValue()
+    await name.fill('   ')
+    await expect(save).toBeDisabled()
+    await name.fill(` ${previous} `)
+    await expect(save).toBeDisabled()
+    await name.fill('x'.repeat(DISPLAY_NAME_MAX_LENGTH + 1))
+    await expect(name).toHaveValue('x'.repeat(DISPLAY_NAME_MAX_LENGTH))
+    await expect(save).toBeEnabled()
+    await page.reload()
+    await expect(name).toHaveValue(previous)
+  })
+
+  test('name updates are trimmed and cannot be submitted twice while saving', async ({ page }) => {
+    const pending = Promise.withResolvers<Route>()
+    await page.route('**/api/rpc/account/updateName', (route) => {
+      pending.resolve(route)
+    })
+    await page.goto('/account')
+    const name = page.getByRole('textbox', { name: en.account_display_name })
+    const previous = await name.inputValue()
+    const save = page.getByRole('button', { name: en.common_save, exact: true })
+    try {
+      await name.fill('   Test writer   ')
+      await name.press('Enter')
+      const request = await pending.promise
+      await expect(save).toBeDisabled()
+      await expect(name).not.toBeEditable()
+      await request.continue()
+      await expect(toastTitle(page, 'success', en.success_name_updated)).toBeVisible()
+      await expect(name).toHaveValue('Test writer')
+      await page.reload()
+      await expect(name).toHaveValue('Test writer')
+      await expect(save).toBeDisabled()
+    } finally {
+      await db.update(users).set({ name: previous }).where(eq(users.id, TEST_UNIQUE_ID))
+    }
+  })
+
   test('shows a success toast after saving the display name', async ({ page }) => {
     await page.goto('/account')
     const input = page.getByRole('textbox', { name: en.account_display_name })

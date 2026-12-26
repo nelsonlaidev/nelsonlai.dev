@@ -29,6 +29,7 @@ import { Switch } from '@detent/ui/components/switch'
 import { toast } from '@detent/ui/components/toast'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
 import { css } from '@detent/ui/css'
+import { useHydrated } from '@tanstack/react-router'
 import { CheckCircleIcon, ChevronDownIcon, CopyIcon, InfoIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useId, useState } from 'react'
 
@@ -41,6 +42,7 @@ import { componentRow } from './-design'
 const defaults = { name: '', message: '', avatar: true, border: true, radius: 12, ink: false, tone: 'neutral' }
 
 export function DesignShowcase() {
+  const hydrated = useHydrated()
   const [sample, setSample] = useState(defaults)
   const [loading, setLoading] = useState(false)
   const colorId = useId()
@@ -207,6 +209,7 @@ export function DesignShowcase() {
             <Input
               autoComplete='off'
               maxLength={40}
+              disabled={!hydrated}
               placeholder='Nelson Lai'
               value={sample.name}
               onChange={(event) => {
@@ -238,6 +241,7 @@ export function DesignShowcase() {
           <InputGroup className={css({ sm: { gridColumn: 'span 2 / span 2' } })}>
             <InputGroupTextarea
               aria-label={m.design_showcase_message()}
+              disabled={!hydrated}
               maxLength={120}
               placeholder={m.guestbook_placeholder()}
               value={sample.message}

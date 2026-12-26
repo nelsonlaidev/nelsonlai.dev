@@ -454,6 +454,7 @@ export function FilteredPosts(props: { posts: PostSummary[] }) {
                 })}
                 type='search'
                 ref={inputRef}
+                disabled={!hydrated}
                 placeholder={m.blog_search_placeholder()}
                 aria-label={m.blog_search_placeholder()}
                 value={search}

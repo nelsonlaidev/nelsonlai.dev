@@ -1,50 +1,16 @@
 import type { Locator, Page } from '@playwright/test'
 
-import { sessions, users } from '@detent/db/schema/auth'
+import { sessions } from '@detent/db/schema/auth'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 
-import { expect, test as base } from '../fixtures/test'
+import { expect, test } from '../fixtures/test'
 import { a11y } from '../utils/a11y'
 import { createSessionCookie } from '../utils/auth'
 import { toastTitle } from '../utils/toast'
-
-const test = base.extend<{
-  isolatedSession: {
-    userId: string
-    token: string
-    otherToken: string
-    expiresAt: Date
-  }
-}>({
-  isolatedSession: async ({ context, page }, provide) => {
-    const userId = createId()
-    const token = createId()
-    const otherToken = createId()
-    const expiresAt = new Date(Date.now() + 86_400_000)
-    const userAgent = await page.evaluate(() => navigator.userAgent)
-
-    await db
-      .insert(users)
-      .values({ id: userId, name: 'Session Test User', email: `${userId}@example.com`, emailVerified: false })
-
-    try {
-      await db.insert(sessions).values([
-        { id: createId(), userId, token, expiresAt, userAgent },
-        { id: createId(), userId, token: otherToken, expiresAt, userAgent },
-      ])
-
-      await context.addCookies([createSessionCookie(token, expiresAt)])
-      await provide({ userId, token, otherToken, expiresAt })
-    } finally {
-      await db.delete(users).where(eq(users.id, userId))
-    }
-  },
-})
 
 async function expectSuccessToastAfterReload(page: Page, button: Locator, title: string) {
   await Promise.all([page.waitForEvent('framenavigated', (frame) => frame === page.mainFrame()), button.click()])
@@ -55,6 +21,19 @@ async function expectSuccessToastAfterReload(page: Page, button: Locator, title:
 test.use({ storageState: { cookies: [], origins: [] } })
 
 test.describe('session lifecycle', () => {
+  test('keyboard focus stays in the session dialog when tabbing past either end', async ({ page, isolatedSession }) => {
+    await page.goto('/account/sessions')
+    const dialog = page.getByRole('dialog')
+    const close = dialog.getByRole('button', { name: en.common_labels_close })
+    const revoke = dialog.getByRole('button', { name: en.account_revoke_session, exact: true })
+    await expect(revoke).toHaveCount(2)
+    await close.press('Shift+Tab')
+    await expect(revoke.last()).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(close).toBeFocused()
+    expect(await db.query.sessions.findFirst({ where: { token: isolatedSession.otherToken } })).toBeDefined()
+  })
+
   for (const { label, userAgent } of [
     { label: 'missing', userAgent: null },
     { label: 'empty', userAgent: '' },
@@ -63,12 +42,13 @@ test.describe('session lifecycle', () => {
       await db.update(sessions).set({ userAgent }).where(eq(sessions.token, isolatedSession.otherToken))
 
       await page.goto('/account/sessions')
-      await expect(page.getByRole('dialog')).toBeVisible()
-      await a11y({ page })
-
+      const dialog = page.getByRole('dialog')
       const revokeButtons = page.getByRole('button', { name: en.account_revoke_session, exact: true })
-      const sessionCards = page.locator('[data-slot="card"]').filter({ has: revokeButtons })
+      const sessionCards = dialog.locator('[data-slot="card"]').filter({ has: revokeButtons })
       await expect(revokeButtons).toHaveCount(2)
+      // Audit the loaded cards after the dialog's entrance animation settles.
+      await expect(dialog).toHaveCSS('opacity', '1')
+      await a11y({ page })
 
       const unknownSession = sessionCards.filter({ hasNot: page.getByText(en.account_this_device, { exact: true }) })
 
@@ -214,4 +194,19 @@ test.describe('session lifecycle', () => {
       await otherContext.close()
     }
   })
+})
+
+test('an expired session loses access on reload and can start signing in again', async ({ page, isolatedSession }) => {
+  await page.goto('/account/sessions')
+  await expect(page.getByText(en.account_this_device, { exact: true })).toBeVisible()
+  await db
+    .update(sessions)
+    .set({ expiresAt: new Date(Date.now() - 60_000) })
+    .where(eq(sessions.token, isolatedSession.token))
+  await page.reload()
+  await expect(page).toHaveURL('/')
+  await page.locator('header').getByRole('button', { name: en.common_sign_in, exact: true }).click()
+  await expect(page.getByRole('dialog').getByRole('button', { name: /GitHub/ })).toBeVisible()
+  const response = await page.request.post('/api/rpc/account/listSessions', { data: { json: {} } })
+  expect(response.status()).toBe(401)
 })

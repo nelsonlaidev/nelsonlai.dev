@@ -4,13 +4,15 @@ import type * as z from 'zod'
 import { getAnonymousKey } from '@detent/api/lib/anonymous-key'
 import { postLikes, posts } from '@detent/db/schema/posts'
 import en from '@messages/en.json' with { type: 'json' }
+import zhTW from '@messages/zh-TW.json' with { type: 'json' }
 import { and, eq, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'
 
 import { COMMENT_DELETE_AND_LIKE_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
-import { rejectRpc, toastTitle } from '../utils/toast'
+import { rejectRpc } from '../utils/rpc'
+import { toastTitle } from '../utils/toast'
 
 type LikeCountOutput = z.infer<typeof PostLikesSchema>
 
@@ -47,6 +49,33 @@ test.describe('like button', () => {
       await expect(toastTitle(page, 'error', title)).toBeVisible()
     })
   }
+
+  test('the same visitor shares the like limit across tabs and locales', async ({ page, context }) => {
+    const button = page.getByRole('button', { name: en.blog_like_this_post, exact: true })
+    const saved = page.waitForResponse('**/api/rpc/posts/like')
+    await button.click()
+    const response = await saved
+    expect(response.ok()).toBe(true)
+
+    const other = await context.newPage()
+    await other.goto(`/zh-TW/blog/${COMMENT_DELETE_AND_LIKE_POST_SLUG}`)
+    const localized = other.getByRole('button', { name: zhTW.blog_like_this_post, exact: true })
+    await expect(localized).toHaveAccessibleDescription('1 / 3')
+    const limited = other.waitForResponse(async (response) => {
+      if (!response.url().endsWith('/api/rpc/posts/like') || !response.ok()) return false
+      const result = (await response.json()) as { json: LikeCountOutput }
+      return result.json.currentUserLikes === 3
+    })
+    await localized.click()
+    await localized.click()
+    await limited
+
+    await page.reload()
+    await expect(page).toHaveURL(`/zh-TW/blog/${COMMENT_DELETE_AND_LIKE_POST_SLUG}`)
+    const reloaded = page.getByRole('button', { name: zhTW.blog_like_this_post, exact: true })
+    await expect(reloaded).toHaveAccessibleDescription('3 / 3')
+    await expect(reloaded).toBeDisabled()
+  })
 
   test('persists three likes and rejects a fourth after reloading', async ({ page, extraHTTPHeaders }) => {
     const likeButton = page.getByRole('button', { name: en.blog_like_this_post, exact: true })

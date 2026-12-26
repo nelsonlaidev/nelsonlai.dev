@@ -12,7 +12,12 @@ type Options = {
 export async function a11y(options: Options) {
   const { page } = options
 
-  const { violations } = await new AxeBuilder({ page }).withTags(A11Y_TAGS).analyze()
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(A11Y_TAGS)
+    // Base UI gives these empty focus guards a button role so VoiceOver on
+    // WebKit can move its virtual cursor around the modal's keyboard loop.
+    .exclude('span[data-type="inside"][data-base-ui-focus-guard][data-base-ui-inert][role="button"]:empty')
+    .analyze()
 
   if (violations.length > 0) {
     console.warn(

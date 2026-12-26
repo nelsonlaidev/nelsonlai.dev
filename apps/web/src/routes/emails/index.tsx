@@ -31,16 +31,16 @@ function subscribeToWidth(notify: () => void) {
 
 // Share only overrides. The recipient language defaults to the current site language.
 function emailSearch(search: Record<string, unknown>): Partial<EmailSettings> {
-  const overrides: Partial<EmailSettings> = {}
-
-  if (search.template === 'comment') overrides.template = search.template
-  if (isLocale(search.locale) && search.locale !== getLocale()) overrides.locale = search.locale
-  if (search.length === 'long') overrides.length = search.length
-  if (search.images === 'off') overrides.images = search.images
-  if (search.size === 'mobile') overrides.size = search.size
-  if (search.theme === 'dark') overrides.theme = search.theme
-
-  return overrides
+  // The router merges validated search over the original query. Explicitly
+  // clear invalid values so neither the loader nor the controls receive them.
+  return {
+    template: search.template === 'comment' ? search.template : undefined,
+    locale: isLocale(search.locale) && search.locale !== getLocale() ? search.locale : undefined,
+    length: search.length === 'long' ? search.length : undefined,
+    images: search.images === 'off' ? search.images : undefined,
+    size: search.size === 'mobile' ? search.size : undefined,
+    theme: search.theme === 'dark' ? search.theme : undefined,
+  }
 }
 
 export const Route = createFileRoute('/emails/')({
@@ -96,13 +96,12 @@ function EmailPreviewPage() {
   }, [])
 
   const settings: EmailSettings = {
-    template: 'reply',
-    locale: getLocale(),
-    length: 'short',
-    images: 'on',
-    size: 'desktop',
-    theme: 'light',
-    ...search,
+    template: search.template ?? 'reply',
+    locale: search.locale ?? getLocale(),
+    length: search.length ?? 'short',
+    images: search.images ?? 'on',
+    size: search.size ?? 'desktop',
+    theme: search.theme ?? 'light',
   }
 
   function change(next: Partial<EmailSettings>) {

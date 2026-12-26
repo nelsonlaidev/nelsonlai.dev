@@ -7,6 +7,7 @@ import zhTW from '@messages/zh-TW.json' with { type: 'json' }
 import { allPosts } from 'content-collections'
 
 import { LOCALE_LABELS } from '@/lib/locales'
+import { getLocalizedUrl, getOgImageUrl } from '@/lib/url'
 import { locales } from '@/paraglide/runtime'
 
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
@@ -14,7 +15,7 @@ import { expect, test } from '../fixtures/test'
 
 const messages = { en, es, ja, 'pt-BR': ptBR, 'zh-CN': zhCN, 'zh-TW': zhTW }
 
-const articlePath = `/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`
+const articlePath = `/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}` as const
 
 test.describe('language switching', () => {
   for (const locale of locales) {
@@ -49,6 +50,31 @@ test.describe('language switching', () => {
       await expect(page.locator('html')).toHaveAttribute('lang', locale)
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(post?.title ?? '')
       await expect(page.getByText(targetMessages.blog_header_published_on)).toBeVisible()
+      const canonical = getLocalizedUrl(articlePath, locale)
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', canonical)
+      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute(
+        'href',
+        getLocalizedUrl(articlePath, 'en'),
+      )
+      await expect(page.locator(`link[hreflang="${locale}"]`)).toHaveAttribute('href', canonical)
+      await expect(page.locator('meta[property="og:type"]')).toHaveAttribute('content', 'article')
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical)
+      const image = await page.locator('meta[property="og:image"]').getAttribute('content')
+      const imageUrl = new URL(image ?? '')
+      expect(imageUrl.searchParams.get('v')?.split('.').at(-1)).toBe(post?.ogVersion)
+      imageUrl.search = ''
+      expect(imageUrl.href).toBe(getOgImageUrl(articlePath, locale))
+      await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image ?? '')
+      const structured = await page.locator('script[type="application/ld+json"]').allTextContents()
+      expect(structured.map((value) => JSON.parse(value))).toContainEqual(
+        expect.objectContaining({
+          '@type': 'BlogPosting',
+          headline: post?.title,
+          inLanguage: locale,
+          mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+        }),
+      )
+
       await page.locator('header').getByRole('button', { name: targetMessages.common_labels_settings }).click()
       await expect(page.getByRole('combobox', { name: targetMessages.nav_change_language })).toHaveText(label)
     })

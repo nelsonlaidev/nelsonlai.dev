@@ -1,6 +1,7 @@
 import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@detent/api/schema/comments'
 import type * as z from 'zod'
 
+import { COMMENT_MAX_LENGTH } from '@detent/api/schema/comments'
 import { users } from '@detent/db/schema/auth'
 import { comments } from '@detent/db/schema/comments'
 import { posts } from '@detent/db/schema/posts'
@@ -21,7 +22,8 @@ import {
   COMMENT_SUBMIT_AND_VIEW_POST_SLUG,
 } from '../fixtures/posts'
 import { getNumberFlow } from '../utils/number-flow'
-import { rejectRpc, toastTitle } from '../utils/toast'
+import { rejectRpc } from '../utils/rpc'
+import { toastTitle } from '../utils/toast'
 
 type CommentListInput = z.infer<typeof ListCommentsInputSchema>
 type CommentListOutput = z.infer<typeof ListCommentsOutputSchema>
@@ -80,6 +82,99 @@ test.describe('comment page', () => {
     await page.getByRole('menuitem', { name: en.common_delete }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: en.common_delete }).click()
     await expect(toastTitle(page, 'error', en.error_delete_comment_failed)).toBeVisible()
+  })
+
+  test('whitespace cannot be sent and the editor limits long comments', async ({ page }) => {
+    await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
+    const editor = page.getByRole('textbox', { name: en.blog_comments_placeholder })
+    const send = page.getByRole('button', { name: en.blog_comments_send_comment, exact: true })
+    await expect(send).toBeDisabled()
+    await editor.fill('  \n\t ')
+    await expect(send).toBeDisabled()
+    await editor.fill('a'.repeat(COMMENT_MAX_LENGTH + 1))
+    await expect(editor).toHaveValue('a'.repeat(COMMENT_MAX_LENGTH))
+    await expect(send).toBeEnabled()
+    await editor.clear()
+    await expect(send).toBeDisabled()
+  })
+
+  test('editor shortcuts toggle Markdown formatting and preserve undo and redo history', async ({ page }) => {
+    await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
+    const editor = page.getByRole('textbox', { name: en.blog_comments_placeholder })
+    await editor.fill('hello')
+    await editor.selectText()
+    await editor.press('Control+b')
+    await expect(editor).toHaveValue('**hello**')
+    await editor.press('Control+z')
+    await expect(editor).toHaveValue('hello')
+    await editor.press('Control+Shift+z')
+    await expect(editor).toHaveValue('**hello**')
+    await editor.selectText()
+    await editor.press('Control+b')
+    await expect(editor).toHaveValue('hello')
+    await editor.selectText()
+    await editor.press('Control+i')
+    await expect(editor).toHaveValue('_hello_')
+    await editor.selectText()
+    await editor.press('Control+s')
+    await expect(editor).toHaveValue('~~_hello_~~')
+  })
+
+  test('the editor continues numbered and task lists and exits an empty list item', async ({ page }) => {
+    await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
+    const editor = page.getByRole('textbox', { name: en.blog_comments_placeholder })
+    await editor.fill('9. First')
+    await editor.press('Enter')
+    await expect(editor).toHaveValue('9. First\n10. ')
+    await editor.press('Enter')
+    await expect(editor).toHaveValue('9. First\n')
+    await editor.fill('- [x] Done')
+    await editor.press('Enter')
+    await expect(editor).toHaveValue('- [x] Done\n- [ ] ')
+    await editor.fill('first\nsecond')
+    await editor.selectText()
+    await editor.press('Control+]')
+    await expect(editor).toHaveValue('  first\n  second')
+    await editor.selectText()
+    await editor.press('Control+[')
+    await expect(editor).toHaveValue('first\nsecond')
+  })
+
+  test('composition suppresses shortcuts and Control+Enter submits one trimmed Markdown comment', async ({ page }) => {
+    await page.goto(`/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`)
+    const editor = page.getByRole('textbox', { name: en.blog_comments_placeholder })
+    const text = `測試 ${createId()}`
+    await editor.focus()
+    await editor.dispatchEvent('compositionstart')
+    await editor.fill(`  **${text}**  `)
+    await editor.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, isComposing: true, bubbles: true })
+    await editor.dispatchEvent('compositionend', { data: text })
+    await expect(editor).toHaveValue(`  **${text}**  `)
+    await editor.press('Control+Enter')
+    await expect(page.getByText(en.success_comment_posted, { exact: true })).toBeVisible()
+    await expect(page.locator('#comments strong').filter({ hasText: text })).toHaveCount(1)
+    await expect(editor).toHaveValue('')
+    expect(await db.$count(comments, eq(comments.body, `**${text}**`))).toBe(1)
+  })
+
+  test('a collapsed reply keeps the draft and Escape discards it', async ({ page, savedComment }) => {
+    await page.goto(`/blog/${savedComment.postSlug}?comment=${savedComment.id}`)
+    const thread = page.getByTestId(`comment-${savedComment.id}`)
+    const reply = thread.getByRole('button', { name: en.blog_comments_reply, exact: true })
+    const editor = page.getByRole('textbox', { name: en.blog_comments_reply_to_comment })
+    await reply.click()
+    await editor.fill('Unsent answer')
+    await reply.click()
+    await expect(editor).toBeHidden()
+    await reply.click()
+    await expect(editor).toHaveValue('Unsent answer')
+    await editor.press('Escape')
+    await expect(editor).toBeHidden()
+    await reply.click()
+    await expect(editor).toHaveValue('')
+    await expect(
+      page.locator('[data-replies] form').getByRole('button', { name: en.blog_comments_reply, exact: true }),
+    ).toBeDisabled()
   })
 
   test('submits a comment', async ({ page }) => {
@@ -747,6 +842,8 @@ test.describe('comment page', () => {
   })
 
   test.describe('comment links', () => {
+    test.use({ clipboard: 'granted' })
+
     for (const { locale, prefix, messages } of [
       { locale: 'en', prefix: '', messages: en },
       { locale: 'zh-TW', prefix: '/zh-TW', messages: zhTW },

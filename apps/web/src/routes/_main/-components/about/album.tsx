@@ -409,7 +409,7 @@ export function AboutAlbum() {
             <button
               type='button'
               key={frame.id}
-              aria-label={frame.title()}
+              aria-label={`0${i + 1} · ${frame.title()}`}
               aria-pressed={index === i}
               onKeyDown={navigate}
               onClick={() => {
