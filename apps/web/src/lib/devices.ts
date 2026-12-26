@@ -49,4 +49,10 @@ export const devices = {
   },
   nl10: { code: 'NL–10', to: '/emails', label: m.design_printer, src: '/images/email/nl10-comment.png' },
   nl11: { code: 'NL–11', to: '/design', hash: 'components', label: m.design_panel_panel },
+  nl12: {
+    code: 'NL–12',
+    href: 'https://status.nelsonlai.dev',
+    label: m.design_signal_monitor,
+    src: '/images/navigation/thumb-nl12-compact.webp',
+  },
 } as const
