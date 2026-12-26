@@ -3,13 +3,16 @@ import { setResponseHeader } from '@tanstack/react-start/server'
 
 import { ENV } from './env'
 import { SANDPACK_BUNDLER_URL, SANDPACK_EXPORT_URL } from './lib/sandpack'
+import { SITE } from './lib/site'
 
 function getContentSecurityPolicy() {
   // WebKit upgrades even loopback assets, but the local production preview serves plain HTTP.
   const site = new URL(ENV.SITE_URL)
   const localPreview = site.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(site.hostname)
   const appSources = ["'self'", ENV.UMAMI_URL && new URL(ENV.UMAMI_URL).origin].filter(Boolean).join(' ')
-  const connectSources = [appSources, ENV.SENTRY_DSN && new URL(ENV.SENTRY_DSN).origin].filter(Boolean).join(' ')
+  const connectSources = [appSources, SITE.status, ENV.SENTRY_DSN && new URL(ENV.SENTRY_DSN).origin]
+    .filter(Boolean)
+    .join(' ')
   const imageSources = [
     "'self'",
     'https://i.scdn.co',

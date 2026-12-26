@@ -1,9 +1,10 @@
 import { cn } from '@detent/ui/cn'
-import { ExternalLink } from '@detent/ui/components/external-link'
+import { ExternalLink, ExternalLinkArrow } from '@detent/ui/components/external-link'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useInView } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
+import * as z from 'zod'
 
 import { trackEvent } from '@/lib/analytics'
 import { HEADER_LINKS } from '@/lib/navigation'
@@ -15,13 +16,28 @@ import { getLocale, localizeHref } from '@/paraglide/runtime'
 import { NowPlaying } from './now-playing'
 import { SiteLogo } from './site-logo'
 
+const summarySchema = z.object({
+  status: z.enum([
+    'operational',
+    'major_outage',
+    'partial_outage',
+    'incident',
+    'maintenance',
+    'pending',
+    'incomplete',
+    'interrupted',
+    'unmonitored',
+    'unavailable',
+  ]),
+})
+
 export function Footer() {
   const [year] = useState(() => new Date().getUTCFullYear())
   const footerRef = useRef<HTMLElement>(null)
   const visible = useInView(footerRef, { margin: '220px' })
 
   const health = useQuery({
-    queryKey: ['site-health'],
+    queryKey: ['system-status'],
     enabled: visible,
     retry: false,
     staleTime: 0,
@@ -30,12 +46,14 @@ export function Footer() {
     queryFn: async ({ signal }) => {
       if (!navigator.onLine) return 'offline'
 
-      const response = await fetch('/health', {
+      const response = await fetch(`${SITE.status}/api/summary`, {
         cache: 'no-store',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(5500)]),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(9000)]),
       })
 
-      return response.status === 204 ? 'online' : 'unknown'
+      if (!response.ok) return 'unavailable'
+
+      return summarySchema.parse(await response.json()).status
     },
     meta: { errorHandledLocally: true },
   })
@@ -58,10 +76,21 @@ export function Footer() {
     }
   }, [refetch, visible])
 
-  const state = health.isError ? 'unknown' : (health.data ?? 'pending')
-  const label = { pending: m.nav_loading, online: m.nav_online, offline: m.nav_offline, unknown: m.nav_unavailable }[
-    state
-  ]()
+  const state = health.isError ? 'unavailable' : (health.data ?? 'loading')
+  const label = {
+    loading: m.nav_loading,
+    offline: m.nav_offline,
+    operational: m.nav_status_operational,
+    major_outage: m.nav_status_major_outage,
+    partial_outage: m.nav_status_partial_outage,
+    incident: m.nav_status_incident,
+    maintenance: m.nav_status_maintenance,
+    pending: m.nav_status_pending,
+    incomplete: m.nav_status_incomplete,
+    interrupted: m.nav_status_interrupted,
+    unmonitored: m.nav_status_unmonitored,
+    unavailable: m.nav_status_unavailable,
+  }[state]()
 
   return (
     <footer
@@ -71,27 +100,20 @@ export function Footer() {
     >
       <div className='mx-auto w-[min(84%,1180px)] max-[1101px]:w-[89%] max-[921px]:w-[91%] max-[561px]:w-[89.5%]'>
         <div className='flex items-center gap-[1.4rem] font-mono text-[.83rem]/[1.25] font-[430] tracking-label max-[601px]:gap-[.84rem] max-[601px]:text-[.77rem] cjk:tracking-normal'>
-          <button
-            type='button'
-            className='group flex min-h-11 items-center gap-[.64rem] text-[.8rem] whitespace-nowrap'
-            title={m.nav_check_status()}
-            aria-label={`${label} · ${m.nav_check_status()}`}
-            aria-busy={health.isFetching}
-            disabled={health.isFetching}
-            data-state={state}
-            onClick={() => {
-              void refetch()
-            }}
-          >
+          <ExternalLink href={SITE.status} className='min-h-11 gap-[.64rem] text-[.8rem]' data-state={state}>
             <i
               aria-hidden='true'
               className={cn(
-                'ml-1 size-[.55rem] rounded-full bg-current text-signal-ink ring-4 ring-current/12',
-                'group-aria-busy:text-muted-foreground group-data-[state=online]:text-positive',
+                'ml-1 size-[.55rem] shrink-0 rounded-full bg-current text-muted-foreground ring-4 ring-current/12',
+                state === 'operational' && 'text-positive',
+                (state === 'major_outage' || state === 'partial_outage') && 'text-destructive',
+                (state === 'incident' || state === 'pending' || state === 'interrupted') && 'text-warning',
+                state === 'maintenance' && 'text-info',
               )}
             />
             <span>{label}</span>
-          </button>
+            <ExternalLinkArrow className='size-3.5 shrink-0' />
+          </ExternalLink>
           <div
             aria-hidden='true'
             className='h-[.72rem] flex-1 bg-[repeating-linear-gradient(90deg,var(--edge-hover)_0_1px,transparent_1px_8px)] opacity-68 max-[366px]:hidden'

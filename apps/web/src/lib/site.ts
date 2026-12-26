@@ -3,6 +3,7 @@ export const SITE = {
   domain: 'nelsonlai.dev',
   author: 'Nelson Lai',
   email: 'me@nelsonlai.dev',
+  status: 'https://status.nelsonlai.dev',
   repository: 'https://github.com/nelsonlaidev/nelsonlai.dev',
   socials: {
     github: 'https://github.com/nelsonlaidev',

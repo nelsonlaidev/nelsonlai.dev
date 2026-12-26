@@ -1,3 +1,4 @@
+import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 
 // Use the native frame ratio even when the thumbnail height was rounded.
@@ -51,7 +52,7 @@ export const devices = {
   nl11: { code: 'NL–11', to: '/design', hash: 'components', label: m.design_panel_panel },
   nl12: {
     code: 'NL–12',
-    href: 'https://status.nelsonlai.dev',
+    href: SITE.status,
     label: m.design_signal_monitor,
     src: '/images/navigation/thumb-nl12-compact.webp',
   },
