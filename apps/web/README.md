@@ -8,7 +8,7 @@ Follow the [local setup](../../docs/development.md), then run `pnpm dev` from th
 
 - Start in [routes](src/routes/) for loaders, metadata and page composition.
 - Follow imports into [features](src/features/) for domain behavior and [components](src/components/) for shared controls.
-- For a change to NL–01, inspect the [instrument](src/routes/_main/-components/home/instrument.tsx) alongside the [projection data](src/routes/_main/-components/home/nl01.json). Check pointer and keyboard input in both themes.
+- For a change to NL–01, inspect the [instrument](src/routes/_main/-components/home/instrument.tsx) alongside the [projection data](../../packages/brand/src/projections/nl01.json). Check pointer and keyboard input in both themes.
 - For a post, follow the [publishing instructions](#publishing-a-post) and check its [video cover](src/components/mdx/video-cover.tsx) at phone width.
 
 Run `pnpm --filter @nelsonlaidev/web typecheck` and `pnpm --filter @nelsonlaidev/web test:unit` before reviewing the change in a browser.

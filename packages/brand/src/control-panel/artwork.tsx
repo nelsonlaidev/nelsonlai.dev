@@ -1,6 +1,6 @@
 import type { PanelState } from './nl11'
 
-import { panelModel, sizeLabels } from './nl11'
+import { panelModel, panelTransforms, sizeLabels } from './nl11'
 import body from './nl11-body.webp'
 import key from './nl11-key.webp'
 import slider from './nl11-slider.webp'
@@ -8,11 +8,7 @@ import toggle from './nl11-switch.webp'
 
 const {
   size: [width, height],
-  axes: [[ux, uy], [vx, vy]],
-  screen,
-  dial,
   led,
-  track,
   parts,
 } = panelModel
 
@@ -23,10 +19,6 @@ const scale = Array.from({ length: 31 }, (_, i) => {
   const x = i * 16 - 240
   return <path key={x} d={`M${x} 65v-${i % 6 ? 11 : 21}`} />
 })
-
-function matrix([x, y]: [number, number, ...number[]]) {
-  return `matrix(${ux / 100} ${uy / 100} ${vx / 100} ${vy / 100} ${x} ${y})`
-}
 
 function move([a, b]: typeof panelModel.slider, amount: number) {
   return `translate(${(b[0] - a[0]) * amount}px, ${(b[1] - a[1]) * amount}px)`
@@ -46,7 +38,7 @@ export function PanelArtwork(props: { state: PanelState }) {
     <div data-panel-art='' aria-hidden='true'>
       <img src={body} width={width} height={height} alt='' fetchPriority='high' draggable={false} />
       <svg viewBox={`0 0 ${width} ${height}`}>
-        <g transform={matrix(screen)} fill='white' stroke='none' fontFamily='Geist Variable,Arial,sans-serif'>
+        <g transform={panelTransforms.screen} fill='white' stroke='none' fontFamily='Geist Variable,Arial,sans-serif'>
           <rect x={-241} y={-57} width={18} height={18} rx={3} fill='#ff652b' />
           <text x={-205} y={6} fontSize={65} fontWeight={540} letterSpacing={-2} data-read='style'>
             {phase === 'idle' ? styleLabels[variant] : status[phase]}
@@ -73,12 +65,12 @@ export function PanelArtwork(props: { state: PanelState }) {
             style={{ transform: `translateX(${variant * 96 - 240}px)` }}
           />
         </g>
-        <g transform={matrix(dial)}>
+        <g transform={panelTransforms.dial}>
           <g data-part='dial' style={{ transform: `rotate(${variant * 54 - 135}deg)` }}>
             <path stroke='#ff5c1b' strokeLinecap='round' strokeWidth={9} d='M0 -88V-59' />
           </g>
         </g>
-        <g transform={matrix(track)}>
+        <g transform={panelTransforms.track}>
           <rect
             data-track=''
             x={-82}

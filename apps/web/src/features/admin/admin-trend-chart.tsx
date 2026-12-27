@@ -1,6 +1,8 @@
 import type { AdminTrendsOutput } from './types'
 
 import { devices } from '@nelsonlaidev/brand/devices'
+import projection from '@nelsonlaidev/brand/projections/nl09.json'
+import compactProjection from '@nelsonlaidev/brand/projections/nl09-compact.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { useQuery } from '@tanstack/react-query'
 import { useId, useMemo, useRef, useState } from 'react'
@@ -11,17 +13,14 @@ import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-import desktop from './nl09.json'
-import compact from './nl09-compact.json'
-
 const periods = [7, 30, 90] as const
 const series = ['comments', 'messages'] as const
 type Series = (typeof series)[number]
 
 // These models use percentage bounds instead of the affine matrices on NL–01.
-function monitorPart(part: keyof typeof desktop) {
-  const [left, top, width, height] = desktop[part]
-  const [mobileLeft, mobileTop, mobileWidth, mobileHeight] = compact[part]
+function monitorPart(part: keyof typeof projection) {
+  const [left, top, width, height] = projection[part]
+  const [mobileLeft, mobileTop, mobileWidth, mobileHeight] = compactProjection[part]
 
   return {
     '--x': `${left}%`,

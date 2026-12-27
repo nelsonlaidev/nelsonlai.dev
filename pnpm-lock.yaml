@@ -1247,6 +1247,9 @@ importers:
       '@nelsonlaidev/api':
         specifier: workspace:*
         version: link:../api
+      '@nelsonlaidev/brand':
+        specifier: workspace:*
+        version: link:../brand
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0

@@ -8,7 +8,9 @@
     "./control-panel/*.webp": "./src/control-panel/*.webp",
     "./devices": "./src/devices.ts",
     "./logo": "./src/logo.tsx",
-    "./mark.svg": "./src/mark.svg"
+    "./mark.svg": "./src/mark.svg",
+    "./projection": "./src/projection.ts",
+    "./projections/*.json": "./src/projections/*.json"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

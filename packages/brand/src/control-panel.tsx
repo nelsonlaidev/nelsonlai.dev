@@ -15,7 +15,7 @@ import { devices } from './devices'
 
 export { PanelArtwork } from './control-panel/artwork'
 export type { PanelControls, PanelLabels, PanelSettings, PanelState } from './control-panel/nl11'
-export { initialPanel, panelModel, panelVariants, sizeLabels } from './control-panel/nl11'
+export { initialPanel, panelModel, panelTransforms, panelVariants, sizeLabels } from './control-panel/nl11'
 
 type ControlPanelProps = PanelOptions & {
   title: string

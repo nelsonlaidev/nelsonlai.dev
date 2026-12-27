@@ -1,4 +1,4 @@
-import projection from './nl11.json'
+import projection from '../projections/nl11.json'
 
 type Point = [number, number]
 type Rail = [Point, Point]
@@ -20,7 +20,7 @@ export const panelModel = projection as {
 const {
   size: [width, height],
   dial,
-  axes: [[ux, uy], [, vy]],
+  axes: [[ux, uy], [vx, vy]],
   slider,
   switch: toggle,
   key,
@@ -47,6 +47,16 @@ export type PanelLabels = {
 }
 
 export const initialPanel: PanelState = { variant: 0, size: 2, icon: true, phase: 'idle' }
+
+function matrix([x, y]: [number, number, ...number[]]) {
+  return `matrix(${ux / 100},${uy / 100},${vx / 100},${vy / 100},${x},${y})`
+}
+
+export const panelTransforms = {
+  screen: matrix(panelModel.screen),
+  dial: matrix(dial),
+  track: matrix(panelModel.track),
+}
 
 // Rotate each hit target with the camera instead of stretching the artwork.
 function position([x, y]: [number, number, ...number[]], w: number, h: number) {

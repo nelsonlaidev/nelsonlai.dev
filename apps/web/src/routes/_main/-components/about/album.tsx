@@ -1,12 +1,12 @@
 import { devices } from '@nelsonlaidev/brand/devices'
+import { placement } from '@nelsonlaidev/brand/projection'
+import projection from '@nelsonlaidev/brand/projections/nl05.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { deviceTitle, infoStage } from '@/features/pages/info-layout'
-import layout from '@/features/pages/nl05.json'
 import { useDeviceChoice } from '@/features/pages/use-device-choice'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { placement } from '@/lib/projection'
 import { m } from '@/paraglide/messages'
 
 const slides = [
@@ -40,7 +40,7 @@ const slides = [
   },
 ] as const
 
-const { size, lever, travel } = layout
+const { size, lever, travel } = projection
 const [width = 1, height = 1] = size
 const [[x = 0, y = 0] = [], , [u = 0, v = 0] = []] = lever
 const dx = ((u - x) * travel * 100) / width
@@ -216,7 +216,7 @@ export function AboutAlbum() {
               'after:bg-[linear-gradient(115deg,#fff3,transparent_38%,transparent_68%,#ffffff0b)]',
               'after:shadow-[inset_0_0_1.6cqw_.25cqw_#140e0c94,inset_0_0_.5cqw_#000b] active:cursor-grabbing',
             )}
-            style={placement(size, layout.gate)}
+            style={placement(size, projection.gate)}
             onKeyDown={navigate}
             onClick={(event) => {
               if (event.detail === 0) changeSlide(index + 1)
@@ -258,14 +258,14 @@ export function AboutAlbum() {
             />
           </button>
           <div
-            style={placement(size, layout.counter)}
+            style={placement(size, projection.counter)}
             className='absolute grid place-items-center font-mono text-[2.57cqw] leading-none font-emphasis -tracking-interface text-[#ff8746] [text-shadow:0_0_1cqw_#ff4500b3]'
             aria-hidden='true'
           >
             {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
           </div>
           <img
-            src='/images/devices/nl05-lever.webp'
+            src={devices.nl05.lever}
             alt=''
             ref={knobRef}
             draggable={false}
@@ -280,7 +280,7 @@ export function AboutAlbum() {
             type='button'
             aria-label={m.about_album_next()}
             title={m.about_album_next()}
-            style={placement(size, layout.track)}
+            style={placement(size, projection.track)}
             className='absolute cursor-grab touch-none rounded-[1.6cqw] active:cursor-grabbing'
             onKeyDown={navigate}
             onClick={(event) => {

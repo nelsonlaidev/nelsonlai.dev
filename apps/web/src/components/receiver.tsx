@@ -1,4 +1,5 @@
 import { devices } from '@nelsonlaidev/brand/devices'
+import projection from '@nelsonlaidev/brand/projections/nl08.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -14,12 +15,11 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { m } from '@/paraglide/messages'
 
 import { SiteControlsContext } from './main-layout'
-import model from './nl08.json'
 import { createReceiver } from './receiver-display'
 import { RotaryDial } from './rotary-dial'
 
-const [width = 1, height = 1] = model.size
-const [left = 0, top = 0, w = 0, h = 0] = model.pressed
+const [width = 1, height = 1] = projection.size
+const [left = 0, top = 0, w = 0, h = 0] = projection.pressed
 const stations = ['', '/', '/projects/scoutly', '/blog', '/guestbook'] as const
 
 // Use the projected axis lengths so the canvas and dial keep their native proportions before shearing.
@@ -291,11 +291,11 @@ export function Receiver(props: { retry?: () => void }) {
           ref={machineRef}
           aria-label={devices.nl08.code}
           className='@container relative isolate mx-auto w-[min(92%,36rem)] min-w-0 select-none [grid-area:1/1] *:absolute before:absolute before:bottom-[4.5%] before:left-[9%] before:-z-1 before:h-[11%] before:w-[79%] before:transform-[rotate(6deg)] before:rounded-[50%] before:bg-[#1713155c] before:blur-[2.7cqw] max-[801px]:w-full [&_:is(button,div[role=slider]):focus-visible]:shadow-[0_0_0_5px_#222] [&_:is(button,div[role=slider]):focus-visible]:outline-2! [&_:is(button,div[role=slider]):focus-visible]:outline-offset-1! [&_:is(button,div[role=slider]):focus-visible]:outline-white! [&_img]:pointer-events-none dark:[&_img]:brightness-80 dark:[&_img]:contrast-[1.06]'
-          style={{ aspectRatio: model.size.join('/') }}
+          style={{ aspectRatio: projection.size.join('/') }}
         >
           <img src={devices.nl08.src} fetchPriority='high' draggable={false} className='inset-0 size-full' alt='' />
           <img
-            src='/images/devices/nl08-pressed.webp'
+            src={devices.nl08.pressed}
             draggable={false}
             className='opacity-0 [[data-receiver]:has([data-play]:active)_&]:opacity-100'
             alt=''
@@ -313,7 +313,7 @@ export function Receiver(props: { retry?: () => void }) {
               'after:bg-[repeating-linear-gradient(0deg,#0003_0_1px,transparent_1px_3px),radial-gradient(ellipse_closest-side_at_26%_-12%,#fff2_0%,transparent_100%)]',
               'after:shadow-[inset_0_0_5cqw_1cqw_#000b,inset_.25cqw_.32cqw_.64cqw_#ffffff38]',
             )}
-            style={plane(model.screen)}
+            style={plane(projection.screen)}
           >
             <canvas
               className='block size-full motion-safe:dark:filter-[brightness(1.065)_saturate(1.06)]'
@@ -328,7 +328,7 @@ export function Receiver(props: { retry?: () => void }) {
             aria-hidden='true'
             className='grid place-items-center font-mono text-[2.45cqw]/none font-emphasis tracking-[.035em] whitespace-nowrap text-[#ff7133] [text-shadow:0_0_.6cqw_#ff622780]'
             data-counter=''
-            style={plane(model.counter)}
+            style={plane(projection.counter)}
           >
             {fault ? ['ERR', 'RGB', 'OSC'][channel] : `CH 0${channel}`}
           </div>
@@ -343,7 +343,7 @@ export function Receiver(props: { retry?: () => void }) {
             angleStep={(Math.PI * 1.5) / (names.length - 1)}
             minimum={20}
             travel={0.39}
-            style={plane(model.dial)}
+            style={plane(projection.dial)}
           >
             <span
               className='absolute inset-0 ease-[cubic-bezier(.2,.74,.19,1)] before:absolute before:top-[7%] before:left-[47%] before:h-[31%] before:w-[6%] before:rounded-[.23cqw] before:bg-[#1c1b1c] before:shadow-[0_.13cqw_#fff6] motion-safe:transition-transform motion-safe:duration-190 motion-safe:[[role=slider]:active_&]:duration-80'
@@ -354,7 +354,7 @@ export function Receiver(props: { retry?: () => void }) {
             data-play=''
             className='touch-manipulation rounded-[1.2cqw] after:absolute after:inset-x-[-7%] after:inset-y-[-30%]'
             type='button'
-            style={plane(model.key)}
+            style={plane(projection.key)}
             title={fault ? m.common_retry() : openLabel}
             aria-label={fault ? `${devices.nl08.code} · ${m.common_retry()}` : openLabel}
             disabled={restarting}

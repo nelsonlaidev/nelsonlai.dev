@@ -2,12 +2,12 @@
 import type { PostSummary } from './types'
 
 import { devices } from '@nelsonlaidev/brand/devices'
+import { projectionMatrix } from '@nelsonlaidev/brand/projection'
+import projection from '@nelsonlaidev/brand/projections/nl02.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
-
-import model from './nl02.json'
 
 const colors = { testing: '#ff632d', design: '#b39ef9', dev: '#88bcea', notes: '#eecc61' }
 const labels = { testing: m.blog_testing, design: m.blog_design, dev: m.blog_dev, notes: m.blog_notes }
@@ -111,8 +111,7 @@ export function PostIcon(props: { icon: keyof typeof labels; color: string; clas
 }
 
 // The ink uses its own SVG coordinates inside the full-size device viewBox.
-const [[left = 0, top = 0] = [], [right = 0, upper = 0] = [], [lower = 0, bottom = 0] = []] = model.label
-const labelMatrix = [(right - left) / 860, (upper - top) / 860, (lower - left) / 348, (bottom - top) / 348, left, top]
+const labelMatrix = projectionMatrix(projection.label, [860, 348])
 
 // Code 128 symbol widths, alternating bars and spaces from value 0 through stop (106).
 // oxfmt-ignore
@@ -169,8 +168,8 @@ export function cartridgeLabel(post: PostSummary) {
 export function Cartridge(props: { post: PostSummary }) {
   const { post } = props
   const { lines, color, icon, stamp, serial, barcode } = cartridgeLabel(post)
-  const [width = 1, height = 1] = model.size
-  const [x = 0, y = 0] = model.travel
+  const [width = 1, height = 1] = projection.size
+  const [x = 0, y = 0] = projection.travel
 
   return (
     <span
@@ -214,7 +213,7 @@ export function Cartridge(props: { post: PostSummary }) {
         key={`switch-${post.slug}`}
         style={{ '--travel-x': `${(x / width) * 100}%`, '--travel-y': `${(y / height) * 100}%` }}
         alt=''
-        src='/images/devices/nl02-switch.webp'
+        src={devices.nl02.switch}
         width={width}
         height={height}
         className='absolute inset-0 w-full drop-shadow-[0_3px_2px_#0009]'

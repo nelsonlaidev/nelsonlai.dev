@@ -1,19 +1,24 @@
 import type { HEADER_LINKS } from '@/lib/navigation'
 
 import { devices } from '@nelsonlaidev/brand/devices'
+import { projectionMatrix } from '@nelsonlaidev/brand/projection'
+import instrument from '@nelsonlaidev/brand/projections/nl01.json'
+import album from '@nelsonlaidev/brand/projections/nl05.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { useEffect, useState } from 'react'
 
 import { ProjectArt, projectCover } from '@/features/projects/project-art'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
-import instrument from '@/routes/_main/-components/home/nl01.json'
 
 export type NavigationArtName = (typeof HEADER_LINKS)[number]['art']
 
 const directory = '/images/navigation/'
 const { screen } = instrument.controls
 const clockTransform = `matrix(${[...screen.matrix, ...(screen.corners[0] ?? [])].join(' ')})`
+const slideSize = [900, 900] as const
+const gateTransform = `matrix(${projectionMatrix(album.gate, slideSize).join(' ')})`
+const counterTransform = `matrix(${projectionMatrix(album.counter, [252, 60]).join(' ')})`
 
 export function NavigationArt(props: { art: NavigationArtName; dark: boolean; thumbnail?: boolean }) {
   const { art, dark, thumbnail } = props
@@ -82,7 +87,11 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
   }
 
   const device = devices[art]
+  const viewBox = `0 0 ${device.size.join(' ')}`
   const src = dark && 'dark' in device ? device.dark : device.src
+  let overlay: string | undefined
+  if ('lever' in device) overlay = device.lever
+  if ('switch' in device) overlay = device.switch
 
   return (
     <span
@@ -92,13 +101,13 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
         'data-[art=nl05]:w-[72%] data-[art=nl06]:w-[95%]',
         '*:size-full [&>:not(:first-child)]:absolute [&>:not(:first-child)]:inset-0',
       )}
-      style={{ aspectRatio: device.ratio }}
+      style={{ aspectRatio: device.size.join(' / ') }}
       data-art={art}
       aria-hidden='true'
     >
       <img loading={loading} src={src.replace('/images/devices/', prefix)} alt='' />
       {art === 'nl01' && (
-        <svg viewBox={`0 0 ${instrument.size.join(' ')}`} className='font-mono'>
+        <svg viewBox={viewBox} className='font-mono'>
           <g transform={clockTransform} fill='#ff773d'>
             <text x='58' y='120' fontSize='54'>
               {m.common_hong_kong()}
@@ -113,37 +122,24 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
         </svg>
       )}
       {art === 'nl05' && (
-        <svg viewBox='0 0 1760 1530' className='font-mono'>
+        <svg viewBox={viewBox} className='font-mono'>
           <image
             href={`${prefix}slide-desk.webp`}
-            width='900'
-            height='900'
-            transform='matrix(.943517 .146806 -.115849 .899681 350.229 221.571)'
+            width={slideSize[0]}
+            height={slideSize[1]}
+            transform={gateTransform}
           />
-          <text
-            transform='matrix(1.043337 .162337 -.129067 1.00225 1322.561 537.416)'
-            fill='#ff743c'
-            x='31'
-            y='48'
-            fontSize='44'
-          >
+          <text transform={counterTransform} fill='#ff743c' x='31' y='48' fontSize='44'>
             01 / 04
           </text>
         </svg>
       )}
       {(art === 'nl02' || art === 'nl03' || art === 'nl04') && (
-        <svg
-          viewBox={{ nl02: '0 0 1456 1060', nl03: '0 0 1560 936', nl04: '0 0 2360 918' }[art]}
-          className='stroke-none'
-          strokeWidth={1.7}
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        >
+        <svg viewBox={viewBox} className='stroke-none' strokeWidth={1.7} strokeLinecap='round' strokeLinejoin='round'>
           <use href={`${directory + art}.svg#display`} />
         </svg>
       )}
-      {art === 'nl05' && <img loading={loading} src={`${prefix}nl05-lever.webp`} alt='' />}
-      {art === 'nl02' && <img loading={loading} src={`${prefix}nl02-switch.webp`} alt='' />}
+      {overlay && <img loading={loading} src={overlay.replace('/images/devices/', prefix)} alt='' />}
     </span>
   )
 }

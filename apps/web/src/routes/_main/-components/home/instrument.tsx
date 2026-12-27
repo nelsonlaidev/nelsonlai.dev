@@ -3,6 +3,8 @@ import './instrument.css'
 import type { ProjectSummary } from '@/features/projects/types'
 
 import { devices } from '@nelsonlaidev/brand/devices'
+import { placement } from '@nelsonlaidev/brand/projection'
+import projection from '@nelsonlaidev/brand/projections/nl01.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
@@ -22,13 +24,10 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { trackEvent } from '@/lib/analytics'
 import { getSpotifyStatus } from '@/lib/get-spotify-status'
 import { orpc } from '@/lib/orpc-client'
-import { placement } from '@/lib/projection'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-import { instrumentArtwork } from './instrument-artwork'
-import layout from './nl01.json'
 import { createPlayer } from './sound'
 import { useInstrumentDisplay } from './use-instrument-display'
 
@@ -45,7 +44,7 @@ function useClockFormatter(locale: string, zone: string, hour12: boolean) {
   )
 }
 
-const { size, controls, masks, feather } = layout
+const { size, controls, masks, feather } = projection
 const { knob } = controls
 const [screenX = 1, screenY = 0] = controls.screen.matrix
 const shadowAngle = `${Math.atan2(screenY, screenX)}rad`
@@ -505,7 +504,7 @@ export function Instrument(props: {
         {/* Only the visible theme loads initially. Keep the last loaded image
             underneath the controls until the other theme is ready. */}
         <img
-          src={instrumentArtwork.light}
+          src={devices.nl01.src}
           alt=''
           loading={dark ? 'lazy' : 'eager'}
           fetchPriority={dark ? 'auto' : 'high'}
@@ -515,7 +514,7 @@ export function Instrument(props: {
           className={dayReady && !nightReady ? undefined : 'dark:hidden'}
         />
         <img
-          src={instrumentArtwork.dark}
+          src={devices.nl01.dark}
           alt=''
           loading={dark ? 'eager' : 'lazy'}
           fetchPriority={dark ? 'high' : 'auto'}
@@ -550,11 +549,7 @@ export function Instrument(props: {
           </defs>
           <g mask={`url(#${wellsId})`}>
             {hydrated && visible && (
-              <image
-                href={dark ? '/images/devices/nl-night-pressed.webp' : '/images/devices/nl-day-pressed.webp'}
-                width={size[0]}
-                height={size[1]}
-              />
+              <image href={dark ? devices.nl01.darkPressed : devices.nl01.pressed} width={size[0]} height={size[1]} />
             )}
           </g>
           <g transform={`matrix(${[...knob.matrix, ...knob.center].join(' ')})`}>

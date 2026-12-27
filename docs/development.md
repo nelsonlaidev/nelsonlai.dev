@@ -38,6 +38,8 @@ To resume development later, run `docker compose up -d --wait` and `pnpm dev`. S
 
 Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
 
+Run `pnpm --filter @nelsonlaidev/scripts devices:check` after [syncing device metadata](../packages/brand/README.md#updating-devices), artwork or projection data. CI checks the generated registry and assets before the build. Check the affected controls in the browser as well. A new camera angle can move a control without changing the image dimensions.
+
 ### Browser tests
 
 Keep the disposable database and Redis services running. Stop the dev server to free the port in `SITE_URL` (3000 by default). Each Playwright run builds the site locally and starts its own preview server. Run one suite at a time because they share the database and sign-in state.

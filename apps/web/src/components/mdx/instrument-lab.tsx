@@ -1,4 +1,6 @@
 import { devices } from '@nelsonlaidev/brand/devices'
+import { placement } from '@nelsonlaidev/brand/projection'
+import projection from '@nelsonlaidev/brand/projections/nl01.json'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { useInView } from 'motion/react'
@@ -6,11 +8,9 @@ import { useRef, useState } from 'react'
 
 import { RotaryDial } from '@/components/rotary-dial'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { placement } from '@/lib/projection'
-import layout from '@/routes/_main/-components/home/nl01.json'
 import { useInstrumentDisplay } from '@/routes/_main/-components/home/use-instrument-display'
 
-const { size, controls } = layout
+const { size, controls } = projection
 const { screen, knob } = controls
 const [width = 1, height = 1] = size
 const scenes = ['Terrain', 'Waves', 'Orbits']

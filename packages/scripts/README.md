@@ -2,6 +2,12 @@
 
 Run these commands from the repository root with Node.js 24 and the pinned pnpm version.
 
+## Device artwork
+
+The design workshop runs the [generator](src/generate-devices.ts) during device sync. To rebuild the [device registry](../brand/src/devices.ts) from the [published manifest](../brand/src/manifest.json) locally, run `pnpm --filter @nelsonlaidev/scripts devices:generate`.
+
+Run `pnpm --filter @nelsonlaidev/scripts devices:check` after updating device metadata, images, thumbnails, or [projections](../brand/src/projections/). The check rejects a stale registry before validating image dimensions and coordinates. It leaves the working tree untouched.
+
 ## Documentation images
 
 Run `pnpm --filter @nelsonlaidev/scripts readme:check` to check links, headings, dimensions and animation timing. The [illustrations](../../.github/images/) are included.

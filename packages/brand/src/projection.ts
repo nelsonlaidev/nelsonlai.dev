@@ -4,17 +4,22 @@ type Projection = {
   matrix: number[]
 }
 
-// Project a hit target into the same plane as its responsive device image.
+// Map a source rectangle (a unit square by default) onto the projected plane.
 // Corner exports start with the origin, the end of the x axis, then the y axis.
+export function projectionMatrix(corners: number[][], [width, height]: readonly [number, number] = [1, 1]) {
+  const [[x = 0, y = 0] = [], [right = 0, top = 0] = [], [left = 0, bottom = 0] = []] = corners
+  return [(right - x) / width, (top - y) / width, (left - x) / height, (bottom - y) / height, x, y] as const
+}
+
+// Project a hit target into the same plane as its responsive device image.
 export function placement(size: number[], part: Projection | number[][]) {
   const width = Math.max(1, size[0] ?? 1)
   const height = Math.max(1, size[1] ?? 1)
 
   if (Array.isArray(part)) {
-    const [[x = 0, y = 0] = [], [right = 0, top = 0] = []] = part
-    const [left = 0, bottom = 0] = part[2] ?? []
-    const w = Math.hypot(right - x, top - y)
-    const h = Math.hypot(left - x, bottom - y)
+    const [ux, uy, vx, vy, x, y] = projectionMatrix(part)
+    const w = Math.hypot(ux, uy)
+    const h = Math.hypot(vx, vy)
 
     return {
       left: `${(100 * x) / width}%`,
@@ -22,7 +27,7 @@ export function placement(size: number[], part: Projection | number[][]) {
       width: `${(100 * w) / width}%`,
       height: `${(100 * h) / height}%`,
       transformOrigin: 'top left',
-      transform: `matrix(${(right - x) / (w || 1)},${(top - y) / (w || 1)},${(left - x) / (h || 1)},${(bottom - y) / (h || 1)},0,0)`,
+      transform: `matrix(${ux / (w || 1)},${uy / (w || 1)},${vx / (h || 1)},${vy / (h || 1)},0,0)`,
     }
   }
 

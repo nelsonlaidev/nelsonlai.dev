@@ -1,3 +1,4 @@
+import { devices } from '@nelsonlaidev/brand/devices'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getPosts } from '@/features/posts/posts.functions'
@@ -12,7 +13,6 @@ import { getLocale } from '@/paraglide/runtime'
 
 import { AboutMe } from './-components/home/about-me'
 import { Hero } from './-components/home/hero'
-import { instrumentArtwork } from './-components/home/instrument-artwork'
 import { LatestArticles } from './-components/home/latest-articles'
 import { Section } from './-components/home/section'
 
@@ -55,7 +55,7 @@ export const Route = createFileRoute('/_main/')({
             const artwork = new Image()
             artwork.fetchPriority = 'high'
             artwork.src = document.documentElement.dataset.theme === 'dark'
-              ? '${instrumentArtwork.dark}' : '${instrumentArtwork.light}'
+              ? '${devices.nl01.dark}' : '${devices.nl01.src}'
           }`,
         },
       ],

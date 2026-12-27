@@ -46,6 +46,9 @@ jobs:
           - name: Check spelling
             run: pnpm spellcheck
 
+          - name: Check device artwork and projections
+            run: pnpm --filter @nelsonlaidev/scripts devices:check
+
       - name: Build workspace
         run: pnpm build
 

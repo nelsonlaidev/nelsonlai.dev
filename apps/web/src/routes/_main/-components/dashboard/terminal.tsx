@@ -2,23 +2,22 @@ import './terminal.css'
 
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { devices } from '@nelsonlaidev/brand/devices'
+import { placement } from '@nelsonlaidev/brand/projection'
+import projection from '@nelsonlaidev/brand/projections/nl04.json'
+import compactProjection from '@nelsonlaidev/brand/projections/nl04-compact.json'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { placement } from '@/lib/projection'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
-
-import wide from './nl04.json'
-import compact from './nl04-compact.json'
 
 const spans = [7, 30, 90]
 const buttons = ['key0', 'key1', 'key2', 'key3'] as const
 
-function panelPosition(part: Exclude<keyof typeof wide, 'size'>) {
-  const desktop = placement(wide.size, wide[part])
-  const mobile = placement(compact.size, compact[part])
+function panelPosition(part: Exclude<keyof typeof projection, 'size'>) {
+  const desktop = placement(projection.size, projection[part])
+  const mobile = placement(compactProjection.size, compactProjection[part])
 
   return {
     '--x': desktop.left,
@@ -172,8 +171,14 @@ export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
   return (
     <fieldset ref={panelRef} className='min-w-0' id='nl04' aria-label={devices.nl04.code}>
       <picture>
-        <source media='(max-width:740px)' srcSet='/images/devices/nl04-compact.webp' />
-        <img width={wide.size[0]} height={wide.size[1]} fetchPriority='high' alt='' src={devices.nl04.src} />
+        <source media='(max-width:740px)' srcSet={devices.nl04.compact} />
+        <img
+          width={projection.size[0]}
+          height={projection.size[1]}
+          fetchPriority='high'
+          alt=''
+          src={devices.nl04.src}
+        />
       </picture>
       <div data-plate='screen' style={panelPosition('screen')}>
         <div data-part='readings' aria-live='polite'>

@@ -20,7 +20,7 @@ The enclosure is a Blender render. The screen is a canvas, and the controls are 
 | Part      | Where to look                                                                                                                                                                                                       |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Enclosure | [Rendered plates](apps/web/public/images/devices/) ship with the site.                                                                                                                                              |
-| Alignment | [Projected coordinates](apps/web/src/routes/_main/-components/home/nl01.json) keep the screen and buttons aligned as the image scales.                                                                              |
+| Alignment | [Projected coordinates](packages/brand/src/projections/nl01.json) keep the screen and buttons aligned as the image scales.                                                                                          |
 | Display   | [Canvas drawing](apps/web/src/routes/_main/-components/home/display.ts) turns project data, music and time into a live display.                                                                                     |
 | Controls  | [Rotary dial](apps/web/src/components/rotary-dial.tsx) handles dragging and keyboard input. The [instrument](apps/web/src/routes/_main/-components/home/instrument.tsx) connects it to the selected mode and sound. |
 

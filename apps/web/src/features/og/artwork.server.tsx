@@ -2,21 +2,21 @@ import type { ReactNode } from 'react'
 import type { PostSummary } from '@/features/posts/types'
 import type { ProjectArtwork } from '@/features/projects/types'
 
-import { panelModel } from '@nelsonlaidev/brand/control-panel'
+import { panelModel, panelTransforms } from '@nelsonlaidev/brand/control-panel'
 import { devices } from '@nelsonlaidev/brand/devices'
 import { Logo } from '@nelsonlaidev/brand/logo'
+import { placement } from '@nelsonlaidev/brand/projection'
+import cartridge from '@nelsonlaidev/brand/projections/nl02.json'
+import guestbook from '@nelsonlaidev/brand/projections/nl03.json'
+import dashboard from '@nelsonlaidev/brand/projections/nl04.json'
+import album from '@nelsonlaidev/brand/projections/nl05.json'
+import desk from '@nelsonlaidev/brand/projections/nl06.json'
+import receiver from '@nelsonlaidev/brand/projections/nl08.json'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import receiver from '@/components/nl08.json'
-import guest from '@/features/guestbook/nl03.json'
-import album from '@/features/pages/nl05.json'
-import desk from '@/features/pages/nl06.json'
 import { cartridgeLabel, PostIcon } from '@/features/posts/cartridge'
-import cartridge from '@/features/posts/nl02.json'
 import { KeycapPrint, projectCover, RadarPrint } from '@/features/projects/project-art'
 import { visitorPath } from '@/lib/pixel-avatar'
-import { placement } from '@/lib/projection'
-import dashboard from '@/routes/_main/-components/dashboard/nl04.json'
 
 const artwork = import.meta.glob<string>(
   [
@@ -60,7 +60,7 @@ function Model(props: { src: string; size: number[]; children?: ReactNode; proje
 }
 
 export async function articleArtwork(post: PostSummary) {
-  const [src, lever] = await Promise.all([device(devices.nl02.src), device('/images/devices/nl02-switch.webp')])
+  const [src, lever] = await Promise.all([device(devices.nl02.src), device(devices.nl02.switch)])
   const { icon, color, lines, stamp, serial, barcode, labelMatrix } = cartridgeLabel(post)
   const [width, height] = cartridge.size
   return {
@@ -224,8 +224,6 @@ function brandArtwork() {
 async function designArtwork() {
   const {
     size: [width, height],
-    axes: [[ux, uy], [vx, vy]],
-    screen,
     dial,
     parts,
   } = panelModel
@@ -269,7 +267,7 @@ async function designArtwork() {
           viewBox={`0 0 ${width} ${height}`}
           style={{ position: 'absolute', inset: 0 }}
         >
-          <g transform={`matrix(${ux / 100} ${uy / 100} ${vx / 100} ${vy / 100} ${screen[0]} ${screen[1]})`}>
+          <g transform={panelTransforms.screen}>
             <rect x='-241' y='-57' width='18' height='18' rx='3' fill='#ff652b' />
             {Array.from({ length: 31 }, (_, i) => (
               <path key={i} d={`M${i * 16 - 240} 65v-${i % 6 ? 11 : 21}`} stroke='#bdbdc1' strokeWidth='4' />
@@ -290,7 +288,7 @@ async function designArtwork() {
             left: 0,
             top: 0,
             transformOrigin: 'top left',
-            transform: `matrix(${ux / 100},${uy / 100},${vx / 100},${vy / 100},${screen[0]},${screen[1]})`,
+            transform: panelTransforms.screen,
           }}
         >
           <div
@@ -349,12 +347,12 @@ async function projectsArtwork() {
 
 async function guestbookArtwork() {
   return (
-    <Model src={await device(devices.nl03.src)} size={guest.size}>
+    <Model src={await device(devices.nl03.src)} size={guestbook.size}>
       <svg
         viewBox='0 0 1351 482'
         width='1351'
         height='482'
-        style={{ position: 'absolute', ...placement(guest.size, guest.screen) }}
+        style={{ position: 'absolute', ...placement(guestbook.size, guestbook.screen) }}
       >
         {['#ff784b', '#f6cb55', '#c3a1ff', '#83d9b5', '#8ebffc'].map((color, i) => (
           <path key={color} transform={`translate(${56 + i * 257} 128) scale(19)`} fill={color} d={visitorPath(i)} />
@@ -389,7 +387,7 @@ async function aboutArtwork() {
   const [src, slide, lever] = await Promise.all([
     device(devices.nl05.src),
     device('/images/devices/slide-desk.webp'),
-    device('/images/devices/nl05-lever.webp'),
+    device(devices.nl05.lever),
   ])
   return (
     <Model src={src} size={album.size}>

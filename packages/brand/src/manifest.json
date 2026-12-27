@@ -1,0 +1,142 @@
+{
+  "nl01": {
+    "code": "NL–01",
+    "name": "Desktop instrument",
+    "variants": {
+      "day": {
+        "image": "nl01.webp",
+        "size": [1716, 1320],
+        "thumbnail": "thumb-nl01.webp",
+        "pressed": "nl-day-pressed.webp",
+        "projection": "nl01.json"
+      },
+      "night": {
+        "image": "nl-night.webp",
+        "size": [1716, 1320],
+        "thumbnail": "thumb-nl-night.webp",
+        "pressed": "nl-night-pressed.webp",
+        "projection": "nl01.json"
+      }
+    }
+  },
+  "nl02": {
+    "code": "NL–02",
+    "name": "Cartridge",
+    "variants": {
+      "body": { "image": "nl02.webp", "size": [1456, 1060], "thumbnail": "thumb-nl02.webp", "projection": "nl02.json" },
+      "switch": {
+        "image": "nl02-switch.webp",
+        "size": [1456, 1060],
+        "thumbnail": "thumb-nl02-switch.webp",
+        "projection": "nl02.json"
+      }
+    }
+  },
+  "nl03": {
+    "code": "NL–03",
+    "name": "Visitor display",
+    "variants": {
+      "body": { "image": "nl03.webp", "size": [1560, 936], "thumbnail": "thumb-nl03.webp", "projection": "nl03.json" }
+    }
+  },
+  "nl04": {
+    "code": "NL–04",
+    "name": "Data terminal",
+    "variants": {
+      "wide": { "image": "nl04.webp", "size": [2360, 918], "thumbnail": "thumb-nl04.webp", "projection": "nl04.json" },
+      "compact": { "image": "nl04-compact.webp", "size": [1340, 1340], "projection": "nl04-compact.json" }
+    }
+  },
+  "nl05": {
+    "code": "NL–05",
+    "name": "Slide viewer",
+    "variants": {
+      "body": { "image": "nl05.webp", "size": [1760, 1530], "thumbnail": "thumb-nl05.webp", "projection": "nl05.json" },
+      "lever": {
+        "image": "nl05-lever.webp",
+        "size": [1760, 1530],
+        "thumbnail": "thumb-nl05-lever.webp",
+        "projection": "nl05.json"
+      }
+    },
+    "slides": {
+      "2020": { "image": "slide-desk.webp", "size": [1200, 1200], "thumbnail": "thumb-slide-desk.webp" },
+      "2022": { "image": "slide-home.webp", "size": [1200, 1200], "thumbnail": "thumb-slide-home.webp" },
+      "2025": { "image": "slide-night.webp", "size": [1200, 1200], "thumbnail": "thumb-slide-night.webp" },
+      "2026": { "image": "slide-harbour.webp", "size": [1200, 1200], "thumbnail": "thumb-slide-harbour.webp" }
+    }
+  },
+  "nl06": {
+    "code": "NL–06",
+    "name": "Desk",
+    "variants": {
+      "day": {
+        "image": "nl06-day.webp",
+        "size": [1920, 1280],
+        "thumbnail": "thumb-nl06-day.webp",
+        "projection": "nl06.json"
+      },
+      "night": {
+        "image": "nl06-night.webp",
+        "size": [1920, 1280],
+        "thumbnail": "thumb-nl06-night.webp",
+        "projection": "nl06.json"
+      }
+    }
+  },
+  "nl07": {
+    "code": "NL–07",
+    "name": "Visitor pass",
+    "renderer": "ui"
+  },
+  "nl08": {
+    "code": "NL–08",
+    "name": "Portable receiver",
+    "variants": {
+      "body": { "image": "nl08.webp", "size": [1720, 1660], "pressed": "nl08-pressed.webp", "projection": "nl08.json" }
+    }
+  },
+  "nl09": {
+    "code": "NL–09",
+    "name": "Activity monitor",
+    "variants": {
+      "wide": { "image": "nl09.webp", "size": [1760, 536], "projection": "nl09.json" },
+      "compact": { "image": "nl09-compact.webp", "size": [832, 816], "projection": "nl09-compact.json" }
+    }
+  },
+  "nl10": {
+    "code": "NL–10",
+    "name": "Mail printer",
+    "cameraSize": [840, 840],
+    "variants": {
+      "comment": { "image": "nl10-comment.png", "size": [370, 370] },
+      "reply": { "image": "nl10-reply.png", "size": [370, 370] }
+    }
+  },
+  "nl11": {
+    "code": "NL–11",
+    "name": "Control panel",
+    "cameraSize": [1540, 946],
+    "variants": {
+      "body": {
+        "image": "nl11-body.webp",
+        "size": [1320, 811],
+        "projection": "nl11.json",
+        "parts": { "key": "nl11-key.webp", "slider": "nl11-slider.webp", "switch": "nl11-switch.webp" }
+      }
+    }
+  },
+  "nl12": {
+    "code": "NL–12",
+    "name": "Signal monitor",
+    "variants": {
+      "wide": { "image": "nl12.webp", "size": [2304, 660], "projection": "nl12.json" },
+      "compact": {
+        "image": "nl12-compact.webp",
+        "size": [1360, 1152],
+        "thumbnail": "thumb-nl12-compact.webp",
+        "projection": "nl12-compact.json"
+      }
+    }
+  }
+}

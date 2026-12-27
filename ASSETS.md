@@ -18,7 +18,7 @@ Paths are relative to the repository root. The table identifies material within 
 | Editorial content                  | `apps/web/content/` in every language, original prose in `apps/web/messages/`, photos and original media under `apps/web/public/images/` and `apps/web/public/videos/`   | Write your own articles, captions, biography, project copy and translations. Replace personal details and media. Functional labels, message bindings, schemas, MDX components and software examples remain code where applicable. |
 | Documentation and demos            | `.github/images/`, `apps/storybook/stories/public/`                                                                                                                      | Capture your own README images, comparisons and catalog artwork. Check fixtures for personal data.                                                                                                                                |
 
-The control projections in `apps/web/src/**/nl*.json`, the project model and specimen JSON, and the NL–11 layout in `packages/brand/src/control-panel/nl11.json` are part of the implementation and share its MIT License. If you replace the geometry, update the hit areas and check keyboard and touch interaction.
+The [device projections](packages/brand/src/projections/) and the project model and specimen JSON files are part of the implementation and share its MIT License. If you replace the geometry, update the hit areas and check keyboard and touch interaction.
 
 ## Release decisions
 

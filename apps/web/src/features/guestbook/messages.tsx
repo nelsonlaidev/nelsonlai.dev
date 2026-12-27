@@ -4,6 +4,8 @@ import type { GuestbookMessage } from './types'
 
 import { authClient } from '@nelsonlaidev/auth/client'
 import { devices } from '@nelsonlaidev/brand/devices'
+import { placement } from '@nelsonlaidev/brand/projection'
+import projection from '@nelsonlaidev/brand/projections/nl03.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { toast } from '@nelsonlaidev/ui/components/toast'
@@ -22,14 +24,12 @@ import { useDeviceEntry } from '@/features/pages/use-device-entry'
 import { useLocaleHandoff } from '@/features/posts/use-locale-handoff'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { orpc } from '@/lib/orpc-client'
-import { placement } from '@/lib/projection'
 import { m } from '@/paraglide/messages'
 
 import { guestbookAuthorName } from './author-name'
 import { guestbookMessagesInfiniteOptions } from './guestbook.queries'
 import { Message } from './message'
 import { MessageBoard } from './message-board'
-import model from './nl03.json'
 
 const guestView = z.object({
   page: z.number().int().nonnegative(),
@@ -228,13 +228,13 @@ export function Messages(props: { title: string; userId?: string }) {
             <img
               alt=''
               src={devices.nl03.src}
-              width={model.size[0]}
-              height={model.size[1]}
+              width={projection.size[0]}
+              height={projection.size[1]}
               className='pointer-events-none w-full'
             />
             <div
               className='absolute grid grid-rows-[minmax(0,1fr)_23%] rounded-[3%/8%] bg-[radial-gradient(#ffffff22_.6px,transparent_.9px)] bg-size-[1.09cqw_1.09cqw] bg-center px-[2.5%] pt-[1.7%] pb-[.35%] text-[#f7f7f7]'
-              style={placement(model.size, model.screen)}
+              style={placement(projection.size, projection.screen)}
             >
               <div
                 key={visitors.data?.page}
@@ -332,7 +332,7 @@ export function Messages(props: { title: string; userId?: string }) {
                 key={direction}
                 data-direction={direction === 'prev' ? 'ArrowLeft' : 'ArrowRight'}
                 className='absolute rounded-[14%/21%] transition-[background,box-shadow] duration-120 ease-[ease] focus-visible:outline-offset-2! focus-visible:outline-[#297bff]! enabled:hover:bg-[#fff1] enabled:active:bg-[#0002] enabled:active:shadow-[inset_0_1cqw_.9cqw_#0004]'
-                style={placement(model.size, model[direction])}
+                style={placement(projection.size, projection[direction])}
                 disabled={pages < 2}
                 aria-label={direction === 'prev' ? m.guestbook_prev() : m.guestbook_next()}
                 onClick={() => {

@@ -7,6 +7,7 @@ import type { NavigationArtName } from './navigation-art'
 import { SiFacebook, SiGithub, SiInstagram, SiX } from '@icons-pack/react-simple-icons'
 import { authClient } from '@nelsonlaidev/auth/client'
 import { devices } from '@nelsonlaidev/brand/devices'
+import projection from '@nelsonlaidev/brand/projections/nl06.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogContent } from '@nelsonlaidev/ui/components/dialog'
 import { toast } from '@nelsonlaidev/ui/components/toast'
@@ -39,7 +40,6 @@ import { copyText } from '@/components/clipboard'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { getEquipment } from '@/features/pages/equipment'
-import desk from '@/features/pages/nl06.json'
 import { Cartridge, postEdition } from '@/features/posts/cartridge'
 import { postIndexOptions } from '@/features/posts/post-index'
 import { projectCaption } from '@/features/projects/catalog'
@@ -149,8 +149,8 @@ function createCommands(options: CatalogOptions) {
       const hardware = equipment.group === 'hardware'
       const icon = hardware ? LayersIcon : LayoutGridIcon
       const device = hardware
-        ? desk.devices.tower
-        : Object.entries(desk.devices).find(([key]) => equipment.id === `gear-${key}`)?.[1]
+        ? projection.devices.tower
+        : Object.entries(projection.devices).find(([key]) => equipment.id === `gear-${key}`)?.[1]
       const group = groups[equipment.group] ?? m.nav_uses()
       return {
         title: equipment.name,
@@ -708,7 +708,7 @@ export function CommandMenu(props: CommandMenuProps) {
                         <NavigationArt art={active.art} dark={dark} />
                         <svg
                           aria-hidden='true'
-                          viewBox={`0 0 ${desk.size.join(' ')}`}
+                          viewBox={`0 0 ${projection.size.join(' ')}`}
                           className='pointer-events-none absolute inset-0 size-full'
                         >
                           <g transform={`translate(${active.pin.join(' ')})`} className='fill-orange'>

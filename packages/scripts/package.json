@@ -4,6 +4,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "devices:check": "tsx src/generate-devices.ts --check && tsx src/check-devices.ts",
+    "devices:generate": "tsx src/generate-devices.ts --write",
     "readme:check": "tsx src/check-readmes.ts",
     "readme:images": "pnpm -w exec turbo run build --filter=@nelsonlaidev/web && pnpm -w email:export && NODE_ENV=production tsx src/generate-readme-images.ts",
     "spotify:auth": "tsx src/spotify-auth.ts",
@@ -11,6 +13,7 @@
   },
   "devDependencies": {
     "@nelsonlaidev/api": "workspace:*",
+    "@nelsonlaidev/brand": "workspace:*",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
