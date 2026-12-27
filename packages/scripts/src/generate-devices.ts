@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import manifest from '../../brand/src/manifest.json' with { type: 'json' }
+import { deviceImage } from './device-image.ts'
 
 const root = path.resolve(import.meta.dirname, '../../..')
 const output = path.join(root, 'packages/brand/src/devices.ts')
@@ -11,11 +12,6 @@ const mode = process.argv[2]
 // The workshop supplies the proposed catalog before it replaces any destination files.
 const catalog = mode === '--stdin' ? (JSON.parse(readFileSync(0, 'utf-8')) as typeof manifest) : manifest
 const { nl01, nl02, nl03, nl04, nl05, nl06, nl07, nl08, nl09, nl10, nl11, nl12 } = catalog
-
-function deviceImage(file: string, directory = 'devices') {
-  if (!/^[a-z0-9-]+\.(?:webp|png)$/.test(file)) throw new Error(`Invalid device image: ${file}`)
-  return `/images/${directory}/${file}`
-}
 
 // Keep only the artwork and native navigation sizes used by the portfolio.
 const devices = {

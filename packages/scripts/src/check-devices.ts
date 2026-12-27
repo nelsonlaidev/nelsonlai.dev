@@ -5,11 +5,24 @@ import { devices } from '@nelsonlaidev/brand/devices'
 import { projectionMatrix } from '@nelsonlaidev/brand/projection'
 import sharp from 'sharp'
 
+import manifest from '../../brand/src/manifest.json' with { type: 'json' }
+import { deviceImage } from './device-image.ts'
+
+type DeviceVariant = {
+  image: string
+  size: number[]
+  thumbnail?: string
+  projection?: string
+  pressed?: string
+  parts?: Record<string, string>
+}
+
 const brand = path.resolve(import.meta.dirname, '../../brand/src')
 const publicDir = path.resolve(import.meta.dirname, '../../../apps/web/public')
 const projections = path.join(brand, 'projections')
+const directories: Record<string, 'email' | 'control-panel'> = { nl10: 'email', nl11: 'control-panel' }
 const files = new Set(readdirSync(projections).filter((file) => file.endsWith('.json')))
-const projectionCount = files.size
+const layouts = new Map<string, Record<string, unknown>>()
 const problems: string[] = []
 const images: Array<Promise<void>> = []
 
@@ -115,17 +128,13 @@ function checkDesk(value: unknown) {
   }
 }
 
-async function checkImage(src: string, size?: readonly number[], scaled = false) {
+async function checkImage(src: string, size?: readonly number[]) {
   const base = src === '/mark.svg' || src.startsWith('/control-panel/') ? brand : publicDir
   try {
     const { width, height } = await sharp(path.join(base, src)).metadata()
     if (!size) return
-    const [w = 0, h = 0] = size
-    // Thumbnails and the panel body are resized to a whole number of pixels.
-    const expectedWidth = scaled ? width : w
-    const expectedHeight = scaled ? Math.round((width * h) / w) : h
-    if (width !== expectedWidth || height !== expectedHeight) {
-      problems.push(`${src}: expected ${expectedWidth} × ${expectedHeight}, received ${width} × ${height}`)
+    if (width !== size[0] || height !== size[1]) {
+      problems.push(`${src}: expected ${size.join(' × ')}, received ${width} × ${height}`)
     }
   } catch {
     problems.push(`${src}: missing or unreadable image`)
@@ -152,18 +161,9 @@ function checkPanel(data: Record<string, unknown>) {
       problems.push(`nl11.${key}: expected positive dimensions`)
     }
   }
-
-  if (!checkGroup('nl11.parts', data.parts)) return
-  for (const key of ['key', 'slider', 'switch']) {
-    const part = data.parts[key]
-    const name = `nl11.parts.${key}`
-    if (!checkTuple(name, part, 4)) continue
-    const size = part.slice(2)
-    if (checkSize(name, size)) images.push(checkImage(`/control-panel/nl11-${key}.webp`, size))
-  }
 }
 
-function checkReceiver(data: Record<string, unknown>, size?: [number, number]) {
+function checkReceiver(data: Record<string, unknown>) {
   for (const key of ['screen', 'dial', 'counter', 'key']) {
     const points = data[key]
     if (!checkPoints(`nl08.${key}`, points, 3)) continue
@@ -173,20 +173,16 @@ function checkReceiver(data: Record<string, unknown>, size?: [number, number]) {
       problems.push(`nl08.${key}: expected normalized corners with positive width and height`)
     }
   }
-
-  // Only the pressed key is cropped from the full-size plate.
-  const rect = data.pressed
-  const crop =
-    checkRect('nl08.pressed', rect, 1) && size
-      ? [Math.round(size[0] * rect[2]), Math.round(size[1] * rect[3])]
-      : undefined
-  images.push(checkImage(devices.nl08.pressed, crop))
 }
 
-function checkProjection(id: string, compact = false) {
-  const name = compact ? `${id}-compact` : id
-  const file = `${name}.json`
-  files.delete(file)
+function checkProjection(id: string, file: string) {
+  // Multiple variants can share one layout. Check its controls once and compare every variant's size.
+  const cached = layouts.get(file)
+  if (cached) return cached
+  if (!files.delete(file)) {
+    problems.push(`${id}: missing projection ${file}`)
+    return
+  }
 
   let data: unknown
   try {
@@ -197,14 +193,8 @@ function checkProjection(id: string, compact = false) {
   }
   if (!checkGroup(file, data)) return
 
-  // NL–09 exports percentages. The pixel dimensions come from AdminTrendChart's picture element.
-  if (id === 'nl09') {
-    for (const key of ['screen', 'dial', 'line', 'bar']) checkRect(`${name}.${key}`, data[key], 100)
-    return compact ? [832, 816] : [1760, 536]
-  }
-
-  const size = checkSize(`${name}.size`, data.size) ? data.size : undefined
-
+  layouts.set(file, data)
+  const name = path.basename(file, '.json')
   switch (id) {
     case 'nl01': {
       checkInstrument(data)
@@ -233,47 +223,89 @@ function checkProjection(id: string, compact = false) {
       break
     }
     case 'nl08': {
-      checkReceiver(data, size)
+      checkReceiver(data)
+      break
+    }
+    case 'nl09': {
+      for (const key of ['screen', 'dial', 'line', 'bar']) checkRect(`${name}.${key}`, data[key], 100)
       break
     }
     case 'nl11': {
-      images.push(checkImage('/control-panel/nl11-body.webp', size, true))
       checkPanel(data)
       break
     }
   }
-  return size
+  return data
 }
 
-for (const [id, device] of Object.entries(devices)) {
+for (const [id, device] of Object.entries(manifest)) {
   if (!/^nl\d{2}$/.test(id) || device.code !== `NL–${id.slice(2)}`) problems.push(`${id}: invalid code ${device.code}`)
-
-  const frame = 'size' in device && checkSize(`${id} registry`, device.size) ? device.size : undefined
-  const hasProjection = 'size' in device || id === 'nl08' || id === 'nl09' || id === 'nl11'
-  const size = hasProjection ? checkProjection(id) : undefined
-
-  if (frame && size && (frame[0] !== size[0] || frame[1] !== size[1])) {
-    problems.push(`${id}: registry size ${frame.join(' × ')} differs from projection ${size.join(' × ')}`)
+  if (!('variants' in device)) {
+    if (device.renderer !== 'ui') problems.push(`${id}: expected variants`)
+    continue
   }
 
-  for (const [key, src] of Object.entries(device)) {
-    if (key === 'code' || key === 'size' || typeof src !== 'string') continue
-    if (id === 'nl08' && key === 'pressed') continue
+  const directory = directories[id] ?? 'devices'
+  const cameraSize = 'cameraSize' in device ? device.cameraSize : undefined
+  if (cameraSize !== undefined && !checkSize(`${id}.cameraSize`, cameraSize)) continue
 
-    images.push(checkImage(src, key === 'compact' ? checkProjection(id, true) : size))
-    if (frame && ['src', 'dark', 'switch', 'lever'].includes(key)) {
-      images.push(checkImage(src.replace('/images/devices/', '/images/navigation/thumb-'), frame, true))
+  const variants: DeviceVariant[] = Object.values(device.variants)
+  if ('slides' in device) variants.push(...Object.values(device.slides))
+
+  for (const variant of variants) {
+    const { image, size } = variant
+    if (!checkSize(image, size)) continue
+    const [width, height] = size
+
+    if (variant.thumbnail !== undefined) {
+      const longest = Math.max(width, height)
+      const thumbnailSize = size.map((side) => Math.round((160 * side) / longest))
+      images.push(checkImage(deviceImage(variant.thumbnail, 'navigation'), thumbnailSize))
+    }
+
+    // The status site owns the full NL–12 images and projections.
+    if (id === 'nl12') continue
+    images.push(checkImage(deviceImage(image, directory), size))
+
+    const layout = variant.projection === undefined ? undefined : checkProjection(id, variant.projection)
+
+    // NL–09 uses percentages. NL–11 uses camera coordinates before resizing the body.
+    if (layout && id !== 'nl09' && checkSize(`${image} projection`, layout.size)) {
+      const expected = cameraSize ?? size
+      if (layout.size[0] !== expected[0] || layout.size[1] !== expected[1]) {
+        problems.push(`${image}: expected projection ${expected.join(' × ')}, received ${layout.size.join(' × ')}`)
+      }
+    }
+
+    if (variant.pressed !== undefined) {
+      let pressedSize = size
+      if (id === 'nl08') {
+        if (!checkRect('nl08.pressed', layout?.pressed, 1)) continue
+        pressedSize = [Math.round(width * layout.pressed[2]), Math.round(height * layout.pressed[3])]
+      }
+      images.push(checkImage(deviceImage(variant.pressed), pressedSize))
+    }
+
+    if (variant.parts === undefined && layout?.parts === undefined) continue
+    if (!checkGroup(`${id}.parts`, layout?.parts) || !checkGroup(`${image} parts`, variant.parts)) continue
+
+    for (const key of Object.keys(layout.parts)) {
+      if (!Object.hasOwn(variant.parts, key)) problems.push(`${id}.parts.${key}: missing image in manifest`)
+    }
+    for (const [key, file] of Object.entries(variant.parts)) {
+      const part = layout.parts[key]
+      const name = `${id}.parts.${key}`
+      if (!checkTuple(name, part, 4)) continue
+      const partSize = part.slice(2)
+      if (checkSize(name, partSize)) images.push(checkImage(deviceImage(file, directory), partSize))
     }
   }
 }
 
+images.push(checkImage(devices.nl07.src))
 for (const id of ['nl02', 'nl03', 'nl04'] as const) {
   images.push(checkImage(`/images/navigation/${id}.svg`, devices[id].size))
 }
-images.push(
-  checkImage('/images/devices/slide-desk.webp', [1, 1], true),
-  checkImage('/images/navigation/thumb-slide-desk.webp', [1, 1], true),
-)
 
 await Promise.all(images)
 for (const file of files) problems.push(`${file}: unexpected projection`)
@@ -284,8 +316,8 @@ if (problems.length > 0) {
 } else {
   console.log(
     'Checked %d devices, %d projections and %d images.',
-    Object.keys(devices).length,
-    projectionCount,
+    Object.keys(manifest).length,
+    layouts.size,
     images.length,
   )
 }
