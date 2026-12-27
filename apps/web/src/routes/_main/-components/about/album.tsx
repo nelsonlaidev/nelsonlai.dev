@@ -7,38 +7,35 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { deviceTitle, infoStage } from '@/features/pages/info-layout'
 import { useDeviceChoice } from '@/features/pages/use-device-choice'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
+import { slideCounter } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 
 const slides = [
   {
-    id: 'desk',
-    year: 2020,
+    ...devices.nl05.slides[0],
     title: m.about_album_labels_0,
     caption: m.about_album_scenes_0,
     alt: m.about_album_alt_0,
   },
   {
-    id: 'home',
-    year: 2022,
+    ...devices.nl05.slides[1],
     title: m.about_album_labels_1,
     caption: m.about_album_scenes_1,
     alt: m.about_album_alt_1,
   },
   {
-    id: 'night',
-    year: 2025,
+    ...devices.nl05.slides[2],
     title: m.about_album_labels_2,
     caption: m.about_album_scenes_2,
     alt: m.about_album_alt_2,
   },
   {
-    id: 'harbour',
-    year: 2026,
+    ...devices.nl05.slides[3],
     title: m.about_album_labels_3,
     caption: m.about_album_scenes_3,
     alt: m.about_album_alt_3,
   },
-] as const
+] as const satisfies { length: typeof devices.nl05.slides.length }
 
 const { size, lever, travel } = projection
 const [width = 1, height = 1] = size
@@ -58,7 +55,6 @@ export function AboutAlbum() {
   const stageRef = useRef<HTMLFieldSetElement>(null)
   const previousRef = useRef<HTMLImageElement>(null)
   const slide = slides[index] ?? slides[0]
-  const full = `/images/devices/slide-${slide.id}.webp`
   const knobRef = useRef<HTMLImageElement>(null)
   const glassRef = useRef<HTMLImageElement>(null)
   const dragRef = useRef<{ x: number; y: number } | null>(null)
@@ -107,13 +103,12 @@ export function AboutAlbum() {
     const frame = slides[next]
     if (!frame) return
     setIndex(next)
-    const { id } = frame
-    const thumb = `/images/navigation/thumb-slide-${id}.webp`
+    const { src, thumbnail: thumb } = frame
     setThumbnail(thumb)
 
     async function loadFullImage() {
       const source = new Image()
-      source.src = `/images/devices/slide-${id}.webp`
+      source.src = src
 
       try {
         await source.decode()
@@ -139,7 +134,7 @@ export function AboutAlbum() {
     }
 
     const direction = (next - index + slides.length) % slides.length === slides.length - 1 ? -1 : 1
-    setTransition({ from: glassRef.current?.src ?? full, direction, manual })
+    setTransition({ from: glassRef.current?.src ?? slide.src, direction, manual })
   }
 
   function start(event: React.PointerEvent<HTMLButtonElement>) {
@@ -251,7 +246,7 @@ export function AboutAlbum() {
               ref={glassRef}
               data-slide=''
               fetchPriority='high'
-              src={thumbnail ?? full}
+              src={thumbnail ?? slide.src}
               alt={slide.alt()}
               className='absolute inset-0 size-full object-cover'
               draggable={false}
@@ -262,7 +257,7 @@ export function AboutAlbum() {
             className='absolute grid place-items-center font-mono text-[2.57cqw] leading-none font-emphasis -tracking-interface text-[#ff8746] [text-shadow:0_0_1cqw_#ff4500b3]'
             aria-hidden='true'
           >
-            {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+            {slideCounter(index)}
           </div>
           <img
             src={devices.nl05.lever}
@@ -321,8 +316,8 @@ export function AboutAlbum() {
           {slides.map((frame, i) => (
             <button
               type='button'
-              key={frame.id}
-              aria-label={`0${i + 1} · ${frame.title()}`}
+              key={frame.year}
+              aria-label={`${String(i + 1).padStart(2, '0')} · ${frame.title()}`}
               aria-pressed={index === i}
               onKeyDown={navigate}
               onClick={() => {
@@ -337,7 +332,7 @@ export function AboutAlbum() {
               )}
             >
               <img
-                src={`/images/navigation/thumb-slide-${frame.id}.webp`}
+                src={frame.thumbnail}
                 alt=''
                 className='aspect-square w-full rounded-xs object-cover shadow-[0_-1px_1px_#070502]'
                 draggable={false}
@@ -346,7 +341,7 @@ export function AboutAlbum() {
                 aria-hidden='true'
                 className='flex items-center justify-between font-mono text-xs/4.5 font-emphasis text-[#565555] before:h-1.25 before:w-[30%] before:bg-[repeating-linear-gradient(110deg,#888_0_1px,transparent_1px_3px)]'
               >
-                0{i + 1}
+                {String(i + 1).padStart(2, '0')}
               </span>
             </button>
           ))}
@@ -354,7 +349,7 @@ export function AboutAlbum() {
         <div aria-live='polite' aria-atomic='true' className='mt-[1.6rem] grid max-[801px]:mt-5'>
           {slides.map((frame, i) => (
             <div
-              key={frame.id}
+              key={frame.year}
               aria-hidden={index !== i}
               className='col-start-1 row-start-1 flex flex-wrap content-start items-baseline gap-x-[.82em] gap-y-[.15em] text-[.965rem] aria-hidden:invisible max-[801px]:justify-center max-[801px]:text-center'
             >

@@ -1,11 +1,10 @@
 import type { PanelState } from './nl11'
 
+import { devices } from '../devices'
 import { panelModel, panelTransforms, sizeLabels } from './nl11'
-import body from './nl11-body.webp'
-import key from './nl11-key.webp'
-import slider from './nl11-slider.webp'
-import toggle from './nl11-switch.webp'
 
+const images = import.meta.glob<string>('./*.webp', { eager: true, import: 'default' })
+const { nl11 } = devices
 const {
   size: [width, height],
   led,
@@ -24,8 +23,6 @@ function move([a, b]: typeof panelModel.slider, amount: number) {
   return `translate(${(b[0] - a[0]) * amount}px, ${(b[1] - a[1]) * amount}px)`
 }
 
-const layers = { key, slider, switch: toggle }
-
 export function PanelArtwork(props: { state: PanelState }) {
   const { variant, size, icon, phase } = props.state
   const transforms = {
@@ -36,7 +33,7 @@ export function PanelArtwork(props: { state: PanelState }) {
 
   return (
     <div data-panel-art='' aria-hidden='true'>
-      <img src={body} width={width} height={height} alt='' fetchPriority='high' draggable={false} />
+      <img src={images[`./${nl11.body}`]} width={width} height={height} alt='' fetchPriority='high' draggable={false} />
       <svg viewBox={`0 0 ${width} ${height}`}>
         <g transform={panelTransforms.screen} fill='white' stroke='none' fontFamily='Geist Variable,Arial,sans-serif'>
           <rect x={-241} y={-57} width={18} height={18} rx={3} fill='#ff652b' />
@@ -94,7 +91,7 @@ export function PanelArtwork(props: { state: PanelState }) {
               y={y}
               width={w}
               height={h}
-              href={layers[name]}
+              href={images[`./${nl11.parts[name]}`]}
               style={{ transform: transforms[name] }}
             />
           )

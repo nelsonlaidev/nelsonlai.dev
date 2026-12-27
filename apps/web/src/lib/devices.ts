@@ -24,3 +24,7 @@ export const devices = {
 } as const satisfies {
   [Id in DeviceId]: (typeof artwork)[Id] & { label: () => string } & DeviceDestination
 }
+
+export function slideCounter(index: number) {
+  return `${String(index + 1).padStart(2, '0')} / ${String(artwork.nl05.slides.length).padStart(2, '0')}`
+}

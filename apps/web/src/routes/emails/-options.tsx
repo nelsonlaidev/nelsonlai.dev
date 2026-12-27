@@ -65,6 +65,8 @@ export function TemplateToggle(props: Pick<EmailOptionsProps, 'settings' | 'onCh
 export function EmailOptions(props: EmailOptionsProps) {
   const { settings, onChange, preview } = props
   const { locale, images, length, template } = settings
+  const { nl10 } = devices
+  const [width, height] = template === 'reply' ? nl10.replySize : nl10.size
   const languageId = useId()
   const imagesId = useId()
 
@@ -162,7 +164,7 @@ export function EmailOptions(props: EmailOptionsProps) {
       <Dialog>
         <DialogTrigger className='flex min-h-11.25 w-full justify-start rounded-none border-t pt-4.25 text-left text-[.85rem]/heading text-muted-foreground hover:bg-transparent hover:text-foreground'>
           <BoxIcon aria-hidden='true' />
-          <span className='font-mono tracking-tighter whitespace-nowrap text-foreground'>{devices.nl10.code}</span>
+          <span className='font-mono tracking-tighter whitespace-nowrap text-foreground'>{nl10.code}</span>
           <span>{m.email_receiver()}</span>
           <MaximizeIcon aria-hidden='true' className='ml-auto w-3.75' />
         </DialogTrigger>
@@ -175,7 +177,7 @@ export function EmailOptions(props: EmailOptionsProps) {
         >
           <div className='flex items-center justify-between border-b py-3 pr-4 pl-5.75'>
             <DialogTitle>
-              {devices.nl10.code} <span className='font-[440] text-muted-foreground'>{m.email_receiver()}</span>
+              {nl10.code} <span className='font-[440] text-muted-foreground'>{m.email_receiver()}</span>
             </DialogTitle>
             <DialogClose className='size-10' aria-label={m.common_labels_close()}>
               <XIcon aria-hidden='true' />
@@ -183,11 +185,11 @@ export function EmailOptions(props: EmailOptionsProps) {
           </div>
           <div data-stage='' className='grid place-items-center p-4'>
             <img
-              src={`/images/email/nl10-${template}.png`}
-              width={370}
-              height={370}
-              alt={devices.nl10.code}
-              className='block h-auto w-[min(100%,370px)]'
+              src={template === 'reply' ? nl10.reply : nl10.src}
+              width={width}
+              height={height}
+              alt={nl10.code}
+              className='block h-auto max-w-full'
             />
           </div>
           <div className='mx-auto my-3.75 w-fit'>

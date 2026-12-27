@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 
 import contentCollections from '@content-collections/vite'
+import { devices } from '@nelsonlaidev/brand/devices'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
@@ -14,6 +15,7 @@ import { nitro } from 'nitro/vite'
 import { defineConfig } from 'vite'
 
 import { languageIconsPlugin } from './vite-plugins/language-icons.ts'
+import { ogArtworkPlugin } from './vite-plugins/og-artwork.ts'
 import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
 import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
@@ -46,11 +48,11 @@ const shareInputs = globSync(
     'src/routes/og/*.tsx',
     'src/features/pages/pages.server.ts',
     'content-collections.ts',
-    'vite-plugins/og-fonts.ts',
+    'vite-plugins/og-*.ts',
     'src/lib/{site,og,navigation,devices,pixel-avatar}.ts',
     'public/images/devices/**/*.webp',
     '../../packages/brand/src/**/*.{ts,tsx,json,svg,webp}',
-    'public/images/email/nl10-comment.png',
+    `public${devices.nl10.src}`,
   ],
   { cwd: import.meta.dirname },
 )
@@ -110,6 +112,7 @@ const config = defineConfig({
       },
     },
     languageIconsPlugin(),
+    ogArtworkPlugin,
     ogFontsPlugin(),
     videoDurationsPlugin(),
     varlockVitePlugin(),

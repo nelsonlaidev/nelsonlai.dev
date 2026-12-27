@@ -1121,6 +1121,9 @@ importers:
 
   packages/email:
     dependencies:
+      '@nelsonlaidev/brand':
+        specifier: workspace:*
+        version: link:../brand
       '@nelsonlaidev/utils':
         specifier: workspace:*
         version: link:../utils

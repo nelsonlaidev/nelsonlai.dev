@@ -4,6 +4,8 @@
 import type { CSSProperties } from 'react'
 import type { Kind, Language } from '../notification-copy'
 
+import { devices } from '@nelsonlaidev/brand/devices'
+
 import { copy, excerpt, notificationLocale } from '../notification-copy'
 
 export type CommonProps = {
@@ -52,7 +54,6 @@ export function NotificationEmail(props: NotificationProps) {
   const t = copy[locale]
   const isReply = kind === 'reply'
   const asset = (path: string) => new URL(path, siteUrl).href
-  const image = (file: string) => asset(`/images/email/${file}.png`)
   const font = asset('/fonts/geist-latin-wght-normal.woff2')
   const fontFamily = 'Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'
   const css = `
@@ -131,7 +132,7 @@ export function NotificationEmail(props: NotificationProps) {
                         >
                           <img
                             className='stamp'
-                            src={image('nl')}
+                            src={asset('/images/email/nl.png')}
                             alt=''
                             width='32'
                             height='23'
@@ -165,7 +166,13 @@ export function NotificationEmail(props: NotificationProps) {
                         </div>
                       </td>
                       <td className='unit' width='150' align='right' style={{ verticalAlign: 'middle' }}>
-                        <img src={image(`nl10-${kind}`)} alt='' width='150' height='150' style={{ display: 'block' }} />
+                        <img
+                          src={asset(isReply ? devices.nl10.reply : devices.nl10.src)}
+                          alt=''
+                          width='150'
+                          height='150'
+                          style={{ display: 'block' }}
+                        />
                       </td>
                     </tr>
                   </tbody>

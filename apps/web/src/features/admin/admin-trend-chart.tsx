@@ -13,6 +13,7 @@ import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
+const { nl09 } = devices
 const periods = [7, 30, 90] as const
 const series = ['comments', 'messages'] as const
 type Series = (typeof series)[number]
@@ -66,13 +67,18 @@ export function AdminTrendChart() {
       className='@container relative isolate mx-[-0.2%] text-white select-none before:absolute before:inset-[2.4%_1%_1.5%] before:-z-10 before:rounded-[2cqw] before:bg-[#222] before:shadow-[0_2px_6px_#16151445,0_9px_13px_-5px_#211b1444,0_24px_34px_-15px_#1a17134a] max-[701px]:before:rounded-[4.3cqw]'
     >
       <picture className='pointer-events-none block'>
-        <source media='(max-width:700px)' srcSet={devices.nl09.compact} width='832' height='816' />
+        <source
+          media='(max-width:700px)'
+          srcSet={nl09.compact}
+          width={nl09.compactSize[0]}
+          height={nl09.compactSize[1]}
+        />
         <img
-          src={devices.nl09.src}
+          src={nl09.src}
           alt=''
-          className='aspect-1760/536 w-full max-[701px]:aspect-832/816'
-          width='1760'
-          height='536'
+          className='h-auto w-full'
+          width={nl09.size[0]}
+          height={nl09.size[1]}
           fetchPriority='high'
         />
       </picture>

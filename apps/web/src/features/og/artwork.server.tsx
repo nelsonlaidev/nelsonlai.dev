@@ -13,22 +13,20 @@ import album from '@nelsonlaidev/brand/projections/nl05.json'
 import desk from '@nelsonlaidev/brand/projections/nl06.json'
 import receiver from '@nelsonlaidev/brand/projections/nl08.json'
 import { renderToStaticMarkup } from 'react-dom/server'
+import artwork from 'virtual:og-artwork'
 
 import { cartridgeLabel, PostIcon } from '@/features/posts/cartridge'
 import { KeycapPrint, projectCover, RadarPrint } from '@/features/projects/project-art'
+import { slideCounter } from '@/lib/devices'
 import { visitorPath } from '@/lib/pixel-avatar'
 
-const artwork = import.meta.glob<string>(
-  [
-    '/public/images/email/nl10-comment.png',
-    '/public/images/devices/projects/*.webp',
-    '/public/images/devices/{nl02,nl02-switch,nl03,nl04,nl05,nl05-lever,slide-desk,nl06-day,nl08,links,uprest,keycap,scoutly-clear}.webp',
-  ],
+const projectImages = import.meta.glob<string>(
+  ['/public/images/devices/projects/*.webp', '/public/images/devices/{links,uprest,keycap,scoutly-clear}.webp'],
   { query: '?inline', import: 'default' },
 )
 
 async function device(name: string) {
-  const load = artwork[`/public${name}`]
+  const load = artwork[name] ?? projectImages[`/public${name}`]
   if (!load) throw new Error(`Missing artwork: ${name}`)
   return load()
 }
@@ -227,11 +225,12 @@ async function designArtwork() {
     dial,
     parts,
   } = panelModel
-  const [{ default: body }, { default: slider }, { default: toggle }, { default: key }] = await Promise.all([
-    import('@nelsonlaidev/brand/control-panel/nl11-body.webp?inline'),
-    import('@nelsonlaidev/brand/control-panel/nl11-slider.webp?inline'),
-    import('@nelsonlaidev/brand/control-panel/nl11-switch.webp?inline'),
-    import('@nelsonlaidev/brand/control-panel/nl11-key.webp?inline'),
+  const { nl11 } = devices
+  const [body, slider, toggle, key] = await Promise.all([
+    device(nl11.body),
+    device(nl11.parts.slider),
+    device(nl11.parts.switch),
+    device(nl11.parts.key),
   ])
   const layers = { slider, switch: toggle, key }
   return (
@@ -386,7 +385,7 @@ async function dashboardArtwork() {
 async function aboutArtwork() {
   const [src, slide, lever] = await Promise.all([
     device(devices.nl05.src),
-    device('/images/devices/slide-desk.webp'),
+    device(devices.nl05.slides[0].src),
     device(devices.nl05.lever),
   ])
   return (
@@ -402,7 +401,7 @@ async function aboutArtwork() {
           textAlign: 'center',
         }}
       >
-        01 / 04
+        {slideCounter(0)}
       </div>
       <img src={lever} width={album.size[0]} height={album.size[1]} style={{ position: 'absolute', inset: 0 }} alt='' />
     </Model>

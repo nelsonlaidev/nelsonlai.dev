@@ -1,3 +1,4 @@
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import {
@@ -76,7 +77,7 @@ export function DesignShowcase() {
       style={{ borderRadius: sample.radius }}
     >
       {sample.avatar && (
-        <UserAvatar id={sample.name || 'NL–11'} name={sample.name || 'Nelson Lai'} className='size-10' />
+        <UserAvatar id={sample.name || devices.nl11.code} name={sample.name || 'Nelson Lai'} className='size-10' />
       )}
       <div className='min-w-0 flex-1 wrap-anywhere'>
         <div className='flex items-center gap-2 font-medium'>
@@ -251,7 +252,9 @@ export function DesignShowcase() {
               {m.design_showcase_details()}
             </PopoverTrigger>
             <PopoverContent className='w-[min(19rem,85vw)] gap-1'>
-              <PopoverTitle>NL–11 · {m.design_panel_panel()}</PopoverTitle>
+              <PopoverTitle>
+                {devices.nl11.code} · {m.design_panel_panel()}
+              </PopoverTitle>
               <PopoverDescription>{m.design_showcase_local()}</PopoverDescription>
             </PopoverContent>
           </Popover>

@@ -8,6 +8,7 @@ import { cn } from '@nelsonlaidev/ui/cn'
 import { useEffect, useState } from 'react'
 
 import { ProjectArt, projectCover } from '@/features/projects/project-art'
+import { slideCounter } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
@@ -16,13 +17,12 @@ export type NavigationArtName = (typeof HEADER_LINKS)[number]['art']
 const directory = '/images/navigation/'
 const { screen } = instrument.controls
 const clockTransform = `matrix(${[...screen.matrix, ...(screen.corners[0] ?? [])].join(' ')})`
-const slideSize = [900, 900] as const
-const gateTransform = `matrix(${projectionMatrix(album.gate, slideSize).join(' ')})`
+const [cover] = devices.nl05.slides
+const gateTransform = `matrix(${projectionMatrix(album.gate, cover.size).join(' ')})`
 const counterTransform = `matrix(${projectionMatrix(album.counter, [252, 60]).join(' ')})`
 
 export function NavigationArt(props: { art: NavigationArtName; dark: boolean; thumbnail?: boolean }) {
   const { art, dark, thumbnail } = props
-  const prefix = thumbnail ? `${directory}thumb-` : '/images/devices/'
   const loading = thumbnail ? 'eager' : 'lazy'
   const [time, setTime] = useState('--:--')
 
@@ -75,7 +75,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
     if (thumbnail && projectCover.model === 'scoutly-clear') {
       return (
         <span aria-hidden='true' className='relative block w-[89%] drop-shadow-[1px_11px_8px_#12131635]'>
-          <img loading={loading} src={`${prefix}${projectCover.model}.webp`} className='w-full' alt='' />
+          <img loading={loading} src={`${directory}thumb-${projectCover.model}.webp`} className='w-full' alt='' />
           <img loading={loading} src={`${directory}scoutly.svg`} className='absolute inset-0 w-full' alt='' />
         </span>
       )
@@ -88,10 +88,11 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
 
   const device = devices[art]
   const viewBox = `0 0 ${device.size.join(' ')}`
-  const src = dark && 'dark' in device ? device.dark : device.src
+  let src: string = thumbnail ? device.thumbnail : device.src
+  if (dark && 'dark' in device) src = thumbnail ? device.darkThumbnail : device.dark
   let overlay: string | undefined
-  if ('lever' in device) overlay = device.lever
-  if ('switch' in device) overlay = device.switch
+  if ('lever' in device) overlay = thumbnail ? device.leverThumbnail : device.lever
+  if ('switch' in device) overlay = thumbnail ? device.switchThumbnail : device.switch
 
   return (
     <span
@@ -105,7 +106,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
       data-art={art}
       aria-hidden='true'
     >
-      <img loading={loading} src={src.replace('/images/devices/', prefix)} alt='' />
+      <img loading={loading} src={src} alt='' />
       {art === 'nl01' && (
         <svg viewBox={viewBox} className='font-mono'>
           <g transform={clockTransform} fill='#ff773d'>
@@ -124,13 +125,13 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
       {art === 'nl05' && (
         <svg viewBox={viewBox} className='font-mono'>
           <image
-            href={`${prefix}slide-desk.webp`}
-            width={slideSize[0]}
-            height={slideSize[1]}
+            href={thumbnail ? cover.thumbnail : cover.src}
+            width={cover.size[0]}
+            height={cover.size[1]}
             transform={gateTransform}
           />
           <text transform={counterTransform} fill='#ff743c' x='31' y='48' fontSize='44'>
-            01 / 04
+            {slideCounter(0)}
           </text>
         </svg>
       )}
@@ -139,7 +140,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
           <use href={`${directory + art}.svg#display`} />
         </svg>
       )}
-      {overlay && <img loading={loading} src={overlay.replace('/images/devices/', prefix)} alt='' />}
+      {overlay && <img loading={loading} src={overlay} alt='' />}
     </span>
   )
 }

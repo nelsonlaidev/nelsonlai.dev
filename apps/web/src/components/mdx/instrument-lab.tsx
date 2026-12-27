@@ -58,7 +58,7 @@ function Comparison() {
           height={810}
           className='w-full'
           src='/images/blog/blender-to-react/wire.webp'
-          alt='NL–01 wireframe and finished enclosure in the same camera position'
+          alt={`${devices.nl01.code} wireframe and finished enclosure in the same camera position`}
         />
         <img
           loading='lazy'
@@ -162,7 +162,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
             width={width}
             height={height}
             src={devices.nl01.src}
-            alt='NL–01 enclosure'
+            alt={`${devices.nl01.code} enclosure`}
           />
           <img
             loading='lazy'
@@ -170,7 +170,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
             width={width}
             height={height}
             src={devices.nl01.dark}
-            alt='NL–01 enclosure in night lighting'
+            alt={`${devices.nl01.code} enclosure in night lighting`}
           />
           {guides && (
             <>
@@ -243,7 +243,7 @@ export default function InstrumentLab(props: { lab: Lab }) {
     <figure className='not-prose my-7 grid min-w-0 gap-4 rounded-xl border border-edge bg-panel p-4 text-foreground sm:p-6'>
       <figcaption className='flex items-center justify-between font-mono text-xs text-copy'>
         <span>{labs[lab]}</span>
-        <span>NL–01</span>
+        <span>{devices.nl01.code}</span>
       </figcaption>
       {lab === 'lighting' && <Comparison />}
       {lab === 'display' && <ScreenLab />}

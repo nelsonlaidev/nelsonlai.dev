@@ -4,12 +4,20 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
 import { languageIconsPlugin } from './vite-plugins/language-icons.ts'
+import { ogArtworkPlugin } from './vite-plugins/og-artwork.ts'
 import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
 import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
 
 export default defineConfig({
-  plugins: [languageIconsPlugin(), ogFontsPlugin(), videoDurationsPlugin(), paraglidePlugin, react({ compiler: true })],
+  plugins: [
+    languageIconsPlugin(),
+    ogArtworkPlugin,
+    ogFontsPlugin(),
+    videoDurationsPlugin(),
+    paraglidePlugin,
+    react({ compiler: true }),
+  ],
   resolve: { tsconfigPaths: true },
   test: {
     // Keep the compiled workspace modules in Vitest's module graph so UI mocks apply.
