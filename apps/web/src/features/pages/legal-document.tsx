@@ -183,7 +183,7 @@ export function LegalDocument(props: { page: Page }) {
             components={legalComponents}
             className={cn(
               'text-[1.11rem] leading-reading tracking-control wrap-anywhere text-[color-mix(in_srgb,var(--foreground)_84%,var(--background))] max-[801px]:text-[1.04rem]',
-              '[:lang(zh),:lang(ja)]:leading-[1.93] [:lang(zh),:lang(ja)]:tracking-[.012em]',
+              '[:lang(zh),:lang(ja)]:leading-[1.93] [:lang(zh),:lang(ja)]:-tracking-control',
               '[&_:is(p,ul)]:mb-[1em] [&_:is(strong,h2,h3,h4)]:font-strong [&_:is(strong,h2,h3,h4)]:text-foreground',
               '[&_h2]:mt-[1.8em] [&_h2]:mb-[.85em] [&_h2]:flex [&_h2]:scroll-mt-8 [&_h2]:items-baseline [&_h2]:gap-[.6em] [&_h2]:text-[1.65em] [&_h2]:leading-heading [&_h2]:tracking-[-.034em]',
               '[&_h2]:[counter-increment:chapter] [&_h2]:before:shrink-0 [&_h2]:before:translate-y-[-0.24em]',

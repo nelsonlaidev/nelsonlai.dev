@@ -102,7 +102,7 @@ export function SignInDialog() {
         aria-busy={isPending}
         data-passport=''
         initialFocus={firstProviderRef}
-        className='inset-0 m-auto block h-fit max-h-[94dvh] w-[min(93vw,27.75rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-[1.25rem] border bg-background p-0 text-center text-base'
+        className='inset-0 m-auto block h-fit max-h-[94dvh] w-[min(93vw,27.75rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-dialog border bg-background p-0 text-center text-base'
       >
         <VisitorPass preview={preview} onPreview={setPreview} />
         <div data-pass-controls='' className='px-8 pt-[.22rem] max-[801px]:px-[1.4rem] max-[801px]:pt-0'>

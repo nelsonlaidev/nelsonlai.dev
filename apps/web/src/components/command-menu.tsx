@@ -691,7 +691,7 @@ export function CommandMenu(props: CommandMenuProps) {
                       'before:absolute before:inset-0 before:-z-10',
                       'before:bg-[radial-gradient(var(--edge-hover)_.8px,transparent_1px)] before:mask-b-from-55%',
                       'before:bg-size-[13px_13px] before:bg-center before:opacity-40',
-                      'motion-safe:animate-[enter_230ms_cubic-bezier(.2,.74,.19,1)] motion-safe:duration-[230ms] motion-safe:[--enter-opacity:.35] motion-safe:[--enter-y:.25rem]',
+                      'motion-safe:animate-[enter_230ms_cubic-bezier(.2,.74,.19,1)] motion-safe:duration-230 motion-safe:[--enter-opacity:.35] motion-safe:[--enter-y:.25rem]',
                     )}
                     key={active.title}
                   >

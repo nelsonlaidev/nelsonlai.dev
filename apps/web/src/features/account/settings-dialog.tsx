@@ -150,7 +150,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
           )
         }}
         className={cn(
-          'inset-0 m-auto flex h-[min(38rem,92dvh)] max-h-none w-[min(94vw,51rem)] max-w-none! translate-none flex-col gap-0 overflow-hidden rounded-[1.25rem] border bg-background p-0',
+          'inset-0 m-auto flex h-[min(38rem,92dvh)] max-h-none w-[min(94vw,51rem)] max-w-none! translate-none flex-col gap-0 overflow-hidden rounded-dialog border bg-background p-0',
           'max-[801px]:top-auto max-[801px]:h-[94dvh] max-[801px]:w-full max-[801px]:rounded-b-none max-[801px]:border-b-0 max-[801px]:pb-[env(safe-area-inset-bottom)]',
         )}
       >

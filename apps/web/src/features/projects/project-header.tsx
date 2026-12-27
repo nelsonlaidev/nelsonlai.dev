@@ -114,7 +114,7 @@ export function ProjectPreview(props: {
         data-shared={transferred && shared ? shared : undefined}
         className={cn(
           'inset-0 m-auto block h-fit max-h-[92dvh] w-[min(92vw,100vw-38px)] max-w-148 translate-none overflow-auto overscroll-contain sm:max-w-148',
-          'rounded-[1.25rem] border bg-background p-0 text-base text-foreground data-shared:animate-none!',
+          'rounded-dialog border bg-background p-0 text-base text-foreground data-shared:animate-none!',
         )}
       >
         <DialogClose

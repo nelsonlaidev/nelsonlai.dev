@@ -54,7 +54,7 @@ export function TooltipContent(props: TooltipContentProps) {
           data-slot='tooltip-content'
           className={cn(
             hintPopupClassName,
-            'motion-safe:data-[instant=focus]:data-open:delay-[80ms]',
+            'motion-safe:data-[instant=focus]:data-open:delay-80',
             'has-data-[slot=kbd]:pr-1.5',
             '**:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-sm',
             className,

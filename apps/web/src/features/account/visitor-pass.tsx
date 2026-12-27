@@ -132,7 +132,7 @@ export function VisitorPass(props: VisitorPassProps) {
                 variant='panel'
                 data-picker=''
                 initialFocus={() => document.querySelector<HTMLButtonElement>('[data-picker] [aria-pressed=true]')}
-                className='inset-0 m-auto block h-fit max-h-[92dvh] w-[min(94vw,25rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-[1.25rem] border bg-background px-[1.45rem] pt-5 pb-[1.1rem] text-base max-[401px]:p-[.9rem_1rem]'
+                className='inset-0 m-auto block h-fit max-h-[92dvh] w-[min(94vw,25rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-dialog border bg-background px-[1.45rem] pt-5 pb-[1.1rem] text-base max-[401px]:p-[.9rem_1rem]'
               >
                 <DialogTitle className='flex min-h-10 items-center text-xl leading-heading font-[590] tracking-heading'>
                   {m.account_choose_avatar()}

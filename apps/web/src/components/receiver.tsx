@@ -400,7 +400,7 @@ export function Receiver(props: { retry?: () => void }) {
               data-press=''
               title={openLabel}
               aria-label={openLabel}
-              className='flex w-33 items-center justify-between gap-[.65rem] px-[.65rem] font-sans text-body/[1.25] font-[520] tracking-[-.014em] max-[1051px]:w-[7.6rem] max-[801px]:w-[min(32vw,8rem)] max-[801px]:gap-1 max-[801px]:px-[.27rem] max-[801px]:text-[.88rem]'
+              className='flex w-33 items-center justify-between gap-[.65rem] px-[.65rem] font-sans text-body/tight font-[520] tracking-[-.014em] max-[1051px]:w-[7.6rem] max-[801px]:w-[min(32vw,8rem)] max-[801px]:gap-1 max-[801px]:px-[.27rem] max-[801px]:text-[.88rem]'
               onClick={play}
             >
               <span aria-live='polite' className='truncate'>

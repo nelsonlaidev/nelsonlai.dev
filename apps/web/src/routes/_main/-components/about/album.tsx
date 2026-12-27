@@ -259,7 +259,7 @@ export function AboutAlbum() {
           </button>
           <div
             style={placement(size, layout.counter)}
-            className='absolute grid place-items-center font-mono text-[2.57cqw] leading-none font-emphasis tracking-[.018em] text-[#ff8746] [text-shadow:0_0_1cqw_#ff4500b3]'
+            className='absolute grid place-items-center font-mono text-[2.57cqw] leading-none font-emphasis -tracking-interface text-[#ff8746] [text-shadow:0_0_1cqw_#ff4500b3]'
             aria-hidden='true'
           >
             {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}

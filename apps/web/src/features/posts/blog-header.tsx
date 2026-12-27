@@ -82,7 +82,7 @@ export function BlogHeader(props: BlogHeaderProps) {
         >
           {post.title}
         </h1>
-        <div className='grid grid-cols-[auto_auto] items-center justify-start gap-x-[1.125rem] gap-y-2 font-mono text-sm/normal tracking-heading text-copy *:flex *:items-center max-[1041px]:text-[.84rem] max-[801px]:gap-y-[.32rem] max-[801px]:text-[.8rem] max-[801px]:tracking-[-.038em] max-[361px]:gap-x-2 [&_svg]:size-4 [&_svg]:shrink-0 max-[801px]:[&_svg]:size-[.94rem]'>
+        <div className='grid grid-cols-[auto_auto] items-center justify-start gap-x-4.5 gap-y-2 font-mono text-sm/normal tracking-heading text-copy *:flex *:items-center max-[1041px]:text-[.84rem] max-[801px]:gap-y-[.32rem] max-[801px]:text-[.8rem] max-[801px]:tracking-[-.038em] max-[361px]:gap-x-2 [&_svg]:size-4 [&_svg]:shrink-0 max-[801px]:[&_svg]:size-[.94rem]'>
           <time className='gap-[.53rem] max-[801px]:gap-[.44rem]' dateTime={post.publishedAt}>
             <CalendarIcon aria-hidden='true' />
             <span className='sr-only'>{m.blog_header_published_on()}</span>

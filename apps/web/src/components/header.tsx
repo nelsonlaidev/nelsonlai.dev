@@ -129,7 +129,7 @@ export function Header(props: HeaderProps) {
             'mx-auto flex h-full w-[min(84%,1180px)] items-center gap-[clamp(2rem,4.5vw,4.8rem)] text-compact',
             'font-emphasis tracking-[-.022em] whitespace-nowrap cjk:tracking-normal',
             'max-[1250px]:gap-[clamp(.9rem,7vw-43px,2.5rem)]',
-            'max-[1101px]:w-[89%] max-[971px]:w-[94%] max-[971px]:gap-[1.1rem] max-[971px]:text-[.875rem]',
+            'max-[1101px]:w-[89%] max-[971px]:w-[94%] max-[971px]:gap-[1.1rem] max-[971px]:text-sm/[inherit]',
             'min-[801px]:max-[1361px]:in-[:is(:lang(es),:lang(pt))]:gap-[clamp(.7rem,2.4vw-9px,1.35rem)]',
             'max-[871px]:gap-[.8rem] max-[801px]:w-[91%] max-[801px]:gap-0',
             'max-[561px]:w-[89.5%]',

@@ -6,7 +6,7 @@
 
 /* A light preview inside a dark page starts its own theme, including portaled controls. */
 @custom-variant dark {
-  @scope (.dark, [data-theme='dark']) to ([data-theme='light']) {
+  @scope (:is(.dark, [data-theme='dark'])) to ([data-theme='light']) {
     @slot;
   }
 }

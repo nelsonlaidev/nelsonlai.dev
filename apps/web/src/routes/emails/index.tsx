@@ -129,7 +129,7 @@ function EmailPreviewPage() {
             <img src='/mark.svg' alt='' width={35} height={25} className='h-6.25 w-8.75 max-[901px]:w-7.5' />
           </Link>
           <i className='h-5.25 w-px skew-x-[-16deg] bg-[#d0d0d3] max-[351px]:hidden' />
-          <h1 className='text-[1.125rem] font-strong tracking-[-.034em] max-[561px]:text-[1rem] max-[351px]:text-[.875rem]'>
+          <h1 className='text-[1.125rem] font-strong tracking-[-.034em] max-[561px]:text-[1rem] max-[351px]:text-sm/[inherit]'>
             {m.email_title()}
           </h1>
         </div>
@@ -202,7 +202,7 @@ function EmailPreviewPage() {
             data-email-dialog='settings'
             data-theme='light'
             showCloseButton={false}
-            className='inset-x-0 top-auto bottom-0 mx-auto block max-h-[92dvh] w-[min(100%,520px)] translate-none rounded-t-[20px] rounded-b-none bg-white p-0'
+            className='inset-x-0 top-auto bottom-0 mx-auto block max-h-[92dvh] w-[min(100%,520px)] translate-none rounded-t-dialog rounded-b-none bg-white p-0'
           >
             <div className='flex items-center justify-between border-b py-3 pr-4 pl-5.75'>
               <DialogTitle>{m.email_settings()}</DialogTitle>

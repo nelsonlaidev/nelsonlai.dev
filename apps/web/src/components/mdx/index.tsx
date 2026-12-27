@@ -44,8 +44,8 @@ const MDX_COMPONENTS = {
   Sandpack: (props: React.ComponentProps<typeof Sandpack>) => (
     <Suspense
       fallback={
-        <div className='[container-type:inline-size] my-7 rounded-panel border border-edge bg-panel'>
-          <div className='h-[28.5rem] @max-[35rem]:h-[43rem]' />
+        <div className='@container my-7 rounded-panel border border-edge bg-panel'>
+          <div className='h-114 @max-[35rem]:h-172' />
         </div>
       }
     >

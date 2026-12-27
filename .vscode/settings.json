@@ -24,8 +24,7 @@
   "tailwindCSS.classFunctions": ["cva", "cn"],
   "tailwindCSS.experimental.configFile": {
     "apps/web/src/styles/index.css": "apps/web/src/**",
-    "apps/storybook/stories/preview.css": "apps/storybook/**",
-    "packages/ui/src/styles/globals.css": "packages/ui/src/**"
+    "packages/ui/src/styles/globals.css": ["packages/ui/src/**", "apps/storybook/**"]
   },
 
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,
