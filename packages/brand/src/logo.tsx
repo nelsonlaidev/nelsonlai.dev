@@ -1,6 +1,6 @@
 import { cn } from '@nelsonlaidev/ui/cn'
 
-import mark from '../../../../apps/web/public/mark.svg?raw'
+import mark from './mark.svg?raw'
 
 const viewBox = /\bviewBox="([^"]+)"/u.exec(mark)?.[1]
 const ink = /fill:(#[\da-f]{6})/iu.exec(mark)?.[1]

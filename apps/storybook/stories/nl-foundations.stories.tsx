@@ -1,8 +1,8 @@
+import { panelVariants } from '@nelsonlaidev/brand/control-panel'
 import { Avatar, AvatarFallback } from '@nelsonlaidev/ui/components/avatar'
 import { Badge } from '@nelsonlaidev/ui/components/badge'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@nelsonlaidev/ui/components/card'
-import { panelVariants } from '@nelsonlaidev/ui/components/control-panel'
 import { Separator } from '@nelsonlaidev/ui/components/separator'
 import { UITheme } from '@nelsonlaidev/ui/components/ui-provider'
 

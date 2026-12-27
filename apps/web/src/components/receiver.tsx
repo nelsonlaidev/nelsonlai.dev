@@ -1,3 +1,4 @@
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -10,7 +11,6 @@ import { infoStage } from '@/features/pages/info-layout'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
 import { pageWidth } from '@/features/projects/catalog'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { devices } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 
 import { SiteControlsContext } from './main-layout'

@@ -20,7 +20,14 @@ import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
 
 const resolveFromWeb = createRequire(import.meta.url).resolve
 const emailFontPath = '/fonts/geist-latin-wght-normal.woff2'
-const emailFontSource = resolveFromWeb('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2')
+const publicAssets = [
+  {
+    url: emailFontPath,
+    source: resolveFromWeb('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'),
+    type: 'font/woff2',
+  },
+  { url: '/mark.svg', source: resolveFromWeb('@nelsonlaidev/brand/mark.svg'), type: 'image/svg+xml' },
+]
 const ogBaseFontFiles = [
   '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
   '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2',
@@ -42,11 +49,9 @@ const shareInputs = globSync(
     'vite-plugins/og-fonts.ts',
     'src/lib/{site,og,navigation,devices,projection,pixel-avatar}.ts',
     'public/images/devices/**/*.webp',
-    '../../packages/ui/src/assets/nl11/*.webp',
+    '../../packages/brand/src/**/*.{ts,tsx,json,svg,webp}',
     'public/images/email/nl10-comment.png',
-    '../../packages/ui/src/components/control-panel/nl11.{json,ts}',
     'src/**/nl0*.json',
-    '../../packages/ui/src/components/logo.tsx',
   ],
   { cwd: import.meta.dirname },
 )
@@ -81,29 +86,28 @@ const config = defineConfig({
   },
   plugins: [
     {
-      name: 'email-font',
+      name: 'workspace-public-assets',
       configureServer(server) {
-        // Vite serves public assets before Nitro sees the development request.
         server.middlewares.use((request, response, next) => {
-          if (request.url?.split('?')[0] === emailFontPath && (request.method === 'GET' || request.method === 'HEAD')) {
-            const font = readFileSync(emailFontSource)
-            response.setHeader('Content-Type', 'font/woff2')
-            response.setHeader('Content-Length', font.byteLength)
-            response.setHeader('Access-Control-Allow-Origin', '*')
-            response.end(request.method === 'HEAD' ? undefined : font)
+          const url = request.url?.split('?')[0]
+          const asset = publicAssets.find((item) => item.url === url)
+          if (!asset || (request.method !== 'GET' && request.method !== 'HEAD')) {
+            next()
             return
           }
 
-          next()
+          const data = readFileSync(asset.source)
+          response.setHeader('Content-Type', asset.type)
+          response.setHeader('Content-Length', data.byteLength)
+          if (url === emailFontPath) response.setHeader('Access-Control-Allow-Origin', '*')
+          response.end(request.method === 'HEAD' ? undefined : data)
         })
       },
       generateBundle() {
         if (this.environment.name !== 'client') return
-        this.emitFile({
-          type: 'asset',
-          fileName: emailFontPath.slice(1),
-          source: readFileSync(emailFontSource),
-        })
+        for (const asset of publicAssets) {
+          this.emitFile({ type: 'asset', fileName: asset.url.slice(1), source: readFileSync(asset.source) })
+        }
       },
     },
     languageIconsPlugin(),

@@ -4,7 +4,12 @@ export default defineConfig({
   overrides: [
     react(),
     tailwindcss({
-      files: ['packages/ui/src/**/*.{ts,tsx}', 'apps/web/src/**/*.{ts,tsx}', 'apps/storybook/stories/**/*.tsx'],
+      files: [
+        'packages/brand/src/**/*.{ts,tsx}',
+        'packages/ui/src/**/*.{ts,tsx}',
+        'apps/web/src/**/*.{ts,tsx}',
+        'apps/storybook/stories/**/*.tsx',
+      ],
       rules: {
         'better-tailwindcss/no-unknown-classes': [
           'error',

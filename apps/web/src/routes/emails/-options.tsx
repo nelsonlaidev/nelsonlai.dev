@@ -1,6 +1,7 @@
 import type * as z from 'zod'
 import type { getEmailPreview, selection } from './-preview.functions'
 
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
@@ -17,7 +18,6 @@ import {
 } from 'lucide-react'
 import { useId } from 'react'
 
-import { devices } from '@/lib/devices'
 import { LOCALE_LABELS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
 import { isLocale, locales } from '@/paraglide/runtime'

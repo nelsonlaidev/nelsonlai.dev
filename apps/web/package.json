@@ -35,6 +35,7 @@
     "@inlang/paraglide-js-react": "catalog:",
     "@nelsonlaidev/api": "workspace:*",
     "@nelsonlaidev/auth": "workspace:*",
+    "@nelsonlaidev/brand": "workspace:*",
     "@nelsonlaidev/db": "workspace:*",
     "@nelsonlaidev/email": "workspace:*",
     "@nelsonlaidev/ui": "workspace:*",

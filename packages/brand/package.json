@@ -1,0 +1,27 @@
+{
+  "name": "@nelsonlaidev/brand",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./control-panel": "./src/control-panel.tsx",
+    "./control-panel/*.webp": "./src/control-panel/*.webp",
+    "./devices": "./src/devices.ts",
+    "./logo": "./src/logo.tsx",
+    "./mark.svg": "./src/mark.svg"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nelsonlaidev/ui": "workspace:*",
+    "lucide-react": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@nelsonlaidev/typescript-config": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

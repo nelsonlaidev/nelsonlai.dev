@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 import type { PostSummary } from '@/features/posts/types'
 import type { ProjectArtwork } from '@/features/projects/types'
 
-import { panelModel } from '@nelsonlaidev/ui/components/control-panel'
-import { Logo } from '@nelsonlaidev/ui/components/logo'
+import { panelModel } from '@nelsonlaidev/brand/control-panel'
+import { devices } from '@nelsonlaidev/brand/devices'
+import { Logo } from '@nelsonlaidev/brand/logo'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import receiver from '@/components/nl08.json'
@@ -13,7 +14,6 @@ import desk from '@/features/pages/nl06.json'
 import { cartridgeLabel, PostIcon } from '@/features/posts/cartridge'
 import cartridge from '@/features/posts/nl02.json'
 import { KeycapPrint, projectCover, RadarPrint } from '@/features/projects/project-art'
-import { devices } from '@/lib/devices'
 import { visitorPath } from '@/lib/pixel-avatar'
 import { placement } from '@/lib/projection'
 import dashboard from '@/routes/_main/-components/dashboard/nl04.json'
@@ -230,10 +230,10 @@ async function designArtwork() {
     parts,
   } = panelModel
   const [{ default: body }, { default: slider }, { default: toggle }, { default: key }] = await Promise.all([
-    import('@nelsonlaidev/ui/assets/nl11/nl11-body.webp?inline'),
-    import('@nelsonlaidev/ui/assets/nl11/nl11-slider.webp?inline'),
-    import('@nelsonlaidev/ui/assets/nl11/nl11-switch.webp?inline'),
-    import('@nelsonlaidev/ui/assets/nl11/nl11-key.webp?inline'),
+    import('@nelsonlaidev/brand/control-panel/nl11-body.webp?inline'),
+    import('@nelsonlaidev/brand/control-panel/nl11-slider.webp?inline'),
+    import('@nelsonlaidev/brand/control-panel/nl11-switch.webp?inline'),
+    import('@nelsonlaidev/brand/control-panel/nl11-key.webp?inline'),
   ])
   const layers = { slider, switch: toggle, key }
   return (

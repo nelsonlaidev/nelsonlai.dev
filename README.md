@@ -46,6 +46,7 @@ The animated preview, visitor pass and dashboard use sample data.
 | ---------------------------- | ------------------------------------------------------------------------------- |
 | [Web](apps/web/)             | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
 | [Detent](packages/ui/)       | Base UI and Tailwind CSS, with a [Storybook catalog](apps/storybook/)           |
+| [Brand](packages/brand/)     | Logo, NL–11 control panel and device metadata for the website and Storybook     |
 | [Content](packages/mdx/)     | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images) |
 | [API](packages/api/)         | oRPC, [Better Auth](packages/auth/) and [React Email](packages/email/)          |
 | [Storage](packages/db/)      | PostgreSQL with Drizzle ORM and [Redis](packages/kv/)                           |

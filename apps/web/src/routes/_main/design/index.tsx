@@ -1,7 +1,7 @@
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { authClient } from '@nelsonlaidev/auth/client'
+import { initialPanel, PanelArtwork } from '@nelsonlaidev/brand/control-panel'
 import { cn } from '@nelsonlaidev/ui/cn'
-import { initialPanel, PanelArtwork } from '@nelsonlaidev/ui/components/control-panel'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router'
 import {
@@ -34,7 +34,7 @@ import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { infoHeading } from '@/features/pages/info-layout'
 import { useLocaleHandoff } from '@/features/posts/use-locale-handoff'
 import { pageWidth } from '@/features/projects/catalog'
-import { devices, instruments } from '@/lib/devices'
+import { devices } from '@/lib/devices'
 import { createJsonLdWebPage } from '@/lib/json-ld'
 import { HEADER_LINKS } from '@/lib/navigation'
 import { createSeoHead } from '@/lib/seo'
@@ -544,7 +544,7 @@ function DesignPage() {
                   </span>
                 </div>
                 <p className={caption}>
-                  <code>{instruments[art].code}</code>
+                  <code>{devices[art].code}</code>
                   {link.label()}
                   <ArrowUpRightIcon aria-hidden='true' />
                 </p>

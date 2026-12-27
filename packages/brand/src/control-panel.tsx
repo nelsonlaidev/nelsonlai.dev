@@ -4,17 +4,18 @@ import type { RefObject } from 'react'
 import type { PanelControls, PanelLabels, PanelOptions, PanelState } from './control-panel/nl11'
 
 import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { CheckIcon, SaveIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef } from 'react'
 
-import { Button } from './button'
 import { PanelArtwork } from './control-panel/artwork'
 import { mountNL11, panelAreas, panelSizes, panelVariants, sizeLabels } from './control-panel/nl11'
-import { Spinner } from './spinner'
+import { devices } from './devices'
 
 export { PanelArtwork } from './control-panel/artwork'
 export type { PanelControls, PanelLabels, PanelSettings, PanelState } from './control-panel/nl11'
-export { initialPanel, panelModel, panelSizes, panelVariants, sizeLabels } from './control-panel/nl11'
+export { initialPanel, panelModel, panelVariants, sizeLabels } from './control-panel/nl11'
 
 type ControlPanelProps = PanelOptions & {
   title: string
@@ -53,7 +54,7 @@ export function ControlPanel(props: ControlPanelProps) {
       data-nl11=''
       data-phase={state.phase}
       className={cn('w-full min-w-0', className)}
-      aria-label={`NL–11 · ${title}`}
+      aria-label={`${devices.nl11.code} · ${title}`}
     >
       <PanelArtwork state={state} />
       <input

@@ -2,6 +2,7 @@ import './blog.css'
 
 import type { PostSummary } from './types'
 
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Link, useHydrated } from '@tanstack/react-router'
 import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from 'lucide-react'
@@ -12,7 +13,6 @@ import { primaryActionStyle } from '@/components/action-styles'
 import { catalogIcon, catalogSearch, stepControls } from '@/features/pages/info-layout'
 import { useCatalogSearch } from '@/features/pages/use-catalog-search'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { devices } from '@/lib/devices'
 import { normalizeSearch, searchScore } from '@/lib/search'
 import { m } from '@/paraglide/messages'
 

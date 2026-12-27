@@ -2,6 +2,7 @@
 
 @source '../**/*.{ts,tsx}';
 @source not '../tests';
+@source '../../../../packages/brand/src/**/*.{ts,tsx}';
 
 /* CJK text uses normal spacing unless the element has its own tracking. */
 @layer base {

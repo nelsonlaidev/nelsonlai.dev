@@ -1,6 +1,6 @@
+import { devices } from '@nelsonlaidev/brand/devices'
 import { graphemeSegmenter } from '@nelsonlaidev/utils'
 
-import { devices } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 

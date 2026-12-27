@@ -629,6 +629,9 @@ importers:
 
   apps/storybook:
     dependencies:
+      '@nelsonlaidev/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@nelsonlaidev/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -738,6 +741,9 @@ importers:
       '@nelsonlaidev/auth':
         specifier: workspace:*
         version: link:../../packages/auth
+      '@nelsonlaidev/brand':
+        specifier: workspace:*
+        version: link:../../packages/brand
       '@nelsonlaidev/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -1047,6 +1053,31 @@ importers:
       varlock:
         specifier: 'catalog:'
         version: 1.26.0
+
+  packages/brand:
+    dependencies:
+      '@nelsonlaidev/ui':
+        specifier: workspace:*
+        version: link:../ui
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+    devDependencies:
+      '@nelsonlaidev/typescript-config':
+        specifier: 'catalog:'
+        version: 3.0.0
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
   packages/db:
     dependencies:

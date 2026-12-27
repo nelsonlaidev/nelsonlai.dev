@@ -7,7 +7,7 @@ const fallbacks = new Map<string, Promise<Buffer>>()
 
 async function renderFallback(format: 'jpeg' | 'webp') {
   const { default: sharp } = await import('sharp')
-  const { default: mark } = await import('../../../public/mark.svg?raw')
+  const { default: mark } = await import('@nelsonlaidev/brand/mark.svg?raw')
   const logo = await sharp(Buffer.from(mark)).resize(240).png().toBuffer()
   const image = await sharp({
     create: { width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, channels: 3, background: '#f7f7f4' },

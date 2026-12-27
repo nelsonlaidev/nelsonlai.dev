@@ -1,6 +1,6 @@
+import { Logo } from '@nelsonlaidev/brand/logo'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Label } from '@nelsonlaidev/ui/components/label'
-import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { Switch } from '@nelsonlaidev/ui/components/switch'
 import { Tabs, TabsList, TabsTrigger } from '@nelsonlaidev/ui/components/tabs'

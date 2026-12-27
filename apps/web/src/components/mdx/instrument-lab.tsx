@@ -1,3 +1,4 @@
+import { devices } from '@nelsonlaidev/brand/devices'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { useInView } from 'motion/react'
@@ -5,7 +6,6 @@ import { useRef, useState } from 'react'
 
 import { RotaryDial } from '@/components/rotary-dial'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { instruments } from '@/lib/devices'
 import { placement } from '@/lib/projection'
 import layout from '@/routes/_main/-components/home/nl01.json'
 import { useInstrumentDisplay } from '@/routes/_main/-components/home/use-instrument-display'
@@ -161,7 +161,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
             className='w-full dark:hidden'
             width={width}
             height={height}
-            src={instruments.nl01.src}
+            src={devices.nl01.src}
             alt='NL–01 enclosure'
           />
           <img
@@ -169,7 +169,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
             className='hidden w-full dark:block'
             width={width}
             height={height}
-            src={instruments.nl01.dark}
+            src={devices.nl01.dark}
             alt='NL–01 enclosure in night lighting'
           />
           {guides && (

@@ -1,10 +1,10 @@
 import type { PanelState } from './nl11'
 
-import body from '../../assets/nl11/nl11-body.webp'
-import key from '../../assets/nl11/nl11-key.webp'
-import slider from '../../assets/nl11/nl11-slider.webp'
-import toggle from '../../assets/nl11/nl11-switch.webp'
 import { panelModel, sizeLabels } from './nl11'
+import body from './nl11-body.webp'
+import key from './nl11-key.webp'
+import slider from './nl11-slider.webp'
+import toggle from './nl11-switch.webp'
 
 const {
   size: [width, height],

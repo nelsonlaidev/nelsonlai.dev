@@ -1,9 +1,9 @@
 // cspell:words evenodd
 import type { PostSummary } from './types'
 
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 
-import { devices } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 

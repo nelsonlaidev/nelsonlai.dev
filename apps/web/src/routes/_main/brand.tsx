@@ -1,7 +1,7 @@
 import type { Locale } from '@/paraglide/runtime'
 
+import { Logo } from '@nelsonlaidev/brand/logo'
 import { cn } from '@nelsonlaidev/ui/cn'
-import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ExternalLinkIcon } from 'lucide-react'

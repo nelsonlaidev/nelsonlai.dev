@@ -1,10 +1,10 @@
 import type { HEADER_LINKS } from '@/lib/navigation'
 
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { useEffect, useState } from 'react'
 
 import { ProjectArt, projectCover } from '@/features/projects/project-art'
-import { instruments } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 import instrument from '@/routes/_main/-components/home/nl01.json'
@@ -81,7 +81,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
     )
   }
 
-  const device = instruments[art]
+  const device = devices[art]
   const src = dark && 'dark' in device ? device.dark : device.src
 
   return (

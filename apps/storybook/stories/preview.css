@@ -1,6 +1,7 @@
 @import '@nelsonlaidev/ui/globals.css';
 
 @source './**/*.tsx';
+@source '../../../packages/brand/src/**/*.{ts,tsx}';
 
 .sb-show-main {
   min-width: 0;

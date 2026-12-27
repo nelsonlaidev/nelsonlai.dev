@@ -1,6 +1,6 @@
-import { instruments } from '@/lib/devices'
+import { devices } from '@nelsonlaidev/brand/devices'
 
 export const instrumentArtwork = {
-  light: instruments.nl01.src,
-  dark: instruments.nl01.dark,
+  light: devices.nl01.src,
+  dark: devices.nl01.dark,
 } as const

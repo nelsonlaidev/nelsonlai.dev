@@ -1,0 +1,7 @@
+{
+  "extends": "@nelsonlaidev/typescript-config/react-library.json",
+  "compilerOptions": {
+    "types": ["@nelsonlaidev/typescript-config/react", "vite/client"]
+  },
+  "include": ["src"]
+}

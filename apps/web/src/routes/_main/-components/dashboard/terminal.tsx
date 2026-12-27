@@ -1,11 +1,11 @@
 import './terminal.css'
 
 import { SiGithub } from '@icons-pack/react-simple-icons'
+import { devices } from '@nelsonlaidev/brand/devices'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { devices } from '@/lib/devices'
 import { placement } from '@/lib/projection'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'

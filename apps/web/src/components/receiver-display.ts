@@ -1,4 +1,5 @@
-import { devices } from '@/lib/devices'
+import { devices } from '@nelsonlaidev/brand/devices'
+
 import { visitorColors, visitorSprites } from '@/lib/pixel-avatar'
 
 export function createReceiver(ctx: CanvasRenderingContext2D, fault: boolean, reduced: boolean) {

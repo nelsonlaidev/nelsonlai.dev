@@ -1,3 +1,4 @@
+import { devices } from '@nelsonlaidev/brand/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { useLayoutEffect, useRef, useState } from 'react'
 
@@ -5,7 +6,6 @@ import { deviceTitle, infoStage } from '@/features/pages/info-layout'
 import layout from '@/features/pages/nl05.json'
 import { useDeviceChoice } from '@/features/pages/use-device-choice'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { devices } from '@/lib/devices'
 import { placement } from '@/lib/projection'
 import { m } from '@/paraglide/messages'
 
