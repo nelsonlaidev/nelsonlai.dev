@@ -226,7 +226,14 @@ export function ResponsiveSelect(props: ResponsiveSelectProps) {
     }
   }, [])
 
-  const groups = Map.groupBy(options, (option) => option.group)
+  const groups = new Map<Option['group'], Option[]>()
+
+  for (const option of options) {
+    const entries = groups.get(option.group)
+    if (entries) entries.push(option)
+    else groups.set(option.group, [option])
+  }
+
   if (native) {
     return (
       <NativeSelect

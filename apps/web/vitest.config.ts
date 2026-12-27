@@ -12,6 +12,8 @@ export default defineConfig({
   plugins: [languageIconsPlugin(), ogFontsPlugin(), videoDurationsPlugin(), paraglidePlugin, react({ compiler: true })],
   resolve: { tsconfigPaths: true },
   test: {
+    // Keep the compiled workspace modules in Vitest's module graph so UI mocks apply.
+    server: { deps: { inline: [/\/packages\/ui\/dist\//u] } },
     globals: true,
     environment: 'jsdom',
     include: ['src/tests/unit/**/*.test.{ts,tsx}'],

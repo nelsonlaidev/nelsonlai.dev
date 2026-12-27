@@ -1299,9 +1299,6 @@ importers:
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
-      '@total-typescript/ts-reset':
-        specifier: 'catalog:'
-        version: 0.6.1
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1317,6 +1314,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.10(tsx@4.23.15)(typescript@6.0.3)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

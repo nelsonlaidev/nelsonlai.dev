@@ -1,16 +1,44 @@
 {
   "name": "@nelsonlaidev/ui",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Detent React components and Tailwind CSS styles by Nelson Lai.",
   "license": "MIT",
+  "author": "Nelson Lai <me@nelsonlai.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelsonlaidev/nelsonlai.dev.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist",
+    "src",
+    "tsconfig.json",
+    "tsdown.config.ts"
+  ],
   "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
-    "./assets/*": "./src/assets/*",
-    "./cn": "./src/cn.ts",
-    "./components/button-styles": "./src/components/button-styles.ts",
-    "./components/*": "./src/components/*.tsx",
+    "./cn": {
+      "types": "./dist/cn.d.ts",
+      "import": "./dist/cn.js"
+    },
+    "./components/field-styles": null,
+    "./components/popup-styles": null,
+    "./components/*": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.js"
+    },
     "./globals.css": "./src/styles/globals.css"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-clean",
+    "prepack": "pnpm run build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -24,16 +52,16 @@
   },
   "devDependencies": {
     "@nelsonlaidev/typescript-config": "catalog:",
-    "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
-    "react": "catalog:",
-    "react-dom": "catalog:"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   }
 }

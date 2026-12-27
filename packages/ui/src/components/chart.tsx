@@ -230,13 +230,16 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                     ) : (
                       !hideIndicator && (
                         <div
-                          className={cn('shrink-0 rounded-xs border-(--indicator-color) bg-(--indicator-color)', {
+                          className={cn('shrink-0 rounded-xs', {
                             'size-2.5': indicator === 'dot',
                             'w-1': indicator === 'line',
-                            'w-0 border-[1.5px] border-dashed bg-transparent': indicator === 'dashed',
+                            'w-0 border-[1.5px] border-dashed': indicator === 'dashed',
                             'my-0.5': nestLabel && indicator === 'dashed',
                           })}
-                          style={{ '--indicator-color': indicatorColor }}
+                          style={{
+                            backgroundColor: indicator === 'dashed' ? 'transparent' : indicatorColor,
+                            borderColor: indicatorColor,
+                          }}
                         />
                       )
                     )}

@@ -1,26 +1,56 @@
 # Detent · @nelsonlaidev/ui
 
-![NL–11 control panel on the design page](../../.github/images/detent.webp)
+Detent provides React 19 components and Tailwind CSS 4 styles. Import components by subpath. The package includes ESM, TypeScript declarations, and the source files Tailwind scans for classes.
 
-## Integrate Detent
+## Install
 
-This package supplies React components and Tailwind CSS styles to the web app and Storybook. Import components using the existing import paths and load `@nelsonlaidev/ui/globals.css` once. Set `data-theme` on the document root so portals inherit the active palette. Pass translated labels through `UIProvider`.
+In a React 19 project with a Tailwind CSS 4 build step, install the package and its styles.
 
-Use native semantics where possible and let Base UI manage focus, selection, and dismissal for interactive controls.
+```sh
+pnpm add @nelsonlaidev/ui tailwindcss@4
+```
 
-[Storybook](../../apps/storybook/README.md)
+Import the stylesheet once from your application CSS. It loads Tailwind, including Preflight, and scans Detent. In this example, the stylesheet lives in `src/`. Adjust the source path to include your application files.
 
-## Style a component
+```css
+@import '@nelsonlaidev/ui/globals.css';
 
-Use Tailwind utilities in `className`. Import `cn` from `@nelsonlaidev/ui/cn` to combine conditional classes or merge a caller’s `className` after the defaults. Use `cva` from `class-variance-authority` for components with multiple variants, such as the [button variants](src/components/button-styles.ts).
+@source './**/*.{ts,tsx}';
+```
 
-Define shared colors, type, and motion in [globals.css](src/styles/globals.css). Keep complete class names in the source so Tailwind can detect them. For values chosen at runtime, use CSS variables as in the [palette story](../../apps/storybook/stories/foundations.stories.tsx).
+## Render a component
 
-## Change a control
+Import your application stylesheet at the root. Wrap the app in `UIProvider` to supply accessible labels for controls that need them. Translate these strings for each supported locale.
 
-1. Find the [component](src/components/) and its [story](../../apps/storybook/stories/). Keep behavior in the component and demo state in the story.
-2. Check [shared styles](src/styles/globals.css) before adding a token. Verify both themes and a narrow viewport.
-3. Exercise the keyboard path, including focus return after dismissal. For NL–11, check the dial, slider and switch against the [projection](src/components/control-panel/nl11.json).
+```tsx
+import './app.css'
+
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
+
+const translations = {
+  loading: 'Loading',
+  close: 'Close',
+  treeView: 'Files',
+  sidebarTitle: 'Navigation',
+  sidebarDescription: 'Browse the available pages.',
+  toggleSidebar: 'Toggle navigation',
+}
+
+export function App() {
+  return (
+    <UIProvider translations={translations}>
+      <Button type='button' variant='outline'>
+        Save
+      </Button>
+    </UIProvider>
+  )
+}
+```
+
+Set `data-theme="light"` or `data-theme="dark"` on the HTML element so dialogs and other portaled controls inherit the palette. For server rendering, apply `detentThemeProps(theme)` to the HTML element. To switch themes in the browser, call `applyDetentTheme(document.documentElement, theme)`. Both helpers are exported by `@nelsonlaidev/ui/components/ui-provider`.
+
+Use `cn` from `@nelsonlaidev/ui/cn` to merge Tailwind classes. Import `buttonVariants` from `@nelsonlaidev/ui/components/button-styles` to apply the button styles to an existing element.
 
 ## License
 

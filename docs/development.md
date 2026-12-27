@@ -30,7 +30,7 @@ pnpm db:seed
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). For other commands, see [`package.json`](../package.json).
+Open [localhost:3000](http://localhost:3000). The root `pnpm dev` command starts the website and watches the UI package. Run `pnpm --filter @nelsonlaidev/ui dev` to watch only the UI package. For other commands, see [`package.json`](../package.json).
 
 To resume development later, run `docker compose up -d --wait` and `pnpm dev`. Stop the dev server with Ctrl+C and run `docker compose down` to stop the services and keep their data.
 
@@ -54,6 +54,12 @@ pnpm --filter @nelsonlaidev/web test:e2e:devices
 Limit a run to one browser with `pnpm --filter @nelsonlaidev/web test:e2e:devices --project='webkit*'`. The wildcard includes signed-in tests.
 
 Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Review differences in `apps/web/test-results` before updating a baseline. For an intentional layout change, run `pnpm test:e2e --project=visual --update-snapshots` on both macOS and Linux and review the changed images in [the snapshot directory](../apps/web/src/tests/e2e/visual/snapshots/).
+
+## Check the UI package
+
+Use `pnpm --filter @nelsonlaidev/ui pack --pack-destination /tmp` from the workspace root. The workspace and the tarball use the same ESM files and type declarations in `packages/ui/dist`. The prepack step runs a clean tsdown build. pnpm expands catalog versions when packing. Tailwind scans the included source files through `globals.css`.
+
+Install the tarball in a separate React 19 project and follow the [Detent setup](../packages/ui/README.md). Check the production build, server rendering, and both themes. The website and Storybook share the logo, NL–11 artwork and device metadata through the [private brand package](../packages/brand/). Keep those assets outside the UI tarball.
 
 ## Optional integrations
 

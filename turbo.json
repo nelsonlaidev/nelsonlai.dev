@@ -55,6 +55,17 @@
     "@nelsonlaidev/mdx#build": {
       "outputs": ["dist/**"]
     },
+    "@nelsonlaidev/ui#build": {
+      "outputs": ["dist/**"]
+    },
+    "@nelsonlaidev/ui#typecheck": {
+      "dependsOn": ["build"]
+    },
+    "storybook": {
+      "with": ["@nelsonlaidev/ui#dev"],
+      "cache": false,
+      "persistent": true
+    },
     "storybook:build": {
       "dependsOn": ["^build"],
       "outputs": ["storybook-static/**"]
@@ -105,9 +116,13 @@
       "dependsOn": ["^typecheck", "env:generate"]
     },
     "//#typecheck:root": {},
-    "dev": {
+    "@nelsonlaidev/ui#dev": {
       "cache": false,
-      "dependsOn": ["^build", "env:generate"],
+      "persistent": true
+    },
+    "@nelsonlaidev/web#dev": {
+      "cache": false,
+      "dependsOn": ["@nelsonlaidev/mdx#build", "env:generate"],
       "inputs": ["package.json"],
       "persistent": true,
       "interruptible": true,

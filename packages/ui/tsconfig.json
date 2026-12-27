@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
-    "types": ["@total-typescript/ts-reset", "@nelsonlaidev/typescript-config/react", "node"]
+    "types": ["node"],
+    "paths": { "@nelsonlaidev/ui/cn": ["./src/cn.ts"] }
   },
   "extends": "@nelsonlaidev/typescript-config/react-library.json",
-  "include": ["**/*.ts", "**/*.tsx"]
+  "include": ["src", "tsdown.config.ts"]
 }
