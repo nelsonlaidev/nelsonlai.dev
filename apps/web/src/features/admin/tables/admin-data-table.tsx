@@ -1,7 +1,7 @@
 import type { ReactTable, RowData } from '@tanstack/react-table'
 import type { features } from './table-features'
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nelsonlaidev/ui/components/table'
 import { flexRender } from '@tanstack/react-table'
 import { MoreHorizontalIcon, SearchIcon } from 'lucide-react'
 

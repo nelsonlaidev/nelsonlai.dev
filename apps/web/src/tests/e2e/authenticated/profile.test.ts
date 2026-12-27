@@ -1,9 +1,9 @@
 import type { Page, Route } from '@playwright/test'
 
-import { DISPLAY_NAME_MAX_LENGTH } from '@detent/auth/schema'
-import { users } from '@detent/db/schema/auth'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
+import { DISPLAY_NAME_MAX_LENGTH } from '@nelsonlaidev/auth/schema'
+import { users } from '@nelsonlaidev/db/schema/auth'
 import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'

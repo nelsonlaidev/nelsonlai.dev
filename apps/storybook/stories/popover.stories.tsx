@@ -1,6 +1,6 @@
-import { Button } from '@detent/ui/components/button'
-import { Input } from '@detent/ui/components/input'
-import { Label } from '@detent/ui/components/label'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Input } from '@nelsonlaidev/ui/components/input'
+import { Label } from '@nelsonlaidev/ui/components/label'
 import {
   Popover,
   PopoverContent,
@@ -8,7 +8,7 @@ import {
   PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
-} from '@detent/ui/components/popover'
+} from '@nelsonlaidev/ui/components/popover'
 
 import preview from '../.storybook/preview'
 

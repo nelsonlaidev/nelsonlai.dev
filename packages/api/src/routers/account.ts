@@ -1,8 +1,8 @@
 import { BlockList, isIP } from 'node:net'
 
-import { isAPIError } from '@detent/auth'
-import { UpdateNameInputSchema } from '@detent/auth/schema'
-import { users } from '@detent/db/schema/auth'
+import { isAPIError } from '@nelsonlaidev/auth'
+import { UpdateNameInputSchema } from '@nelsonlaidev/auth/schema'
+import { users } from '@nelsonlaidev/db/schema/auth'
 import { ORPCError } from '@orpc/server'
 import { eq } from 'drizzle-orm'
 import * as z from 'zod'

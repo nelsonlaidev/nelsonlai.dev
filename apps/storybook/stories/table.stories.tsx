@@ -1,4 +1,12 @@
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@nelsonlaidev/ui/components/table'
 
 import preview from '../.storybook/preview'
 

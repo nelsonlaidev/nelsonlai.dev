@@ -1,4 +1,4 @@
-import type { Context } from '@detent/api/context'
+import type { Context } from '@nelsonlaidev/api/context'
 
 import { createHash, randomBytes } from 'node:crypto'
 

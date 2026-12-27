@@ -1,4 +1,4 @@
-import { authClient } from '@detent/auth/client'
+import { authClient } from '@nelsonlaidev/auth/client'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 

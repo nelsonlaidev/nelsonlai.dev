@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Separator as SeparatorPrimitive } from '@base-ui/react/separator'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 type SeparatorProps = WithStringClassName<SeparatorPrimitive.Props>
 

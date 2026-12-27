@@ -1,4 +1,4 @@
-import { Separator } from '@detent/ui/components/separator'
+import { Separator } from '@nelsonlaidev/ui/components/separator'
 
 import preview from '../.storybook/preview'
 

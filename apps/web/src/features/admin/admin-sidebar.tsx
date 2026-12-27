@@ -1,6 +1,6 @@
-import { authClient } from '@detent/auth/client'
-import { cn } from '@detent/ui/cn'
-import { Dialog, DialogClose, DialogTrigger } from '@detent/ui/components/dialog'
+import { authClient } from '@nelsonlaidev/auth/client'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Dialog, DialogClose, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import {
   Sidebar,
   SidebarContent,
@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from '@detent/ui/components/sidebar'
+} from '@nelsonlaidev/ui/components/sidebar'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   CheckIcon,

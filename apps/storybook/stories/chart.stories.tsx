@@ -4,7 +4,7 @@ import {
   ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
-} from '@detent/ui/components/chart'
+} from '@nelsonlaidev/ui/components/chart'
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts'
 
 import preview from '../.storybook/preview'

@@ -1,4 +1,4 @@
-import { Button } from '@detent/ui/components/button'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -14,7 +14,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from '@detent/ui/components/dropdown-menu'
+} from '@nelsonlaidev/ui/components/dropdown-menu'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'

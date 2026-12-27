@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 import { hintPopupClassName } from './popup-styles'
 

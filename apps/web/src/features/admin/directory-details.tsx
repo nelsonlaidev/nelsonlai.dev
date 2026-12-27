@@ -9,11 +9,11 @@ import {
   AlertDialogFooter,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@detent/ui/components/alert-dialog'
-import { Button } from '@detent/ui/components/button'
-import { Dialog } from '@detent/ui/components/dialog'
-import { Spinner } from '@detent/ui/components/spinner'
-import { toast } from '@detent/ui/components/toast'
+} from '@nelsonlaidev/ui/components/alert-dialog'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Dialog } from '@nelsonlaidev/ui/components/dialog'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import {

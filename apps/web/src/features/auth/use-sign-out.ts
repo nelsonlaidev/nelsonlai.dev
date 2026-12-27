@@ -1,5 +1,5 @@
-import { authClient } from '@detent/auth/client'
-import { toast } from '@detent/ui/components/toast'
+import { authClient } from '@nelsonlaidev/auth/client'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useEffect, useRef, useState } from 'react'
 
 import { m } from '@/paraglide/messages'

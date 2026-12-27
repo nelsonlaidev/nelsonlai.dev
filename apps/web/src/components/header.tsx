@@ -1,9 +1,9 @@
 import type { SitePanel } from '@/features/account/use-site-panels'
 
-import { cn } from '@detent/ui/cn'
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@detent/ui/components/dialog'
-import { NativeSelect } from '@detent/ui/components/native-select'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
+import { NativeSelect } from '@nelsonlaidev/ui/components/native-select'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useHydrated, useRouter, useRouterState } from '@tanstack/react-router'
 import { ChevronDownIcon, GlobeIcon, SearchIcon, SettingsIcon, XIcon } from 'lucide-react'

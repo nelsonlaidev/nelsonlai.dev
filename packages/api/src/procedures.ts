@@ -1,6 +1,6 @@
 import type { Context } from './context'
 
-import { checkRateLimit, ratelimit } from '@detent/kv'
+import { checkRateLimit, ratelimit } from '@nelsonlaidev/kv'
 import { defineMeta, ORPCError, os } from '@orpc/server'
 
 import { getAnonymousKey } from './lib/anonymous-key'

@@ -1,4 +1,8 @@
-import { DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@detent/ui/components/dropdown-menu'
+import {
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+} from '@nelsonlaidev/ui/components/dropdown-menu'
 import { GlobeIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 

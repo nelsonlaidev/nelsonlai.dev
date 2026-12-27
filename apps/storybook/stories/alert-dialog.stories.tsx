@@ -9,8 +9,8 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from '@detent/ui/components/alert-dialog'
-import { Button } from '@detent/ui/components/button'
+} from '@nelsonlaidev/ui/components/alert-dialog'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import { TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 

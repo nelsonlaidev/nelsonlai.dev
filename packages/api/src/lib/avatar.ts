@@ -1,4 +1,4 @@
-import { checkRateLimit, ratelimit } from '@detent/kv'
+import { checkRateLimit, ratelimit } from '@nelsonlaidev/kv'
 
 import { getAnonymousKey } from './anonymous-key'
 

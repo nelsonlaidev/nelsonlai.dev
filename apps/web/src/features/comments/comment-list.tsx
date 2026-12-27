@@ -1,17 +1,17 @@
 import type { Comment } from './types'
 
-import { authClient } from '@detent/auth/client'
-import { cn } from '@detent/ui/cn'
-import { Badge } from '@detent/ui/components/badge'
-import { DialogTrigger } from '@detent/ui/components/dialog'
+import { authClient } from '@nelsonlaidev/auth/client'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Badge } from '@nelsonlaidev/ui/components/badge'
+import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@detent/ui/components/dropdown-menu'
-import { toast } from '@detent/ui/components/toast'
+} from '@nelsonlaidev/ui/components/dropdown-menu'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import NumberFlow from '@number-flow/react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'

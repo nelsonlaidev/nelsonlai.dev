@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { WithStringClassName } from '../types'
 
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 import { buttonVariants } from './button-styles'
 

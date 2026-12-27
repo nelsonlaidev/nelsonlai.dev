@@ -1,7 +1,7 @@
 import type { VideoCoverProps } from './video-cover'
 
-import { cn } from '@detent/ui/cn'
-import { NativeSelect } from '@detent/ui/components/native-select'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { NativeSelect } from '@nelsonlaidev/ui/components/native-select'
 import {
   BufferingIndicator,
   Container,

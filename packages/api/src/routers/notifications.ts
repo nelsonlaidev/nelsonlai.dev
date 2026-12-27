@@ -1,5 +1,5 @@
-import { users } from '@detent/db/schema/auth'
-import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@detent/db/schema/comments'
+import { users } from '@nelsonlaidev/db/schema/auth'
+import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@nelsonlaidev/db/schema/comments'
 import { ORPCError } from '@orpc/server'
 import { and, eq, sql } from 'drizzle-orm'
 import * as z from 'zod'

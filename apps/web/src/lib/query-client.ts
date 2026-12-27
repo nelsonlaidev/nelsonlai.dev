@@ -1,4 +1,4 @@
-import { toast } from '@detent/ui/components/toast'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { QueryCache, QueryClient } from '@tanstack/react-query'
 
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'

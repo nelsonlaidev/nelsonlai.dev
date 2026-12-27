@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { BlurImage } from '@detent/ui/components/blur-image'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { BlurImage } from '@nelsonlaidev/ui/components/blur-image'
 import { ImageOffIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 

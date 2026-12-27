@@ -1,8 +1,8 @@
-import type { Database } from '@detent/db'
+import type { Database } from '@nelsonlaidev/db'
 import type { SocialProviders } from 'better-auth'
 
 import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2'
-import * as schema from '@detent/db/schema/auth'
+import * as schema from '@nelsonlaidev/db/schema/auth'
 import { betterAuth } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import { admin, lastLoginMethod } from 'better-auth/plugins'

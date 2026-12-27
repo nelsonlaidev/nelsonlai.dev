@@ -1,4 +1,4 @@
-import { verifications } from '@detent/db/schema/auth'
+import { verifications } from '@nelsonlaidev/db/schema/auth'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, sql } from 'drizzle-orm'
 

@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { PlayButton, useMedia } from '@videojs/react'
 import { usePlayer } from '@videojs/react/video'
 import { RotateCcwIcon } from 'lucide-react'

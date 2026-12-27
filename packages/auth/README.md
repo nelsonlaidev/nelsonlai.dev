@@ -1,4 +1,4 @@
-# @detent/auth
+# @nelsonlaidev/auth
 
 This package configures Better Auth for the web app and provides its browser client for sign-in and session management.
 
@@ -6,7 +6,7 @@ Call `createAuth(database)` on the server. Configure `SITE_URL`, `BETTER_AUTH_UR
 
 ## Verify
 
-Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @detent/auth env:check`. Run `pnpm --filter @detent/auth typecheck` after changing the public API.
+Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @nelsonlaidev/auth env:check`. Run `pnpm --filter @nelsonlaidev/auth typecheck` after changing the public API.
 
 ## Check a sign-in flow
 

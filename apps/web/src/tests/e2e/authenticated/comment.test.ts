@@ -1,13 +1,13 @@
-import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@detent/api/schema/comments'
+import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@nelsonlaidev/api/schema/comments'
 import type * as z from 'zod'
 
-import { COMMENT_MAX_LENGTH } from '@detent/api/schema/comments'
-import { users } from '@detent/db/schema/auth'
-import { comments } from '@detent/db/schema/comments'
-import { posts } from '@detent/db/schema/posts'
-import { createRange } from '@detent/utils'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
+import { COMMENT_MAX_LENGTH } from '@nelsonlaidev/api/schema/comments'
+import { users } from '@nelsonlaidev/db/schema/auth'
+import { comments } from '@nelsonlaidev/db/schema/comments'
+import { posts } from '@nelsonlaidev/db/schema/posts'
+import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 

@@ -15,7 +15,7 @@ const fixture = vi.hoisted(() => ({
 }))
 
 vi.mock('@/features/guestbook/message-board', () => ({ MessageBoard: () => null }))
-vi.mock('@detent/auth/client', () => ({
+vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: { useSession: () => ({ data: { user: { id: fixture.viewer } } }) },
 }))
 vi.mock('@/lib/orpc-client', async () => {

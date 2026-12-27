@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 type SwitchProps = {
   size?: 'sm' | 'default'

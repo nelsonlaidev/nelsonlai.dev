@@ -1,5 +1,5 @@
 {
-  "name": "@detent/api",
+  "name": "@nelsonlaidev/api",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -14,10 +14,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@detent/auth": "workspace:*",
-    "@detent/db": "workspace:*",
-    "@detent/email": "workspace:*",
-    "@detent/kv": "workspace:*",
+    "@nelsonlaidev/auth": "workspace:*",
+    "@nelsonlaidev/db": "workspace:*",
+    "@nelsonlaidev/email": "workspace:*",
+    "@nelsonlaidev/kv": "workspace:*",
     "@octokit/rest": "catalog:",
     "@orpc/server": "catalog:",
     "drizzle-orm": "catalog:",

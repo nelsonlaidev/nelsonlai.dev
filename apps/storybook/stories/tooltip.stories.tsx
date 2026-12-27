@@ -1,5 +1,5 @@
-import { Button } from '@detent/ui/components/button'
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@detent/ui/components/tooltip'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 
 import preview from '../.storybook/preview'
 

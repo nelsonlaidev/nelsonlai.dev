@@ -6,7 +6,7 @@ import '@fontsource-variable/noto-sans-tc/wght.css'
 import '@fontsource-variable/noto-sans-sc/wght.css'
 import '../stories/preview.css'
 
-import { applyDetentTheme, UIProvider } from '@detent/ui/components/ui-provider'
+import { applyDetentTheme, UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 import addonDocs from '@storybook/addon-docs'
 import { Controls, Description, DocsContainer, Primary, Stories, Title } from '@storybook/addon-docs/blocks'
 import { definePreview } from '@storybook/react-vite'

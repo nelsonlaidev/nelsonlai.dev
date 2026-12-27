@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { ScrollArea } from '@detent/ui/components/scroll-area'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { ScrollArea } from '@nelsonlaidev/ui/components/scroll-area'
 import { useHydrated } from '@tanstack/react-router'
 import { CheckIcon, CopyIcon, WrapTextIcon } from 'lucide-react'
 import fileIcon from 'material-icon-theme/icons/file.svg?no-inline'

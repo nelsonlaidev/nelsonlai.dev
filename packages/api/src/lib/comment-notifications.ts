@@ -1,9 +1,9 @@
-import type { Session } from '@detent/auth'
-import type { Database } from '@detent/db'
+import type { Session } from '@nelsonlaidev/auth'
+import type { Database } from '@nelsonlaidev/db'
 import type { Context } from '../context'
 
-import { users } from '@detent/db/schema/auth'
-import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@detent/db/schema/comments'
+import { users } from '@nelsonlaidev/db/schema/auth'
+import { commentNotificationPreferences, commentReplyUnsubscribes, comments } from '@nelsonlaidev/db/schema/comments'
 import {
   CommentEmailTemplate,
   notificationDate,
@@ -11,7 +11,7 @@ import {
   notificationSubject,
   ReplyEmailTemplate,
   sendEmail,
-} from '@detent/email'
+} from '@nelsonlaidev/email'
 import { and, eq } from 'drizzle-orm'
 import { jwtVerify, SignJWT } from 'jose'
 import { createElement } from 'react'

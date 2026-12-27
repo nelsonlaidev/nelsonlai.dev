@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { toast } from '@detent/ui/components/toast'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeftIcon, PlayIcon, RefreshCcwIcon, SearchIcon } from 'lucide-react'
 import { useInView } from 'motion/react'

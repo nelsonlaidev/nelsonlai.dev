@@ -1,6 +1,6 @@
 import type { VariantProps } from 'class-variance-authority'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { cva } from 'class-variance-authority'
 
 import { Button } from './button'

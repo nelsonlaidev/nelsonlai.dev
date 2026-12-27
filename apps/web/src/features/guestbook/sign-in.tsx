@@ -1,5 +1,5 @@
-import { Button } from '@detent/ui/components/button'
-import { DialogTrigger } from '@detent/ui/components/dialog'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { m } from '@/paraglide/messages'

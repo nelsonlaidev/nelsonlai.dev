@@ -1,6 +1,6 @@
 import type { Page } from 'content-collections'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { Link } from '@tanstack/react-router'
 import { ArrowRightIcon, ChevronDownIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'

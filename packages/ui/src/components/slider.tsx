@@ -1,5 +1,5 @@
 import { Slider as Primitive } from '@base-ui/react/slider'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 type SliderProps = Omit<Primitive.Root.Props<number>, 'children' | 'orientation' | 'className' | 'render'> & {
   label: string

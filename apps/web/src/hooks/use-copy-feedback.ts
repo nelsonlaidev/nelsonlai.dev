@@ -1,4 +1,4 @@
-import { toast } from '@detent/ui/components/toast'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useEffect, useRef, useState } from 'react'
 
 import { copyText } from '@/components/clipboard'

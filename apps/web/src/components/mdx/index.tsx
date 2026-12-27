@@ -1,7 +1,7 @@
 import type { MDXComponents } from 'mdx/types'
 
 import { useMDXComponent } from '@content-collections/mdx/react'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { lazy, Suspense } from 'react'
 
 import { CodeBlock } from './code-block'

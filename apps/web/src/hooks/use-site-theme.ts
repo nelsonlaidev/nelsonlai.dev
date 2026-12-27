@@ -1,4 +1,4 @@
-import { applyDetentTheme } from '@detent/ui/components/ui-provider'
+import { applyDetentTheme } from '@nelsonlaidev/ui/components/ui-provider'
 import { useHydrated } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 

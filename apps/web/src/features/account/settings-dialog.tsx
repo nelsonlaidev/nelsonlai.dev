@@ -1,11 +1,11 @@
-import type { Session } from '@detent/auth'
+import type { Session } from '@nelsonlaidev/auth'
 import type { useSiteTheme } from '@/hooks/use-site-theme'
 
-import { cn } from '@detent/ui/cn'
-import { Button } from '@detent/ui/components/button'
-import { Dialog, DialogClose, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
-import { ResponsiveSelect } from '@detent/ui/components/select'
-import { Spinner } from '@detent/ui/components/spinner'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
+import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { CatchBoundary } from '@tanstack/react-router'
 import {
   BellIcon,

@@ -1,16 +1,16 @@
 {
-  "name": "@detent/scripts",
+  "name": "@nelsonlaidev/scripts",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "readme:check": "tsx src/check-readmes.ts",
-    "readme:images": "pnpm -w exec turbo run build --filter=@detent/web && pnpm -w email:export && NODE_ENV=production tsx src/generate-readme-images.ts",
+    "readme:images": "pnpm -w exec turbo run build --filter=@nelsonlaidev/web && pnpm -w email:export && NODE_ENV=production tsx src/generate-readme-images.ts",
     "spotify:auth": "tsx src/spotify-auth.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@detent/api": "workspace:*",
+    "@nelsonlaidev/api": "workspace:*",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",

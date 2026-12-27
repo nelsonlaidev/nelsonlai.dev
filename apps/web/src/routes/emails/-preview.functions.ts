@@ -1,4 +1,4 @@
-import { renderEmailPreview } from '@detent/email/preview'
+import { renderEmailPreview } from '@nelsonlaidev/email/preview'
 import { createServerFn } from '@tanstack/react-start'
 import * as z from 'zod'
 

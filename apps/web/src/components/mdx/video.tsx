@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { CatchBoundary, useHydrated } from '@tanstack/react-router'
 import { lazy, Suspense, useId } from 'react'
 import videoDurations from 'virtual:video-durations'

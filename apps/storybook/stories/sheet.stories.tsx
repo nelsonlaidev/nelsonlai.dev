@@ -1,4 +1,4 @@
-import { Button } from '@detent/ui/components/button'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   Sheet,
   SheetClose,
@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@detent/ui/components/sheet'
+} from '@nelsonlaidev/ui/components/sheet'
 
 import preview from '../.storybook/preview'
 

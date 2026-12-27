@@ -1,4 +1,4 @@
-import { COMMENT_MAX_LENGTH } from '@detent/api/schema/comments'
+import { COMMENT_MAX_LENGTH } from '@nelsonlaidev/api/schema/comments'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -12,7 +12,7 @@ const fixture = vi.hoisted(() => ({
   create: vi.fn<() => Promise<void>>(),
 }))
 
-vi.mock('@detent/auth/client', () => ({
+vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: {
     useSession: () => ({
       data: fixture.signedIn ? { user: { id: 'local-fixture', name: 'Reader' } } : null,
@@ -21,7 +21,7 @@ vi.mock('@detent/auth/client', () => ({
   },
 }))
 
-vi.mock('@detent/ui/components/toast', () => ({ toast: { add: vi.fn<(options: unknown) => void>() } }))
+vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: vi.fn<(options: unknown) => void>() } }))
 
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {

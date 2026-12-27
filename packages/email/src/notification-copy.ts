@@ -1,5 +1,5 @@
 // cspell:language en-US,es,pt-br
-import { graphemeSegmenter } from '@detent/utils'
+import { graphemeSegmenter } from '@nelsonlaidev/utils'
 
 export const copy = {
   en: {

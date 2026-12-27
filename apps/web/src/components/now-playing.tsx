@@ -1,5 +1,5 @@
-import { ExternalLink } from '@detent/ui/components/external-link'
 import { SiSpotify } from '@icons-pack/react-simple-icons'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { useQuery } from '@tanstack/react-query'
 
 import { orpc } from '@/lib/orpc-client'

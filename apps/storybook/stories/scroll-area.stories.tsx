@@ -1,5 +1,5 @@
-import { ScrollArea, ScrollBar } from '@detent/ui/components/scroll-area'
-import { createRange } from '@detent/utils'
+import { ScrollArea, ScrollBar } from '@nelsonlaidev/ui/components/scroll-area'
+import { createRange } from '@nelsonlaidev/utils'
 
 import preview from '../.storybook/preview'
 

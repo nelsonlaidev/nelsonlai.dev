@@ -1,7 +1,7 @@
-import { authClient } from '@detent/auth/client'
-import { cn } from '@detent/ui/cn'
-import { Button } from '@detent/ui/components/button'
-import { DialogTrigger } from '@detent/ui/components/dialog'
+import { authClient } from '@nelsonlaidev/auth/client'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,8 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@detent/ui/components/dropdown-menu'
-import { Skeleton } from '@detent/ui/components/skeleton'
+} from '@nelsonlaidev/ui/components/dropdown-menu'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 import { Link } from '@tanstack/react-router'
 import { LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from 'lucide-react'
 

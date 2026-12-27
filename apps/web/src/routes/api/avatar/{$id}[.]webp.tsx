@@ -1,5 +1,5 @@
-import { checkAvatarRateLimit, getAvatarVersion } from '@detent/api/lib/avatar'
-import { users } from '@detent/db/schema/auth'
+import { checkAvatarRateLimit, getAvatarVersion } from '@nelsonlaidev/api/lib/avatar'
+import { users } from '@nelsonlaidev/db/schema/auth'
 import { createFileRoute } from '@tanstack/react-router'
 import { eq } from 'drizzle-orm'
 import { render } from 'takumi-js'

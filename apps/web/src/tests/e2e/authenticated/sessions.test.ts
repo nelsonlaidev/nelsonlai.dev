@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
 
-import { sessions } from '@detent/db/schema/auth'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
+import { sessions } from '@nelsonlaidev/db/schema/auth'
 import { eq } from 'drizzle-orm'
 
 import { db } from '@/lib/db'

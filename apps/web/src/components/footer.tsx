@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { ExternalLink, ExternalLinkArrow } from '@detent/ui/components/external-link'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { ExternalLink, ExternalLinkArrow } from '@nelsonlaidev/ui/components/external-link'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useInView } from 'motion/react'

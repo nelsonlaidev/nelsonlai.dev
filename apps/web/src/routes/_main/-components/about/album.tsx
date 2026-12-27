@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { deviceTitle, infoStage } from '@/features/pages/info-layout'

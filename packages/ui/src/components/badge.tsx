@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority'
 
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { cva } from 'class-variance-authority'
 
 const badgeVariants = cva(

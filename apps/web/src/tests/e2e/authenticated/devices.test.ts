@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
-import { commentNotificationPreferences } from '@detent/db/schema/comments'
 import en from '@messages/en.json' with { type: 'json' }
+import { commentNotificationPreferences } from '@nelsonlaidev/db/schema/comments'
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 

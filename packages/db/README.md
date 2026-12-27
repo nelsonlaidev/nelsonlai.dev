@@ -1,12 +1,12 @@
-# @detent/db
+# @nelsonlaidev/db
 
 This package manages the site's PostgreSQL schema, migrations, and seed data and provides its Drizzle database client.
 
-Call `createDatabase()` with `DATABASE_URL` configured for the intended PostgreSQL instance. Generate migrations with `pnpm --filter @detent/db db:generate`. Review the SQL and confirm the target database before running `pnpm --filter @detent/db db:migrate`. Use `db:seed` only against a disposable development database.
+Call `createDatabase()` with `DATABASE_URL` configured for the intended PostgreSQL instance. Generate migrations with `pnpm --filter @nelsonlaidev/db db:generate`. Review the SQL and confirm the target database before running `pnpm --filter @nelsonlaidev/db db:migrate`. Use `db:seed` only against a disposable development database.
 
 ## Verify
 
-Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @detent/db env:check`. Run `pnpm --filter @detent/db typecheck` after changing the public API.
+Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @nelsonlaidev/db env:check`. Run `pnpm --filter @nelsonlaidev/db typecheck` after changing the public API.
 
 ## Review a migration
 

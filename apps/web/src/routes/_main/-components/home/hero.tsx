@@ -1,8 +1,8 @@
 import type { ProjectSummary } from '@/features/projects/types'
 
-import { cn } from '@detent/ui/cn'
-import { ExternalLink } from '@detent/ui/components/external-link'
 import { SiGithub, SiX } from '@icons-pack/react-simple-icons'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookOpenIcon, LayersIcon, MailIcon } from 'lucide-react'
 

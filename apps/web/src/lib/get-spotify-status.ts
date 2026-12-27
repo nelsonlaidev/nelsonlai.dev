@@ -1,4 +1,4 @@
-import type { Outputs } from '@detent/api/routers'
+import type { Outputs } from '@nelsonlaidev/api/routers'
 
 import { ORPCError } from '@orpc/client'
 

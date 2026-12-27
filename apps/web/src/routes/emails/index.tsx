@@ -2,9 +2,9 @@ import './-emails.css'
 
 import type { EmailSettings } from './-options'
 
-import { cn } from '@detent/ui/cn'
-import { Button } from '@detent/ui/components/button'
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@detent/ui/components/dialog'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { LinkIcon, MonitorIcon, MoonIcon, SlidersHorizontalIcon, SmartphoneIcon, SunIcon, XIcon } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'

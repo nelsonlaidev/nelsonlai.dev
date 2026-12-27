@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { RssIcon } from 'lucide-react'
 

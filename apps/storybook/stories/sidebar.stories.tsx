@@ -12,8 +12,8 @@ import {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-} from '@detent/ui/components/sidebar'
-import { Skeleton } from '@detent/ui/components/skeleton'
+} from '@nelsonlaidev/ui/components/sidebar'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 import { LayoutDashboardIcon, MessagesSquareIcon, SettingsIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
 

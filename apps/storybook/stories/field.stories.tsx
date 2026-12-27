@@ -10,9 +10,9 @@ import {
   FieldSet,
   FieldTitle,
   FieldValidationMessage,
-} from '@detent/ui/components/field'
-import { Input } from '@detent/ui/components/input'
-import { Switch } from '@detent/ui/components/switch'
+} from '@nelsonlaidev/ui/components/field'
+import { Input } from '@nelsonlaidev/ui/components/input'
+import { Switch } from '@nelsonlaidev/ui/components/switch'
 
 import preview from '../.storybook/preview'
 

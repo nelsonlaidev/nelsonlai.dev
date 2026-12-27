@@ -1,5 +1,5 @@
-import { Label } from '@detent/ui/components/label'
-import { Switch } from '@detent/ui/components/switch'
+import { Label } from '@nelsonlaidev/ui/components/label'
+import { Switch } from '@nelsonlaidev/ui/components/switch'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'

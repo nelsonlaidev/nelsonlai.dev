@@ -3,7 +3,7 @@ import { open, readFile, rename, rm } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { parseEnv } from 'node:util'
 
-import { exchangeSpotifyToken, fetchSpotify, spotifyScopes } from '@detent/api/lib/spotify'
+import { exchangeSpotifyToken, fetchSpotify, spotifyScopes } from '@nelsonlaidev/api/lib/spotify'
 
 const redirect = new URL('http://127.0.0.1:3000')
 const expiresAt = Date.now() + 15 * 60_000
@@ -172,7 +172,7 @@ server.listen(Number(redirect.port), redirect.hostname, () => {
   setTimeout(() => {
     if (connected) return
 
-    console.error('Spotify authorization expired. Run pnpm --filter @detent/scripts spotify:auth again.')
+    console.error('Spotify authorization expired. Run pnpm --filter @nelsonlaidev/scripts spotify:auth again.')
     process.exitCode = 1
     shutdown()
   }, expiresAt - Date.now()).unref()

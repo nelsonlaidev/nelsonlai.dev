@@ -1,6 +1,6 @@
-import { COMMENT_MAX_LENGTH } from '@detent/api/schema/comments'
-import { cn } from '@detent/ui/cn'
-import { InputGroupTextarea } from '@detent/ui/components/input-group'
+import { COMMENT_MAX_LENGTH } from '@nelsonlaidev/api/schema/comments'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { InputGroupTextarea } from '@nelsonlaidev/ui/components/input-group'
 
 import { useCommentEditor } from '@/hooks/use-comment-editor'
 import { m } from '@/paraglide/messages'

@@ -1,4 +1,4 @@
-import { Button } from '@detent/ui/components/button'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   Drawer,
   DrawerClose,
@@ -8,7 +8,7 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from '@detent/ui/components/drawer'
+} from '@nelsonlaidev/ui/components/drawer'
 
 import preview from '../.storybook/preview'
 

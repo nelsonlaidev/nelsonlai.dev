@@ -1,10 +1,10 @@
 import type * as z from 'zod'
 import type { getEmailPreview, selection } from './-preview.functions'
 
-import { cn } from '@detent/ui/cn'
-import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@detent/ui/components/dialog'
-import { ResponsiveSelect } from '@detent/ui/components/select'
-import { Switch } from '@detent/ui/components/switch'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
+import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
+import { Switch } from '@nelsonlaidev/ui/components/switch'
 import {
   BoxIcon,
   CheckIcon,

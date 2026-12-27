@@ -1,6 +1,6 @@
 import './admin-motion.css'
 
-import { SidebarProvider } from '@detent/ui/components/sidebar'
+import { SidebarProvider } from '@nelsonlaidev/ui/components/sidebar'
 
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
 import { SkipNav } from '@/routes/_main/-components/skip-nav'

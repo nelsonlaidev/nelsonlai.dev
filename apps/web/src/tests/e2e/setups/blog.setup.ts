@@ -1,5 +1,5 @@
-import { comments } from '@detent/db/schema/comments'
-import { posts } from '@detent/db/schema/posts'
+import { comments } from '@nelsonlaidev/db/schema/comments'
+import { posts } from '@nelsonlaidev/db/schema/posts'
 import { test as setup } from '@playwright/test'
 import { and, eq, isNotNull } from 'drizzle-orm'
 

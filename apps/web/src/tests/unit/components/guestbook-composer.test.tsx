@@ -17,7 +17,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(options: unknown) => void>(),
 }))
 
-vi.mock('@detent/auth/client', () => ({
+vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: {
     useSession: () => ({
       isPending: fixture.pending,
@@ -28,7 +28,7 @@ vi.mock('@detent/auth/client', () => ({
 
 vi.mock('@/features/guestbook/sign-in', () => ({ SignIn: () => <button type='button'>Fixture sign in</button> }))
 vi.mock('@/components/user-avatar', () => ({ UserAvatar: () => null }))
-vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {

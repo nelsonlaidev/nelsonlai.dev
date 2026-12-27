@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { XIcon } from 'lucide-react'
 
 import { Button } from './button'

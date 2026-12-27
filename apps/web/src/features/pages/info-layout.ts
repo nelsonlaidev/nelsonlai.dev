@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 import { pageWidth } from '@/features/projects/catalog'
 

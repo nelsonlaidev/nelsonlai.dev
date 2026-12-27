@@ -7,9 +7,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@detent/ui/components/alert-dialog'
-import { Spinner } from '@detent/ui/components/spinner'
-import { toast } from '@detent/ui/components/toast'
+} from '@nelsonlaidev/ui/components/alert-dialog'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { use } from 'react'
 

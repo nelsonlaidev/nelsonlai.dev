@@ -1,6 +1,6 @@
 import type { ProjectSummary, ProjectTransition } from './types'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { Link } from '@tanstack/react-router'
 
 import { projectCaption, stripe } from './catalog'

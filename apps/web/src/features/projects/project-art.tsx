@@ -2,7 +2,7 @@ import './project-art.css'
 
 import type { ProjectArtwork } from './types'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import {
   BookOpenIcon,
   BoxesIcon,

@@ -1,5 +1,5 @@
 {
-  "name": "@detent/auth",
+  "name": "@nelsonlaidev/auth",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "catalog:",
-    "@detent/db": "workspace:*",
+    "@nelsonlaidev/db": "workspace:*",
     "better-auth": "catalog:",
     "react": "catalog:",
     "zod": "catalog:"

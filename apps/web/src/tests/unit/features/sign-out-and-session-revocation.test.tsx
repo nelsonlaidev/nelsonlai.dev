@@ -1,4 +1,4 @@
-import { UIProvider } from '@detent/ui/components/ui-provider'
+import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { IntlProvider } from 'use-intl'
@@ -35,12 +35,12 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(message: ToastOptions) => void>(),
 }))
 
-vi.mock('@detent/auth/client', () => ({
+vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: { signOut: fixture.signOut },
 }))
 
 vi.mock('@/hooks/use-formatted-date', () => ({ useFormattedDate: () => 'Fixture date' }))
-vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', async () => {
   const { createTanstackQueryUtils } = await import('@orpc/tanstack-query')

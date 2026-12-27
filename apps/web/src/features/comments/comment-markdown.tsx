@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@detent/ui/components/table'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nelsonlaidev/ui/components/table'
 import MarkdownToJSX from 'markdown-to-jsx'
 import { memo } from 'react'
 

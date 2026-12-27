@@ -34,7 +34,7 @@ vi.mock('@tanstack/react-router', () => ({
   useRouter: () => ({ invalidate: vi.fn<() => Promise<void>>() }),
 }))
 
-vi.mock('@detent/auth/client', () => ({
+vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: { useSession: () => ({ refetch: vi.fn<() => Promise<void>>() }) },
 }))
 

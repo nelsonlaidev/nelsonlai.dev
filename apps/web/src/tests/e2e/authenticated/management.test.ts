@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
 
-import { sessions, users } from '@detent/db/schema/auth'
-import { comments } from '@detent/db/schema/comments'
-import { guestbookMessages } from '@detent/db/schema/guestbook'
-import { moderationLogs } from '@detent/db/schema/moderation'
 import en from '@messages/en.json' with { type: 'json' }
+import { sessions, users } from '@nelsonlaidev/db/schema/auth'
+import { comments } from '@nelsonlaidev/db/schema/comments'
+import { guestbookMessages } from '@nelsonlaidev/db/schema/guestbook'
+import { moderationLogs } from '@nelsonlaidev/db/schema/moderation'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray } from 'drizzle-orm'
 

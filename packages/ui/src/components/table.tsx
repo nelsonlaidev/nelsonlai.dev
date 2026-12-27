@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { useId } from 'react'
 
 type TableProps = React.ComponentProps<'table'> & {

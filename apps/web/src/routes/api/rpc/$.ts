@@ -1,4 +1,4 @@
-import { router } from '@detent/api/routers'
+import { router } from '@nelsonlaidev/api/routers'
 import { onError, ORPCError } from '@orpc/client'
 import { os } from '@orpc/server'
 import { BodyLimitPlugin, RPCHandler } from '@orpc/server/fetch'

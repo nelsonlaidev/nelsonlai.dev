@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { Skeleton } from './skeleton'

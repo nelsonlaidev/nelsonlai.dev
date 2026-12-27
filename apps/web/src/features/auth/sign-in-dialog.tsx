@@ -1,7 +1,9 @@
-import { UpdateAvatarInputSchema } from '@detent/api/schema/account'
-import { authClient } from '@detent/auth/client'
-import { cn } from '@detent/ui/cn'
-import { Button } from '@detent/ui/components/button'
+import { SiGithub } from '@icons-pack/react-simple-icons'
+import { ParaglideMessage } from '@inlang/paraglide-js-react'
+import { UpdateAvatarInputSchema } from '@nelsonlaidev/api/schema/account'
+import { authClient } from '@nelsonlaidev/auth/client'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   Dialog,
   DialogClose,
@@ -10,11 +12,9 @@ import {
   DialogHeader,
   DialogPrimitive,
   DialogTitle,
-} from '@detent/ui/components/dialog'
-import { Spinner } from '@detent/ui/components/spinner'
-import { toast } from '@detent/ui/components/toast'
-import { SiGithub } from '@icons-pack/react-simple-icons'
-import { ParaglideMessage } from '@inlang/paraglide-js-react'
+} from '@nelsonlaidev/ui/components/dialog'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'

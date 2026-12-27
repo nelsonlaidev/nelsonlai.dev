@@ -1,12 +1,12 @@
 import './-components.css'
 
-import type { PanelControls, PanelLabels, PanelSettings, PanelState } from '@detent/ui/components/control-panel'
+import type { PanelControls, PanelLabels, PanelSettings, PanelState } from '@nelsonlaidev/ui/components/control-panel'
 
-import { cn } from '@detent/ui/cn'
-import { Badge } from '@detent/ui/components/badge'
-import { ControlPanel, PanelButton, sizeLabels } from '@detent/ui/components/control-panel'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@detent/ui/components/select'
-import { Switch } from '@detent/ui/components/switch'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Badge } from '@nelsonlaidev/ui/components/badge'
+import { ControlPanel, PanelButton, sizeLabels } from '@nelsonlaidev/ui/components/control-panel'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nelsonlaidev/ui/components/select'
+import { Switch } from '@nelsonlaidev/ui/components/switch'
 import { RotateCcwIcon, ShuffleIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 

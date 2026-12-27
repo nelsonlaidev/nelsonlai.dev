@@ -5,7 +5,7 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from '@detent/ui/components/input-group'
+} from '@nelsonlaidev/ui/components/input-group'
 import { PlusIcon, SearchIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'

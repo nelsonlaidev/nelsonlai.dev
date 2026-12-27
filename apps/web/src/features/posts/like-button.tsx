@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { toast } from '@detent/ui/components/toast'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { ORPCError } from '@orpc/client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef, useState } from 'react'

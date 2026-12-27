@@ -1,8 +1,8 @@
-import { authClient } from '@detent/auth/client'
-import { cn } from '@detent/ui/cn'
-import { initialPanel, PanelArtwork } from '@detent/ui/components/control-panel'
-import { ExternalLink } from '@detent/ui/components/external-link'
 import { SiGithub } from '@icons-pack/react-simple-icons'
+import { authClient } from '@nelsonlaidev/auth/client'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { initialPanel, PanelArtwork } from '@nelsonlaidev/ui/components/control-panel'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router'
 import {
   ArrowUpRightIcon,

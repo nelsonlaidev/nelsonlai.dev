@@ -56,7 +56,7 @@ jobs:
         run: pnpm lint
 
       - name: Check documentation and illustrations
-        run: pnpm --filter @detent/scripts readme:check
+        run: pnpm --filter @nelsonlaidev/scripts readme:check
 
       - name: Build Storybook
         run: pnpm storybook:build
@@ -107,7 +107,7 @@ jobs:
 
       - parallel:
           - name: Install browsers and system dependencies
-            run: pnpm --filter @detent/web exec playwright install --with-deps ${{ matrix.browsers }}
+            run: pnpm --filter @nelsonlaidev/web exec playwright install --with-deps ${{ matrix.browsers }}
 
           - name: Start services
             run: docker compose up -d --wait
@@ -118,13 +118,13 @@ jobs:
             -H "Authorization: Bearer $UPSTASH_REDIS_REST_TOKEN" "$UPSTASH_REDIS_REST_URL/ping" | grep -q PONG
 
       - name: Run database migrations
-        run: pnpm --filter @detent/db db:migrate
+        run: pnpm --filter @nelsonlaidev/db db:migrate
 
       - name: Seed database
         run: pnpm db:seed
 
       - name: Run end-to-end tests
-        run: pnpm --filter @detent/web ${{ matrix.command }}
+        run: pnpm --filter @nelsonlaidev/web ${{ matrix.command }}
 
       - name: Upload Playwright report and failure diagnostics
         if: always()

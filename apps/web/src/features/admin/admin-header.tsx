@@ -1,4 +1,4 @@
-import { SidebarHeader, useSidebar } from '@detent/ui/components/sidebar'
+import { SidebarHeader, useSidebar } from '@nelsonlaidev/ui/components/sidebar'
 import { Link } from '@tanstack/react-router'
 import { MenuIcon, XIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'

@@ -5,7 +5,7 @@ import {
   AvatarGroup,
   AvatarGroupCount,
   AvatarImage,
-} from '@detent/ui/components/avatar'
+} from '@nelsonlaidev/ui/components/avatar'
 import { CheckIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'

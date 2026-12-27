@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
 import { ParaglideMessage } from '@inlang/paraglide-js-react'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { MailIcon, MessageSquareIcon } from 'lucide-react'
 

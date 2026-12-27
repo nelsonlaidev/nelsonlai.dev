@@ -8,7 +8,7 @@
     "build": {
       "dependsOn": ["^build"]
     },
-    "@detent/web#build": {
+    "@nelsonlaidev/web#build": {
       "dependsOn": ["^build", "env:generate", "i18n:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "!project.inlang/.gitignore", "!src/paraglide/**"],
       "env": [
@@ -45,14 +45,14 @@
       ],
       "outputs": [".output/**", ".content-collections/generated/**"]
     },
-    "@detent/web#i18n:generate": {
+    "@nelsonlaidev/web#i18n:generate": {
       "inputs": ["messages/**", "project.inlang/settings.json", "project.inlang/paraglide.config.ts", "package.json"],
       "outputs": ["src/paraglide/**"]
     },
-    "@detent/web#typecheck": {
+    "@nelsonlaidev/web#typecheck": {
       "dependsOn": ["^typecheck", "build"]
     },
-    "@detent/mdx#build": {
+    "@nelsonlaidev/mdx#build": {
       "outputs": ["dist/**"]
     },
     "storybook:build": {
@@ -60,7 +60,7 @@
       "outputs": ["storybook-static/**"]
     },
     "test:unit": {},
-    "@detent/web#test:unit": {
+    "@nelsonlaidev/web#test:unit": {
       "dependsOn": ["build"],
       "env": [
         "BETTER_AUTH_*",

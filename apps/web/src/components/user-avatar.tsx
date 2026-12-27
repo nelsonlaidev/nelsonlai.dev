@@ -1,6 +1,6 @@
-import { cn } from '@detent/ui/cn'
-import { Avatar, AvatarFallback } from '@detent/ui/components/avatar'
-import { getInitials } from '@detent/utils'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Avatar, AvatarFallback } from '@nelsonlaidev/ui/components/avatar'
+import { getInitials } from '@nelsonlaidev/utils'
 
 import {
   authorPath,

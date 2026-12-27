@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 

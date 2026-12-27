@@ -1,4 +1,4 @@
-import { Logo } from '@detent/ui/components/logo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 
 import preview from '../.storybook/preview'
 

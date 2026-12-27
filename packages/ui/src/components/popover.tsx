@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 import { popupClassName } from './popup-styles'
 

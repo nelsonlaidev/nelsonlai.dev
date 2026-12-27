@@ -1,5 +1,5 @@
-import type { ListCommentsInputSchema } from '@detent/api/schema/comments'
-import type { InfiniteQueryCursorSchema } from '@detent/api/schema/pagination'
+import type { ListCommentsInputSchema } from '@nelsonlaidev/api/schema/comments'
+import type { InfiniteQueryCursorSchema } from '@nelsonlaidev/api/schema/pagination'
 import type { QueryClient } from '@tanstack/react-query'
 import type * as z from 'zod'
 

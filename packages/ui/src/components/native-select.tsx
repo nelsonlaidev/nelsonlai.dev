@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { ChevronDownIcon } from 'lucide-react'
 
 import { selectField, selectFrame } from './field-styles'

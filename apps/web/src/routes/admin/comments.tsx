@@ -1,4 +1,4 @@
-import { DirectorySearchSchema } from '@detent/api/schema/admin'
+import { DirectorySearchSchema } from '@nelsonlaidev/api/schema/admin'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { AdminDirectory } from '@/features/admin/admin-directory'

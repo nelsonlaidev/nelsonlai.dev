@@ -6,15 +6,15 @@ import path from 'node:path'
 
 import { defineCollection, defineConfig } from '@content-collections/core'
 import { compileMDX } from '@content-collections/mdx'
-import { baseLocale, locales as supportedLocales } from '@detent/api/locales'
-import { getDocumentStats, rehypePlugins, remarkPlugins } from '@detent/mdx'
-import { INLINE_SHIKI_THEMES } from '@detent/mdx/theme'
+import { baseLocale, locales as supportedLocales } from '@nelsonlaidev/api/locales'
+import { getDocumentStats, rehypePlugins, remarkPlugins } from '@nelsonlaidev/mdx'
+import { INLINE_SHIKI_THEMES } from '@nelsonlaidev/mdx/theme'
 import * as z from 'zod'
 
 import { baseLocale as defaultLocale, locales } from './project.inlang/settings.json'
 
 if (defaultLocale !== baseLocale || locales.join(',') !== supportedLocales.join(',')) {
-  throw new Error('Keep project.inlang/settings.json and @detent/api/locales in sync.')
+  throw new Error('Keep project.inlang/settings.json and @nelsonlaidev/api/locales in sync.')
 }
 
 async function documentMetadata<

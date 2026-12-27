@@ -1,7 +1,7 @@
 // cspell:language en-US,es,pt-br
-import { Button } from '@detent/ui/components/button'
-import { Spinner } from '@detent/ui/components/spinner'
-import { UIProvider, useUITranslation } from '@detent/ui/components/ui-provider'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
+import { UIProvider, useUITranslation } from '@nelsonlaidev/ui/components/ui-provider'
 
 import preview from '../.storybook/preview'
 import { translations } from './translations'

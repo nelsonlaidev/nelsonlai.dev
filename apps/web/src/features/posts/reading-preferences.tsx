@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { MinusIcon, PlusIcon } from 'lucide-react'
 import { useLayoutEffect, useState } from 'react'
 

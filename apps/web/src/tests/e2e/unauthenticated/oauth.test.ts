@@ -1,6 +1,6 @@
-import { users } from '@detent/db/schema/auth'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
+import { users } from '@nelsonlaidev/db/schema/auth'
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 

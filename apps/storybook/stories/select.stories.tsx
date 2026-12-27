@@ -8,8 +8,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from '@detent/ui/components/select'
-import { createRange } from '@detent/utils'
+} from '@nelsonlaidev/ui/components/select'
+import { createRange } from '@nelsonlaidev/utils'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'

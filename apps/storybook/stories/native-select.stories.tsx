@@ -1,4 +1,4 @@
-import { NativeSelect } from '@detent/ui/components/native-select'
+import { NativeSelect } from '@nelsonlaidev/ui/components/native-select'
 import { ListFilterIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'

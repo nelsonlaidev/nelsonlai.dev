@@ -1,5 +1,5 @@
-import type { createAuth, Session } from '@detent/auth'
-import type { Database } from '@detent/db'
+import type { createAuth, Session } from '@nelsonlaidev/auth'
+import type { Database } from '@nelsonlaidev/db'
 
 export type Context = {
   auth: ReturnType<typeof createAuth>

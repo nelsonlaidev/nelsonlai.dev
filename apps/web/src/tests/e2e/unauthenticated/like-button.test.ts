@@ -1,10 +1,10 @@
-import type { PostLikesSchema } from '@detent/api/schema/posts'
+import type { PostLikesSchema } from '@nelsonlaidev/api/schema/posts'
 import type * as z from 'zod'
 
-import { getAnonymousKey } from '@detent/api/lib/anonymous-key'
-import { postLikes, posts } from '@detent/db/schema/posts'
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
+import { getAnonymousKey } from '@nelsonlaidev/api/lib/anonymous-key'
+import { postLikes, posts } from '@nelsonlaidev/db/schema/posts'
 import { and, eq, sql } from 'drizzle-orm'
 
 import { db } from '@/lib/db'

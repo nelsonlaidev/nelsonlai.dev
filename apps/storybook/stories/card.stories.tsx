@@ -1,4 +1,4 @@
-import { Button } from '@detent/ui/components/button'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   Card,
   CardAction,
@@ -7,7 +7,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@detent/ui/components/card'
+} from '@nelsonlaidev/ui/components/card'
 
 import preview from '../.storybook/preview'
 

@@ -2,7 +2,7 @@ import type { PostSummary } from '@/features/posts/types'
 import type { Locale } from '@/paraglide/runtime'
 import type { CardContent } from './card.server'
 
-import { Logo } from '@detent/ui/components/logo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { render } from 'takumi-js'
 
 import { findPage } from '@/features/pages/pages.server'

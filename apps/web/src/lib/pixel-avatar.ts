@@ -1,6 +1,6 @@
-import { avatarSeedCount, visitorColors, visitorSprites } from '@detent/api/schema/avatar'
+import { avatarSeedCount, visitorColors, visitorSprites } from '@nelsonlaidev/api/schema/avatar'
 
-export { visitorColors, visitorSprites } from '@detent/api/schema/avatar'
+export { visitorColors, visitorSprites } from '@nelsonlaidev/api/schema/avatar'
 
 export const authorViewBox = '-3 -5 20 20'
 

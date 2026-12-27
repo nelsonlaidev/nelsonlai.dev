@@ -1,4 +1,4 @@
-import { graphemeSegmenter } from '@detent/utils'
+import { graphemeSegmenter } from '@nelsonlaidev/utils'
 
 import { devices } from '@/lib/devices'
 import { m } from '@/paraglide/messages'

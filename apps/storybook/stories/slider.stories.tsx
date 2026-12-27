@@ -1,4 +1,4 @@
-import { Slider } from '@detent/ui/components/slider'
+import { Slider } from '@nelsonlaidev/ui/components/slider'
 
 import preview from '../.storybook/preview'
 

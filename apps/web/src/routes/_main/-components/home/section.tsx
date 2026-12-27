@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { Link } from '@tanstack/react-router'
 
 export function Section(props: {

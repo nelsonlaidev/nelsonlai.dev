@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-import { accounts, sessions, users } from '@detent/db/schema/auth'
+import { accounts, sessions, users } from '@nelsonlaidev/db/schema/auth'
 import { test as setup } from '@playwright/test'
 
 import { db } from '@/lib/db'

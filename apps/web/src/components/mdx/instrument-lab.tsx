@@ -1,5 +1,5 @@
-import { Button } from '@detent/ui/components/button'
-import { Slider } from '@detent/ui/components/slider'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { useInView } from 'motion/react'
 import { useRef, useState } from 'react'
 

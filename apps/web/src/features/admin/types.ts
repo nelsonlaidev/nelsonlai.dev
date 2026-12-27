@@ -1,4 +1,4 @@
-import type { Outputs } from '@detent/api/routers'
+import type { Outputs } from '@nelsonlaidev/api/routers'
 
 export type AdminUserListOutput = Outputs['admin']['user']['list']
 export type AdminCommentListOutput = Outputs['admin']['comment']['list']

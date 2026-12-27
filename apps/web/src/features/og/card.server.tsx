@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Font } from 'takumi-js'
 import type { Locale } from '@/paraglide/runtime'
 
-import { Logo } from '@detent/ui/components/logo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { measure } from 'takumi-js'
 
 import { SITE } from '@/lib/site'

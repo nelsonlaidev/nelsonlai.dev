@@ -1,4 +1,4 @@
-# @detent/web
+# @nelsonlaidev/web
 
 This TanStack Start application serves the portfolio, blog, guestbook, and account and admin pages on nelsonlai.dev.
 
@@ -11,7 +11,7 @@ Follow the [local setup](../../docs/development.md), then run `pnpm dev` from th
 - For a change to NL–01, inspect the [instrument](src/routes/_main/-components/home/instrument.tsx) alongside the [projection data](src/routes/_main/-components/home/nl01.json). Check pointer and keyboard input in both themes.
 - For a post, follow the [publishing instructions](#publishing-a-post) and check its [video cover](src/components/mdx/video-cover.tsx) at phone width.
 
-Run `pnpm --filter @detent/web typecheck` and `pnpm --filter @detent/web test:unit` before reviewing the change in a browser.
+Run `pnpm --filter @nelsonlaidev/web typecheck` and `pnpm --filter @nelsonlaidev/web test:unit` before reviewing the change in a browser.
 
 ## Sharing images
 

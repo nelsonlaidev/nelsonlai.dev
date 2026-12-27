@@ -2,8 +2,8 @@ import './reading.css'
 
 import type { PostDetail, PostSummary } from './types'
 
-import { cn } from '@detent/ui/cn'
-import { Dialog, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Dialog, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
 import { useHydrated } from '@tanstack/react-router'
 import {
   ArrowUpIcon,

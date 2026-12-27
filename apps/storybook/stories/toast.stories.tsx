@@ -1,5 +1,5 @@
-import { Button } from '@detent/ui/components/button'
-import { createToastManager, toast, Toaster } from '@detent/ui/components/toast'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { createToastManager, toast, Toaster } from '@nelsonlaidev/ui/components/toast'
 import { useEffect, useState } from 'react'
 
 import preview from '../.storybook/preview'

@@ -1,8 +1,8 @@
 import type { ReactTable, RowData } from '@tanstack/react-table'
 import type { features } from './table-features'
 
-import { Button } from '@detent/ui/components/button'
-import { ResponsiveSelect } from '@detent/ui/components/select'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'

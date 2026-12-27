@@ -3,7 +3,7 @@ import './control-panel/nl11.css'
 import type { RefObject } from 'react'
 import type { PanelControls, PanelLabels, PanelOptions, PanelState } from './control-panel/nl11'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { CheckIcon, SaveIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef } from 'react'
 

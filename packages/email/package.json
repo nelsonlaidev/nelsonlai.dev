@@ -1,5 +1,5 @@
 {
-  "name": "@detent/email",
+  "name": "@nelsonlaidev/email",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@detent/utils": "workspace:*",
+    "@nelsonlaidev/utils": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-email": "catalog:",

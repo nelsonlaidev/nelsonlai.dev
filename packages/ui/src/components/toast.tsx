@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import { useEffect } from 'react'
 

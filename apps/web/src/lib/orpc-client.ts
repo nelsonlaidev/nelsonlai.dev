@@ -1,6 +1,6 @@
 import type { RouterClient } from '@orpc/server'
 
-import { router } from '@detent/api/routers'
+import { router } from '@nelsonlaidev/api/routers'
 import { createORPCClient, onError } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 import { createRouterClient } from '@orpc/server'

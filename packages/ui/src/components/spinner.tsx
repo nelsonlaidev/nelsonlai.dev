@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { LoaderCircleIcon } from 'lucide-react'
 
 import { useUITranslation } from './ui-provider'

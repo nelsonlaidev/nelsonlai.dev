@@ -1,5 +1,5 @@
-import { Button } from '@detent/ui/components/button'
-import { Spinner } from '@detent/ui/components/spinner'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { ArrowRightIcon, PlusIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'

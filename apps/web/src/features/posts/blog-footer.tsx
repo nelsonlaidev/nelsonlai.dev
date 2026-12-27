@@ -1,8 +1,8 @@
 import type { PostDetail, PostSummary } from './types'
 
-import { cn } from '@detent/ui/cn'
-import { ExternalLink } from '@detent/ui/components/external-link'
 import { SiGithub } from '@icons-pack/react-simple-icons'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Link } from '@tanstack/react-router'
 import { CheckIcon, LinkIcon } from 'lucide-react'
 

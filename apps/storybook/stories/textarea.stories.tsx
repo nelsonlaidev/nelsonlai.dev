@@ -1,5 +1,5 @@
-import { Label } from '@detent/ui/components/label'
-import { Textarea } from '@detent/ui/components/textarea'
+import { Label } from '@nelsonlaidev/ui/components/label'
+import { Textarea } from '@nelsonlaidev/ui/components/textarea'
 
 import preview from '../.storybook/preview'
 

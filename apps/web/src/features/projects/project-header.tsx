@@ -1,9 +1,9 @@
 import type { ProjectSummary, ProjectTransition } from './types'
 
-import { cn } from '@detent/ui/cn'
-import { Dialog, DialogClose, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
-import { ExternalLink } from '@detent/ui/components/external-link'
 import { SiGithub } from '@icons-pack/react-simple-icons'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Link, useRouter } from '@tanstack/react-router'
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, MaximizeIcon, XIcon } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'

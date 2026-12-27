@@ -1,7 +1,7 @@
-import type { PanelControls, PanelLabels } from '@detent/ui/components/control-panel'
+import type { PanelControls, PanelLabels } from '@nelsonlaidev/ui/components/control-panel'
 
-import { Button } from '@detent/ui/components/button'
-import { ControlPanel, initialPanel, PanelButton } from '@detent/ui/components/control-panel'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { ControlPanel, initialPanel, PanelButton } from '@nelsonlaidev/ui/components/control-panel'
 import { RotateCcwIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 

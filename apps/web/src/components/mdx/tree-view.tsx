@@ -1,7 +1,7 @@
-import type { Node } from '@detent/ui/components/tree-view'
+import type { Node } from '@nelsonlaidev/ui/components/tree-view'
 
-import { cn } from '@detent/ui/cn'
-import { createTreeCollection, TreeView as UITreeView } from '@detent/ui/components/tree-view'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { createTreeCollection, TreeView as UITreeView } from '@nelsonlaidev/ui/components/tree-view'
 import { CheckIcon, ChevronsDownUpIcon, ChevronsUpDownIcon, CopyIcon, ListTreeIcon } from 'lucide-react'
 import fileIcon from 'material-icon-theme/icons/file.svg?no-inline'
 import { useMemo, useState } from 'react'

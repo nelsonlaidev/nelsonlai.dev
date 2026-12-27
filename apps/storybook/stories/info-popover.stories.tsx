@@ -1,4 +1,4 @@
-import { InfoPopover } from '@detent/ui/components/info-popover'
+import { InfoPopover } from '@nelsonlaidev/ui/components/info-popover'
 import { InfoIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'

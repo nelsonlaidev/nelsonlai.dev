@@ -1,9 +1,14 @@
-import type { Database } from '@detent/db'
+import type { Database } from '@nelsonlaidev/db'
 import type { Context } from '../context'
 
-import { users } from '@detent/db/schema/auth'
-import { guestbookLikes, guestbookMessages, guestbookReplies, guestbookVisitors } from '@detent/db/schema/guestbook'
-import { checkRateLimit, guestbookLimit, memberGuestbookLimit } from '@detent/kv'
+import { users } from '@nelsonlaidev/db/schema/auth'
+import {
+  guestbookLikes,
+  guestbookMessages,
+  guestbookReplies,
+  guestbookVisitors,
+} from '@nelsonlaidev/db/schema/guestbook'
+import { checkRateLimit, guestbookLimit, memberGuestbookLimit } from '@nelsonlaidev/kv'
 import { ORPCError } from '@orpc/server'
 import { and, count, countDistinct, desc, eq, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'

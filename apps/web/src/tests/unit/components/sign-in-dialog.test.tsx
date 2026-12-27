@@ -1,5 +1,5 @@
-import { DialogTrigger } from '@detent/ui/components/dialog'
-import { UIProvider } from '@detent/ui/components/ui-provider'
+import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
+import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -28,7 +28,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(message: ToastOptions) => void>(),
 }))
 
-vi.mock('@detent/auth/client', () => ({
+vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: {
     useSession: () => ({ data: null }),
     getLastUsedLoginMethod: () => 'github',
@@ -36,7 +36,7 @@ vi.mock('@detent/auth/client', () => ({
   },
 }))
 
-vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal()),

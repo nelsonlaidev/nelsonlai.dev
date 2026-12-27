@@ -1,7 +1,7 @@
 import type { BundledLanguage } from 'shiki'
 import type { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
-import { DEFAULT_SHIKI_THEME } from '@detent/mdx/theme'
+import { DEFAULT_SHIKI_THEME } from '@nelsonlaidev/mdx/theme'
 import { Fragment, useEffect, useState } from 'react'
 
 import { CodeBlock } from '@/components/mdx/code-block'

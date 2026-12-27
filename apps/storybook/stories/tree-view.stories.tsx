@@ -1,6 +1,6 @@
-import type { Node } from '@detent/ui/components/tree-view'
+import type { Node } from '@nelsonlaidev/ui/components/tree-view'
 
-import { createTreeCollection, TreeView } from '@detent/ui/components/tree-view'
+import { createTreeCollection, TreeView } from '@nelsonlaidev/ui/components/tree-view'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'

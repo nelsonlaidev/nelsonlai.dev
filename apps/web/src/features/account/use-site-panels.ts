@@ -1,6 +1,6 @@
 import type { SettingsSection } from './settings-dialog'
 
-import { authClient } from '@detent/auth/client'
+import { authClient } from '@nelsonlaidev/auth/client'
 import { useMatch, useRouter, useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'

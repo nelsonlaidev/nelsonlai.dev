@@ -1,4 +1,4 @@
-import { ExternalLink } from '@detent/ui/components/external-link'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 
 import preview from '../.storybook/preview'
 

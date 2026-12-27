@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { DialogClose, DialogContent, DialogTitle } from '@detent/ui/components/dialog'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
 import { XIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'

@@ -1,4 +1,4 @@
-# @detent/kv
+# @nelsonlaidev/kv
 
 This package provides Redis caching and rate limiting for the site's API.
 
@@ -6,7 +6,7 @@ Use `createCache` for cached reads and `checkRateLimit` with the appropriate pol
 
 ## Verify
 
-Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @detent/kv env:check`. Run `pnpm --filter @detent/kv typecheck` after changing the public API.
+Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @nelsonlaidev/kv env:check`. Run `pnpm --filter @nelsonlaidev/kv typecheck` after changing the public API.
 
 ## Review a key
 

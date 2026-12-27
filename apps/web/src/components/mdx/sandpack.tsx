@@ -12,10 +12,10 @@ import {
   useSandpack,
   useSandpackNavigation,
 } from '@codesandbox/sandpack-react'
-import { cn } from '@detent/ui/cn'
-import { Button } from '@detent/ui/components/button'
-import { buttonVariants } from '@detent/ui/components/button-styles'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { buttonVariants } from '@nelsonlaidev/ui/components/button-styles'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import {
   CheckIcon,
   CopyIcon,

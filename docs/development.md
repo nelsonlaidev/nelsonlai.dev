@@ -36,7 +36,7 @@ To resume development later, run `docker compose up -d --wait` and `pnpm dev`. S
 
 ## Verify changes
 
-Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @detent/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
+Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
 
 ### Browser tests
 
@@ -47,11 +47,11 @@ Run `pnpm test:e2e:install` once, then `pnpm test:e2e` for Chromium, including t
 To check Firefox and WebKit on desktop and run the focused keyboard and touch tests with forced colors, iPhone, Android, and iPad profiles, run the following commands.
 
 ```bash
-pnpm --filter @detent/web exec playwright install chromium firefox webkit
-pnpm --filter @detent/web test:e2e:devices
+pnpm --filter @nelsonlaidev/web exec playwright install chromium firefox webkit
+pnpm --filter @nelsonlaidev/web test:e2e:devices
 ```
 
-Limit a run to one browser with `pnpm --filter @detent/web test:e2e:devices --project='webkit*'`. The wildcard includes signed-in tests.
+Limit a run to one browser with `pnpm --filter @nelsonlaidev/web test:e2e:devices --project='webkit*'`. The wildcard includes signed-in tests.
 
 Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Review differences in `apps/web/test-results` before updating a baseline. For an intentional layout change, run `pnpm test:e2e --project=visual --update-snapshots` on both macOS and Linux and review the changed images in [the snapshot directory](../apps/web/src/tests/e2e/visual/snapshots/).
 
@@ -59,7 +59,7 @@ Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Revie
 
 ### Spotify
 
-Register `http://127.0.0.1:3000` as the redirect URI in the Spotify Developer Dashboard. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `apps/web/.env.local`, then run `pnpm --filter @detent/scripts spotify:auth` and open the local link it prints. If another process is listening on that IPv4 address and port, stop it before running the command.
+Register `http://127.0.0.1:3000` as the redirect URI in the Spotify Developer Dashboard. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `apps/web/.env.local`, then run `pnpm --filter @nelsonlaidev/scripts spotify:auth` and open the local link it prints. If another process is listening on that IPv4 address and port, stop it before running the command.
 
 The command requests `user-read-currently-playing` and `user-top-read`. After verifying playback and both rankings, it updates only `SPOTIFY_REFRESH_TOKEN` in the Git-ignored local file and shuts down. Reload the app if it is still using the old environment. Production credentials are managed separately.
 

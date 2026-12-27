@@ -1,4 +1,4 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@detent/ui/components/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@nelsonlaidev/ui/components/tabs'
 
 import preview from '../.storybook/preview'
 

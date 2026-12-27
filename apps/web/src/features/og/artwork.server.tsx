@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import type { PostSummary } from '@/features/posts/types'
 import type { ProjectArtwork } from '@/features/projects/types'
 
-import { panelModel } from '@detent/ui/components/control-panel'
-import { Logo } from '@detent/ui/components/logo'
+import { panelModel } from '@nelsonlaidev/ui/components/control-panel'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import receiver from '@/components/nl08.json'
@@ -230,10 +230,10 @@ async function designArtwork() {
     parts,
   } = panelModel
   const [{ default: body }, { default: slider }, { default: toggle }, { default: key }] = await Promise.all([
-    import('@detent/ui/assets/nl11/nl11-body.webp?inline'),
-    import('@detent/ui/assets/nl11/nl11-slider.webp?inline'),
-    import('@detent/ui/assets/nl11/nl11-switch.webp?inline'),
-    import('@detent/ui/assets/nl11/nl11-key.webp?inline'),
+    import('@nelsonlaidev/ui/assets/nl11/nl11-body.webp?inline'),
+    import('@nelsonlaidev/ui/assets/nl11/nl11-slider.webp?inline'),
+    import('@nelsonlaidev/ui/assets/nl11/nl11-switch.webp?inline'),
+    import('@nelsonlaidev/ui/assets/nl11/nl11-key.webp?inline'),
   ])
   const layers = { slider, switch: toggle, key }
   return (

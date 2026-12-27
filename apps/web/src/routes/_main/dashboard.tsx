@@ -1,6 +1,6 @@
-import { cn } from '@detent/ui/cn'
-import { ExternalLink } from '@detent/ui/components/external-link'
 import { SiGithub, SiSpotify } from '@icons-pack/react-simple-icons'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'

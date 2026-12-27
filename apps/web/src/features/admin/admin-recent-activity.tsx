@@ -1,6 +1,6 @@
 import type { AdminRecentActivityOutput } from './types'
 
-import { Dialog, DialogTrigger } from '@detent/ui/components/dialog'
+import { Dialog, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouter, useSearch } from '@tanstack/react-router'
 import { ChevronRightIcon, MessageSquareIcon, MessagesSquareIcon } from 'lucide-react'

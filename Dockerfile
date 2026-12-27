@@ -12,7 +12,7 @@ COPY .gitignore pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY patches/ ./patches/
 COPY apps/ ./apps/
 COPY packages/ ./packages/
-RUN turbo prune @detent/web --docker
+RUN turbo prune @nelsonlaidev/web --docker
 
 FROM tools AS build
 COPY --from=prune /app/out/json/ ./
@@ -42,7 +42,7 @@ RUN --mount=type=bind,source=.,target=/build-context \
     printf '%s' "$SENTRY_RELEASE" > /app/.sentry-release; \
     export SENTRY_RELEASE; \
     echo "Sentry release: ${SENTRY_RELEASE:-not configured}"; \
-    pnpm exec turbo run build --filter=@detent/web
+    pnpm exec turbo run build --filter=@nelsonlaidev/web
 
 FROM build AS publish
 ARG SENTRY_URL
@@ -56,7 +56,7 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
       : "${SENTRY_URL:?Missing SENTRY_URL}" "${SENTRY_ORG:?Missing SENTRY_ORG}" \
         "${SENTRY_PROJECT:?Missing SENTRY_PROJECT}" "${SENTRY_RELEASE:?Missing SENTRY_RELEASE}"; \
       export SENTRY_AUTH_TOKEN="$(cat /run/secrets/SENTRY_AUTH_TOKEN)"; \
-      pnpm --filter @detent/web run sourcemaps:upload --release "$SENTRY_RELEASE"; \
+      pnpm --filter @nelsonlaidev/web run sourcemaps:upload --release "$SENTRY_RELEASE"; \
     else \
       echo "No source map upload secret; skipping upload."; \
     fi && \

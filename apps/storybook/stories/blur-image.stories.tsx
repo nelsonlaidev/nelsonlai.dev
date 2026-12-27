@@ -1,6 +1,6 @@
-import { BlurImage } from '@detent/ui/components/blur-image'
-import { Button } from '@detent/ui/components/button'
-import { Skeleton } from '@detent/ui/components/skeleton'
+import { BlurImage } from '@nelsonlaidev/ui/components/blur-image'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 import { useEffect, useState } from 'react'
 
 import preview from '../.storybook/preview'

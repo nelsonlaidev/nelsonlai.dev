@@ -1,4 +1,4 @@
-import { UIProvider } from '@detent/ui/components/ui-provider'
+import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 import { ORPCError } from '@orpc/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'

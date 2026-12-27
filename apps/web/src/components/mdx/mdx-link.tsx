@@ -1,4 +1,4 @@
-import { ExternalLink } from '@detent/ui/components/external-link'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Link } from '@tanstack/react-router'
 
 type MdxLinkProps = React.ComponentProps<'a'>

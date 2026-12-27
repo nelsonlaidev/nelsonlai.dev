@@ -1,6 +1,6 @@
-import { BlurImage } from '@detent/ui/components/blur-image'
-import { ExternalLink, ExternalLinkArrow } from '@detent/ui/components/external-link'
 import { SiGithub } from '@icons-pack/react-simple-icons'
+import { BlurImage } from '@nelsonlaidev/ui/components/blur-image'
+import { ExternalLink, ExternalLinkArrow } from '@nelsonlaidev/ui/components/external-link'
 import { ExternalLinkIcon } from 'lucide-react'
 
 type LinkCardProps = { href: string; hostname: string; title: string } | { repository: string }

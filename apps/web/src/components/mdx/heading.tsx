@@ -3,7 +3,7 @@
 // Source: https://github.com/fuma-nama/fumadocs/blob/82c273917280f63da95687852135f89a08593e71/packages/ui/src/components/heading.tsx
 //
 // Modified by: Nelson Lai
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { LinkIcon } from 'lucide-react'
 
 type HeadingProps = React.ComponentProps<'h2'> & {

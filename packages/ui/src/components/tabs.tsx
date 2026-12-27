@@ -2,7 +2,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { WithStringClassName } from '../types'
 
 import { Tabs as TabsPrimitive } from '@base-ui/react/tabs'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { cva } from 'class-variance-authority'
 
 type TabsProps = WithStringClassName<TabsPrimitive.Root.Props>

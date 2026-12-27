@@ -1,6 +1,6 @@
-import type { TOC } from '@detent/mdx'
+import type { TOC } from '@nelsonlaidev/mdx'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { ListIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'

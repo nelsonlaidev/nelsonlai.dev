@@ -28,7 +28,7 @@ const fixture = vi.hoisted(() => ({
   >(),
 }))
 
-vi.mock('@detent/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
+vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 function source(name: string, data: object) {
   return {

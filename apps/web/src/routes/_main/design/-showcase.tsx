@@ -1,5 +1,5 @@
-import { cn } from '@detent/ui/cn'
-import { Button } from '@detent/ui/components/button'
+import { cn } from '@nelsonlaidev/ui/cn'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   Dialog,
   DialogContent,
@@ -7,28 +7,28 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@detent/ui/components/dialog'
+} from '@nelsonlaidev/ui/components/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@detent/ui/components/dropdown-menu'
-import { Input } from '@detent/ui/components/input'
-import { InputGroup, InputGroupAddon, InputGroupTextarea } from '@detent/ui/components/input-group'
+} from '@nelsonlaidev/ui/components/dropdown-menu'
+import { Input } from '@nelsonlaidev/ui/components/input'
+import { InputGroup, InputGroupAddon, InputGroupTextarea } from '@nelsonlaidev/ui/components/input-group'
 import {
   Popover,
   PopoverContent,
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
-} from '@detent/ui/components/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@detent/ui/components/select'
-import { Skeleton } from '@detent/ui/components/skeleton'
-import { Slider } from '@detent/ui/components/slider'
-import { Switch } from '@detent/ui/components/switch'
-import { toast } from '@detent/ui/components/toast'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@detent/ui/components/tooltip'
+} from '@nelsonlaidev/ui/components/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nelsonlaidev/ui/components/select'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
+import { Slider } from '@nelsonlaidev/ui/components/slider'
+import { Switch } from '@nelsonlaidev/ui/components/switch'
+import { toast } from '@nelsonlaidev/ui/components/toast'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import { useHydrated } from '@tanstack/react-router'
 import { CheckCircleIcon, ChevronDownIcon, CopyIcon, InfoIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useId, useState } from 'react'

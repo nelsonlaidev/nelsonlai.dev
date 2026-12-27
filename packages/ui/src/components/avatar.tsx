@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Avatar as AvatarPrimitive } from '@base-ui/react/avatar'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 type AvatarProps = {
   size?: 'default' | 'sm' | 'lg'

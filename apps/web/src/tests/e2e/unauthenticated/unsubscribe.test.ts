@@ -1,6 +1,6 @@
-import { comments } from '@detent/db/schema/comments'
-import { posts } from '@detent/db/schema/posts'
 import en from '@messages/en.json' with { type: 'json' }
+import { comments } from '@nelsonlaidev/db/schema/comments'
+import { posts } from '@nelsonlaidev/db/schema/posts'
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 import { SignJWT } from 'jose'

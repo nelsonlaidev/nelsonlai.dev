@@ -1,13 +1,13 @@
-import { Button } from '@detent/ui/components/button'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogPrimitive,
   DialogTitle,
-} from '@detent/ui/components/dialog'
-import { Textarea } from '@detent/ui/components/textarea'
-import { toast } from '@detent/ui/components/toast'
+} from '@nelsonlaidev/ui/components/dialog'
+import { Textarea } from '@nelsonlaidev/ui/components/textarea'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useRef } from 'react'
 
 import { m } from '@/paraglide/messages'

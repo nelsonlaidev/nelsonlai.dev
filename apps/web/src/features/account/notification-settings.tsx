@@ -1,7 +1,7 @@
-import { Field, FieldContent, FieldDescription, FieldLabel } from '@detent/ui/components/field'
-import { Skeleton } from '@detent/ui/components/skeleton'
-import { Switch } from '@detent/ui/components/switch'
-import { toast } from '@detent/ui/components/toast'
+import { Field, FieldContent, FieldDescription, FieldLabel } from '@nelsonlaidev/ui/components/field'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
+import { Switch } from '@nelsonlaidev/ui/components/switch'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId } from 'react'
 

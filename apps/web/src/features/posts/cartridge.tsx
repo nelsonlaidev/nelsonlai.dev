@@ -1,7 +1,7 @@
 // cspell:words evenodd
 import type { PostSummary } from './types'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 import { devices } from '@/lib/devices'
 import { m } from '@/paraglide/messages'

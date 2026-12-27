@@ -2,7 +2,7 @@ import './blog.css'
 
 import type { PostSummary } from './types'
 
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { Link, useHydrated } from '@tanstack/react-router'
 import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'

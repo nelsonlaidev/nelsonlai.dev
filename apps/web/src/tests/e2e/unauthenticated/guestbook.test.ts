@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
-import { guestbookMessages, guestbookVisitors } from '@detent/db/schema/guestbook'
 import en from '@messages/en.json' with { type: 'json' }
+import { guestbookMessages, guestbookVisitors } from '@nelsonlaidev/db/schema/guestbook'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray } from 'drizzle-orm'
 

@@ -1,7 +1,7 @@
 import type { WithStringClassName } from '../types'
 
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { createContext, use, useMemo } from 'react'
 
 type DrawerContextProps = {

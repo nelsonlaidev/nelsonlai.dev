@@ -1,4 +1,4 @@
-import type { Outputs } from '@detent/api/routers'
+import type { Outputs } from '@nelsonlaidev/api/routers'
 import type { Page } from '@playwright/test'
 
 import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/client'

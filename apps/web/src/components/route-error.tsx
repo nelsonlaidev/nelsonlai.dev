@@ -1,6 +1,6 @@
 import type { ErrorComponentProps } from '@tanstack/react-router'
 
-import { toast } from '@detent/ui/components/toast'
+import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useRouter } from '@tanstack/react-router'
 import { useEffect } from 'react'
 

@@ -1,5 +1,5 @@
 import { Input as InputPrimitive } from '@base-ui/react/input'
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 import { textControl } from './field-styles'
 

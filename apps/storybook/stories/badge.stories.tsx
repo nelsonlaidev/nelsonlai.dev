@@ -1,4 +1,4 @@
-import { Badge } from '@detent/ui/components/badge'
+import { Badge } from '@nelsonlaidev/ui/components/badge'
 import { CheckIcon } from 'lucide-react'
 
 import preview from '../.storybook/preview'

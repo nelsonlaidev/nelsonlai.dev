@@ -1,5 +1,5 @@
-import { Input } from '@detent/ui/components/input'
-import { Label } from '@detent/ui/components/label'
+import { Input } from '@nelsonlaidev/ui/components/input'
+import { Label } from '@nelsonlaidev/ui/components/label'
 
 import preview from '../.storybook/preview'
 

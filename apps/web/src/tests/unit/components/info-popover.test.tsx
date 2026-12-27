@@ -1,4 +1,4 @@
-import { InfoPopover } from '@detent/ui/components/info-popover'
+import { InfoPopover } from '@nelsonlaidev/ui/components/info-popover'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 

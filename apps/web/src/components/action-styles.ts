@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 const actionLayout = cn(
   'studio-action inline-flex items-center justify-center rounded-control border font-medium tracking-label',

@@ -1,4 +1,4 @@
-import { postLikes, posts } from '@detent/db/schema/posts'
+import { postLikes, posts } from '@nelsonlaidev/db/schema/posts'
 import { ORPCError } from '@orpc/server'
 import { and, eq, sql, sum } from 'drizzle-orm'
 

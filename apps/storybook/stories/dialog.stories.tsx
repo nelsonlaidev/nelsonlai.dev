@@ -1,4 +1,4 @@
-import { Button } from '@detent/ui/components/button'
+import { Button } from '@nelsonlaidev/ui/components/button'
 import {
   Dialog,
   DialogClose,
@@ -9,10 +9,10 @@ import {
   DialogPrimitive,
   DialogTitle,
   DialogTrigger,
-} from '@detent/ui/components/dialog'
-import { Input } from '@detent/ui/components/input'
-import { Label } from '@detent/ui/components/label'
-import { createRange } from '@detent/utils'
+} from '@nelsonlaidev/ui/components/dialog'
+import { Input } from '@nelsonlaidev/ui/components/input'
+import { Label } from '@nelsonlaidev/ui/components/label'
+import { createRange } from '@nelsonlaidev/utils'
 import { useState } from 'react'
 
 import preview from '../.storybook/preview'

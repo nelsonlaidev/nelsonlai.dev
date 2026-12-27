@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 
-import { sessions, users } from '@detent/db/schema/auth'
+import { sessions, users } from '@nelsonlaidev/db/schema/auth'
 import { createId } from '@paralleldrive/cuid2'
 import { test as base } from '@playwright/test'
 import { eq } from 'drizzle-orm'

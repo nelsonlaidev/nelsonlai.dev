@@ -1,4 +1,4 @@
-import { Skeleton } from '@detent/ui/components/skeleton'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 
 import preview from '../.storybook/preview'
 

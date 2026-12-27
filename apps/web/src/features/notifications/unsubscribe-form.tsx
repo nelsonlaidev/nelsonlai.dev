@@ -1,7 +1,7 @@
-import { Button } from '@detent/ui/components/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@detent/ui/components/card'
-import { Skeleton } from '@detent/ui/components/skeleton'
-import { Spinner } from '@detent/ui/components/spinner'
+import { Button } from '@nelsonlaidev/ui/components/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@nelsonlaidev/ui/components/card'
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
+import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { ORPCError } from '@orpc/client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 

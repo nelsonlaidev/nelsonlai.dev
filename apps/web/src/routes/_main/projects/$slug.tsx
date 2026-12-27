@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 

@@ -8,9 +8,9 @@ vi.mock('@/lib/orpc-context', () => ({
   createORPCContext: vi.fn<() => Promise<Record<string, never>>>().mockResolvedValue({}),
 }))
 
-vi.mock('@detent/api/routers', async () => {
+vi.mock('@nelsonlaidev/api/routers', async () => {
   const { os } = await import('@orpc/server')
-  const { PostSlugInputSchema } = await import('@detent/api/schema/posts')
+  const { PostSlugInputSchema } = await import('@nelsonlaidev/api/schema/posts')
 
   return {
     router: { posts: { likes: os.input(PostSlugInputSchema).handler(() => ({ likes: 0, currentUserLikes: 0 })) } },

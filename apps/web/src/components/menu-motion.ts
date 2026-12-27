@@ -1,4 +1,4 @@
-import { cn } from '@detent/ui/cn'
+import { cn } from '@nelsonlaidev/ui/cn'
 
 export const menuPanelClassName = cn(
   'max-[801px]:data-closed:animate-none!',
