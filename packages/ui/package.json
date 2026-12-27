@@ -1,7 +1,7 @@
 {
   "name": "@nelsonlaidev/ui",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "type": "module",
   "exports": {
     "./assets/*": "./src/assets/*",

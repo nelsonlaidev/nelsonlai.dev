@@ -2,7 +2,7 @@
 
 Copyright © 2026 Nelson Lai and the respective contributors.
 
-The original software in this redesign is licensed under the [GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`), without warranty as described in sections 15 and 16. This includes the frontend, backend, UI components, interaction and animation logic, and first-party web build tools. Package license fields describe software. See [artwork and content](ASSETS.md) for the separate materials.
+The [MIT License](LICENSE) covers the first-party software in this repository. This includes the frontend, backend, UI components, interaction and animation logic, and first-party web build tools. Package license fields describe software. See [artwork and content](ASSETS.md) for the separate materials.
 
 Earlier releases retain the terms under which they were distributed.
 

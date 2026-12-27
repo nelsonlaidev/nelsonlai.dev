@@ -1,7 +1,7 @@
 {
   "name": "@nelsonlaidev/storybook",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "storybook": "storybook dev --port 6006",

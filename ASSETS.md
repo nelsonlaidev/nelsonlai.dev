@@ -4,7 +4,7 @@ Copyright © 2026 Nelson Lai. All rights reserved in the original artwork, desig
 
 The [software license](LICENSE) covers the program. It does not grant a new license to republish my separate creative work, use my identity or imply endorsement. Viewing the portfolio, receiving a copy of the code and obtaining permission to redistribute separate artwork are different things. For permission to reuse reserved material, contact [Nelson Lai](mailto:me@nelsonlai.dev).
 
-These boundaries do not restrict rights under the AGPL, earlier grants, third-party licenses or applicable law. A file can contain both code and artwork. In particular, the logic that positions, animates or displays a design remains software. Do not withhold any required Corresponding Source.
+These boundaries preserve rights under the MIT License, earlier grants, third-party licenses, and applicable law. A file can contain both code and artwork. The MIT License covers the first-party logic that positions, animates, or displays a design.
 
 ## Replacement map
 
@@ -18,7 +18,7 @@ Paths are relative to the repository root. The table identifies material within 
 | Editorial content                  | `apps/web/content/` in every language, original prose in `apps/web/messages/`, photos and original media under `apps/web/public/images/` and `apps/web/public/videos/` | Write your own articles, captions, biography, project copy and translations. Replace personal details and media. Functional labels, message bindings, schemas, MDX components and software examples remain code where applicable. |
 | Documentation and demos            | `.github/images/`, `apps/storybook/stories/public/`                                                                                                                    | Capture your own README images, comparisons and catalog artwork. Check fixtures for personal data.                                                                                                                                |
 
-The control projections in `apps/web/src/**/nl*.json`, the project model and specimen JSON, and the NL–11 layout data are part of the implementation. Keep the data required to run the covered version with its source. If you replace the geometry, update the hit areas and check keyboard and touch interaction.
+The control projections in `apps/web/src/**/nl*.json`, the project model and specimen JSON, and the NL–11 layout data are part of the implementation and share its MIT License. If you replace the geometry, update the hit areas and check keyboard and touch interaction.
 
 ## Release decisions
 
@@ -29,4 +29,4 @@ The control projections in `apps/web/src/**/nl*.json`, the project model and spe
 - The email preview uses fictional conversations. The pixel masks in `alex.png` and `mira.png` match sprites 2 and 0 in the [visitor artwork](packages/api/src/schema/avatar.ts), respectively. Use synthetic profiles for captures of comments, the guestbook and admin screens. Inspect the final pixels for personal data.
 - The [home instrument](apps/web/src/routes/_main/-components/home/sound.ts) synthesizes sound with Web Audio. Keep its code with the software. Exclude provider recordings, cover art and cached account data from downloads and publicity unless separately cleared.
 
-Retain [third-party notices](NOTICE.md) and all source required to modify, build and run the covered software.
+Keep the copyright and permission notices in the [MIT License](LICENSE) with copies or substantial portions of the software. Retain the applicable [third-party notices](NOTICE.md).

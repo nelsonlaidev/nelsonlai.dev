@@ -21,3 +21,7 @@ Define shared colors, type, and motion in [globals.css](src/styles/globals.css).
 1. Find the [component](src/components/) and its [story](../../apps/storybook/stories/). Keep behavior in the component and demo state in the story.
 2. Check [shared styles](src/styles/globals.css) before adding a token. Verify both themes and a narrow viewport.
 3. Exercise the keyboard path, including focus return after dismissal. For NL–11, check the dial, slider and switch against the [projection](src/components/control-panel/nl11.json).
+
+## License
+
+MIT. Copyright © 2026 Nelson Lai. The package includes the license and component source. See the [project notices](https://github.com/nelsonlaidev/nelsonlai.dev/blob/main/NOTICE.md).

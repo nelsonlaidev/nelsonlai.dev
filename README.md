@@ -53,7 +53,7 @@ The animated preview, visitor pass and dashboard use sample data.
 
 ## License and support
 
-The website code, including the server, UI components and interactions, is licensed under [GNU AGPL v3 only](LICENSE). [Browse the web source](apps/web/src/) or [review the third-party notices](NOTICE.md).
+The website, server, UI library, and other first-party software in this repository are available under the [MIT License](LICENSE). [Browse the web source](apps/web/src/) or [review the third-party notices](NOTICE.md).
 
 **Artwork and content have separate terms.** Replace my name, logo, instrument designs, 3D scenes, renders, photos and writing before publishing your own version. See the [asset and replacement guide](ASSETS.md) for paths and third-party exceptions.
 
