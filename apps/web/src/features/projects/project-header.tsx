@@ -17,7 +17,7 @@ import { getLocale } from '@/paraglide/runtime'
 
 import { displayCase, projectCaption, stripe } from './catalog'
 import { ProjectArt } from './project-art'
-import { previewOptions } from './project-card'
+import { previewOptions } from './project-navigation'
 
 type DetailProps = {
   project: ProjectSummary
@@ -275,7 +275,10 @@ export function ProjectHeader(props: DetailProps) {
                 onClick={() => {
                   if (target)
                     void router.navigate({
-                      ...previewOptions(from, target.slug, shared ? 'advanced' : false, from === '.'),
+                      ...previewOptions(from, target.slug, {
+                        shared: shared ? 'advanced' : false,
+                        searchAll: from === '.',
+                      }),
                       replace: true,
                     })
                 }}

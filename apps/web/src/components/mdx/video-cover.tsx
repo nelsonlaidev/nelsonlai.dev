@@ -12,12 +12,13 @@ const tapeClassName = cn(
   '[transition:transform_320ms_cubic-bezier(.16,.72,.36,1)] motion-reduce:[transition:none] pointer-fine:group-hover/cover:transform-[translateY(-52%)_rotate(-2deg)]',
 )
 
-export type VideoCoverProps = {
+export type VideoCoverDetails = {
   title: string
   shortTitle?: string
   name: string
-  duration?: string
 } & ({ artwork: string; number?: never } | { artwork?: never; number: number | string })
+
+type VideoCoverProps = VideoCoverDetails & { duration?: string }
 
 export function VideoCover(props: VideoCoverProps) {
   const { title, shortTitle, name, number, artwork, duration } = props

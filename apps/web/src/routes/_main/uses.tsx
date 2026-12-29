@@ -8,7 +8,7 @@ import { CpuIcon, EyeIcon, EyeOffIcon, LinkIcon, MoonIcon, SunIcon } from 'lucid
 import { use, useRef, useState } from 'react'
 
 import { SiteControlsContext } from '@/components/main-layout'
-import { getEquipment } from '@/features/pages/equipment'
+import { deskDevices, getEquipment } from '@/features/pages/equipment'
 import { EquipmentIcon } from '@/features/pages/equipment-icon'
 import { deviceTitle, infoHeading, infoIntro, infoPage, infoSection, infoStage } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
@@ -51,10 +51,8 @@ export const Route = createFileRoute('/_main/uses')({
 })
 
 const [width = 1, height = 1] = projection.size
-const deviceMap = new Map<string, (typeof projection.devices)[keyof typeof projection.devices]>(
-  Object.entries(projection.devices).map(([key, item]) => [`gear-${key}`, item] as const),
-)
 const markerPreference = 'nl.uses.markers'
+const pinStep: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 const sourceLink = cn(
   'grid size-[2.6rem] shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground min-[801px]:max-[1101px]:w-8',
   'motion-safe:[&_svg]:transition-[translate,color] motion-safe:[&_svg]:duration-(--surface-duration) motion-safe:[&_svg]:ease-(--motion-out)',
@@ -70,6 +68,26 @@ const text = cn(
 function RouteComponent() {
   const gear = getEquipment()
   const desk = gear.filter((item) => item.group === 'setup')
+  // Keep hit areas below all pins, and the active label above both layers.
+  const deskTargets = desk.flatMap((item) => {
+    const device = deskDevices.get(item.id)
+    if (!device) return []
+
+    const shape = device.shape.map(([x = 0, y = 0]) => `${(x * 100) / width}% ${(y * 100) / height}%`).join(',')
+    const [x = 0, y = 0] = device.pin
+    const left = (x * 100) / width
+    const position = { left: `${left}%`, top: `${(y * 100) / height}%` }
+
+    return [
+      {
+        item,
+        clipPath: `polygon(${shape})`,
+        position,
+        labelTransform: `translateX(clamp(-${left}cqw,-50%,calc(${100 - left}cqw - 100%)))`,
+      },
+    ]
+  })
+
   const hash = useRouterState({ select: (state) => state.location.hash })
   const navigate = Route.useNavigate()
   const stageRef = useRef<HTMLFieldSetElement>(null)
@@ -89,8 +107,9 @@ function RouteComponent() {
   const markers = !hydrated || savedMarkers
 
   const [hover, setHover] = useState<string>()
-  const selected = hydrated && deviceMap.has(hash) ? hash : undefined
+  const selected = hydrated && deskDevices.has(hash) ? hash : undefined
   const active = hover ?? selected
+  const activeTarget = deskTargets.find(({ item }) => item.id === active)
   const night = manual ?? (hydrated && dark)
   const groups = [
     { key: 'hardware', id: 'pc-build', title: m.uses_build() },
@@ -98,14 +117,14 @@ function RouteComponent() {
     { key: 'software', id: 'software', title: m.uses_apps() },
   ]
 
-  function select(id: string, fromDesk: boolean) {
-    const next = id === selected ? '' : id
+  function selectItem(selection?: { id: string; from: 'desk' | 'list' }) {
+    const next = selection && selection.id !== selected ? selection.id : ''
     setHover(undefined)
     void navigate({ hash: next, replace: true, resetScroll: false, hashScrollIntoView: false })
 
     if (!next) return
 
-    const target = fromDesk ? document.querySelector(`#${id}`) : stageRef.current
+    const target = selection?.from === 'desk' ? document.querySelector(`#${next}`) : stageRef.current
     if (!target) return
 
     const { top, bottom } = target.getBoundingClientRect()
@@ -117,8 +136,41 @@ function RouteComponent() {
     })
   }
 
-  function preview(event: React.PointerEvent, id: string) {
-    if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) setHover(id)
+  function deskButtonProps(id: string, source: 'shape' | 'pin' | 'list') {
+    return {
+      onClick() {
+        selectItem({ id, from: source === 'list' ? 'list' : 'desk' })
+      },
+      onPointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+        if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) setHover(id)
+      },
+      onPointerLeave() {
+        setHover(undefined)
+      },
+      onFocus(event: React.FocusEvent<HTMLButtonElement>) {
+        if (source !== 'shape' && event.currentTarget.matches(':focus-visible')) setHover(id)
+      },
+      onBlur() {
+        if (source !== 'shape') setHover(undefined)
+      },
+      onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+        if (event.key === 'Escape') {
+          selectItem()
+          return
+        }
+        if (source !== 'pin' || event.altKey || event.ctrlKey || event.metaKey) return
+
+        const step = pinStep[event.key]
+        if (!step) return
+        event.preventDefault()
+
+        const pins = stageRef.current?.querySelectorAll<HTMLButtonElement>('[data-pin]')
+        if (!pins?.length) return
+
+        const index = deskTargets.findIndex((target) => target.item.id === id)
+        pins[(index + step + pins.length) % pins.length]?.focus()
+      },
+    }
   }
 
   return (
@@ -138,7 +190,7 @@ function RouteComponent() {
               aria-pressed={markers}
               className='grid size-[2.8rem] shrink-0 place-items-center rounded-[11px] border bg-popover hover:bg-muted'
               onClick={() => {
-                if (markers && selected) select('', false)
+                if (markers && selected) selectItem()
                 setSavedMarkers(!markers)
                 try {
                   localStorage.setItem(markerPreference, markers ? 'off' : 'on')
@@ -213,112 +265,49 @@ function RouteComponent() {
             height={height}
             draggable={false}
           />
-          {desk.map((item) => {
-            const device = deviceMap.get(item.id)
-            if (!device) return null
-            const shape = device.shape.map(([x = 0, y = 0]) => `${(x * 100) / width}% ${(y * 100) / height}%`).join(',')
-
-            return (
-              <button
-                type='button'
-                aria-hidden='true'
-                tabIndex={-1}
-                key={item.id}
-                style={{ clipPath: `polygon(${shape})` }}
-                className='absolute inset-0'
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') select('', false)
-                }}
-                onPointerMove={(event) => {
-                  preview(event, item.id)
-                }}
-                onPointerLeave={() => {
-                  setHover(undefined)
-                }}
-                onClick={() => {
-                  select(item.id, true)
-                }}
-              />
-            )
-          })}
-          {desk.map((item, index) => {
-            const device = deviceMap.get(item.id)
-            if (!device) return null
-
-            const [x = 0, y = 0] = device.pin
-            const left = `${(x * 100) / width}%`
-            const top = `${(y * 100) / height}%`
-            return (
-              <button
-                key={item.id}
-                data-pin={item.id}
-                type='button'
-                className='absolute grid size-9 -translate-1/2 place-items-center rounded-full focus-visible:**:opacity-100 max-[801px]:size-[clamp(26px,8.5vw,36px)]'
-                style={{ left, top }}
-                aria-label={item.name}
-                aria-pressed={item.id === selected}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') select('', false)
-                  if (event.altKey || event.ctrlKey || event.metaKey) return
-
-                  const step: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
-                  const delta = step[event.key]
-                  if (!delta) return
-                  event.preventDefault()
-
-                  const pins = stageRef.current?.querySelectorAll<HTMLButtonElement>('[data-pin]')
-                  if (pins && pins.length > 0) pins[(index + delta + pins.length) % pins.length]?.focus()
-                }}
-                onClick={() => {
-                  select(item.id, true)
-                }}
-                onPointerMove={(event) => {
-                  preview(event, item.id)
-                }}
-                onPointerLeave={() => {
-                  setHover(undefined)
-                }}
-                onBlur={() => {
-                  setHover(undefined)
-                }}
-                onFocus={(event) => {
-                  if (event.target.matches(':focus-visible')) setHover(item.id)
-                }}
-              >
-                <span
-                  className={cn(
-                    'pointer-events-none size-3.25 rounded-full border-[2.5px] border-white bg-orange shadow-[0_1px_5px_#0007,0_0_0_5px_#ffffff30] motion-safe:transition-[scale,box-shadow] motion-safe:duration-180 motion-safe:ease-[ease] max-[801px]:size-2.75 max-[801px]:border-2',
-                    active !== item.id && 'max-[801px]:shadow-[0_1px_3px_#0006,0_0_0_3px_#ffffff30]',
-                    active === item.id
-                      ? 'scale-[1.28] shadow-[0_0_0_4px_#ff531f66,0_0_0_9px_#ff5e243b,0_1px_6px_#0006]'
-                      : !markers && 'opacity-0 group-hover:opacity-100',
-                  )}
-                />
-              </button>
-            )
-          })}
-          {desk.map((item) => {
-            const device = deviceMap.get(item.id)
-            if (!device || active !== item.id) return null
-
-            const [x = 0, y = 0] = device.pin
-            const left = (x * 100) / width
-
-            return (
+          {deskTargets.map(({ item, clipPath }) => (
+            <button
+              type='button'
+              aria-hidden='true'
+              tabIndex={-1}
+              key={item.id}
+              style={{ clipPath }}
+              className='absolute inset-0'
+              {...deskButtonProps(item.id, 'shape')}
+            />
+          ))}
+          {deskTargets.map(({ item, position }) => (
+            <button
+              key={item.id}
+              data-pin={item.id}
+              type='button'
+              className='absolute grid size-9 -translate-1/2 place-items-center rounded-full focus-visible:**:opacity-100 max-[801px]:size-[clamp(26px,8.5vw,36px)]'
+              style={position}
+              aria-label={item.name}
+              aria-pressed={item.id === selected}
+              {...deskButtonProps(item.id, 'pin')}
+            >
               <span
-                key={item.id}
-                aria-hidden='true'
-                style={{
-                  left: `${left}%`,
-                  top: `${(y * 100) / height}%`,
-                  transform: `translateX(clamp(-${left}cqw,-50%,calc(${100 - left}cqw - 100%)))`,
-                }}
-                className='pointer-events-none absolute -translate-y-[calc(100%+1.55rem)] rounded-[7px] bg-[#191919] px-[.74rem] py-[.43rem] text-detail font-[510] tracking-[-.01em] whitespace-nowrap text-white shadow-[0_4px_14px_#0002] motion-safe:transition-[margin-top,opacity] motion-safe:duration-(--small) motion-safe:ease-(--motion-out) max-[561px]:text-[.83rem] starting:motion-safe:mt-0.75 starting:motion-safe:opacity-0'
-              >
-                {item.name}
-              </span>
-            )
-          })}
+                className={cn(
+                  'pointer-events-none size-3.25 rounded-full border-[2.5px] border-white bg-orange shadow-[0_1px_5px_#0007,0_0_0_5px_#ffffff30] motion-safe:transition-[scale,box-shadow] motion-safe:duration-180 motion-safe:ease-[ease] max-[801px]:size-2.75 max-[801px]:border-2',
+                  active !== item.id && 'max-[801px]:shadow-[0_1px_3px_#0006,0_0_0_3px_#ffffff30]',
+                  active === item.id
+                    ? 'scale-[1.28] shadow-[0_0_0_4px_#ff531f66,0_0_0_9px_#ff5e243b,0_1px_6px_#0006]'
+                    : !markers && 'opacity-0 group-hover:opacity-100',
+                )}
+              />
+            </button>
+          ))}
+          {activeTarget && (
+            <span
+              key={activeTarget.item.id}
+              aria-hidden='true'
+              style={{ ...activeTarget.position, transform: activeTarget.labelTransform }}
+              className='pointer-events-none absolute -translate-y-[calc(100%+1.55rem)] rounded-[7px] bg-[#191919] px-[.74rem] py-[.43rem] text-detail font-[510] tracking-[-.01em] whitespace-nowrap text-white shadow-[0_4px_14px_#0002] motion-safe:transition-[margin-top,opacity] motion-safe:duration-(--small) motion-safe:ease-(--motion-out) max-[561px]:text-[.83rem] starting:motion-safe:mt-0.75 starting:motion-safe:opacity-0'
+            >
+              {activeTarget.item.name}
+            </span>
+          )}
         </fieldset>
         <ul>
           {desk.map((item) => (
@@ -335,24 +324,7 @@ function RouteComponent() {
                 type='button'
                 className='flex min-h-[clamp(4.1rem,5.67vw,4.86rem)] flex-1 items-center gap-4 py-[.72rem] text-left max-[801px]:min-h-[4.65rem] min-[801px]:max-[1101px]:gap-3'
                 aria-pressed={selected === item.id}
-                onPointerMove={(event) => {
-                  preview(event, item.id)
-                }}
-                onPointerLeave={() => {
-                  setHover(undefined)
-                }}
-                onBlur={() => {
-                  setHover(undefined)
-                }}
-                onFocus={(event) => {
-                  if (event.target.matches(':focus-visible')) setHover(item.id)
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === 'Escape') select('', false)
-                }}
-                onClick={() => {
-                  select(item.id, false)
-                }}
+                {...deskButtonProps(item.id, 'list')}
               >
                 <EquipmentIcon src={item.image} />
                 <span className={text}>

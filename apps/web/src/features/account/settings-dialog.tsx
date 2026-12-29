@@ -26,9 +26,9 @@ import { lazy, Suspense, useRef, useState } from 'react'
 
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { ReadingPreferences } from '@/features/posts/reading-preferences'
-import { changeLocale, LOCALE_LABELS } from '@/lib/locales'
+import { changeLocale, LOCALE_OPTIONS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
-import { getLocale, locales } from '@/paraglide/runtime'
+import { getLocale } from '@/paraglide/runtime'
 
 const panels = {
   profile: async () => import('./profile'),
@@ -297,7 +297,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                       aria-label={m.nav_change_language()}
                       containerClassName='max-w-[55%] border-edge text-body'
                       value={locale}
-                      options={locales.map((value) => ({ value, label: LOCALE_LABELS[value], lang: value }))}
+                      options={LOCALE_OPTIONS}
                       onValueChange={changeLocale}
                     />
                   </div>

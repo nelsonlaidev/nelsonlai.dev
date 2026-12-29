@@ -1,18 +1,22 @@
+import type { Database } from '@nelsonlaidev/db'
+
 import { sessions, users } from '@nelsonlaidev/db/schema/auth'
 import { comments } from '@nelsonlaidev/db/schema/comments'
 import { guestbookMessages as messages } from '@nelsonlaidev/db/schema/guestbook'
 import { moderationLogs } from '@nelsonlaidev/db/schema/moderation'
-import { posts } from '@nelsonlaidev/db/schema/posts'
 import { ORPCError } from '@orpc/server'
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, or, sql, sum } from 'drizzle-orm'
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, or, sql } from 'drizzle-orm'
 import * as z from 'zod'
 
+import { getPostTotals } from '../lib/posts'
 import { adminProcedure, adminQuery } from '../procedures'
 import {
   DirectoryInputSchema,
+  directoryTabs,
   ListCommentsOutputSchema,
   ListUsersOutputSchema,
   ModerateInputSchema,
+  RecentActivityInputSchema,
   RecentActivityOutputSchema,
   StatsOutputSchema,
   TrendsInputSchema,
@@ -20,8 +24,24 @@ import {
 } from '../schema/admin'
 import { guestbookAuthor } from './guestbook'
 
-const today = sql`(now() at time zone 'Asia/Hong_Kong')::date`
-const firstDay = sql`((${today} - 13)::timestamp at time zone 'Asia/Hong_Kong')`
+async function directoryDays(db: Database, table: typeof comments | typeof users) {
+  const rows = await db.execute<{ date: string; value: number }>(sql`
+    WITH days AS (
+      SELECT (now() AT TIME ZONE 'Asia/Hong_Kong')::date - n AS day
+      FROM generate_series(0, 13) AS n
+    ), totals AS (
+      SELECT (${table.createdAt} AT TIME ZONE 'Asia/Hong_Kong')::date AS day, count(*)::int AS value
+      FROM ${table}
+      WHERE ${table.createdAt} >= (SELECT min(day) FROM days)::timestamp AT TIME ZONE 'Asia/Hong_Kong'
+      GROUP BY 1
+    )
+    SELECT days.day::text AS date, coalesce(totals.value, 0) AS value
+    FROM days LEFT JOIN totals USING (day)
+    ORDER BY days.day
+  `)
+
+  return rows.rows
+}
 
 const activityUserColumns = {
   id: users.id,
@@ -53,13 +73,14 @@ const listComments = adminQuery
   .handler(async ({ input, context }) => {
     const { query, scope, tab, order, user, limit, page } = input
     const pattern = getSearchPattern(query)
-    const posts = query
+    const titleQuery = query?.toLowerCase()
+    const matchingPostSlugs = titleQuery
       ? context
           .getPosts()
-          .filter((post) => post.title.toLowerCase().includes(query.toLowerCase()))
+          .filter((post) => post.title.toLowerCase().includes(titleQuery))
           .map((post) => post.slug)
       : []
-    const matchingSlugs = posts.length > 0 ? inArray(comments.postSlug, posts) : undefined
+    const titleMatch = matchingPostSlugs.length > 0 ? inArray(comments.postSlug, matchingPostSlugs) : undefined
     const chronological = order === 'old' ? asc(comments.createdAt) : desc(comments.createdAt)
     const where = and(
       query
@@ -68,26 +89,30 @@ const listComments = adminQuery
             ilike(comments.body, pattern),
             ilike(comments.id, pattern),
             ilike(comments.postSlug, pattern),
-            matchingSlugs,
+            titleMatch,
           )
         : undefined,
       user ? eq(comments.userId, user) : undefined,
-      tab === 'middle' ? isNotNull(comments.parentId) : undefined,
-      tab === 'flagged' ? eq(comments.isDeleted, true) : undefined,
+      tab === directoryTabs.replies ? isNotNull(comments.parentId) : undefined,
+      tab === directoryTabs.deleted ? eq(comments.isDeleted, true) : undefined,
       scope && scope !== 'all' ? eq(comments.postSlug, scope) : undefined,
     )
 
-    const [result, [filtered], [totals], days, [author]] = await Promise.all([
+    const parentId = sql`coalesce(${comments.replyToId}, ${comments.parentId})`
+    const [matchingComments, [filtered], [totals], days, [author]] = await Promise.all([
       context.db
         .select({
           ...commentColumns,
           user: { ...activityUserColumns, email: users.email },
-          parentName: sql<string | null>`(select author.name from comments original
+          parentName: sql<string | null>`(
+            select author.name from comments original
             join users author on author.id = original.user_id
-            where original.id = coalesce(${comments.replyToId}, ${comments.parentId}))`,
-          parentBody: sql<
-            string | null
-          >`(select original.body from comments original where original.id = coalesce(${comments.replyToId},${comments.parentId}))`,
+            where original.id = ${parentId}
+          )`,
+          parentBody: sql<string | null>`(
+            select original.body from comments original
+            where original.id = ${parentId}
+          )`,
         })
         .from(comments)
         .leftJoin(users, eq(comments.userId, users.id))
@@ -99,30 +124,23 @@ const listComments = adminQuery
       context.db
         .select({
           all: count(),
-          middle: count(comments.parentId),
-          flagged: sql<number>`count(*) filter(where ${comments.isDeleted})::int`,
+          [directoryTabs.replies]: count(comments.parentId),
+          [directoryTabs.deleted]: sql<number>`count(*) filter(where ${comments.isDeleted})::int`,
         })
         .from(comments),
-      context.db
-        .select({
-          age: sql<number>`${today} - (${comments.createdAt} at time zone 'Asia/Hong_Kong')::date`,
-          count: count(),
-        })
-        .from(comments)
-        .where(sql`${comments.createdAt} >= ${firstDay}`)
-        .groupBy(sql`1`),
+      directoryDays(context.db, comments),
       user ? context.db.select(activityUserColumns).from(users).where(eq(users.id, user)).limit(1) : [],
     ])
 
     if (!totals || !filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
 
     return {
-      comments: result,
+      comments: matchingComments,
       author: author ?? null,
       pageCount: Math.ceil(filtered.count / limit),
       totalCount: filtered.count,
       ...totals,
-      days: Array.from({ length: 14 }, (_, i) => days.find((day) => day.age === 13 - i)?.count ?? 0),
+      days,
     }
   })
 
@@ -132,18 +150,20 @@ const listUsers = adminQuery
   .handler(async ({ input, context }) => {
     const { query, scope, tab, order, limit, page } = input
     const pattern = getSearchPattern(query)
-    const suspended = sql<boolean>`(${users.banned} IS TRUE AND (${users.banExpires} IS NULL OR ${users.banExpires} > now()))`
+    const suspended = sql<boolean>`(
+      ${users.banned} is true and (${users.banExpires} is null or ${users.banExpires} > now())
+    )`
     const chronological = order === 'old' ? asc(users.createdAt) : desc(users.createdAt)
     const where = and(
       query ? or(ilike(users.name, pattern), ilike(users.email, pattern), ilike(users.id, pattern)) : undefined,
       input.open ? eq(users.id, input.open) : undefined,
-      tab === 'middle' ? eq(users.role, 'admin') : undefined,
-      tab === 'flagged' ? suspended : undefined,
+      tab === directoryTabs.admins ? eq(users.role, 'admin') : undefined,
+      tab === directoryTabs.suspended ? suspended : undefined,
       scope === 'members' ? sql`${users.role} is distinct from 'admin'` : undefined,
       scope === 'active' ? sql`not ${suspended}` : undefined,
     )
 
-    const [result, [filtered], [totals], days] = await Promise.all([
+    const [matchingUsers, [filtered], [totals], days] = await Promise.all([
       context.db
         .select({ ...activityUserColumns, email: users.email, createdAt: users.createdAt, banned: suspended })
         .from(users)
@@ -155,28 +175,21 @@ const listUsers = adminQuery
       context.db
         .select({
           all: count(),
-          middle: sql<number>`count(*) filter(where ${users.role}='admin')::int`,
-          flagged: sql<number>`count(*) filter(where ${suspended})::int`,
+          [directoryTabs.admins]: sql<number>`count(*) filter(where ${users.role}='admin')::int`,
+          [directoryTabs.suspended]: sql<number>`count(*) filter(where ${suspended})::int`,
         })
         .from(users),
-      context.db
-        .select({
-          age: sql<number>`${today} - (${users.createdAt} at time zone 'Asia/Hong_Kong')::date`,
-          count: count(),
-        })
-        .from(users)
-        .where(sql`${users.createdAt} >= ${firstDay}`)
-        .groupBy(sql`1`),
+      directoryDays(context.db, users),
     ])
 
     if (!totals || !filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
 
     return {
-      users: result,
+      users: matchingUsers,
       pageCount: Math.ceil(filtered.count / limit),
       totalCount: filtered.count,
       ...totals,
-      days: Array.from({ length: 14 }, (_, i) => days.find((day) => day.age === 13 - i)?.count ?? 0),
+      days,
     }
   })
 
@@ -218,68 +231,62 @@ const moderate = adminProcedure
   })
 
 const getStats = adminQuery.output(StatsOutputSchema).handler(async ({ context }) => {
-  const [[usersResult], [commentsResult], [messagesResult], [postsResult]] = await Promise.all([
+  const [[usersResult], [commentsResult], [messagesResult], postsResult] = await Promise.all([
     context.db.select({ count: count() }).from(users),
     context.db.select({ count: count() }).from(comments),
     context.db.select({ count: count() }).from(messages),
-    context.db.select({ totalViews: sum(posts.views), totalLikes: sum(posts.likes) }).from(posts),
+    getPostTotals(context.db),
   ])
 
   return {
     totalUsers: usersResult?.count ?? 0,
     totalComments: commentsResult?.count ?? 0,
     totalMessages: messagesResult?.count ?? 0,
-    totalViews: Number(postsResult?.totalViews ?? 0),
-    totalLikes: Number(postsResult?.totalLikes ?? 0),
+    totalViews: postsResult.views,
+    totalLikes: postsResult.likes,
   }
 })
 
-const getRecentActivity = adminQuery.output(RecentActivityOutputSchema).handler(async ({ context }) => {
-  const [recentComments, recentMessages] = await Promise.all([
-    context.db
-      .select({
-        id: comments.id,
-        body: sql<string>`case when ${comments.isDeleted} then '' else ${comments.body} end`,
-        postSlug: comments.postSlug,
-        parentId: comments.parentId,
-        createdAt: comments.createdAt,
-        user: activityUserColumns,
-      })
-      .from(comments)
-      .leftJoin(users, eq(comments.userId, users.id))
-      .orderBy(desc(comments.createdAt), desc(comments.id))
-      .limit(10),
-    context.db
-      .select({ id: messages.id, body: messages.body, createdAt: messages.createdAt, user: guestbookAuthor })
-      .from(messages)
-      .leftJoin(users, eq(messages.userId, users.id))
-      .orderBy(desc(messages.createdAt), desc(messages.id))
-      .limit(10),
-  ])
+const getRecentActivity = adminQuery
+  .input(RecentActivityInputSchema.optional())
+  .output(RecentActivityOutputSchema)
+  .handler(async ({ context, input }) => {
+    const limit = 10
+    const [recentComments, recentMessages] = await Promise.all([
+      input?.filter === 'messages'
+        ? []
+        : context.db
+            .select({
+              id: comments.id,
+              body: sql<string>`case when ${comments.isDeleted} then '' else ${comments.body} end`,
+              postSlug: comments.postSlug,
+              parentId: comments.parentId,
+              createdAt: comments.createdAt,
+              user: activityUserColumns,
+            })
+            .from(comments)
+            .leftJoin(users, eq(comments.userId, users.id))
+            .orderBy(desc(comments.createdAt), desc(comments.id))
+            .limit(limit),
+      input?.filter === 'comments'
+        ? []
+        : context.db
+            .select({ id: messages.id, body: messages.body, createdAt: messages.createdAt, user: guestbookAuthor })
+            .from(messages)
+            .leftJoin(users, eq(messages.userId, users.id))
+            .orderBy(desc(messages.createdAt), desc(messages.id))
+            .limit(limit),
+    ])
 
-  const activities = [
-    ...recentComments.map((comment) => ({
-      type: 'comment' as const,
-      id: comment.id,
-      body: comment.body,
-      user: comment.user,
-      postSlug: comment.postSlug,
-      parentId: comment.parentId,
-      createdAt: comment.createdAt,
-    })),
-    ...recentMessages.map((message) => ({
-      type: 'message' as const,
-      id: message.id,
-      body: message.body,
-      user: message.user,
-      createdAt: message.createdAt,
-    })),
-  ]
-    .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 10)
+    const activities = [
+      ...recentComments.map((comment) => ({ ...comment, type: 'comment' as const })),
+      ...recentMessages.map((message) => ({ ...message, type: 'message' as const })),
+    ]
+      .toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit)
 
-  return { activities }
-})
+    return { activities }
+  })
 
 const getTrends = adminQuery
   .input(TrendsInputSchema)

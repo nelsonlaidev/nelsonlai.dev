@@ -1,10 +1,9 @@
 import type { Project } from 'content-collections'
 import type { Locale } from '@/paraglide/runtime'
-import type { ProjectSummary } from './types'
 
 import { allProjects } from 'content-collections'
 
-function summarizeProject(project: Project): ProjectSummary {
+function summarizeProject(project: Project) {
   return {
     slug: project.slug,
     title: project.title,
@@ -34,12 +33,11 @@ export function findProject(slug: string, locale: Locale) {
     ...summarizeProject(project),
     locale,
     alternateLocales: allProjects.filter((item) => item.slug === slug).map((item) => item.locale),
-    category: project.category,
     license: project.license,
   }
 }
 
-export function listProjects(locale: Locale, limit: number | null = null, featuredOnly = false): ProjectSummary[] {
+export function listProjects(locale: Locale, limit: number | null = null, featuredOnly = false) {
   return allProjects
     .filter((project) => project.locale === locale && (!featuredOnly || project.featured !== undefined))
     .toSorted(

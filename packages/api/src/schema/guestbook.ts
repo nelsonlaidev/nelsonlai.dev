@@ -21,6 +21,14 @@ export const ListGuestbookMessagesInputSchema = InfiniteQueryInputSchema.extend(
   target: z.string().min(1).max(100).optional(),
 })
 
+export const GuestbookReplySchema = z.object({
+  userId: z.string(),
+  name: z.string().nullable(),
+  avatarSeed: z.number().nullable(),
+  body: z.string(),
+  createdAt: z.date(),
+})
+
 export const ListGuestbookMessagesOutputSchema = z.object({
   total: z.number(),
   messages: z.array(
@@ -30,15 +38,7 @@ export const ListGuestbookMessagesOutputSchema = z.object({
       likeCount: z.number(),
       viewerOwnsMessage: z.boolean(),
       viewerHasLiked: z.boolean(),
-      reply: z
-        .object({
-          userId: z.string(),
-          name: z.string().nullable(),
-          avatarSeed: z.number().nullable(),
-          body: z.string(),
-          createdAt: z.date(),
-        })
-        .nullable(),
+      reply: GuestbookReplySchema.nullable(),
     }),
   ),
   nextCursor: InfiniteQueryCursorSchema.optional(),

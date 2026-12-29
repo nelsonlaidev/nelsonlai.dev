@@ -1,6 +1,6 @@
 import type { PostDetail } from './types'
 
-import { hashKey, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarIcon, ClockIcon, EyeIcon, HeartIcon, HistoryIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -12,6 +12,7 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 import { Cartridge, postEdition } from './cartridge'
+import { invalidatePostStats } from './posts.queries'
 
 type BlogHeaderProps = {
   post: PostDetail
@@ -29,14 +30,8 @@ export function BlogHeader(props: BlogHeaderProps) {
   const lastIncrementedSlugRef = useRef<string | undefined>(undefined)
   const mutation = useMutation(
     orpc.posts.incrementView.mutationOptions({
-      onSuccess: async (data, { slug }) => {
-        const queryKey = orpc.posts.stats.queryKey({ input: { slugs: [slug] } })
-        await queryClient.cancelQueries({ queryKey })
-        queryClient.setQueryData(queryKey, [data])
-        void queryClient.invalidateQueries({
-          queryKey: orpc.posts.stats.key(),
-          predicate: (query) => query.queryHash !== hashKey(queryKey),
-        })
+      onSuccess: () => {
+        invalidatePostStats(queryClient)
       },
     }),
   )

@@ -1,3 +1,4 @@
+import { MAX_POST_LIKES } from '@nelsonlaidev/api/schema/posts'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { ORPCError } from '@orpc/client'
@@ -10,6 +11,8 @@ import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
+
+import { invalidatePostStats } from './posts.queries'
 
 export function usePostLike(slug: string) {
   const queryClient = useQueryClient()
@@ -48,17 +51,19 @@ export function usePostLike(slug: string) {
           queryClient.setQueryData(likesOptions.queryKey, previous)
         }
 
+        const limited = error instanceof ORPCError && error.code === 'BAD_REQUEST'
+        // Another tab may have used the remaining likes since this page loaded.
+        if (limited) void queryClient.invalidateQueries({ queryKey: likesOptions.queryKey })
+
         toast.add({
           type: 'error',
-          title:
-            error instanceof ORPCError && error.code === 'BAD_REQUEST'
-              ? m.error_like_limit_reached()
-              : getMutationErrorMessage(error, m.error_something_went_wrong()),
+          title: limited
+            ? m.error_like_limit_reached()
+            : getMutationErrorMessage(error, m.error_something_went_wrong()),
         })
       },
       onSettled: () => {
-        void queryClient.invalidateQueries({ queryKey: orpc.posts.stats.key() })
-        void queryClient.invalidateQueries({ queryKey: orpc.posts.totals.key() })
+        invalidatePostStats(queryClient)
       },
     }),
   )
@@ -77,7 +82,7 @@ export function usePostLike(slug: string) {
   function like() {
     if (!query.data || mutation.isPending) return
 
-    if (query.data.currentUserLikes + draftRef.current >= 3) {
+    if (query.data.currentUserLikes + draftRef.current >= MAX_POST_LIKES) {
       toast.add({ type: 'error', title: m.error_like_limit_reached() })
       return
     }
@@ -89,7 +94,10 @@ export function usePostLike(slug: string) {
     if (!reducedMotion) setPulse((value) => value + 1)
   }
 
-  return { query, mutation, draft, pulse, like }
+  const totalLikes = query.data ? query.data.likes + draft : undefined
+  const viewerLikes = Math.min(MAX_POST_LIKES, (query.data?.currentUserLikes ?? 0) + draft)
+
+  return { query, mutation, totalLikes, viewerLikes, pulse, like }
 }
 
 type LikeButtonProps = {
@@ -98,9 +106,8 @@ type LikeButtonProps = {
 
 export function LikeButton(props: LikeButtonProps) {
   const { state } = props
-  const { query, mutation, draft, pulse, like } = state
+  const { query, mutation, viewerLikes, pulse, like } = state
   const clipId = useId()
-  const count = Math.min(3, (query.data?.currentUserLikes ?? 0) + draft)
   const heart = 'M12 21S2 15.2 2 8.5C2 3.5 8 1.5 12 6c4-4.5 10-2.5 10 2.5C22 15.2 12 21 12 21Z'
 
   if (query.isLoadingError) return <QueryErrorMessage query={query} />
@@ -109,18 +116,16 @@ export function LikeButton(props: LikeButtonProps) {
     <div>
       <button
         type='button'
-        onClick={() => {
-          like()
-        }}
+        onClick={like}
         disabled={!query.data || mutation.isPending}
         aria-busy={mutation.isPending}
-        aria-disabled={count === 3 || undefined}
+        aria-disabled={viewerLikes === MAX_POST_LIKES || undefined}
         aria-label={m.blog_like_this_post()}
         data-tip={m.blog_like_this_post()}
         aria-describedby={`${clipId}-status`}
         className='relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-muted [&_svg]:size-[1.32rem]'
       >
-        <span className={cn('relative flex', count > 0 && 'text-orange')}>
+        <span className={cn('relative flex', viewerLikes > 0 && 'text-orange')}>
           <svg width='26' height='26' viewBox='0 0 24 24' aria-hidden='true'>
             <defs>
               <clipPath id={clipId}>
@@ -129,7 +134,7 @@ export function LikeButton(props: LikeButtonProps) {
             </defs>
             <g clipPath={`url(#${clipId})`}>
               <g
-                style={{ transform: `translateY(${[24, 15, 10, 2][count]}px)` }}
+                style={{ transform: `translateY(${[24, 15, 10, 2][viewerLikes]}px)` }}
                 className='transition-transform duration-400 ease-out motion-reduce:transition-none'
               >
                 <path
@@ -147,7 +152,7 @@ export function LikeButton(props: LikeButtonProps) {
               <i className='absolute top-1.75 left-0.75 size-1 animate-like-bubble rounded-full border border-signal-ink opacity-0' />
               <i className='absolute top-0.75 left-3.25 size-1 animate-like-bubble rounded-full border border-signal-ink opacity-0 delay-50' />
               <i className='absolute top-2.25 left-5.5 size-1 animate-like-bubble rounded-full border border-signal-ink opacity-0 delay-100' />
-              {count === 3 && (
+              {viewerLikes === MAX_POST_LIKES && (
                 <b className='absolute -inset-1 animate-like-ripple rounded-full border border-signal-ink' />
               )}
             </span>
@@ -155,7 +160,7 @@ export function LikeButton(props: LikeButtonProps) {
         </span>
       </button>
       <span id={`${clipId}-status`} aria-live='polite' aria-atomic='true' className='sr-only'>
-        {count} / 3
+        {viewerLikes} / {MAX_POST_LIKES}
       </span>
     </div>
   )

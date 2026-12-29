@@ -5,7 +5,7 @@ import { useMatch, useRouter, useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
-import { useLocaleHandoff } from '@/features/posts/use-locale-handoff'
+import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
 
 export type SitePanel = 'search' | 'settings' | 'profile' | 'mobile' | null
 

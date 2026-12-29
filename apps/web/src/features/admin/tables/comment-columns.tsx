@@ -1,19 +1,18 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import type { AdminCommentListOutput } from '../../types'
-import type { features } from '../table-features'
+import type { AdminComment } from '../types'
+import type { features } from './table-features'
 
+import { getCommentLinkParams } from '@nelsonlaidev/api/lib/get-comment-link-params'
 import { Link } from '@tanstack/react-router'
 import { ReplyIcon } from 'lucide-react'
 
 import { UserAvatar } from '@/components/user-avatar'
 import { m } from '@/paraglide/messages'
 
-import { DirectoryStatus } from '../../directory-status'
-import { FormattedDateCell } from '../formatted-date-cell'
+import { DirectoryStatus } from '../directory-status'
+import { FormattedDateCell } from './formatted-date-cell'
 
-export type Comment = AdminCommentListOutput['comments'][number]
-
-export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof features, Comment>> {
+export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<typeof features, AdminComment>> {
   return [
     {
       accessorKey: 'userId',
@@ -60,10 +59,7 @@ export function getColumns(titles: Map<string, string>): Array<ColumnDef<typeof 
         <Link
           to='/blog/$slug'
           params={{ slug: row.original.postSlug }}
-          search={{
-            comment: row.original.parentId ?? row.original.id,
-            ...(row.original.parentId && { reply: row.original.id }),
-          }}
+          search={getCommentLinkParams(row.original)}
           className='relative z-1 text-foreground underline-offset-4 hover:underline'
         >
           {titles.get(row.original.postSlug) ?? row.original.postSlug}

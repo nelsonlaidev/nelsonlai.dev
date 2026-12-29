@@ -14,6 +14,7 @@ import {
   SquareTerminalIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+import srcSets from 'virtual:home-artwork'
 
 import model from './model.json'
 
@@ -80,9 +81,15 @@ export function RadarPrint() {
   )
 }
 
-export function ProjectArt(props: { project: ProjectArtwork; className?: string; loading?: 'lazy' | 'eager' }) {
-  const { project, className, loading } = props
+export function ProjectArt(props: {
+  project: ProjectArtwork
+  className?: string
+  loading?: 'lazy' | 'eager'
+  sizes?: string
+}) {
+  const { project, className, loading, sizes } = props
   const file = project.model
+  const src = `/images/devices/${file}.webp`
   const [failed, setFailed] = useState<string>()
 
   if (failed === file) {
@@ -118,7 +125,9 @@ export function ProjectArt(props: { project: ProjectArtwork; className?: string;
         width='1100'
         height='740'
         className='size-full'
-        src={`/images/devices/${file}.webp`}
+        sizes={sizes}
+        srcSet={sizes ? srcSets[src] : undefined}
+        src={src}
         alt=''
       />
       {file === 'scoutly-clear' && <RadarPrint />}

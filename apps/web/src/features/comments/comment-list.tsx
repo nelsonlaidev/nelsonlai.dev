@@ -1,5 +1,7 @@
+import type { Locale } from '@/paraglide/runtime'
 import type { Comment } from './types'
 
+import { getCommentLinkParams } from '@nelsonlaidev/api/lib/get-comment-link-params'
 import { authClient } from '@nelsonlaidev/auth/client'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Badge } from '@nelsonlaidev/ui/components/badge'
@@ -22,6 +24,7 @@ import { use, useEffect, useId, useRef, useState } from 'react'
 import { copyText } from '@/components/clipboard'
 import { InfiniteQueryPagination } from '@/components/infinite-query-pagination'
 import { LoadingStatus } from '@/components/loading-status'
+import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
@@ -31,9 +34,8 @@ import { m } from '@/paraglide/messages'
 
 import { CommentComposer } from './comment-composer'
 import { CommentMarkdown } from './comment-markdown'
-import { commentListInfiniteOptions, commentListKey } from './comments.queries'
+import { commentListInfiniteOptions, updateCommentVote } from './comments.queries'
 import { DeleteComment } from './delete-comment'
-import { ReplyDraftContext } from './reply-drafts'
 
 function quotePreview(body: string) {
   const plain = body
@@ -47,8 +49,9 @@ function quotePreview(body: string) {
 }
 
 type CommentListProps = {
+  locale?: Locale
   slug: string
-  parent?: Pick<Comment, 'id' | 'isDeleted' | 'replyCount' | 'user'>
+  parent?: Pick<Comment, 'id' | 'isDeleted' | 'replyCount' | 'user' | 'replies'>
   highlightedCommentId?: string
   highlightedReplyId?: string
 }
@@ -57,22 +60,41 @@ export function CommentList(props: CommentListProps) {
   const { slug, parent, highlightedCommentId, highlightedReplyId } = props
   const drafts = use(ReplyDraftContext)
   const parentId = parent?.id
+  const replyPreview = parent?.replies
+  const pinnedReplyId = parentId === highlightedCommentId ? highlightedReplyId : undefined
   const session = authClient.useSession()
   const options = commentListInfiniteOptions(
     {
       slug,
       sort: parent ? 'oldest' : 'newest',
       parentId,
-      highlightedCommentId: parentId ? highlightedReplyId : highlightedCommentId,
+      includeReplies: !parent,
+      cursor: replyPreview?.nextCursor,
+      highlightedCommentId: parentId ? pinnedReplyId : highlightedCommentId,
     },
     session.data?.user.id,
   )
   const query = useInfiniteQuery({
     ...options,
-    enabled: !session.isPending && (!parent || parent.replyCount > 0),
+    enabled: ({ state }) => {
+      if (session.isPending) return false
+      if (!parent) return true
+      if (parent.replyCount === 0) return false
+      if (!replyPreview) return true
+
+      // The root query includes the preview. The sentinel starts the first request
+      // for more replies, then the query can refresh any pages it has loaded.
+      return Boolean(replyPreview.nextCursor && state.data)
+    },
   })
 
-  const comments = query.data?.pages.flatMap((page) => page.comments) ?? []
+  const deferred = Boolean(replyPreview?.nextCursor && query.isPending)
+  const previewComments = replyPreview?.comments ?? []
+  const comments =
+    replyPreview && !replyPreview.nextCursor
+      ? previewComments
+      : [...previewComments, ...(query.data?.pages.flatMap((page) => page.comments) ?? [])]
+
   const activeId = drafts?.active?.id
   const recipient = parent && (activeId === parent.id ? parent : comments.find((reply) => reply.id === activeId))
 
@@ -87,6 +109,7 @@ export function CommentList(props: CommentListProps) {
     >
       {comments.map((comment) => (
         <CommentItem
+          locale={props.locale}
           key={comment.id}
           comment={comment}
           slug={slug}
@@ -95,16 +118,18 @@ export function CommentList(props: CommentListProps) {
           highlightedReplyId={highlightedReplyId}
         />
       ))}
-      {(!parent || parent.replyCount > 0) && (query.isPending || query.isFetchingNextPage) && <LoadingStatus />}
-      {(query.hasNextPage || query.isError) && (
+      {(query.isLoading || query.isFetchingNextPage) && <LoadingStatus />}
+      {(deferred || query.hasNextPage || query.isError) && (
         <InfiniteQueryPagination
           query={query}
+          deferred={deferred}
           errorMessage={parent ? m.error_failed_to_load_replies() : m.error_failed_to_load_comments()}
           errorClassName='space-y-4 py-6 text-center text-sm text-muted-foreground'
         />
       )}
       {parent && !parent.isDeleted && recipient && !recipient.isDeleted && (
         <CommentComposer
+          locale={props.locale}
           key={recipient.id}
           slug={slug}
           parentId={parent.id}
@@ -138,28 +163,21 @@ function CommentItem(props: CommentItemProps) {
   const highlighted = comment.id === (highlightedReplyId ?? highlightedCommentId)
   const elementRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()
-  const [optimisticVote, setOptimisticVote] = useState<boolean>()
-  const liked = optimisticVote ?? comment.liked
-  const likeCount = comment.likeCount + Number(liked) - Number(comment.liked)
-
   const mutation = useMutation(
     orpc.comments.vote.mutationOptions({
-      onMutate: (input) => {
-        setOptimisticVote(input.isLike === true)
+      onSuccess: (vote, { id }) => {
+        if (session.data) updateCommentVote(queryClient, slug, session.data.user.id, id, vote)
       },
       onError: (error) => {
-        setOptimisticVote(undefined)
         toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_something_went_wrong()) })
-      },
-      onSettled: async () => {
-        await queryClient.invalidateQueries({ queryKey: commentListKey(slug) })
-        setOptimisticVote(undefined)
       },
     }),
   )
+  const liked = mutation.isPending ? mutation.variables.isLike === true : comment.liked
+  const likeCount = comment.likeCount + Number(liked) - Number(comment.liked)
 
   useEffect(() => {
-    if (highlighted) {
+    if (highlighted && !document.querySelector('dialog[open], [role="dialog"][data-open]')) {
       elementRef.current?.focus({ preventScroll: true })
       elementRef.current?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' })
     }
@@ -172,9 +190,7 @@ function CommentItem(props: CommentItemProps) {
   async function copyLink() {
     const url = new URL(globalThis.location.href)
     url.hash = ''
-    url.search = ''
-    url.searchParams.set('comment', comment.parentId ?? comment.id)
-    if (comment.parentId) url.searchParams.set('reply', comment.id)
+    url.search = new URLSearchParams(getCommentLinkParams(comment)).toString()
     await copyText(url.href, m.success_link_copied())
   }
 
@@ -310,9 +326,8 @@ function CommentItem(props: CommentItemProps) {
                   id={`reply-${comment.id}`}
                   type='button'
                   aria-pressed={replying}
-
                   onClick={() => {
-                    drafts?.select(comment.id, comment.parentId)
+                    drafts?.select(comment.id)
                   }}
                 >
                   {m.blog_comments_reply()}
@@ -355,6 +370,7 @@ function CommentItem(props: CommentItemProps) {
       </div>
       {!parent && (comment.replyCount > 0 || replying) && (
         <CommentList
+          locale={props.locale}
           slug={slug}
           parent={comment}
           highlightedCommentId={highlightedCommentId}

@@ -1,17 +1,20 @@
+import type { Locale } from '@/paraglide/runtime'
+
 import { authClient } from '@nelsonlaidev/auth/client'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 
 import { PendingCount } from '@/components/pending-count'
 import { QueryErrorMessage } from '@/components/query-error-message'
+import { ReplyDrafts } from '@/components/reply-drafts'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
 import { CommentComposer } from './comment-composer'
 import { CommentList } from './comment-list'
-import { ReplyDrafts } from './reply-drafts'
 
 type CommentSectionProps = {
+  locale: Locale
   slug: string
   highlightedCommentId?: string
   highlightedReplyId?: string
@@ -42,13 +45,14 @@ export function CommentSection(props: CommentSectionProps) {
       </h2>
       <ReplyDrafts
         key={JSON.stringify([slug, userId, session.isPending])}
-        slug={slug}
+        scope={`post:${slug}`}
         userId={userId}
         pending={session.isPending}
       >
-        <CommentComposer slug={slug} />
+        <CommentComposer locale={props.locale} slug={slug} />
         {!session.isPending && (
           <CommentList
+            locale={props.locale}
             key={JSON.stringify([highlightedCommentId, highlightedReplyId])}
             slug={slug}
             highlightedCommentId={highlightedCommentId}

@@ -1,16 +1,20 @@
-import type { ReactTable, RowData } from '@tanstack/react-table'
-import type { features } from './table-features'
+import type { ColumnDef, OnChangeFn, PaginationState, RowData } from '@tanstack/react-table'
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nelsonlaidev/ui/components/table'
-import { flexRender } from '@tanstack/react-table'
+import { flexRender, useTable } from '@tanstack/react-table'
 import { MoreHorizontalIcon, SearchIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'
 
+import { features } from './table-features'
 import { TablePagination } from './table-pagination'
 
 type AdminDataTableProps<TData extends RowData> = {
-  table: ReactTable<typeof features, TData>
+  data: TData[]
+  columns: Array<ColumnDef<typeof features, TData>>
+  pageCount: number
+  pagination: PaginationState
+  onPaginationChange: OnChangeFn<PaginationState>
   totalCount: number
   label: string
   emptyMessage: string
@@ -23,9 +27,20 @@ type AdminDataTableProps<TData extends RowData> = {
 // Mobile cards use block and grid layouts. Explicit roles keep native table semantics in WebKit.
 // oxlint-disable jsx-a11y/prefer-tag-over-role
 export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps<TData>) {
-  const { table, label, emptyMessage, isFetching = false } = props
+  const { data, columns, pageCount, pagination, onPaginationChange, label, emptyMessage, isFetching = false } = props
+
+  const table = useTable({
+    features,
+    data,
+    columns,
+    pageCount,
+    state: { pagination },
+    onPaginationChange,
+    manualPagination: true,
+  })
 
   const rows = table.getRowModel().rows
+  const firstColumnId = table.getVisibleLeafColumns()[0]?.id
 
   return (
     <div
@@ -71,7 +86,7 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
                     key={cell.id}
                     className='max-w-full min-w-0 truncate py-0 leading-compact font-[435] nth-2:text-copy nth-4:text-copy max-[1151px]:px-1.75! max-[701px]:px-0! max-[701px]:not-first:mt-1.75 max-[701px]:first:col-span-full max-[701px]:first:pr-8.75! max-[701px]:nth-2:text-admin-xs max-[701px]:nth-4:text-admin-xs max-[431px]:nth-2:text-[11px] max-[431px]:nth-4:text-[11px] min-[361px]:max-[701px]:nth-2:ml-12 min-[701px]:h-18.5 min-[701px]:in-data-[directory=comments]:h-21 min-[701px]:max-[1151px]:first:pl-2.25! min-[1151px]:px-3! min-[1151px]:first:pl-3.75!'
                   >
-                    {cell.column.id === table.getVisibleLeafColumns()[0]?.id ? (
+                    {cell.column.id === firstColumnId ? (
                       <button
                         type='button'
                         onClick={() => {

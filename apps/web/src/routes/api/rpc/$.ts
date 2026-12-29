@@ -47,7 +47,7 @@ export const Route = createFileRoute('/api/rpc/$')({
 
       POST: async ({ request }) => {
         if (request.signal.aborted) {
-          return Response.json({ json: { code: 'CLIENT_CLOSED_REQUEST' } }, { status: 499 })
+          return Response.json({ json: new ORPCError('CLIENT_CLOSED_REQUEST').toJSON() }, { status: 499 })
         }
 
         if (!isAllowedRequest(request.headers)) {
@@ -59,7 +59,7 @@ export const Route = createFileRoute('/api/rpc/$')({
           context: { request },
         })
 
-        return response ?? new Response('Not Found', { status: 404 })
+        return response ?? Response.json({ json: new ORPCError('NOT_FOUND').toJSON() }, { status: 404 })
       },
     },
   },

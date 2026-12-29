@@ -430,6 +430,7 @@
   "error_message_too_long": "Message must be {limit} characters or fewer.",
   "error_name_cannot_be_empty": "Enter a name.",
   "error_name_too_long": "Name is too long",
+  "error_profile_refresh": "Changes saved. Your profile couldn’t be refreshed.",
   "error_reply_cannot_be_empty": "Enter a reply.",
   "error_sign_in_error": "Failed to sign in. Please try again.",
   "error_sign_out_failed": "Sign out failed. Please try again.",

@@ -20,7 +20,8 @@ import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
 import { primaryStyle } from '@/components/action-styles'
-import { useAvatarMutation, VisitorPass } from '@/features/account/visitor-pass'
+import { useAvatarMutation } from '@/features/account/account.queries'
+import { VisitorPass } from '@/features/account/visitor-pass'
 import { m } from '@/paraglide/messages'
 import { getLocale, localizeUrl } from '@/paraglide/runtime'
 

@@ -18,6 +18,7 @@ export const comments = pgTable(
     userId: text('user_id').references(() => users.id, { onDelete: 'set null' }),
     parentId: text('parent_id'),
     replyToId: text('reply_to_id'),
+    notificationLocale: text('notification_locale'),
     isDeleted: boolean('is_deleted').notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

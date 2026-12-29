@@ -20,13 +20,8 @@ import { KeycapPrint, projectCover, RadarPrint } from '@/features/projects/proje
 import { slideCounter } from '@/lib/devices'
 import { visitorPath } from '@/lib/pixel-avatar'
 
-const projectImages = import.meta.glob<string>(
-  ['/public/images/devices/projects/*.webp', '/public/images/devices/{links,uprest,keycap,scoutly-clear}.webp'],
-  { query: '?inline', import: 'default' },
-)
-
 async function device(name: string) {
-  const load = artwork[name] ?? projectImages[`/public${name}`]
+  const load = artwork[name]
   if (!load) throw new Error(`Missing artwork: ${name}`)
   return load()
 }

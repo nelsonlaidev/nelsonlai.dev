@@ -1,13 +1,14 @@
 import '@fontsource-variable/geist/wght.css'
 import '@fontsource-variable/geist-mono/wght.css'
-import '@fontsource-variable/noto-sans-sc/wght.css'
-import '@fontsource-variable/noto-sans-tc/wght.css'
 
 import type { QueryClient } from '@tanstack/react-query'
 import type { Formats } from 'use-intl'
+import type { FileRoutesById } from '@/routeTree.gen'
 
 import geistLatinFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
 import geistMonoLatinFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
+import notoSansSC from '@fontsource-variable/noto-sans-sc/wght.css?url'
+import notoSansTC from '@fontsource-variable/noto-sans-tc/wght.css?url'
 import { Toaster } from '@nelsonlaidev/ui/components/toast'
 import { TooltipProvider } from '@nelsonlaidev/ui/components/tooltip'
 import { detentThemeProps, UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
@@ -36,6 +37,9 @@ type RouterContext = {
   queryClient: QueryClient
 }
 
+// Admin content and email previews can use either script regardless of the interface language.
+const multilingualRoutes = new Set<keyof FileRoutesById>(['/admin', '/emails/'])
+
 const INTL_FORMATS = {
   dateTime: {
     short: { year: 'numeric', month: 'short', day: 'numeric' },
@@ -44,9 +48,14 @@ const INTL_FORMATS = {
 } satisfies Formats
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  headers: () => ({ 'Cache-Control': 'private, no-store' }),
+  headers: () => ({
+    'Cache-Control': 'private, no-store',
+    Link: `<${appCss}>; rel=preload; as=style`,
+  }),
   head: ({ matches }) => {
+    const locale = getLocale()
     const missing = matches.some((match) => match.status === 'notFound' || match._notFound)
+    const loadBothChineseFonts = matches.some((match) => multilingualRoutes.has(match.routeId))
 
     return {
       meta: [
@@ -56,6 +65,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
       ],
       links: [
         { rel: 'stylesheet', href: appCss },
+        ...(loadBothChineseFonts || locale === 'zh-TW' ? [{ rel: 'stylesheet', href: notoSansTC }] : []),
+        ...(loadBothChineseFonts || locale === 'zh-CN' ? [{ rel: 'stylesheet', href: notoSansSC }] : []),
         { rel: 'icon', href: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
         { rel: 'icon', href: '/favicon-64x64.png', sizes: '64x64', type: 'image/png' },
         { rel: 'icon', href: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
@@ -68,7 +79,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
           rel: 'alternate',
           type: 'application/rss+xml',
           title: SITE.name,
-          href: getLocalizedUrl('/rss.xml', getLocale()),
+          href: getLocalizedUrl('/rss.xml', locale),
         },
         {
           rel: 'preload',

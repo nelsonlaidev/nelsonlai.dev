@@ -1,5 +1,6 @@
-import type { AdminCommentListOutput, AdminUserListOutput } from './types'
+import type { DirectoryEntry } from './types'
 
+import { getCommentLinkParams } from '@nelsonlaidev/api/lib/get-comment-link-params'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -38,8 +39,15 @@ import { m } from '@/paraglide/messages'
 import { AdminDialogContent } from './admin-dialog-content'
 import { DirectoryStatus } from './directory-status'
 
+const moderationActions = {
+  suspend: { label: m.admin_suspend, confirmation: m.admin_confirm_suspend, icon: LockIcon },
+  resume: { label: m.admin_resume, confirmation: m.admin_confirm_resume, icon: LockOpenIcon },
+  remove: { label: m.admin_remove, confirmation: m.admin_confirm_remove, icon: TrashIcon },
+  restore: { label: m.admin_restore, confirmation: m.admin_confirm_restore, icon: Undo2Icon },
+} as const
+
 type DirectoryDetailsProps = {
-  entry: AdminCommentListOutput['comments'][number] | AdminUserListOutput['users'][number]
+  entry: DirectoryEntry
   postTitle?: string
   onClose: () => void
 }
@@ -51,33 +59,22 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
   const name = user?.name ?? m.common_labels_deleted_user()
   const flagged = account ? entry.banned : entry.isDeleted
   const role = user?.role === 'admin' ? m.admin_owner() : m.admin_member()
-  const positive = account ? 'resume' : 'restore'
-  const negative = account ? 'suspend' : 'remove'
-  const action = flagged ? positive : negative
-  const label = {
-    suspend: m.admin_suspend,
-    resume: m.admin_resume,
-    restore: m.admin_restore,
-    remove: m.admin_remove,
-  }[action]()
-  const ActionIcon = { suspend: LockIcon, resume: LockOpenIcon, remove: TrashIcon, restore: Undo2Icon }[action]
+  const accountAction = flagged ? 'resume' : 'suspend'
+  const commentAction = flagged ? 'restore' : 'remove'
+  const action = account ? accountAction : commentAction
+  const { label, confirmation, icon: ActionIcon } = moderationActions[action]
   const createdAt = useFormattedDate(entry.createdAt)
   const client = useQueryClient()
 
   const [confirming, setConfirming] = useState(false)
-  const confirmation = {
-    suspend: m.admin_confirm_suspend,
-    resume: m.admin_confirm_resume,
-    restore: m.admin_confirm_restore,
-    remove: m.admin_confirm_remove,
-  }[action]()
 
   const mutation = useMutation(
     orpc.admin.moderate.mutationOptions({
       onSuccess: async () => {
-        await Promise.all(
-          [orpc.admin.key(), orpc.comments.key()].map(async (queryKey) => client.invalidateQueries({ queryKey })),
-        )
+        await Promise.all([
+          client.invalidateQueries({ queryKey: orpc.admin.key() }),
+          client.invalidateQueries({ queryKey: orpc.comments.key() }),
+        ])
         setConfirming(false)
         onClose()
         toast.add({ type: 'success', title: m.admin_saved() })
@@ -180,7 +177,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
                 params={{ slug: entry.postSlug }}
                 target='_blank'
                 rel='noreferrer'
-                search={{ comment: entry.parentId ?? entry.id, reply: entry.parentId ? entry.id : undefined }}
+                search={getCommentLinkParams(entry)}
               >
                 <ArrowUpRightIcon aria-hidden='true' />
                 {m.admin_see_post()}
@@ -216,10 +213,10 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
                 }
               >
                 <ActionIcon aria-hidden='true' className='size-4.75' />
-                {label}
+                {label()}
               </AlertDialogTrigger>
               <AlertDialogContent aria-busy={mutation.isPending}>
-                <AlertDialogTitle>{confirmation}</AlertDialogTitle>
+                <AlertDialogTitle>{confirmation()}</AlertDialogTitle>
                 <AlertDialogDescription className='line-clamp-4 wrap-anywhere'>
                   {account ? entry.email : entry.body}
                 </AlertDialogDescription>
@@ -235,7 +232,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
                     }}
                   >
                     {mutation.isPending && <Spinner aria-hidden='true' />}
-                    {label}
+                    {label()}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

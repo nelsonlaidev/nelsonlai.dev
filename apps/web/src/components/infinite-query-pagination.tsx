@@ -7,19 +7,22 @@ import { m } from '@/paraglide/messages'
 
 type InfiniteQueryPaginationProps = {
   query: UseInfiniteQueryResult
+  autoLoad?: boolean
+  deferred?: boolean
   errorMessage: string
   errorClassName: string
   loadMoreSize?: 'default' | 'lg'
 }
 
 export function InfiniteQueryPagination(props: InfiniteQueryPaginationProps) {
-  const { query, errorMessage, errorClassName, loadMoreSize } = props
-  const { hasNextPage, isFetching, isError, fetchNextPage } = query
+  const { query, errorMessage, errorClassName, loadMoreSize, autoLoad = true } = props
+  const { isFetching, isError, fetchNextPage } = query
+  const hasNextPage = props.deferred || query.hasNextPage
   const sentinelRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const sentinel = sentinelRef.current
-    if (!sentinel || !hasNextPage || isFetching || isError) return
+    if (!autoLoad || !sentinel || !hasNextPage || isFetching || isError) return
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry?.isIntersecting) void fetchNextPage()
@@ -28,7 +31,7 @@ export function InfiniteQueryPagination(props: InfiniteQueryPaginationProps) {
     return () => {
       observer.disconnect()
     }
-  }, [hasNextPage, isFetching, isError, fetchNextPage])
+  }, [autoLoad, hasNextPage, isFetching, isError, fetchNextPage])
 
   if (query.isLoadingError || query.isFetchNextPageError) {
     return (

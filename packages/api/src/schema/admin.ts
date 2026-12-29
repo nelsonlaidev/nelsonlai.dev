@@ -1,10 +1,21 @@
 import * as z from 'zod'
 
+import { DailyValueSchema } from './dashboard'
 import { UserSummarySchema } from './user'
+
+export const directoryPageSizes = [10, 25, 50] as const
+
+// Keep the existing URL and response keys while naming each directory's filters.
+export const directoryTabs = {
+  admins: 'middle',
+  suspended: 'flagged',
+  replies: 'middle',
+  deleted: 'flagged',
+} as const
 
 const PaginationInputSchema = z.object({
   page: z.number().int().min(1).max(1_000_000).default(1),
-  limit: z.number().int().min(1).max(100).default(10),
+  limit: z.number().int().min(1).max(100).default(directoryPageSizes[0]),
 })
 
 export const DirectorySearchSchema = z.object({
@@ -14,7 +25,7 @@ export const DirectorySearchSchema = z.object({
   open: z.string().max(128).optional(),
   order: z.enum(['new', 'old', 'az']).optional(),
   page: z.number().int().min(1).max(1_000_000).optional(),
-  limit: z.union([z.literal(10), z.literal(25), z.literal(50)]).optional(),
+  limit: z.literal(directoryPageSizes).optional(),
 })
 
 export const DirectoryInputSchema = DirectorySearchSchema.extend({
@@ -31,7 +42,7 @@ const totals = {
   all: z.number(),
   middle: z.number(),
   flagged: z.number(),
-  days: z.array(z.number()),
+  days: z.array(DailyValueSchema),
 }
 
 export const ListCommentsOutputSchema = z.object({
@@ -76,6 +87,8 @@ export const StatsOutputSchema = z.object({
   totalViews: z.number(),
   totalLikes: z.number(),
 })
+
+export const RecentActivityInputSchema = z.object({ filter: z.enum(['comments', 'messages']).optional() })
 
 export const RecentActivityOutputSchema = z.object({
   activities: z.array(

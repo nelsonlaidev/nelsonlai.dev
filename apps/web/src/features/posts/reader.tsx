@@ -26,8 +26,14 @@ import { m } from '@/paraglide/messages'
 import { BlogFooter } from './blog-footer'
 import { BlogHeader } from './blog-header'
 import { LikeButton, usePostLike } from './like-button'
-import { ReadingPreferences, useReadingPreferences } from './reading-preferences'
+import {
+  ReadingPreferences,
+  readingPreferencesKey,
+  useReadingPreferences,
+  wideReadingWidth,
+} from './reading-preferences'
 import { TableOfContents } from './table-of-contents'
+import { useReaderNavigation } from './use-reader-navigation'
 
 type ArticleDetailProps = {
   post: PostDetail
@@ -50,35 +56,35 @@ const control =
 export function ArticleDetail(props: ArticleDetailProps) {
   const { post, next, previous, comment, reply } = props
   const likes = usePostLike(post.slug)
-  const [focus, setFocus] = useState(false)
-  const [active, setActive] = useState(post.toc[0]?.url)
-  const [reading, setReading] = useState(false)
-  const [hidden, setHidden] = useState(false)
-  const [percent, setPercent] = useState(0)
+  const [focusMode, setFocusMode] = useState(false)
+
   // Keep the panel contents mounted while the dialog animates out.
   const [panel, setPanel] = useState<{ kind: 'outline' | 'preferences'; open: boolean }>({
     kind: 'preferences',
     open: false,
   })
-  const previousFocusRef = useRef(false)
+
+  const {
+    articleRef,
+    header,
+    activeHeadingId,
+    reading,
+    toolbarHidden,
+    percent,
+    queueHeadingJump,
+    completeHeadingJump,
+  } = useReaderNavigation(post.toc, focusMode || panel.open)
+  const { size, width, ready } = useReadingPreferences()
   const { copied, copy, showHint, inputProps } = useCopyFeedback(m.studio_copied())
-  const articleRef = useRef<HTMLElement>(null)
-  const pinnedRef = useRef(false)
 
-  useLayoutEffect(() => {
-    pinnedRef.current = focus || panel.open
-    if (pinnedRef.current) setHidden(false)
-  }, [focus, panel.open])
-
-  const jumpRef = useRef<HTMLElement | null>(null)
-  const jumpingRef = useRef(false)
+  const previousFocusRef = useRef(false)
   const endPositionRef = useRef<number | null>(null)
   const markerRef = useRef<{ element: Element; top: number } | null>(null)
-  const { size, width, ready } = useReadingPreferences()
-  const [header] = useState(() => (import.meta.env.SSR ? null : document.querySelector('#site-shell > header')))
+
   const hydrated = useHydrated()
   const url = getLocalizedUrl(`/blog/${post.slug}`, post.locale)
-  const current = post.toc.find((item) => item.url === active)
+  const currentHeading = post.toc.find((item) => item.url === activeHeadingId)
+  const wide = width === wideReadingWidth
 
   // A saved font size or column width can move the initial fragment after the browser scrolls to it.
   useLayoutEffect(() => {
@@ -91,99 +97,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
     if (navigation instanceof PerformanceNavigationTiming && navigation.type === 'back_forward') return
 
     target.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [ready, comment])
-
-  useEffect(() => {
-    const body = articleRef.current
-    const progress = document.querySelector<HTMLElement>('#reading-progress')
-    const title = document.querySelector('#post-head h1')
-    const rail = document.querySelector('#reader-rail')
-    const mobile = globalThis.matchMedia('(width < 801px)')
-    if (!header || !body || !title) return
-
-    const headings = post.toc
-      .map((item) => document.querySelector<HTMLElement>(`#${CSS.escape(item.url)}`))
-      .filter(Boolean)
-    let wasReading = false
-    let last = scrollY
-    let movement = 0
-    let frame = 0
-    let jumpTimer: ReturnType<typeof setTimeout> | undefined
-
-    function finishJump() {
-      jumpingRef.current = false
-      clearTimeout(jumpTimer)
-    }
-
-    function update() {
-      if (!header || !body || !title) return
-
-      const bar = header.clientHeight
-      const top = (mobile.matches && rail ? rail : title).getBoundingClientRect().bottom
-      const end = body.getBoundingClientRect().bottom
-      const isReading = top <= bar && end > bar
-      const result = Math.min(1, Math.max(0, scrollY / Math.max(1, scrollY + end - innerHeight + 24)))
-      const value = Math.floor(result * 100)
-      const cutoff = Math.max(bar + 40, innerHeight * 0.24)
-      const chapter =
-        result === 1 ? headings.at(-1) : headings.findLast((heading) => heading.getBoundingClientRect().top <= cutoff)
-
-      progress?.style.setProperty('--progress', String(value / 100))
-      setPercent(value)
-      setReading(isReading)
-      setActive(chapter?.id ?? post.toc[0]?.url)
-
-      if (jumpingRef.current) {
-        clearTimeout(jumpTimer)
-        jumpTimer = setTimeout(finishJump, 160)
-      }
-
-      const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight))
-      const delta = y - last
-      last = y
-      movement = movement * delta < 0 ? delta : movement + delta
-
-      const pinned =
-        pinnedRef.current ||
-        jumpingRef.current ||
-        header.querySelector(':focus-visible') ||
-        document.querySelector('[role=dialog]')
-      if (!wasReading || !isReading || pinned || movement <= -8) {
-        movement = 0
-        setHidden(false)
-      } else if (movement >= 84) setHidden(true)
-
-      wasReading = isReading
-    }
-
-    function schedule() {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(update)
-    }
-
-    const observer = new ResizeObserver(schedule)
-    observer.observe(body)
-    if (rail) observer.observe(rail)
-    update()
-    globalThis.addEventListener('scroll', schedule, { passive: true })
-    globalThis.addEventListener('resize', schedule)
-    header.addEventListener('focusin', schedule)
-    globalThis.addEventListener('wheel', finishJump, { passive: true })
-    globalThis.addEventListener('touchstart', finishJump, { passive: true })
-    globalThis.addEventListener('keydown', finishJump)
-
-    return () => {
-      cancelAnimationFrame(frame)
-      observer.disconnect()
-      clearTimeout(jumpTimer)
-      header.removeEventListener('focusin', schedule)
-      globalThis.removeEventListener('wheel', finishJump)
-      globalThis.removeEventListener('touchstart', finishJump)
-      globalThis.removeEventListener('keydown', finishJump)
-      globalThis.removeEventListener('scroll', schedule)
-      globalThis.removeEventListener('resize', schedule)
-    }
-  }, [header, post.toc])
+  }, [ready, comment, articleRef])
 
   const capturePosition = useCallback(() => {
     const article = articleRef.current
@@ -202,10 +116,15 @@ export function ArticleDetail(props: ArticleDetailProps) {
     if (element) {
       const top = element.getBoundingClientRect().top
       markerRef.current = { element, top: heading ? Math.max(top, toolbar + 18) : top }
-    } else if (!focus) {
+    } else if (!focusMode) {
       endPositionRef.current = document.documentElement.scrollHeight - scrollY
     }
-  }, [header, focus])
+  }, [header, focusMode, articleRef])
+
+  const toggleFocusMode = useCallback(() => {
+    capturePosition()
+    setFocusMode((value) => !value)
+  }, [capturePosition])
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -226,33 +145,32 @@ export function ArticleDetail(props: ArticleDetailProps) {
       )
         return
 
-      if (event.key.toLowerCase() === 'f' || (event.key === 'Escape' && focus)) {
+      if (event.key.toLowerCase() === 'f' || (event.key === 'Escape' && focusMode)) {
         event.preventDefault()
-        capturePosition()
-        setFocus((value) => !value)
+        toggleFocusMode()
       }
     }
 
-    globalThis.addEventListener('nl.reader', capturePosition)
+    globalThis.addEventListener(readingPreferencesKey, capturePosition)
     globalThis.addEventListener('keydown', shortcut)
     return () => {
-      globalThis.removeEventListener('nl.reader', capturePosition)
+      globalThis.removeEventListener(readingPreferencesKey, capturePosition)
       globalThis.removeEventListener('keydown', shortcut)
     }
-  }, [focus, capturePosition])
+  }, [focusMode, capturePosition, toggleFocusMode])
 
-  // Preserve the first visible block across focus, column and font changes.
+  // Preserve the first visible block across focus mode, column and font changes.
   useLayoutEffect(() => {
     const position = markerRef.current
     const atEnd = articleRef.current && articleRef.current.getBoundingClientRect().bottom <= innerHeight + 1
-    if (!focus && endPositionRef.current !== null && (atEnd || !position)) {
+    if (!focusMode && endPositionRef.current !== null && (atEnd || !position)) {
       globalThis.scrollTo({ top: document.documentElement.scrollHeight - endPositionRef.current, behavior: 'instant' })
     } else if (position?.element.isConnected) {
       globalThis.scrollBy({ top: position.element.getBoundingClientRect().top - position.top, behavior: 'instant' })
     }
 
-    if (previousFocusRef.current !== focus) {
-      previousFocusRef.current = focus
+    if (previousFocusRef.current !== focusMode) {
+      previousFocusRef.current = focusMode
       const controls = document.querySelectorAll<HTMLButtonElement>(
         ':is(#reader-bar, #reader-rail) [aria-keyshortcuts="f"]',
       )
@@ -260,18 +178,19 @@ export function ArticleDetail(props: ArticleDetailProps) {
       visible?.focus({ preventScroll: true })
     }
 
-    if (!focus) endPositionRef.current = null
+    if (!focusMode) endPositionRef.current = null
     markerRef.current = null
-  }, [focus, size, width])
+  }, [focusMode, size, width, articleRef])
 
+  const copyLabel = copied ? m.studio_copied() : m.common_copy_url()
   const copyAction = (
     <button
       className={control}
       type='button'
-      data-tip={copied ? m.studio_copied() : m.common_copy_url()}
+      data-tip={copyLabel}
       {...inputProps}
       data-copied={showHint}
-      aria-label={copied ? m.studio_copied() : m.common_copy_url()}
+      aria-label={copyLabel}
       onClick={() => {
         void copy(url)
       }}
@@ -283,19 +202,16 @@ export function ArticleDetail(props: ArticleDetailProps) {
     <button
       className={cn(
         control,
-        focus &&
+        focusMode &&
           'min-[801px]:h-[2.4rem] min-[801px]:w-auto min-[801px]:gap-2 min-[801px]:border min-[801px]:border-edge min-[801px]:bg-panel min-[801px]:px-[.8rem] min-[801px]:text-detail min-[801px]:font-medium min-[801px]:tracking-label min-[801px]:[&>svg]:size-[1.12rem]',
       )}
       type='button'
-      data-tip={focus ? undefined : m.blog_focus_mode()}
-      aria-label={focus ? m.blog_exit_focus() : m.blog_focus_mode()}
+      data-tip={focusMode ? undefined : m.blog_focus_mode()}
+      aria-label={focusMode ? m.blog_exit_focus() : m.blog_focus_mode()}
       aria-keyshortcuts='f'
-      onClick={() => {
-        capturePosition()
-        setFocus(!focus)
-      }}
+      onClick={toggleFocusMode}
     >
-      {focus ? (
+      {focusMode ? (
         <>
           <MinimizeIcon aria-hidden='true' />
           <span className='max-[801px]:hidden'>{m.blog_exit_focus()}</span>
@@ -331,19 +247,19 @@ export function ArticleDetail(props: ArticleDetailProps) {
           <div
             className={cn(
               'absolute inset-x-0 top-0 mx-auto flex h-full min-w-0 items-center gap-0.5 px-[5%] text-copy',
-              !focus &&
+              !focusMode &&
                 'max-[801px]:right-[calc(5%+46px)] max-[801px]:pr-0 min-[801px]:top-full min-[801px]:h-15.25 min-[801px]:border-b min-[801px]:bg-background min-[1041px]:hidden',
-              !reading && !focus && 'max-[801px]:hidden',
+              !reading && !focusMode && 'max-[801px]:hidden',
               'min-[801px]:w-[min(84%,1180px)] min-[801px]:gap-[.45rem] min-[801px]:px-0 min-[801px]:max-[1251px]:w-[89%]',
             )}
             id='reader-bar'
-            data-reading={focus || reading}
-            data-quiet={focus}
-            data-hidden={hidden && !focus && reading}
+            data-reading={focusMode || reading}
+            data-quiet={focusMode}
+            data-hidden={toolbarHidden && !focusMode && reading}
           >
             <button
               type='button'
-              aria-label={current ? `${m.blog_outline()} · ${current.title}` : m.blog_outline()}
+              aria-label={currentHeading ? `${m.blog_outline()} · ${currentHeading.title}` : m.blog_outline()}
               aria-haspopup='dialog'
               className='mr-[.38rem] flex h-11 min-w-0 flex-1 items-center gap-[.62rem] text-body font-emphasis tracking-[-.026em] text-foreground min-[801px]:tracking-interface min-[801px]:text-copy'
               onClick={() => {
@@ -352,26 +268,26 @@ export function ArticleDetail(props: ArticleDetailProps) {
             >
               <ListIcon aria-hidden='true' className='size-[1.23rem] shrink-0 text-copy' />
               <span className='max-[801px]:hidden'>{m.blog_outline()}</span>
-              <span className='truncate min-[801px]:hidden'>{current?.title ?? m.blog_outline()}</span>
+              <span className='truncate min-[801px]:hidden'>{currentHeading?.title ?? m.blog_outline()}</span>
             </button>
             <span className='font-mono text-sm max-[801px]:hidden'>{percent}%</span>
-            {!focus && <div className='contents min-[801px]:hidden'>{focusAction}</div>}
-            <div className={cn('contents', !focus && 'min-[801px]:hidden')}>{preferences}</div>
-            {focus && focusAction}
+            {!focusMode && <div className='contents min-[801px]:hidden'>{focusAction}</div>}
+            <div className={cn('contents', !focusMode && 'min-[801px]:hidden')}>{preferences}</div>
+            {focusMode && focusAction}
           </div>,
           header,
         )}
 
-      <BlogHeader post={post} likes={likes.query.data ? likes.query.data.likes + likes.draft : undefined} />
+      <BlogHeader post={post} likes={likes.totalLikes} />
 
       <div
         id='reader-grid'
-        data-wide={width === 51}
+        data-wide={wide}
         className={cn(readerGrid, 'pt-[clamp(2.75rem,4.15vw,4rem)] max-[801px]:pt-[.8rem]')}
       >
         <aside
           id='reader-rail'
-          data-docked={reading || focus}
+          data-docked={reading || focusMode}
           className='sticky top-[calc(var(--bar)+2.25rem)] flex flex-col items-center gap-[.32rem] justify-self-start text-copy max-[1041px]:top-[calc(var(--bar)+6rem)] max-[801px]:static max-[801px]:mb-[1.38rem] max-[801px]:w-[calc(100%+1.25rem)] max-[801px]:flex-row max-[801px]:gap-[1vw] max-[801px]:justify-self-center'
         >
           <LikeButton state={likes} />
@@ -409,11 +325,11 @@ export function ArticleDetail(props: ArticleDetailProps) {
           id='reader-outline'
           className='sticky top-[calc(var(--bar)+2.25rem)] mx-[-0.38rem] my-[-0.35rem] max-h-[calc(100dvh-var(--bar)-3.5rem)] scrollbar-thin overflow-auto px-[.38rem] py-[.35rem] max-[1041px]:hidden'
         >
-          <TableOfContents toc={post.toc} active={active} percent={percent} />
+          <TableOfContents toc={post.toc} active={activeHeadingId} percent={percent} />
         </aside>
       </div>
 
-      <div id='reader-ending' data-wide={width === 51} className={readerGrid}>
+      <div id='reader-ending' data-wide={wide} className={readerGrid}>
         <div className='col-start-2 min-w-0 pb-20 max-[801px]:col-start-1 max-[801px]:pb-14'>
           <BlogFooter
             post={post}
@@ -425,7 +341,12 @@ export function ArticleDetail(props: ArticleDetailProps) {
               await copy(url)
             }}
           />
-          <CommentSection slug={post.slug} highlightedCommentId={comment} highlightedReplyId={reply} />
+          <CommentSection
+            slug={post.slug}
+            locale={post.locale}
+            highlightedCommentId={comment}
+            highlightedReplyId={reply}
+          />
           <div className='flex justify-end border-t pt-[1.35rem] text-compact text-copy'>
             <a
               href='#main-content'
@@ -440,16 +361,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
 
       <Dialog
         open={panel.open}
-        onOpenChangeComplete={(open) => {
-          if (!open && jumpRef.current) {
-            const heading = jumpRef.current
-            heading.tabIndex = -1
-            history.replaceState(history.state, '', `#${encodeURIComponent(heading.id)}`)
-            heading.scrollIntoView({ block: 'start', behavior: 'instant' })
-            heading.focus({ preventScroll: true })
-            jumpRef.current = null
-          }
-        }}
+        onOpenChangeComplete={completeHeadingJump}
         onOpenChange={(open) => {
           setPanel({ ...panel, open })
         }}
@@ -465,11 +377,10 @@ export function ArticleDetail(props: ArticleDetailProps) {
           {panel.kind === 'outline' && (
             <TableOfContents
               toc={post.toc}
-              active={active}
+              active={activeHeadingId}
               percent={percent}
               onSelect={(heading) => {
-                jumpRef.current = heading
-                jumpingRef.current = true
+                queueHeadingJump(heading)
                 setPanel({ ...panel, open: false })
               }}
             />

@@ -8,6 +8,10 @@ The design workshop runs the [generator](src/generate-devices.ts) during device 
 
 Run `pnpm --filter @nelsonlaidev/scripts devices:check` after updating device metadata, images, thumbnails, or [projections](../brand/src/projections/). The check rejects a stale registry, then validates the portfolio images and projections listed in the manifest, including all slides, thumbnails, pressed states and panel parts. It checks the NL–11 body against its exported dimensions and the controls against the original camera size. For NL–12, only the thumbnail ships with the portfolio. The check leaves the working tree untouched.
 
+## Supported languages
+
+Edit the base locale and language list in [Inlang settings](../../apps/web/project.inlang/settings.json). Run `pnpm --filter @nelsonlaidev/scripts locales:generate` and commit the [generated API locales](../api/src/locales.ts) with the settings. The web build checks that the two match. Run `pnpm i18n:check` to check translations.
+
 ## Documentation images
 
 Run `pnpm --filter @nelsonlaidev/scripts readme:check` to check links, headings, dimensions and animation timing. The [illustrations](../../.github/images/) are included.

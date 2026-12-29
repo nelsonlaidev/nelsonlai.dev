@@ -9,7 +9,7 @@ type TableOfContentsProps = {
   toc: TOC[]
   active?: string
   percent: number
-  onSelect?: (heading: HTMLElement | null) => void
+  onSelect?: (heading: HTMLElement) => void
 }
 
 export function TableOfContents(props: TableOfContentsProps) {
@@ -43,16 +43,16 @@ export function TableOfContents(props: TableOfContentsProps) {
             )}
             onClick={(event) => {
               const heading = document.querySelector<HTMLElement>(`#${CSS.escape(item.url)}`)
-              if (onSelect && heading) {
+              if (!heading) return
+
+              if (onSelect) {
                 event.preventDefault()
                 onSelect(heading)
                 return
               }
 
-              if (heading) {
-                heading.tabIndex = -1
-                heading.focus({ preventScroll: true })
-              }
+              heading.tabIndex = -1
+              heading.focus({ preventScroll: true })
             }}
           >
             {item.title}

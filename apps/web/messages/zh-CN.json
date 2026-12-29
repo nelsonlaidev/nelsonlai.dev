@@ -430,6 +430,7 @@
   "error_message_too_long": "留言不得超过 {limit} 个字符。",
   "error_name_cannot_be_empty": "请输入名称。",
   "error_name_too_long": "名称过长",
+  "error_profile_refresh": "更改已保存，但无法重新加载个人资料。",
   "error_reply_cannot_be_empty": "请输入回复内容。",
   "error_sign_in_error": "登录失败。请再试一次。",
   "error_sign_out_failed": "退出登录失败，请再试一次。",

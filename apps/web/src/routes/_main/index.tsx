@@ -1,4 +1,3 @@
-import { devices } from '@nelsonlaidev/brand/devices'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { getPosts } from '@/features/posts/posts.functions'
@@ -13,6 +12,7 @@ import { getLocale } from '@/paraglide/runtime'
 
 import { AboutMe } from './-components/home/about-me'
 import { Hero } from './-components/home/hero'
+import { instrumentArtwork } from './-components/home/instrument-artwork'
 import { LatestArticles } from './-components/home/latest-articles'
 import { Section } from './-components/home/section'
 
@@ -44,18 +44,20 @@ export const Route = createFileRoute('/_main/')({
       }),
     })
 
-    // The root sets the theme before HeadContent. Start the visible artwork
-    // before layout without requesting both themes from the preload scanner.
+    // The browser discovers the eager light image in the HTML. Start the night
+    // image before hydration when the root script finds a dark preference.
     return {
       ...head,
       scripts: [
         ...head.scripts,
         {
-          children: `{
+          children: `if (document.documentElement.dataset.theme === 'dark') {
+            const { sizes, srcSet, src } = ${JSON.stringify(instrumentArtwork.dark)}
             const artwork = new Image()
             artwork.fetchPriority = 'high'
-            artwork.src = document.documentElement.dataset.theme === 'dark'
-              ? '${devices.nl01.dark}' : '${devices.nl01.src}'
+            artwork.sizes = sizes
+            artwork.srcset = srcSet
+            artwork.src = src
           }`,
         },
       ],

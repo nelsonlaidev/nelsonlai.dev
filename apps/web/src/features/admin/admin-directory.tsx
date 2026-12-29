@@ -1,15 +1,16 @@
 import type { DirectorySearchSchema } from '@nelsonlaidev/api/schema/admin'
 import type { OnChangeFn, PaginationState } from '@tanstack/react-table'
 import type * as z from 'zod'
-import type { AdminCommentListOutput, AdminUserListOutput } from './types'
+import type { DirectoryEntry } from './types'
 
+import { directoryPageSizes, directoryTabs } from '@nelsonlaidev/api/schema/admin'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Input } from '@nelsonlaidev/ui/components/input'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useHydrated, useRouter } from '@tanstack/react-router'
 import { SearchIcon, XIcon } from 'lucide-react'
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
@@ -20,11 +21,11 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 import { DirectoryDetails } from './directory-details'
-import { CommentsTable } from './tables/comments/comments-table'
-import { UsersTable } from './tables/users/users-table'
+import { AdminDataTable } from './tables/admin-data-table'
+import { getCommentColumns } from './tables/comment-columns'
+import { getUserColumns } from './tables/user-columns'
 
 type Search = z.infer<typeof DirectorySearchSchema>
-type Entry = AdminCommentListOutput['comments'][number] | AdminUserListOutput['users'][number]
 
 const directorySelect =
   'h-10.25 rounded-control bg-background shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent min-[701px]:max-w-[26%] max-[361px]:[&>svg]:right-1.25 max-[361px]:[&_select]:pr-5.5 max-[361px]:[&_select]:pl-2'
@@ -38,17 +39,21 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   const paginatingRef = useRef(false)
   const [text, setText] = useState('')
   const [query, setQuery] = useState('')
-  const [selected, setSelected] = useState<Entry | null>(null)
-  const { tab = 'all', scope = 'all', page = 1, limit = 10, order = 'new' } = search
+  const [selected, setSelected] = useState<DirectoryEntry | null>(null)
+  const { tab = 'all', scope = 'all', page = 1, limit = directoryPageSizes[0], order = 'new' } = search
   const pagination = { pageIndex: page - 1, pageSize: limit }
 
-  const navigate = (next: Search) => {
-    void router.navigate({ to: users ? '/admin/users' : '/admin/comments', search: next, replace: true })
-  }
+  const route = users ? '/admin/users' : '/admin/comments'
+  const navigate = useCallback(
+    (next: Search) => {
+      void router.navigate({ to: route, search: next, replace: true })
+    },
+    [router, route],
+  )
 
   const onPaginationChange: OnChangeFn<PaginationState> = (update) => {
     const next = typeof update === 'function' ? update(pagination) : update
-    const size = next.pageSize === 25 || next.pageSize === 50 ? next.pageSize : 10
+    const size = directoryPageSizes.find((value) => value === next.pageSize) ?? directoryPageSizes[0]
     paginatingRef.current = true
     navigate({ ...search, limit: size, page: size === limit ? next.pageIndex + 1 : 1 })
   }
@@ -92,16 +97,12 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
 
   const directory = users ? accounts : comments
   const { data, isFetching, isPlaceholderData } = directory
+  const pageCount = Math.max(1, data?.pageCount ?? 0)
 
   useEffect(() => {
-    if (data && !isPlaceholderData && page > Math.max(1, data.pageCount)) {
-      void router.navigate({
-        to: users ? '/admin/users' : '/admin/comments',
-        search: { ...search, page: Math.max(1, data.pageCount) },
-        replace: true,
-      })
-    }
-  }, [data, router, users, page, search, isPlaceholderData])
+    if (!data || isPlaceholderData || page <= pageCount) return
+    navigate({ ...search, page: pageCount })
+  }, [data, isPlaceholderData, page, pageCount, navigate, search])
 
   useEffect(() => {
     if (!data || isPlaceholderData || !paginatingRef.current) return
@@ -113,18 +114,39 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   }, [data, page, limit, isPlaceholderData])
 
   const tabs = users
-    ? [m.admin_all_users(), m.admin_admins(), m.admin_suspended()]
-    : [m.admin_all_comments(), m.admin_replies(), m.admin_deleted()]
+    ? ([
+        { key: 'all', label: m.admin_all_users() },
+        { key: directoryTabs.admins, label: m.admin_admins() },
+        { key: directoryTabs.suspended, label: m.admin_suspended() },
+      ] as const)
+    : ([
+        { key: 'all', label: m.admin_all_comments() },
+        { key: directoryTabs.replies, label: m.admin_replies() },
+        { key: directoryTabs.deleted, label: m.admin_deleted() },
+      ] as const)
   const searchLabel = users ? m.admin_user_search() : m.admin_comment_search()
   const entry = selected ?? (search.open ? accounts.data?.users.find((item) => item.id === search.open) : null)
   const author = comments.data?.author?.id === search.user ? comments.data?.author : undefined
   const filtered = query.length > 0 || Boolean(search.user) || tab !== 'all' || scope !== 'all'
+  const maximum = Math.max(1, ...(data?.days.map((day) => day.value) ?? []))
   const dates = useMemo(
     () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' }),
     [locale],
   )
 
-  function clear() {
+  const userColumns = useMemo(() => getUserColumns(), [])
+  const commentColumns = useMemo(() => getCommentColumns(titles), [titles])
+  const tableProps = {
+    onClear: filtered ? clearFilters : undefined,
+    onOpen: setSelected,
+    totalCount: data?.totalCount ?? 0,
+    pageCount,
+    pagination,
+    onPaginationChange,
+    isFetching,
+  }
+
+  function clearFilters() {
     setText('')
     setQuery('')
     navigate({ order, limit })
@@ -148,7 +170,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           '[&>*:not(:first-child)]:after:absolute [&>*:not(:first-child)]:after:inset-y-[23%] [&>*:not(:first-child)]:after:left-0 [&>*:not(:first-child)]:after:w-px [&>*:not(:first-child)]:after:bg-[#ffffff29]',
         )}
       >
-        {(['all', 'middle', 'flagged'] as const).map((key, index) => (
+        {tabs.map(({ key, label }) => (
           <button
             type='button'
             key={key}
@@ -165,7 +187,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
                 'group-aria-pressed:before:bg-[#ff652d] group-aria-pressed:before:shadow-[0_0_7px_#ff5c1cad,inset_0_1px_#ffac77]',
               )}
             >
-              {tabs[index]}
+              {label}
             </span>
             <span className='text-[clamp(26px,2.45vw,39px)] font-[530] tracking-heading tabular-nums max-[701px]:text-[clamp(23px,6vw,30px)]'>
               {data?.[key].toLocaleString(locale) ?? '—'}
@@ -177,18 +199,16 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             {m.admin_days()}
           </span>
           <div className='flex h-[clamp(30px,2.8vw,42px)] w-full items-end gap-[3.5%]'>
-            {data?.days.map((value, index) => {
-              const date = new Date(directory.dataUpdatedAt)
-              date.setUTCDate(date.getUTCDate() + index + 1 - data.days.length)
-              const label = `${dates.format(date)} · ${value.toLocaleString(locale)}`
+            {data?.days.map(({ date, value }) => {
+              const label = `${dates.format(new Date(date))} · ${value.toLocaleString(locale)}`
 
               return (
                 <span
-                  key={date.toISOString()}
+                  key={date}
                   data-daily-count=''
                   title={label}
                   className='min-h-0.5 flex-1 rounded-t-[1px] bg-[linear-gradient(#ff733e,#fc521e)] opacity-93 shadow-[0_0_8px_#ff6d241f] hover:bg-white hover:bg-none'
-                  style={{ height: `${(100 * value) / Math.max(1, ...data.days)}%` }}
+                  style={{ height: `${(100 * value) / maximum}%` }}
                 >
                   <span className='sr-only'>{label}</span>
                 </span>
@@ -285,34 +305,26 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
         />
       )}
       {directory.isPending && <LoadingStatus />}
-      {data && (
-        <>
-          {'users' in data ? (
-            <UsersTable
-              users={data.users}
-              onClear={filtered ? clear : undefined}
-              onOpen={setSelected}
-              totalCount={data.totalCount}
-              pageCount={Math.max(1, data.pageCount)}
-              pagination={pagination}
-              onPaginationChange={onPaginationChange}
-              isFetching={isFetching}
-            />
-          ) : (
-            <CommentsTable
-              comments={data.comments}
-              onClear={filtered ? clear : undefined}
-              titles={titles}
-              onOpen={setSelected}
-              totalCount={data.totalCount}
-              pageCount={Math.max(1, data.pageCount)}
-              pagination={pagination}
-              onPaginationChange={onPaginationChange}
-              isFetching={isFetching}
-            />
-          )}
-        </>
-      )}
+      {data &&
+        ('users' in data ? (
+          <AdminDataTable
+            {...tableProps}
+            data={data.users}
+            columns={userColumns}
+            detailLabel={m.admin_user_info()}
+            label={m.common_labels_users()}
+            emptyMessage={m.admin_users_table_empty()}
+          />
+        ) : (
+          <AdminDataTable
+            {...tableProps}
+            data={data.comments}
+            columns={commentColumns}
+            detailLabel={m.admin_comment_info()}
+            label={m.admin_dashboard_stats_comments()}
+            emptyMessage={m.admin_comments_table_empty()}
+          />
+        ))}
 
       {entry && (
         <DirectoryDetails

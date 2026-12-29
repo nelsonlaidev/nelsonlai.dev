@@ -1,5 +1,6 @@
 import type { AdminRecentActivityOutput } from './types'
 
+import { getCommentLinkParams } from '@nelsonlaidev/api/lib/get-comment-link-params'
 import { Dialog, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouter, useSearch } from '@tanstack/react-router'
@@ -18,12 +19,12 @@ import { getLocale } from '@/paraglide/runtime'
 import { AdminDialogContent } from './admin-dialog-content'
 
 export function AdminRecentActivity() {
-  const query = useQuery(orpc.admin.recentActivity.queryOptions())
-  const { data: posts } = useQuery(postIndexOptions(getLocale()))
   const search = useSearch({ from: '/admin/' })
+  const query = useQuery(orpc.admin.recentActivity.queryOptions({ input: { filter: search.filter } }))
+  const { data: posts } = useQuery({ ...postIndexOptions(getLocale()), enabled: search.filter !== 'messages' })
   const router = useRouter()
   const filter = search.filter ?? 'all'
-  const activities = query.data?.activities.filter((item) => filter === 'all' || filter === `${item.type}s`)
+  const activities = query.data?.activities
   const labels = {
     all: m.admin_all,
     comments: m.admin_dashboard_stats_comments,
@@ -144,14 +145,7 @@ function ActivityItem(props: { activity: AdminRecentActivityOutput['activities']
           </p>
           <small className='block text-admin-sm font-[425] text-muted-foreground [&_a:hover]:underline'>
             {activity.type === 'comment' ? (
-              <Link
-                to='/blog/$slug'
-                params={{ slug: activity.postSlug }}
-                search={{
-                  comment: activity.parentId ?? activity.id,
-                  reply: activity.parentId ? activity.id : undefined,
-                }}
-              >
+              <Link to='/blog/$slug' params={{ slug: activity.postSlug }} search={getCommentLinkParams(activity)}>
                 {source}
               </Link>
             ) : (

@@ -9,9 +9,10 @@ import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { use, useId, useState } from 'react'
 
+import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
-import { ReplyDraftContext } from '@/features/comments/reply-drafts'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -50,7 +51,7 @@ export function MessageBox(props: MessageBoxProps) {
         drafts?.discard('')
         form.reset({ body: '' })
         toast.add({ type: 'success', title: m.success_message_created() })
-        void queryClient.invalidateQueries({ queryKey: orpc.guestbook.list.key() })
+        void queryClient.invalidateQueries({ queryKey: orpc.guestbook.key() })
       },
       onError: (error) => {
         toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_create_message_failed()) })
@@ -88,7 +89,8 @@ export function MessageBox(props: MessageBoxProps) {
         <InputGroup className='h-auto flex-col items-stretch overflow-hidden rounded-panel border-edge'>
           <form.Field name='body'>
             {(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+              const { isTouched, isValid, errors } = field.state.meta
+              const isInvalid = isTouched && !isValid
 
               return (
                 <Field data-invalid={isInvalid}>
@@ -116,14 +118,9 @@ export function MessageBox(props: MessageBoxProps) {
                     <FieldError
                       className='px-4'
                       id={errorId}
-                      errors={field.state.meta.errors.map((error) => {
-                        if (error && 'code' in error) {
-                          if (error.code === 'too_small') return { message: m.error_message_cannot_be_empty() }
-                          if (error.code === 'too_big') {
-                            return { message: m.error_message_too_long({ limit: GUESTBOOK_MESSAGE_MAX_LENGTH }) }
-                          }
-                        }
-                        return { message: m.error_something_went_wrong() }
+                      errors={getTextFieldErrors(errors, {
+                        empty: m.error_message_cannot_be_empty(),
+                        tooLong: m.error_message_too_long({ limit: GUESTBOOK_MESSAGE_MAX_LENGTH }),
                       })}
                     />
                   )}

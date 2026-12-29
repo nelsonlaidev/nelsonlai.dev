@@ -165,18 +165,14 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
 
     const [item] = payload
     const key = String(labelKey ?? item?.dataKey ?? item?.name ?? 'value')
-    const itemConfig = getPayloadConfigFromPayload(config, item, key)
+    const itemConfig = resolveSeriesConfig(config, item, key)
     const value = !labelKey && typeof label === 'string' ? (config[label]?.label ?? label) : itemConfig?.label
 
-    if (labelFormatter) {
-      return <div className={cn('font-medium', labelClassName)}>{labelFormatter(value, payload)}</div>
-    }
+    if (!labelFormatter && !value) return null
 
-    if (!value) {
-      return null
-    }
-
-    return <div className={cn('font-medium', labelClassName)}>{value}</div>
+    return (
+      <div className={cn('font-medium', labelClassName)}>{labelFormatter ? labelFormatter(value, payload) : value}</div>
+    )
   }, [label, labelFormatter, payload, hideLabel, labelClassName, config, labelKey])
 
   if (!active || !payload?.length) {
@@ -198,16 +194,8 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
           .filter((item) => item.type !== 'none')
           .map((item, index) => {
             const key = String(nameKey ?? item.name ?? item.dataKey ?? 'value')
-            const itemConfig = getPayloadConfigFromPayload(config, item, key)
-            const entryPayload: unknown = item.payload
-            const fill =
-              typeof entryPayload === 'object' &&
-              entryPayload !== null &&
-              'fill' in entryPayload &&
-              typeof entryPayload.fill === 'string'
-                ? entryPayload.fill
-                : undefined
-            const indicatorColor = color ?? fill ?? item.color
+            const itemConfig = resolveSeriesConfig(config, item, key)
+            const indicatorColor = color ?? readStringField(item.payload, 'fill') ?? item.color
 
             return (
               <div
@@ -225,24 +213,12 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                   formatter(item.value, item.name, item, index, item.payload)
                 ) : (
                   <>
-                    {itemConfig?.icon ? (
-                      <itemConfig.icon />
-                    ) : (
-                      !hideIndicator && (
-                        <div
-                          className={cn('shrink-0 rounded-xs', {
-                            'size-2.5': indicator === 'dot',
-                            'w-1': indicator === 'line',
-                            'w-0 border-[1.5px] border-dashed': indicator === 'dashed',
-                            'my-0.5': nestLabel && indicator === 'dashed',
-                          })}
-                          style={{
-                            backgroundColor: indicator === 'dashed' ? 'transparent' : indicatorColor,
-                            borderColor: indicatorColor,
-                          }}
-                        />
-                      )
-                    )}
+                    <ChartTooltipIndicator
+                      icon={itemConfig?.icon}
+                      indicator={hideIndicator ? undefined : indicator}
+                      color={indicatorColor}
+                      nestLabel={nestLabel}
+                    />
                     <div
                       className={cn(
                         'flex flex-1 justify-between leading-none',
@@ -273,6 +249,34 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
   )
 }
 
+type ChartTooltipIndicatorProps = {
+  icon?: React.ComponentType
+  indicator?: ChartTooltipContentProps['indicator']
+  color?: string
+  nestLabel: boolean
+}
+
+function ChartTooltipIndicator(props: ChartTooltipIndicatorProps) {
+  const { icon: Icon, indicator, color, nestLabel } = props
+  if (Icon) return <Icon />
+  if (!indicator) return null
+
+  return (
+    <div
+      className={cn('shrink-0 rounded-xs', {
+        'size-2.5': indicator === 'dot',
+        'w-1': indicator === 'line',
+        'w-0 border-[1.5px] border-dashed': indicator === 'dashed',
+        'my-0.5': nestLabel && indicator === 'dashed',
+      })}
+      style={{
+        backgroundColor: indicator === 'dashed' ? 'transparent' : color,
+        borderColor: color,
+      }}
+    />
+  )
+}
+
 export const ChartLegend = RechartsPrimitive.Legend
 
 type ChartLegendContentProps = {
@@ -297,7 +301,7 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
         .filter((item) => item.type !== 'none')
         .map((item, index) => {
           const key = String(nameKey ?? item.dataKey ?? 'value')
-          const itemConfig = getPayloadConfigFromPayload(config, item, key)
+          const itemConfig = resolveSeriesConfig(config, item, key)
 
           return (
             <div
@@ -324,27 +328,19 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
   )
 }
 
-function getPayloadConfigFromPayload(config: ChartConfig, payload: unknown, key: string) {
-  if (typeof payload !== 'object' || payload === null) {
-    return
-  }
+function readStringField(source: unknown, key: string) {
+  if (typeof source !== 'object' || source === null || !(key in source)) return
 
-  const payloadPayload =
-    'payload' in payload && typeof payload.payload === 'object' && payload.payload !== null
-      ? payload.payload
-      : undefined
+  const value: unknown = Reflect.get(source, key)
+  return typeof value === 'string' ? value : undefined
+}
 
-  let configLabelKey: string = key
+function resolveSeriesConfig(config: ChartConfig, entry: unknown, key: string) {
+  if (typeof entry !== 'object' || entry === null) return
 
-  if (key in payload && typeof payload[key as keyof typeof payload] === 'string') {
-    configLabelKey = payload[key as keyof typeof payload]
-  } else if (
-    payloadPayload &&
-    key in payloadPayload &&
-    typeof payloadPayload[key as keyof typeof payloadPayload] === 'string'
-  ) {
-    configLabelKey = payloadPayload[key as keyof typeof payloadPayload]
-  }
+  // Recharts can put the series name on the entry or on the original data point.
+  const data = 'payload' in entry ? entry.payload : undefined
+  const seriesKey = readStringField(entry, key) ?? readStringField(data, key) ?? key
 
-  return configLabelKey in config ? config[configLabelKey] : config[key]
+  return seriesKey in config ? config[seriesKey] : config[key]
 }

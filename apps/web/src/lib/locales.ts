@@ -1,6 +1,6 @@
 import type { Locale } from '@/paraglide/runtime'
 
-import { getLocale, isLocale, setLocale } from '@/paraglide/runtime'
+import { getLocale, isLocale, locales, setLocale } from '@/paraglide/runtime'
 
 // cspell:language en-US,es,pt-br
 export const LOCALE_LABELS: Record<Locale, string> = {
@@ -13,6 +13,8 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 }
 
 export const SHORT_LOCALE_LABELS = { ...LOCALE_LABELS, 'pt-BR': 'Português' }
+
+export const LOCALE_OPTIONS = locales.map((value) => ({ value, label: LOCALE_LABELS[value], lang: value }))
 
 export function changeLocale(value: string) {
   if (!isLocale(value) || value === getLocale()) return

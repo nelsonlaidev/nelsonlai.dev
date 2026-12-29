@@ -76,9 +76,6 @@ function Comparison() {
   )
 }
 
-// Only the homepage mirrors the clock minute outside the canvas.
-function ignoreMinute() {}
-
 function Display(props: { index: number; mode?: 'projects' | 'clock' | 'fm' }) {
   const { index, mode = 'projects' } = props
   const screenRef = useRef<HTMLCanvasElement>(null)
@@ -92,7 +89,6 @@ function Display(props: { index: number; mode?: 'projects' | 'clock' | 'fm' }) {
     visible,
     paused,
     still: reduced,
-    setMinute: ignoreMinute,
     display: {
       mode,
       active: index,

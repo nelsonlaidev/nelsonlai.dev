@@ -18,8 +18,8 @@ import { createElement } from 'react'
 import * as z from 'zod'
 
 import { ENV } from '../env'
-import { baseLocale } from '../locales'
 import { getAvatarVersion } from './avatar'
+import { getCommentLinkParams } from './get-comment-link-params'
 
 const REPLY_UNSUBSCRIBE_AUDIENCE = 'comment-reply-unsubscribe'
 
@@ -53,12 +53,14 @@ export async function verifyReplyUnsubscribeToken(token: string) {
   }
 }
 
-async function findReplyRecipient(db: Database, parentId: string, replierId: string) {
+async function findReplyRecipient(db: Database, commentId: string, replierId: string) {
   const [recipient] = await db
     .select({
       userId: users.id,
       email: users.email,
+      commentId: comments.id,
       parentCommentBody: comments.body,
+      notificationLocale: comments.notificationLocale,
       commentRepliesEnabled: commentNotificationPreferences.commentRepliesEnabled,
       unsubscribedCommentId: commentReplyUnsubscribes.commentId,
     })
@@ -69,7 +71,7 @@ async function findReplyRecipient(db: Database, parentId: string, replierId: str
       commentReplyUnsubscribes,
       and(eq(commentReplyUnsubscribes.userId, users.id), eq(commentReplyUnsubscribes.commentId, comments.id)),
     )
-    .where(and(eq(comments.id, parentId), eq(comments.isDeleted, false)))
+    .where(and(eq(comments.id, commentId), eq(comments.isDeleted, false)))
 
   if (!recipient?.userId || !recipient.email || recipient.userId === replierId) return null
   if (recipient.commentRepliesEnabled === false || recipient.unsubscribedCommentId) return null
@@ -78,49 +80,52 @@ async function findReplyRecipient(db: Database, parentId: string, replierId: str
 }
 
 export async function notifyComment(
+  context: Context & { session: Session },
   comment: typeof comments.$inferSelect,
-  user: Session['user'],
   post: ReturnType<Context['getPosts']>[number],
-  db: Database,
 ) {
   if (process.env.NODE_ENV !== 'production') return
 
   try {
-    const { locale, title } = post
-    const localePrefix = locale === baseLocale ? '' : `/${encodeURIComponent(locale)}`
-    const postUrl = new URL(`${localePrefix}/blog/${encodeURIComponent(comment.postSlug)}`, ENV.SITE_URL)
+    const { user } = context.session
+    const targetId = comment.replyToId ?? comment.parentId
+    const recipient = targetId ? await findReplyRecipient(context.db, targetId, user.id) : null
+    if (targetId && !recipient) return
+
+    const to = recipient?.email ?? ENV.AUTHOR_EMAIL
+    if (!to || (!recipient && (user.role === 'admin' || user.email === to))) return
+
+    // A reader can use one interface language while reading a fallback edition.
+    const language = notificationLocale(recipient?.notificationLocale, post.locale)
+    const edition =
+      language === post.locale
+        ? post
+        : (context.getPosts().find((item) => item.slug === post.slug && item.locale === language) ?? post)
+    const articleLocale = notificationLocale(edition.locale)
+    const postUrl = context.getLocalizedUrl(`/blog/${encodeURIComponent(post.slug)}`, articleLocale)
     const commentUrl = new URL(postUrl)
-    commentUrl.searchParams.set('comment', comment.parentId ?? comment.id)
+    commentUrl.search = new URLSearchParams(getCommentLinkParams(comment)).toString()
 
     const avatarUrl = new URL(`/api/avatar/${encodeURIComponent(user.id)}.webp`, ENV.SITE_URL)
     avatarUrl.searchParams.set('size', '84')
     avatarUrl.searchParams.set('v', getAvatarVersion(user))
 
-    const notification = () => {
-      const language = notificationLocale(null, locale)
-
-      return {
-        postTitle: title,
-        postUrl: postUrl.href,
-        siteUrl: ENV.SITE_URL,
-        avatarUrl: avatarUrl.href,
-        date: notificationDate(comment.createdAt, language),
-        articleLocale: locale,
-        recipientLocale: language,
-      }
+    const common = {
+      postTitle: edition.title,
+      postUrl,
+      siteUrl: context.getLocalizedUrl('/', language),
+      avatarUrl: avatarUrl.href,
+      date: notificationDate(comment.createdAt, language),
+      articleLocale,
+      recipientLocale: language,
     }
 
-    if (!comment.parentId) {
-      const authorEmail = ENV.AUTHOR_EMAIL
-      if (!authorEmail || user.role === 'admin' || user.email === authorEmail) return
-
-      const sharedTemplateProps = notification()
-
+    if (!recipient) {
       await sendEmail({
-        to: authorEmail,
-        subject: notificationSubject('comment', sharedTemplateProps.recipientLocale, user.name, title),
+        to,
+        subject: notificationSubject('comment', language, user.name, edition.title),
         react: createElement(CommentEmailTemplate, {
-          ...sharedTemplateProps,
+          ...common,
           comment: comment.body,
           commenterName: user.name,
           commentUrl: commentUrl.href,
@@ -129,30 +134,25 @@ export async function notifyComment(
       return
     }
 
-    const targetId = comment.replyToId ?? comment.parentId
-    const recipient = await findReplyRecipient(db, targetId, user.id)
-    if (!recipient) return
-
-    commentUrl.searchParams.set('reply', comment.id)
-    const token = await createReplyUnsubscribeToken(recipient.userId, targetId)
-    const unsubscribeUrl = new URL('/unsubscribe', ENV.SITE_URL)
+    const token = await createReplyUnsubscribeToken(recipient.userId, recipient.commentId)
+    const unsubscribeUrl = new URL(context.getLocalizedUrl('/unsubscribe', language))
     unsubscribeUrl.searchParams.set('token', token)
 
-    const sharedTemplateProps = notification()
-
     await sendEmail({
-      to: recipient.email,
-      subject: notificationSubject('reply', sharedTemplateProps.recipientLocale, user.name, title),
+      to,
+      subject: notificationSubject('reply', language, user.name, edition.title),
       react: createElement(ReplyEmailTemplate, {
-        ...sharedTemplateProps,
+        ...common,
         comment: recipient.parentCommentBody,
         reply: comment.body,
         replierName: user.name,
         replyUrl: commentUrl.href,
+        settingsUrl: context.getLocalizedUrl('/account/settings', language),
         unsubscribeUrl: unsubscribeUrl.href,
       }),
     })
-  } catch (error) {
-    console.warn('[Comments] Notification could not be delivered', error)
+  } catch {
+    // The comment is already committed. Provider errors can contain private recipient details.
+    console.warn('[Comments] Notification could not be delivered')
   }
 }

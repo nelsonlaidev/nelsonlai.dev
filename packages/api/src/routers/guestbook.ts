@@ -10,7 +10,7 @@ import {
 } from '@nelsonlaidev/db/schema/guestbook'
 import { checkRateLimit, guestbookLimit, memberGuestbookLimit } from '@nelsonlaidev/kv'
 import { ORPCError } from '@orpc/server'
-import { and, count, countDistinct, desc, eq, sql } from 'drizzle-orm'
+import { and, count, desc, eq, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import * as z from 'zod'
 
@@ -22,6 +22,7 @@ import {
   CreateGuestbookMessageInputSchema,
   DeleteGuestbookMessageInputSchema,
   GuestbookMessageSchema,
+  GuestbookReplySchema,
   ListGuestbookMessagesInputSchema,
   ListGuestbookMessagesOutputSchema,
   VisitorsOutputSchema,
@@ -49,9 +50,11 @@ function ownsGuestbookMessage(context: Context) {
   )`
 }
 
-// A visitor appears once even if they left multiple messages. Keep timestamp ties deterministic.
-function recentVisitors(db: Pick<Database, 'selectDistinctOn'>) {
-  return db
+const VISITORS_PER_PAGE = 14
+
+// One row per visitor, ordered by their newest message. Both views use the same zero-based page.
+function recentVisitors(db: Pick<Database, 'selectDistinctOn' | 'select'>) {
+  const latest = db
     .selectDistinctOn([authorId], {
       id: guestbookMessages.id,
       userId: authorId.as('author_id'),
@@ -60,45 +63,74 @@ function recentVisitors(db: Pick<Database, 'selectDistinctOn'>) {
     .from(guestbookMessages)
     .orderBy(authorId, desc(guestbookMessages.createdAt), desc(guestbookMessages.id))
     .as('latest')
-}
 
-// Spread the last two pages evenly, avoiding a final page with just one face.
-function visitorPages(total: number) {
-  const pages = Math.max(1, Math.ceil(total / 14))
-  const first = Math.max(0, pages - 2) * 14
-  const last = first + Math.ceil((total - first) / 2)
+  const ranked = db
+    .select({
+      id: latest.id,
+      userId: latest.userId,
+      total: sql<number>`count(*) over()`.mapWith(Number).as('visitor_count'),
+      position: sql<number>`row_number() over(order by ${latest.createdAt} desc, ${latest.id} desc) - 1`
+        .mapWith(Number)
+        .as('position'),
+    })
+    .from(latest)
+    .as('ranked')
 
-  return { pages, first, last }
+  // Balance the last two pages, putting the extra visitor on the earlier page.
+  // For 29 visitors the page sizes are 14, 8 and 7.
+  const lastPage = sql`((${ranked.total} - 1) / ${VISITORS_PER_PAGE})`
+  const penultimatePageStart = sql`greatest(0, ${lastPage} - 1) * ${VISITORS_PER_PAGE}`
+  const lastPageStart = sql`(${penultimatePageStart} + ${ranked.total} + 1) / 2`
+
+  return db
+    .select({
+      id: ranked.id,
+      userId: ranked.userId,
+      total: ranked.total,
+      position: ranked.position,
+      lastPage: lastPage.mapWith(Number).as('last_page'),
+      page: sql<number>`case
+        when ${ranked.position} >= ${lastPageStart} then ${lastPage}
+        else ${ranked.position} / ${VISITORS_PER_PAGE}
+      end`
+        .mapWith(Number)
+        .as('visitor_page'),
+    })
+    .from(ranked)
+    .as('visitors')
 }
 
 const visitors = publicQuery
   .input(z.object({ page: z.number().int().nonnegative() }))
   .output(VisitorsOutputSchema)
   .handler(async ({ input, context }) => {
-    const [result] = await context.db.select({ total: countDistinct(authorId) }).from(guestbookMessages)
-    const total = result?.total ?? 0
-    const { pages, first, last } = visitorPages(total)
-    const page = Math.min(input.page, pages - 1)
-    const offset = page === pages - 1 && pages > 1 ? last : page * 14
-    const limit = page === pages - 2 ? last - first : 14
-    const latest = recentVisitors(context.db)
-    const items = await context.db
+    const recent = recentVisitors(context.db)
+    const rows = await context.db
       .select({
-        id: latest.id,
-        userId: latest.userId,
-        name: guestbookAuthor.name,
-        avatarSeed: users.avatarSeed,
-        role: users.role,
-        preview: sql<string>`left(${guestbookMessages.body}, 120)`,
+        page: recent.page,
+        lastPage: recent.lastPage,
+        total: recent.total,
+        visitor: {
+          id: recent.id,
+          userId: recent.userId,
+          name: guestbookAuthor.name,
+          avatarSeed: users.avatarSeed,
+          role: users.role,
+          preview: sql<string>`left(${guestbookMessages.body}, 120)`,
+        },
       })
-      .from(latest)
-      .innerJoin(guestbookMessages, eq(guestbookMessages.id, latest.id))
+      .from(recent)
+      .innerJoin(guestbookMessages, eq(guestbookMessages.id, recent.id))
       .leftJoin(users, eq(users.id, guestbookMessages.userId))
-      .orderBy(desc(latest.createdAt), desc(latest.id))
-      .offset(offset)
-      .limit(limit)
+      .where(eq(recent.page, sql`least(${input.page}, ${recent.lastPage})`))
+      .orderBy(recent.position)
 
-    return { items, page, pages, total }
+    return {
+      items: rows.map((row) => row.visitor),
+      page: rows[0]?.page ?? 0,
+      pages: (rows[0]?.lastPage ?? 0) + 1,
+      total: rows[0]?.total ?? 0,
+    }
   })
 
 const listMessages = publicQuery
@@ -113,17 +145,15 @@ const listMessages = publicQuery
       async (tx) => {
         const [stats] = await tx.select({ total: count() }).from(guestbookMessages)
 
-        const latest = recentVisitors(tx)
-        const ranked = tx
-          .select({
-            userId: latest.userId,
-            visitors: sql<number>`count(*) over()`.mapWith(Number).as('visitor_count'),
-            position: sql<number>`row_number() over(order by ${latest.createdAt} desc, ${latest.id} desc) - 1`
-              .mapWith(Number)
-              .as('position'),
-          })
-          .from(latest)
-          .as('ranked')
+        // Apply the cursor and limit before joining visitor ranks, profiles and replies.
+        const messageIds = tx
+          .select({ id: guestbookMessages.id })
+          .from(guestbookMessages)
+          .where(input.target ? eq(guestbookMessages.id, input.target) : pagination.where)
+          .orderBy(...pagination.orderBy)
+          .limit(pagination.limit)
+          .as('batch')
+        const recent = recentVisitors(tx)
 
         const rows = await tx
           .select({
@@ -140,34 +170,31 @@ const listMessages = publicQuery
               body: guestbookReplies.body,
               createdAt: guestbookReplies.createdAt,
             },
-            visitors: ranked.visitors,
-            position: ranked.position,
-            likeCount:
-              sql<number>`(select count(*) from ${guestbookLikes} where ${guestbookLikes.messageId} = ${guestbookMessages.id})`.mapWith(
-                Number,
-              ),
+            visitorPage: recent.page,
+            likeCount: sql<number>`(
+              select count(*) from ${guestbookLikes}
+              where ${guestbookLikes.messageId} = ${guestbookMessages.id}
+            )`.mapWith(Number),
             viewerHasLiked: context.session
-              ? sql<boolean>`exists(select 1 from ${guestbookLikes} where ${guestbookLikes.messageId} = ${guestbookMessages.id} and ${guestbookLikes.userId} = ${context.session.user.id})`
+              ? sql<boolean>`exists (
+                  select 1 from ${guestbookLikes}
+                  where ${guestbookLikes.messageId} = ${guestbookMessages.id}
+                    and ${guestbookLikes.userId} = ${context.session.user.id}
+                )`
               : sql<boolean>`false`,
           })
-          .from(guestbookMessages)
+          .from(messageIds)
+          .innerJoin(guestbookMessages, eq(guestbookMessages.id, messageIds.id))
+          .innerJoin(recent, eq(authorId, recent.userId))
           .leftJoin(users, eq(guestbookMessages.userId, users.id))
-          .innerJoin(ranked, eq(authorId, ranked.userId))
           .leftJoin(guestbookReplies, eq(guestbookReplies.messageId, guestbookMessages.id))
           .leftJoin(replyAuthor, eq(replyAuthor.id, guestbookReplies.userId))
-          .where(input.target ? eq(guestbookMessages.id, input.target) : pagination.where)
           .orderBy(...pagination.orderBy)
-          .limit(pagination.limit)
 
-        const { pages, first, last } = visitorPages(rows[0]?.visitors ?? 0)
         const { items, nextCursor } = pagination.getPage(rows)
 
         return {
-          messages: items.map(({ position, visitors: _visitors, ...message }) => ({
-            ...message,
-            visitorPage:
-              pages === 1 || position < first ? Math.floor(position / 14) : pages - 2 + Number(position >= last),
-          })),
+          messages: items,
           nextCursor,
           total: stats?.total ?? 0,
         }
@@ -178,10 +205,10 @@ const listMessages = publicQuery
 
 const like = protectedProcedure
   .input(DeleteGuestbookMessageInputSchema.extend({ liked: z.boolean() }))
-  .output(z.void())
+  .output(z.object({ viewerHasLiked: z.boolean(), likeCount: z.number().int().nonnegative() }))
   .handler(async ({ context, input }) => {
     const userId = context.session.user.id
-    await context.db.transaction(async (tx) => {
+    return context.db.transaction(async (tx) => {
       const [target] = await tx
         .select({ id: guestbookMessages.id })
         .from(guestbookMessages)
@@ -190,19 +217,26 @@ const like = protectedProcedure
 
       if (!target) throw new ORPCError('NOT_FOUND')
 
-      if (input.liked) {
-        await tx.insert(guestbookLikes).values({ userId, messageId: input.id }).onConflictDoNothing()
-        return
-      }
-      await tx
-        .delete(guestbookLikes)
-        .where(and(eq(guestbookLikes.messageId, input.id), eq(guestbookLikes.userId, userId)))
+      const write = input.liked
+        ? tx.insert(guestbookLikes).values({ userId, messageId: input.id }).onConflictDoNothing()
+        : tx
+            .delete(guestbookLikes)
+            .where(and(eq(guestbookLikes.messageId, input.id), eq(guestbookLikes.userId, userId)))
+
+      await write
+
+      const [result] = await tx
+        .select({ total: count() })
+        .from(guestbookLikes)
+        .where(eq(guestbookLikes.messageId, input.id))
+
+      return { viewerHasLiked: input.liked, likeCount: result?.total ?? 0 }
     })
   })
 
 const reply = adminProcedure
   .input(DeleteGuestbookMessageInputSchema.extend({ body: CreateGuestbookMessageInputSchema.shape.body.nullable() }))
-  .output(z.void())
+  .output(GuestbookReplySchema.nullable())
   .handler(async ({ context, input }) => {
     const { body, id } = input
     const userId = context.session.user.id
@@ -214,10 +248,10 @@ const reply = adminProcedure
         .returning({ id: guestbookReplies.messageId })
 
       if (!removed) throw new ORPCError('NOT_FOUND')
-      return
+      return null
     }
 
-    await context.db.transaction(async (tx) => {
+    return context.db.transaction(async (tx) => {
       const [target] = await tx
         .select({ userId: guestbookMessages.userId })
         .from(guestbookMessages)
@@ -231,9 +265,12 @@ const reply = adminProcedure
         .insert(guestbookReplies)
         .values({ userId, messageId: id, body })
         .onConflictDoNothing()
-        .returning({ id: guestbookReplies.messageId })
+        .returning({ createdAt: guestbookReplies.createdAt })
 
       if (!created) throw new ORPCError('CONFLICT')
+
+      const { name, avatarSeed } = context.session.user
+      return { body, userId, name, avatarSeed: avatarSeed ?? null, createdAt: created.createdAt }
     })
   })
 
@@ -279,7 +316,7 @@ const createMessage = publicProcedure
     })
 
     const name = user?.name ?? `Visitor #${message.userId.slice('visitor:'.length).padStart(4, '0')}`
-    void sendGuestbookNotification(message.body, name, user?.image ?? null)
+    await sendGuestbookNotification(message.body, name, user?.image ?? null)
 
     return message
   })

@@ -1,5 +1,8 @@
 import './terminal.css'
 
+import type { DailyValueSchema } from '@nelsonlaidev/api/schema/dashboard'
+import type * as z from 'zod'
+
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { devices } from '@nelsonlaidev/brand/devices'
 import { placement } from '@nelsonlaidev/brand/projection'
@@ -8,12 +11,21 @@ import compactProjection from '@nelsonlaidev/brand/projections/nl04-compact.json
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 
+import { dialIndexForKey } from '@/components/rotary-dial'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-const spans = [7, 30, 90]
-const buttons = ['key0', 'key1', 'key2', 'key3'] as const
+const spans = [7, 30, 90] as const
+const channels = [
+  { source: 'traffic', key: 'key0', name: m.dashboard_web, label: m.dashboard_page_views, icon: GlobeIcon },
+  { source: 'coding', key: 'key1', name: m.dashboard_code, label: m.dashboard_code_time, icon: CodeXmlIcon },
+  { source: 'github', key: 'key2', name: 'GitHub', label: m.dashboard_contributions, icon: SiGithub },
+  { source: 'music', key: 'key3', name: m.common_music, label: m.dashboard_plays, icon: MusicIcon },
+] as const
+
+type Channel = (typeof channels)[number]
+type Day = z.infer<typeof DailyValueSchema>
 
 function panelPosition(part: Exclude<keyof typeof projection, 'size'>) {
   const desktop = placement(projection.size, projection[part])
@@ -31,7 +43,9 @@ function panelPosition(part: Exclude<keyof typeof projection, 'size'>) {
   } as React.CSSProperties
 }
 
-type Day = { date: string; value: number }
+function sumDays(days: Day[]) {
+  return days.reduce((total, day) => total + day.value, 0)
+}
 
 function useReadingFormat(locale: string, hours: boolean) {
   return useMemo(
@@ -73,7 +87,9 @@ function History(props: { days: Day[]; status: string | undefined; hours: boolea
     const rect = event.currentTarget.getBoundingClientRect()
     if (!event.isPrimary || rect.width <= 0) return
 
-    setCursor(Math.max(0, Math.min(span - 1, Math.round(((event.clientX - rect.left) / rect.width) * (span - 1)))))
+    const position = (event.clientX - rect.left) / rect.width
+    const dayIndex = Math.round(position * (span - 1))
+    setCursor(Math.max(0, Math.min(span - 1, dayIndex)))
   }
 
   return (
@@ -144,29 +160,32 @@ function History(props: { days: Day[]; status: string | undefined; hours: boolea
   )
 }
 
-export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
+// An undefined series is still loading. An empty one has no readings to show.
+type DashboardTerminalProps = {
+  series: Record<Channel['source'], Day[] | undefined>
+}
+
+export function DashboardTerminal(props: DashboardTerminalProps) {
   const { series } = props
-  const [channel, setChannel] = useState(0)
+  const [channel, setChannel] = useState<Channel>(channels[0])
   const panelRef = useRef<HTMLFieldSetElement>(null)
-  const [range, setRange] = useState(1)
-  const dragRef = useRef<{ x: number; y: number; from: number; moved: boolean } | null>(null)
-  const span = spans[range] ?? 30
-  const rows = series[channel] ?? []
+  const [spanIndex, setSpanIndex] = useState(1)
+  const span = spans[spanIndex] ?? 30
+  const readings = series[channel.source]
+  const rows = readings ?? []
   const unavailable = rows.length > 0 ? m.dashboard_unavailable() : m.dashboard_no_signal()
   const days = rows.length >= span ? rows.slice(-span) : []
   useDeviceEntry(panelRef, 'history', days.length > 0)
 
-  const sum = (list: Day[]) => list.reduce((acc, d) => acc + d.value, 0)
-  const previous = rows.length >= 2 * span ? sum(rows.slice(-2 * span, -span)) : 0
-  const total = sum(days)
+  const previous = rows.length >= 2 * span ? sumDays(rows.slice(-2 * span, -span)) : 0
+  const total = sumDays(days)
   const locale = getLocale()
   const change = previous
     ? `${((total / previous - 1) * 100).toLocaleString(locale, { signDisplay: 'always', maximumFractionDigits: 1 })}%`
     : '—'
-  const formatter = useReadingFormat(locale, channel === 1)
-  const label = [m.dashboard_page_views(), m.dashboard_code_time(), m.dashboard_contributions(), m.dashboard_plays()]
-  const names = [m.dashboard_web(), m.dashboard_code(), 'GitHub', m.common_music()]
-  const icons = [GlobeIcon, CodeXmlIcon, SiGithub, MusicIcon]
+  const hours = channel.source === 'coding'
+  const formatter = useReadingFormat(locale, hours)
+  const label = channel.label()
 
   return (
     <fieldset ref={panelRef} className='min-w-0' id='nl04' aria-label={devices.nl04.code}>
@@ -182,7 +201,7 @@ export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
       </picture>
       <div data-plate='screen' style={panelPosition('screen')}>
         <div data-part='readings' aria-live='polite'>
-          <span data-part='signal'>{label[channel]}</span>
+          <span data-part='signal'>{label}</span>
           <strong>{days.length > 0 ? formatter.format(total) : '—'}</strong>
           {days.length > 0 && (
             <div data-part='delta'>
@@ -192,102 +211,104 @@ export function DashboardTerminal(props: { series: Array<Day[] | undefined> }) {
           )}
         </div>
         <History
-          status={series[channel] === undefined ? undefined : unavailable}
-          label={label[channel] ?? ''}
-          key={`${channel}-${span}`}
+          status={readings === undefined ? undefined : unavailable}
+          label={label}
+          key={`${channel.source}-${span}`}
           days={days}
-          hours={channel === 1}
+          hours={hours}
           span={span}
         />
       </div>
-      {buttons.map((key, index) => {
-        const Icon = icons[index] ?? GlobeIcon
+      {channels.map((item) => {
+        const { key, name, icon: Icon } = item
         return (
           <button
             key={key}
             type='button'
             data-plate={key}
             data-part='source'
-            aria-pressed={channel === index}
+            aria-pressed={channel.source === item.source}
             onClick={() => {
-              setChannel(index)
+              setChannel(item)
             }}
             style={panelPosition(key)}
           >
             <Icon aria-hidden='true' />
-            <span>{names[index]}</span>
+            <span>{typeof name === 'string' ? name : name()}</span>
             <i />
           </button>
         )
       })}
-      <div data-plate='dial' style={panelPosition('dial')}>
-        <input
-          type='range'
-          min={0}
-          max={2}
-          value={range}
-          className='absolute inset-0 size-full cursor-grab touch-none opacity-0 active:cursor-grabbing'
-          title={m.dashboard_dial_help()}
-          aria-label={m.dashboard_dial_help()}
-          aria-valuetext={m.dashboard_time_span({ days: span })}
-          onChange={(event) => {
-            if (!dragRef.current) setRange(event.currentTarget.valueAsNumber)
-          }}
-          onKeyDown={(event) => {
-            const keys: Record<string, number> = {
-              Home: 0,
-              End: 2,
-              ArrowLeft: range - 1,
-              ArrowDown: range - 1,
-              ArrowUp: range + 1,
-              ArrowRight: range + 1,
-              Enter: (range + 1) % 3,
-              ' ': (range + 1) % 3,
-            }
-            const next = keys[event.key]
-            if (next === undefined) return
-
-            event.preventDefault()
-            setRange(Math.max(0, Math.min(2, next)))
-          }}
-          onPointerDown={(event) => {
-            if (!event.isPrimary || event.button !== 0) return
-            event.preventDefault()
-            event.currentTarget.focus()
-
-            event.currentTarget.setPointerCapture(event.pointerId)
-            dragRef.current = { x: event.clientX, y: event.clientY, from: range, moved: false }
-          }}
-          onPointerMove={(event) => {
-            const start = dragRef.current
-            if (!start || !event.currentTarget.hasPointerCapture(event.pointerId)) return
-
-            const dx = event.clientX - start.x
-            const dy = start.y - event.clientY
-            const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy
-
-            if (Math.abs(delta) > 5) start.moved = true
-            if (start.moved)
-              setRange(
-                Math.max(
-                  0,
-                  Math.min(2, start.from + Math.round(delta / Math.max(20, event.currentTarget.offsetWidth * 0.29))),
-                ),
-              )
-          }}
-          onPointerUp={(event) => {
-            if (dragRef.current && !dragRef.current.moved && event.currentTarget.hasPointerCapture(event.pointerId))
-              setRange((range + 1) % 3)
-          }}
-          onLostPointerCapture={() => {
-            dragRef.current = null
-          }}
-        />
-        <i
-          className='motion-safe:transition-transform motion-safe:duration-210 motion-safe:ease-[cubic-bezier(.28,.72,.34,1.3)]'
-          style={{ transform: `rotate(${((range - 1) * 180 * 10) / 28}deg)` }}
-        />
-      </div>
+      <DashboardDial index={spanIndex} span={span} onChange={setSpanIndex} />
     </fieldset>
+  )
+}
+
+function DashboardDial(props: { index: number; span: number; onChange: (index: number) => void }) {
+  const { index, span, onChange } = props
+  const lastIndex = spans.length - 1
+  const nextIndex = (index + 1) % spans.length
+  const dragRef = useRef<{ x: number; y: number; startIndex: number; moved: boolean } | null>(null)
+
+  return (
+    <div data-plate='dial' style={panelPosition('dial')}>
+      <input
+        type='range'
+        min={0}
+        max={lastIndex}
+        value={index}
+        className='absolute inset-0 size-full cursor-grab touch-none opacity-0 active:cursor-grabbing'
+        title={m.dashboard_dial_help()}
+        aria-label={m.dashboard_dial_help()}
+        aria-valuetext={m.dashboard_time_span({ days: span })}
+        onChange={(event) => {
+          if (!dragRef.current) onChange(event.currentTarget.valueAsNumber)
+        }}
+        onKeyDown={(event) => {
+          const advance = event.key === 'Enter' || event.key === ' '
+          const next = advance ? nextIndex : dialIndexForKey(event.key, index, spans.length)
+          if (next === null) return
+
+          event.preventDefault()
+          onChange(Math.max(0, Math.min(lastIndex, next)))
+        }}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return
+          event.preventDefault()
+          event.currentTarget.focus()
+
+          event.currentTarget.setPointerCapture(event.pointerId)
+          dragRef.current = { x: event.clientX, y: event.clientY, startIndex: index, moved: false }
+        }}
+        onPointerMove={(event) => {
+          const drag = dragRef.current
+          if (!drag || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+
+          // Use the dominant axis so diagonal movement does not count twice.
+          const dx = event.clientX - drag.x
+          const dy = drag.y - event.clientY
+          const distance = Math.abs(dx) > Math.abs(dy) ? dx : dy
+          if (!drag.moved && Math.abs(distance) <= 5) return
+
+          drag.moved = true
+          const stepWidth = Math.max(20, event.currentTarget.offsetWidth * 0.29)
+          const steps = Math.round(distance / stepWidth)
+          onChange(Math.max(0, Math.min(lastIndex, drag.startIndex + steps)))
+        }}
+        onPointerUp={(event) => {
+          const drag = dragRef.current
+          if (drag && !drag.moved && event.currentTarget.hasPointerCapture(event.pointerId)) {
+            onChange(nextIndex)
+          }
+        }}
+        onLostPointerCapture={() => {
+          dragRef.current = null
+        }}
+      />
+      <i
+        className='motion-safe:transition-transform motion-safe:duration-210 motion-safe:ease-[cubic-bezier(.28,.72,.34,1.3)]'
+        style={{ transform: `rotate(${((index - 1) * 180 * 10) / 28}deg)` }}
+      />
+    </div>
   )
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "comments" ADD COLUMN "notification_locale" text;

@@ -430,6 +430,7 @@
   "error_message_too_long": "El mensaje debe tener {limit} caracteres o menos.",
   "error_name_cannot_be_empty": "El nombre no puede estar vacío",
   "error_name_too_long": "El nombre es demasiado largo",
+  "error_profile_refresh": "Se guardaron los cambios, pero no se pudo volver a cargar tu perfil.",
   "error_reply_cannot_be_empty": "La respuesta no puede estar vacía",
   "error_sign_in_error": "Error al iniciar sesión. Por favor intenta de nuevo.",
   "error_sign_out_failed": "Error al cerrar sesión. Por favor intenta de nuevo.",

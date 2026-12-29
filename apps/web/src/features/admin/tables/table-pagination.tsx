@@ -1,6 +1,7 @@
 import type { ReactTable, RowData } from '@tanstack/react-table'
 import type { features } from './table-features'
 
+import { directoryPageSizes } from '@nelsonlaidev/api/schema/admin'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from 'lucide-react'
@@ -35,7 +36,7 @@ export function TablePagination<TData extends RowData>(props: TablePaginationPro
         className='max-[701px]:pr-5.75 max-[701px]:pl-2'
         value={String(pageSize)}
         disabled={disabled}
-        options={[10, 25, 50].map((size) => ({ value: String(size), label: String(size) }))}
+        options={directoryPageSizes.map((size) => ({ value: String(size), label: String(size) }))}
         onValueChange={(value) => {
           table.setPageSize(Number(value))
         }}

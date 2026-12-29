@@ -54,7 +54,9 @@ test('reduced motion locks screen animation while the guide remains usable', asy
   await expect(motion).toBeDisabled()
   await expect(motion).toHaveAttribute('aria-pressed', 'false')
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toBeHidden()
+
+  // Both the command menu and the guide can still be closing after Escape.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('the mechanical click preference persists independently of the active mode', async ({ page }) => {

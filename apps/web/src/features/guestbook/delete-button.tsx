@@ -14,8 +14,9 @@ import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useHydrated } from '@tanstack/react-router'
-import { useState } from 'react'
+import { use, useState } from 'react'
 
+import { ReplyDraftContext } from '@/components/reply-drafts'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -30,10 +31,12 @@ export function DeleteButton(props: DeleteButtonProps) {
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
+  const drafts = use(ReplyDraftContext)
 
   const mutation = useMutation(
     orpc.guestbook.delete.mutationOptions({
       onSuccess: async () => {
+        drafts?.discard(id)
         setOpen(false)
         await queryClient.invalidateQueries({ queryKey: orpc.guestbook.key() })
         toast.add({ type: 'success', title: m.success_message_deleted() })

@@ -24,6 +24,7 @@ type NotificationProps = CommonProps & {
   message: string
   actionUrl: string
   original?: string
+  settingsUrl?: string
   unsubscribeUrl?: string
 }
 
@@ -289,7 +290,7 @@ export function NotificationEmail(props: NotificationProps) {
                         <br />
                         <a
                           className='prefs'
-                          href={asset('/account/settings')}
+                          href={props.settingsUrl}
                           style={{ ...link, display: 'inline-block', lineHeight: '26px', marginRight: 18 }}
                         >
                           {t.manage}

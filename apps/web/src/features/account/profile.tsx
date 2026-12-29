@@ -1,6 +1,5 @@
 import type { Session } from '@nelsonlaidev/auth'
 
-import { authClient } from '@nelsonlaidev/auth/client'
 import { DISPLAY_NAME_MAX_LENGTH, UpdateNameInputSchema } from '@nelsonlaidev/auth/schema'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@nelsonlaidev/ui/components/field'
@@ -8,16 +7,17 @@ import { Input } from '@nelsonlaidev/ui/components/input'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useRouter } from '@tanstack/react-router'
+import { useMutation } from '@tanstack/react-query'
 import { useEffect, useId, useRef } from 'react'
 
 import { useSignOut } from '@/features/auth/use-sign-out'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
+import { useProfileRefresh } from './account.queries'
 import { VisitorPass } from './visitor-pass'
 
 type ProfileProps = {
@@ -28,31 +28,18 @@ type ProfileProps = {
 
 export function Profile(props: ProfileProps) {
   const { user, draft, onStatusChange } = props
-  const { name } = user
   const createdAt = useFormattedDate(user.createdAt)
   const { signOut, isSigningOut } = useSignOut()
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const errorId = `${inputId}-error`
-  const router = useRouter()
-  const { refetch } = authClient.useSession()
-  const queryClient = useQueryClient()
+  const { refresh, sessionStale } = useProfileRefresh()
   const mutation = useMutation(
     orpc.account.updateName.mutationOptions({
       onSuccess: async (_data, input) => {
         form.reset({ name: input.name.trim() })
         onStatusChange('saved')
-        toast.add({ type: 'success', title: m.success_name_updated() })
-        void queryClient.invalidateQueries({ queryKey: orpc.comments.key() })
-        void queryClient.invalidateQueries({ queryKey: orpc.guestbook.key() })
-        void queryClient.invalidateQueries({ queryKey: orpc.admin.key() })
-
-        try {
-          await refetch()
-          await router.invalidate()
-        } catch {
-          toast.add({ type: 'error', title: m.error_something_went_wrong() })
-        }
+        await refresh(m.success_name_updated())
       },
       onError: (error) => {
         toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_update_name_failed()) })
@@ -60,6 +47,7 @@ export function Profile(props: ProfileProps) {
     }),
   )
 
+  const name = sessionStale && mutation.isSuccess ? mutation.variables.name.trim() : user.name
   const form = useForm({
     defaultValues: {
       name: draft ?? name,
@@ -96,7 +84,8 @@ export function Profile(props: ProfileProps) {
         <FieldGroup>
           <form.Field name='name'>
             {(field) => {
-              const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+              const { isTouched, isValid, errors } = field.state.meta
+              const isInvalid = isTouched && !isValid
 
               return (
                 <Field data-invalid={isInvalid}>
@@ -126,12 +115,9 @@ export function Profile(props: ProfileProps) {
                   {isInvalid && (
                     <FieldError
                       id={errorId}
-                      errors={field.state.meta.errors.map((error) => {
-                        if (error && 'code' in error) {
-                          if (error.code === 'too_small') return { message: m.error_name_cannot_be_empty() }
-                          if (error.code === 'too_big') return { message: m.error_name_too_long() }
-                        }
-                        return { message: m.error_something_went_wrong() }
+                      errors={getTextFieldErrors(errors, {
+                        empty: m.error_name_cannot_be_empty(),
+                        tooLong: m.error_name_too_long(),
                       })}
                     />
                   )}

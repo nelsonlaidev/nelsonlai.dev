@@ -1,18 +1,16 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import type { AdminUserListOutput } from '../../types'
-import type { features } from '../table-features'
+import type { AdminUser } from '../types'
+import type { features } from './table-features'
 
 import { ShieldIcon } from 'lucide-react'
 
 import { UserAvatar } from '@/components/user-avatar'
 import { m } from '@/paraglide/messages'
 
-import { DirectoryStatus } from '../../directory-status'
-import { FormattedDateCell } from '../formatted-date-cell'
+import { DirectoryStatus } from '../directory-status'
+import { FormattedDateCell } from './formatted-date-cell'
 
-export type User = AdminUserListOutput['users'][number]
-
-export function getColumns(): Array<ColumnDef<typeof features, User>> {
+export function getUserColumns(): Array<ColumnDef<typeof features, AdminUser>> {
   return [
     {
       accessorKey: 'name',

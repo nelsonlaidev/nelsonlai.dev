@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { pageWidth } from '@/features/projects/catalog'
 import { ProjectHeader } from '@/features/projects/project-header'
 import { projectIndexOptions } from '@/features/projects/project-index'
-import { getProject } from '@/features/projects/projects.functions'
+import { getProject, getProjects } from '@/features/projects/projects.functions'
 import { createJsonLdProject } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
@@ -16,7 +16,7 @@ export const Route = createFileRoute('/_main/projects/$slug')({
     const locale = getLocale()
     const [project, summaries] = await Promise.all([
       getProject({ data: { slug: params.slug, locale } }),
-      context.queryClient.query(projectIndexOptions(locale)),
+      import.meta.env.SSR ? getProjects({ data: { locale } }) : context.queryClient.query(projectIndexOptions(locale)),
     ])
 
     if (!project) throw notFound()

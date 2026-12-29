@@ -430,6 +430,7 @@
   "error_message_too_long": "メッセージは {limit} 文字以内で入力してください。",
   "error_name_cannot_be_empty": "名前を入力してください",
   "error_name_too_long": "名前が長すぎます",
+  "error_profile_refresh": "変更を保存しましたが、プロフィールを再読み込みできませんでした。",
   "error_reply_cannot_be_empty": "返信を入力してください",
   "error_sign_in_error": "ログインに失敗しました。もう一度お試しください。",
   "error_sign_out_failed": "ログアウトに失敗しました。もう一度お試しください。",

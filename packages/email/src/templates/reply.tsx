@@ -7,6 +7,7 @@ export type ReplyEmailTemplateProps = CommonProps & {
   reply: string
   replierName: string
   replyUrl: string
+  settingsUrl: string
   unsubscribeUrl: string
 }
 
@@ -20,6 +21,7 @@ function ReplyEmailTemplate(props: ReplyEmailTemplateProps) {
       recipientLocale={props.recipientLocale}
       articleLocale={props.articleLocale}
       avatarUrl={props.avatarUrl}
+      settingsUrl={props.settingsUrl}
       unsubscribeUrl={props.unsubscribeUrl}
       kind='reply'
       actor={props.replierName}

@@ -8,14 +8,14 @@ type DisplayOptions = {
   visible: boolean
   paused?: boolean
   still: boolean
-  setMinute: (value: number) => void
+  setMinute?: (value: number) => void
 }
 
 export function useInstrumentDisplay(options: DisplayOptions) {
   const { screenRef, display, visible, paused, still, setMinute } = options
   const lastPaintedTimeRef = useRef<number | undefined>(undefined)
 
-  const { mode, active, count, title, value, source, missing, playing, audioError, zone, hour12 } = display
+  const { mode, active, count, title, value, metricId, source, missing, playing, audioError, zone, hour12 } = display
   const trackTitle = display.track?.title
   const artist = display.track?.artist
 
@@ -30,6 +30,7 @@ export function useInstrumentDisplay(options: DisplayOptions) {
       count,
       title,
       value,
+      metricId,
       source,
       missing,
       playing,
@@ -51,15 +52,18 @@ export function useInstrumentDisplay(options: DisplayOptions) {
         if (paused !== undefined && !still) lastPaintedTimeRef.current = animationTime
         last = time
       }
-      if (mode === 'clock') setMinute(Math.floor(Date.now() / 60_000))
-      if (mode === 'clock')
+
+      if (mode === 'clock') {
+        setMinute?.(Math.floor(Date.now() / 60_000))
         clock = setTimeout(
           () => {
             paint(performance.now())
           },
           1020 - (Date.now() % 1000),
         )
-      else if (!still) frame = requestAnimationFrame(paint)
+      } else if (!still) {
+        frame = requestAnimationFrame(paint)
+      }
     }
 
     function refresh() {
@@ -84,6 +88,7 @@ export function useInstrumentDisplay(options: DisplayOptions) {
     count,
     title,
     value,
+    metricId,
     source,
     missing,
     playing,

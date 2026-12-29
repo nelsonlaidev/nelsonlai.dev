@@ -25,64 +25,23 @@ import { useSignOut } from './use-sign-out'
 export function UserMenu(
   props: {
     onProfile: () => void
-  } & (
-    | { onSettings?: () => void; onMobileAccount?: never }
-    | { onMobileAccount: (open: () => void) => void; onSettings?: never }
-  ),
+  } & ({ onSettings?: () => void; onMobileSignIn?: never } | { onMobileSignIn: () => void; onSettings?: never }),
 ) {
-  const { onSettings, onMobileAccount, onProfile } = props
+  const { onSettings, onMobileSignIn, onProfile } = props
   const { data: session, isPending } = authClient.useSession()
   const { isSigningOut, signOut } = useSignOut()
 
-  if (onMobileAccount || isPending || !session) {
-    if (isPending)
-      return (
-        <Skeleton className='h-9 w-16'>
-          <LoadingStatus />
-        </Skeleton>
-      )
-    return onMobileAccount ? (
-      <button
-        type='button'
-        aria-haspopup='dialog'
-        aria-label={session ? `${m.common_labels_account()} · ${session.user.name}` : undefined}
-        className={
-          session
-            ? 'p-1'
-            : cn(
-                'min-h-[2.8rem] rounded-[10px] bg-foreground px-[.65rem] py-2.25 text-body font-medium text-background hover:underline hover:underline-offset-4',
-                'max-[371px]:px-[.45rem] max-[371px]:leading-[1.15]',
-              )
-        }
-        onClick={() => {
-          onMobileAccount(() => {
-            if (session) onProfile()
-            else signInDialogHandle.open(null)
-          })
-        }}
-      >
-        {session ? (
-          <UserAvatar
-            aria-hidden='true'
-            id={session.user.id}
-            name={session.user.name}
-            avatarSeed={session.user.avatarSeed}
-            author={session.user.role === 'admin'}
-          />
-        ) : (
-          m.common_sign_in()
-        )}
-      </button>
-    ) : (
-      <DialogTrigger handle={signInDialogHandle} render={<Button type='button' variant='ghost' size='sm' />}>
-        {m.common_sign_in()}
-      </DialogTrigger>
+  if (isPending) {
+    return (
+      <Skeleton className='h-9 w-16'>
+        <LoadingStatus />
+      </Skeleton>
     )
   }
 
-  const { user } = session
-
-  const avatar = (
+  const user = session?.user
+  const accountLabel = user ? `${m.common_labels_account()} · ${user.name}` : undefined
+  const avatar = user && (
     <UserAvatar
       aria-hidden='true'
       id={user.id}
@@ -92,9 +51,38 @@ export function UserMenu(
     />
   )
 
+  if (onMobileSignIn) {
+    return (
+      <button
+        type='button'
+        aria-haspopup='dialog'
+        aria-label={accountLabel}
+        className={
+          user
+            ? 'p-1'
+            : cn(
+                'min-h-[2.8rem] rounded-[10px] bg-foreground px-[.65rem] py-2.25 text-body font-medium text-background hover:underline hover:underline-offset-4',
+                'max-[371px]:px-[.45rem] max-[371px]:leading-[1.15]',
+              )
+        }
+        onClick={user ? onProfile : onMobileSignIn}
+      >
+        {avatar ?? m.common_sign_in()}
+      </button>
+    )
+  }
+
+  if (!user) {
+    return (
+      <DialogTrigger handle={signInDialogHandle} render={<Button type='button' variant='ghost' size='sm' />}>
+        {m.common_sign_in()}
+      </DialogTrigger>
+    )
+  }
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className='block p-1' aria-label={`${m.common_labels_account()} · ${user.name}`}>
+      <DropdownMenuTrigger className='block p-1' aria-label={accountLabel}>
         {avatar}
       </DropdownMenuTrigger>
       <DropdownMenuContent

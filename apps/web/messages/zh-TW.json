@@ -430,6 +430,7 @@
   "error_message_too_long": "留言不得超過 {limit} 個字元。",
   "error_name_cannot_be_empty": "請輸入名稱。",
   "error_name_too_long": "名稱過長",
+  "error_profile_refresh": "變更已儲存，但無法重新載入個人資料。",
   "error_reply_cannot_be_empty": "請輸入回覆內容。",
   "error_sign_in_error": "登入失敗。請再試一次。",
   "error_sign_out_failed": "登出失敗，請再試一次。",

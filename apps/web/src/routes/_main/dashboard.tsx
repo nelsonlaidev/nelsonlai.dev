@@ -9,8 +9,6 @@ import { useState } from 'react'
 import { LoadingStatus } from '@/components/loading-status'
 import { deviceTitle, infoHeading, infoIntro, infoPage, infoSection } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
-import { postIndexOptions } from '@/features/posts/post-index'
-import { usePostStats } from '@/features/posts/use-post-stats'
 import { getSpotifyStatus } from '@/lib/get-spotify-status'
 import { createJsonLdWebPage } from '@/lib/json-ld'
 import { orpc } from '@/lib/orpc-client'
@@ -31,16 +29,16 @@ export const Route = createFileRoute('/_main/dashboard')({
     const locale = getLocale()
     // External services can fail independently. Keep their pending promises out of the SSR stream.
     if (!deps.hold) {
-      void Promise.allSettled([context.queryClient.query(orpc.posts.totals.queryOptions(dashboardQueryOptions))])
+      void Promise.allSettled([
+        context.queryClient.query(orpc.posts.totals.queryOptions(dashboardQueryOptions)),
+        context.queryClient.query(orpc.posts.popular.queryOptions({ ...dashboardQueryOptions, input: { locale } })),
+      ])
     }
 
-    const [page, posts] = await Promise.all([
-      getPage({ data: { slug: 'dashboard', locale } }),
-      context.queryClient.query(postIndexOptions(locale)),
-    ])
+    const page = await getPage({ data: { slug: 'dashboard', locale } })
     if (!page) throw notFound()
 
-    return { page, locale, posts }
+    return { page, locale }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return {}
@@ -159,34 +157,36 @@ function Distribution(props: {
   if (!entries?.length || !sum) return <p className='text-muted-foreground'>{m.dashboard_unavailable()}</p>
 
   const occurrences = new Map<string, number>()
-  const segments = entries.map((entry) => {
+  const segments = entries.map((entry, index) => {
     const occurrence = occurrences.get(entry.name) ?? 0
     occurrences.set(entry.name, occurrence + 1)
 
-    return { ...entry, key: `${entry.name}-${occurrence}` }
+    return {
+      ...entry,
+      key: `${entry.name}-${occurrence}`,
+      color: chartColors[index % chartColors.length],
+      percentage: counts ? (entry.value / sum) * 100 : entry.value,
+    }
   })
 
   return (
     <>
       <div className='mt-6 mb-[.86rem] flex h-[.63rem] gap-0.75'>
-        {segments.map((item, index) => (
+        {segments.map((item) => (
           <i
             key={item.key}
             className='rounded-xs'
             style={{
-              width: `${counts ? (item.value / sum) * 100 : item.value}%`,
-              background: chartColors[index % chartColors.length],
+              width: `${item.percentage}%`,
+              background: item.color,
             }}
           />
         ))}
       </div>
       <ul>
-        {segments.map((item, index) => (
+        {segments.map((item) => (
           <li className={row} key={item.key}>
-            <i
-              className='size-[.56rem] shrink-0 rounded-xs'
-              style={{ background: chartColors[index % chartColors.length] }}
-            />
+            <i className='size-[.56rem] shrink-0 rounded-xs' style={{ background: item.color }} />
             {item.name || '—'}
             <b>{counts ? item.value.toLocaleString(getLocale()) : `${Math.round(item.value)}%`}</b>
           </li>
@@ -197,26 +197,20 @@ function Distribution(props: {
 }
 
 function RouteComponent() {
-  const { locale, posts } = Route.useLoaderData()
+  const { locale } = Route.useLoaderData()
   const hydrated = useHydrated()
   const hold = Route.useSearch().preview === 'loading'
   const navigate = Route.useNavigate()
   const options = { ...dashboardQueryOptions, enabled: !hold }
 
-  const github = useQuery(orpc.github.stats.queryOptions(options))
-  const coding = useQuery(orpc.wakatime.stats.queryOptions(options))
-  const totals = useQuery(orpc.posts.totals.queryOptions(options))
+  // The stats cards own loading and retry. The repository list only observes their GitHub result.
+  const github = useQuery(orpc.github.stats.queryOptions({ ...dashboardQueryOptions, enabled: false }))
+  const popular = useQuery(orpc.posts.popular.queryOptions({ ...options, input: { locale } }))
   const traffic = useQuery(orpc.umami.traffic.queryOptions(options))
   const contributions = useQuery(orpc.github.contributions.queryOptions(options))
   const activity = useQuery(orpc.wakatime.history.queryOptions(options))
   const tracks = useQuery(orpc.spotify.topTracks.queryOptions(options))
   const artists = useQuery(orpc.spotify.topArtists.queryOptions(options))
-  const stats = usePostStats(hold ? [] : posts.map((post) => post.slug))
-
-  const popular = posts
-    .map((post) => ({ ...post, views: stats.data?.get(post.slug)?.views ?? 0 }))
-    .toSorted((a, b) => b.views - a.views)
-    .slice(0, 4)
 
   function retryFailed(queries: Array<{ isError: boolean; isFetching: boolean; refetch: () => Promise<unknown> }>) {
     const failed = queries.filter((query) => query.isError)
@@ -238,6 +232,19 @@ function RouteComponent() {
   const contributionDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'Asia/Hong_Kong' })
   const month = m.dashboard_time_span({ days: 30 })
   const pending = !hydrated || hold
+  const terminalSeries = {
+    traffic: pending || traffic.isPending ? undefined : (traffic.data?.days ?? []),
+    coding: pending || activity.isPending ? undefined : (activity.data?.days ?? []),
+    github:
+      pending || contributions.isPending
+        ? undefined
+        : (contributions.data?.weeks.flatMap((week) =>
+            week.contributionDays.map((day) => ({ date: day.date, value: day.contributionCount })),
+          ) ?? []),
+    // The music API ranks tracks and artists without daily play counts.
+    music: pending ? undefined : [],
+  }
+
   const heading = cn(
     infoHeading,
     'flex items-center gap-[.78rem] [&_a]:underline-offset-4 [&_a:hover]:underline [&_svg]:size-[1.84rem] [&_svg]:stroke-[1.8] max-[741px]:[&_svg]:size-[1.55rem]',
@@ -276,17 +283,7 @@ function RouteComponent() {
         )}
       </div>
 
-      <DashboardTerminal
-        series={[
-          ...[traffic, activity].map((source) => (pending || source.isPending ? undefined : (source.data?.days ?? []))),
-          pending || contributions.isPending
-            ? undefined
-            : (contributions.data?.weeks.flatMap((week) =>
-                week.contributionDays.map((day) => ({ date: day.date, value: day.contributionCount })),
-              ) ?? []),
-          pending ? undefined : [],
-        ]}
-      />
+      <DashboardTerminal series={terminalSeries} />
       <DashboardStats pending={pending} />
 
       <div
@@ -303,17 +300,17 @@ function RouteComponent() {
             <GlobeIcon />
             <Link to='/blog'>{m.dashboard_web()}</Link>
           </h2>
-          {retryFailed([stats, traffic, totals])}
+          {retryFailed([popular, traffic])}
           <div>
             <div>
               <h3>{m.dashboard_popular()}</h3>
               <Ranking
-                pending={pending || (stats.isPending && posts.length > 0)}
-                empty={posts.length > 0 ? undefined : m.blog_empty()}
+                pending={pending || popular.isPending}
+                empty={popular.data?.length === 0 ? m.blog_empty() : undefined}
               >
-                {Boolean(stats.data && popular.length > 0) && (
+                {Boolean(popular.data?.length) && (
                   <div>
-                    {popular.map((post) => (
+                    {popular.data?.map((post) => (
                       <Link key={post.slug} to='/blog/$slug' params={{ slug: post.slug }} className={row}>
                         <span data-metric-ready=''>{post.title}</span>
                         <b data-metric-ready=''>{post.views.toLocaleString(locale)}</b>
@@ -344,7 +341,7 @@ function RouteComponent() {
             <CodeXmlIcon />
             <ExternalLink href='https://wakatime.com/@nelsonlaidev'>{m.dashboard_code()}</ExternalLink>
           </h2>
-          {retryFailed([coding, activity])}
+          {retryFailed([activity])}
           <div>
             <div>
               <h3>
@@ -373,7 +370,7 @@ function RouteComponent() {
             <SiGithub aria-hidden='true' />
             <ExternalLink href={SITE.socials.github}>GitHub</ExternalLink>
           </h2>
-          {retryFailed([github, contributions])}
+          {retryFailed([contributions])}
           <div>
             <div>
               <h3>{m.dashboard_activity_year()}</h3>

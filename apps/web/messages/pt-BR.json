@@ -430,6 +430,7 @@
   "error_message_too_long": "A mensagem deve ter no máximo {limit} caracteres.",
   "error_name_cannot_be_empty": "O nome não pode ficar vazio",
   "error_name_too_long": "O nome é muito longo",
+  "error_profile_refresh": "As alterações foram salvas, mas não foi possível recarregar seu perfil.",
   "error_reply_cannot_be_empty": "A resposta não pode ficar vazia",
   "error_sign_in_error": "Falha ao entrar. Por favor, tente novamente.",
   "error_sign_out_failed": "Falha ao sair. Por favor, tente novamente.",

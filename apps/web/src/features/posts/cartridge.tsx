@@ -43,7 +43,7 @@ export function postEdition(post: PostSummary) {
       post.lead,
       post.summary,
       post.englishTitle,
-      ...(post.translatedTitles ?? []),
+      ...post.translatedTitles,
       topic,
       label,
       ...(post.keywords ?? []),

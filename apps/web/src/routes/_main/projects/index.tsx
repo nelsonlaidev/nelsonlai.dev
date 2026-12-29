@@ -16,7 +16,7 @@ import { ProjectCard } from '@/features/projects/project-card'
 import { ProjectPreview } from '@/features/projects/project-header'
 import { projectIndexOptions } from '@/features/projects/project-index'
 import { createJsonLdCollectionPage } from '@/lib/json-ld'
-import { normalizeSearch, searchScore } from '@/lib/search'
+import { indexSearchItem, searchScore } from '@/lib/search'
 import { createSeoHead } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 import { getLocalizedUrl } from '@/lib/url'
@@ -76,7 +76,7 @@ function RouteComponent() {
   const { projectPreview: preview, shared, searchAll } = Route.useSearch()
 
   const hydrated = useHydrated()
-  const { initial, inputRef, query, searching, setQuery } = useCatalogSearch(
+  const { initial, inputRef, query, term, searching, setQuery } = useCatalogSearch(
     'nl.projects.locale',
     filters,
     (value): z.infer<typeof filters> => ({ query: value, sort }),
@@ -90,12 +90,17 @@ function RouteComponent() {
     name: m.common_by_name(),
   }
   const featured = projects.filter((project) => project.featured !== undefined)
-  const aliases = useMemo(() => new Map(projects.map((item) => [item.slug, projectCaption(item).aliases])), [projects])
-  const term = normalizeSearch(query)
-  const rows = projects.filter((item) => {
-    if (!searching) return item.featured === undefined
-    return searchScore({ title: item.title, aliases: aliases.get(item.slug) ?? '' }, term) > 0
-  })
+  const catalog = useMemo(
+    () =>
+      projects.map((project) => ({
+        project,
+        search: indexSearchItem({ title: project.title, aliases: projectCaption(project).aliases }),
+      })),
+    [projects],
+  )
+  const rows = searching
+    ? catalog.filter((item) => searchScore(item.search, term) > 0).map((item) => item.project)
+    : projects.filter((project) => project.featured === undefined)
 
   rows.sort((a, b) => {
     if (sort === 'name') return a.title.localeCompare(b.title, getLocale())
@@ -196,7 +201,7 @@ function RouteComponent() {
           </div>
         </div>
         {rows.map((project) => (
-          <ProjectCard variant='row' project={project} key={project.slug} preview={!!preview} />
+          <ProjectCard variant='row' project={project} key={project.slug} />
         ))}
         {rows.length === 0 && (
           <div className='border-y py-12 text-center text-copy'>

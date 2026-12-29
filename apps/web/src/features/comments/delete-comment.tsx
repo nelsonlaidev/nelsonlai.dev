@@ -13,12 +13,12 @@ import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { use } from 'react'
 
+import { ReplyDraftContext } from '@/components/reply-drafts'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
 import { invalidatePostComments } from './comments.queries'
-import { ReplyDraftContext } from './reply-drafts'
 
 type DeleteCommentProps = {
   slug: string

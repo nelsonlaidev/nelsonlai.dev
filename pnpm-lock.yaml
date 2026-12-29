@@ -345,6 +345,9 @@ catalogs:
     '@types/mdx':
       specifier: 2.0.14
       version: 2.0.14
+    '@types/negotiator':
+      specifier: 0.6.5
+      version: 0.6.5
     '@types/node':
       specifier: 26.6.12
       version: 26.6.12
@@ -430,8 +433,8 @@ catalogs:
       specifier: 31.2.0
       version: 31.2.0
     knip:
-      specifier: 6.58.0
-      version: 6.58.0
+      specifier: 6.59.0
+      version: 6.59.0
     lefthook:
       specifier: 2.3.2
       version: 2.3.2
@@ -459,6 +462,9 @@ catalogs:
     motion:
       specifier: 15.0.2
       version: 15.0.2
+    negotiator:
+      specifier: 1.1.0
+      version: 1.1.0
     nitro:
       specifier: 3.0.261211-rc
       version: 3.0.261211-rc
@@ -568,9 +574,6 @@ catalogs:
       specifier: 4.6.7
       version: 4.6.7
 
-patchedDependencies:
-  knip@6.58.0: 1dfee717fcf31fcb88d6b3e8a9caa8958c236235a8c9bdc5b37cf118d043fe4e
-
 importers:
 
   .:
@@ -607,7 +610,7 @@ importers:
         version: 7.1.1(eslint@10.13.0(jiti@2.7.0))
       knip:
         specifier: 'catalog:'
-        version: 6.58.0(patch_hash=1dfee717fcf31fcb88d6b3e8a9caa8958c236235a8c9bdc5b37cf118d043fe4e)
+        version: 6.59.0
       lefthook:
         specifier: 'catalog:'
         version: 2.3.2
@@ -822,6 +825,9 @@ importers:
       motion:
         specifier: 'catalog:'
         version: 15.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      negotiator:
+        specifier: 'catalog:'
+        version: 1.1.0
       nitro:
         specifier: 'catalog:'
         version: 3.0.261211-rc
@@ -907,6 +913,9 @@ importers:
       '@types/mdx':
         specifier: 'catalog:'
         version: 2.0.14
+      '@types/negotiator':
+        specifier: 'catalog:'
+        version: 0.6.5
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -5586,6 +5595,9 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
+  '@types/negotiator@0.6.5':
+    resolution: {integrity: sha512-MPOlB48mfWhoUlynY0ga7CFsXIPcH6vGPkjzXMn2p+4PH1QUyn2KPtw0hrLLmO6SaX4zse3X6h2x/083vveAlA==}
+
   '@types/node@26.6.12':
     resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
@@ -6464,6 +6476,10 @@ packages:
   consola@3.4.2:
     resolution: {integrity: sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA==}
     engines: {node: ^14.18.0 || >=16.10.0}
+
+  content-type@2.1.0:
+    resolution: {integrity: sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==}
+    engines: {node: '>=18'}
 
   content-type@3.1.1:
     resolution: {integrity: sha512-GW4qUsfFo59d0HbUibDlWv5wPz+vAAcaTWbKIuKCf0JkC7wWkSyf8f13IpXn5JkeMlB2P8iTSSIjwXljorg2vA==}
@@ -7633,8 +7649,8 @@ packages:
     resolution: {integrity: sha512-eTIzlVOSUR+JxdDFepEYcBMtZ9Qqdef+rnzWdRZuMbOywu5tO2w2N7rqjoANZ5k9vywhL6Br1VRjUIgTQx4E8w==}
     engines: {node: '>=6'}
 
-  knip@6.58.0:
-    resolution: {integrity: sha512-8nsR2coSp3AS4uFclRFVX5DOAS3Fi9SFhPUj3ztW2M+xKzfVP7xXqx9drWlcOFj9hLACQt6rhVtmcjCiiGIHpg==}
+  knip@6.59.0:
+    resolution: {integrity: sha512-go++yOJs8hIFiCAz/XqazSyreUFOhv/daDOVhSqv6eL3P0ZI6iSHqRq7NneMVmuflP3HnZoOlCGoR++1ZzE9qw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -8138,6 +8154,10 @@ packages:
   negotiator@0.6.3:
     resolution: {integrity: sha512-+EUsqGPLsM+j/zdChZjsnX51g4XrHFOIXwfnCVPGlQk/k5giakcKsuxCObBRu6DSm9opw/O6slWbJdghQM4bBg==}
     engines: {node: '>= 0.6'}
+
+  negotiator@1.1.0:
+    resolution: {integrity: sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==}
+    engines: {node: '>=18'}
 
   next-tick@1.1.0:
     resolution: {integrity: sha512-CXdUiJembsNjuToQvxayPZF9Vqht7hewsvy2sOWafLvi2awflj9mOC6bHIg50orX8IJvWKY9wYQ/zB2kogPslQ==}
@@ -13322,6 +13342,8 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
+  '@types/negotiator@0.6.5': {}
+
   '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
@@ -14422,6 +14444,8 @@ snapshots:
   consola@3.4.0: {}
 
   consola@3.4.2: {}
+
+  content-type@2.1.0: {}
 
   content-type@3.1.1: {}
 
@@ -15602,7 +15626,7 @@ snapshots:
 
   kleur@3.0.3: {}
 
-  knip@6.58.0(patch_hash=1dfee717fcf31fcb88d6b3e8a9caa8958c236235a8c9bdc5b37cf118d043fe4e):
+  knip@6.59.0:
     dependencies:
       formatly: 0.14.0
       get-tsconfig: 4.14.8
@@ -16321,6 +16345,10 @@ snapshots:
   natural-compare@1.4.0: {}
 
   negotiator@0.6.3: {}
+
+  negotiator@1.1.0:
+    dependencies:
+      content-type: 2.1.0
 
   next-tick@1.1.0: {}
 

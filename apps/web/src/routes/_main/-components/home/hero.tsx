@@ -7,7 +7,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { BookOpenIcon, LayersIcon, MailIcon } from 'lucide-react'
 
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
-import { previewOptions } from '@/features/projects/project-card'
+import { previewOptions } from '@/features/projects/project-navigation'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 
@@ -98,7 +98,7 @@ export function Hero(props: { projects: ProjectSummary[]; preview: string | unde
         projects={projects}
         preview={preview}
         open={(project) => {
-          void navigate(previewOptions('/', project.slug, false))
+          void navigate(previewOptions('/', project.slug))
         }}
       />
     </section>

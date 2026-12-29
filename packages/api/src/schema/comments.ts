@@ -28,11 +28,16 @@ export const ListCommentsInputSchema = InfiniteQueryInputSchema.extend({
   parentId: z.string().min(1).max(100).optional(),
   sort: z.enum(['newest', 'oldest']).default('newest'),
   highlightedCommentId: z.string().min(1).max(100).optional(),
+  includeReplies: z.boolean().optional(),
 })
 
-export const ListCommentsOutputSchema = z.object({
+const ReplyPageSchema = z.object({
   comments: z.array(CommentSchema),
   nextCursor: InfiniteQueryCursorSchema.optional(),
+})
+
+export const ListCommentsOutputSchema = ReplyPageSchema.extend({
+  comments: z.array(CommentSchema.extend({ replies: ReplyPageSchema.optional() })),
 })
 
 export const CreateCommentInputSchema = PostSlugInputSchema.extend({
@@ -40,6 +45,7 @@ export const CreateCommentInputSchema = PostSlugInputSchema.extend({
   parentId: z.string().min(1).max(100).optional(),
   replyToId: z.string().min(1).max(100).optional(),
   locale: z.enum(locales).default(baseLocale),
+  notificationLocale: z.enum(locales).optional(),
 })
 
 export const DeleteCommentInputSchema = z.object({

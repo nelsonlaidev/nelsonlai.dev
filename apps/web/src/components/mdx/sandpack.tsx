@@ -35,6 +35,7 @@ import { SANDPACK_BUNDLER_URL } from '@/lib/sandpack'
 import { m } from '@/paraglide/messages'
 
 import { canvasCounterFiles } from './examples/canvas-counter-files'
+import { useFullscreenFallback } from './use-fullscreen-fallback'
 
 const theme: SandpackTheme = {
   colors: {
@@ -73,30 +74,81 @@ const tool = 'size-11 sm:size-8.5 aria-pressed:bg-muted aria-pressed:text-signal
 const minimumEditorShare = 35
 const maximumEditorShare = 65
 
+type EditorSplitterProps = {
+  layoutRef: React.RefObject<HTMLDivElement | null>
+  editorId: string
+  editorShare: number
+  onChange: (share: number) => void
+}
+
+function EditorSplitter(props: EditorSplitterProps) {
+  const { layoutRef, editorId, editorShare, onChange } = props
+
+  function resizeEditor(share: number) {
+    onChange(Math.max(minimumEditorShare, Math.min(maximumEditorShare, Math.round(share))))
+  }
+
+  return (
+    <div
+      // A focusable window splitter needs widget semantics and keyboard input.
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+      role='separator'
+      tabIndex={0}
+      aria-label={m.blog_sandbox_resize()}
+      aria-controls={editorId}
+      aria-orientation='vertical'
+      aria-valuemin={minimumEditorShare}
+      aria-valuemax={maximumEditorShare}
+      aria-valuenow={editorShare}
+      aria-valuetext={`${editorShare}%`}
+      title={m.blog_sandbox_resize()}
+      data-sandbox-divider=''
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) return
+        event.currentTarget.focus({ preventScroll: true })
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={(event) => {
+        if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+        const bounds = layoutRef.current?.getBoundingClientRect()
+        if (bounds?.width) resizeEditor(((event.clientX - bounds.left) / bounds.width) * 100)
+      }}
+      onKeyDown={(event) => {
+        const positions: Record<string, number> = {
+          ArrowLeft: editorShare - 3,
+          ArrowRight: editorShare + 3,
+          Home: minimumEditorShare,
+          End: maximumEditorShare,
+        }
+        const position = positions[event.key]
+        if (position === undefined) return
+
+        event.preventDefault()
+        resizeEditor(position)
+      }}
+    />
+  )
+}
+
 function SandboxPanels() {
   const layoutRef = useRef<HTMLDivElement>(null)
-  const fullscreenButtonRef = useRef<HTMLButtonElement>(null)
   const tooltipLayerRef = useRef<HTMLDivElement>(null)
   const editorId = useId()
   const [editorShare, setEditorShare] = useState(57)
   const [wrapped, setWrapped] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
-  const [expanded, setExpanded] = useState(false)
+  const { expanded, setExpanded, fullscreenButtonRef, popoverProps } = useFullscreenFallback(layoutRef)
   const { code } = useActiveCode()
   const { sandpack } = useSandpack()
   const { refresh } = useSandpackNavigation()
   const { copy, copied, inputProps } = useCopyFeedback(m.blog_code_copied())
   const copyLabel = copied ? m.blog_code_copied() : m.common_aria_labels_copy_code()
-  const full = fullscreen || expanded
-  const fullscreenLabel = full ? m.video_exit() : m.video_enter()
-  const tooltipContainer = full ? tooltipLayerRef : undefined
+  const fillsScreen = fullscreen || expanded
+  const fullscreenLabel = fillsScreen ? m.video_exit() : m.video_enter()
+  const tooltipContainer = fillsScreen ? tooltipLayerRef : undefined
   const fileName = sandpack.activeFile.split('/').at(-1) ?? ''
   const multipleFiles = sandpack.visibleFiles.length > 1
   const fileIconSource = languageIcons.get(fileName.split('.').at(-1) ?? '') ?? fileIcon
-
-  function resizeEditor(share: number) {
-    setEditorShare(Math.max(minimumEditorShare, Math.min(maximumEditorShare, Math.round(share))))
-  }
 
   useEffect(() => {
     const layout = layoutRef.current
@@ -111,22 +163,6 @@ function SandboxPanels() {
       document.removeEventListener('fullscreenchange', syncFullscreen)
     }
   }, [])
-
-  useEffect(() => {
-    if (!expanded) return
-    const layout = layoutRef.current
-    if (!layout) return
-
-    try {
-      if (typeof layout.showPopover === 'function') layout.showPopover()
-      else layout.removeAttribute('popover')
-    } catch {
-      // The fixed layout can fill the viewport when the top layer is unavailable.
-      layout.removeAttribute('popover')
-    }
-
-    fullscreenButtonRef.current?.focus({ preventScroll: true })
-  }, [expanded])
 
   async function toggleFullscreen() {
     const layout = layoutRef.current
@@ -157,12 +193,9 @@ function SandboxPanels() {
   return (
     <SandpackLayout
       ref={layoutRef}
-      popover={expanded ? 'auto' : undefined}
+      {...popoverProps}
       data-sandbox-expanded={expanded ? '' : undefined}
       style={{ '--sandbox-editor-share': `${editorShare}%` }}
-      onToggle={(event) => {
-        if (event.newState === 'closed') setExpanded(false)
-      }}
       onKeyDown={(event) => {
         if (expanded && event.key === 'Escape') setExpanded(false)
       }}
@@ -217,56 +250,7 @@ function SandboxPanels() {
         </div>
         <SandpackCodeEditor showLineNumbers showInlineErrors wrapContent={wrapped} />
       </div>
-      {/* A focusable window splitter needs widget semantics and keyboard input. */}
-      {/* oxlint-disable jsx-a11y/prefer-tag-over-role */}
-      <div
-        role='separator'
-        tabIndex={0}
-        aria-label={m.blog_sandbox_resize()}
-        aria-controls={editorId}
-        aria-orientation='vertical'
-        aria-valuemin={minimumEditorShare}
-        aria-valuemax={maximumEditorShare}
-        aria-valuenow={editorShare}
-        aria-valuetext={`${editorShare}%`}
-        title={m.blog_sandbox_resize()}
-        data-sandbox-divider=''
-        onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return
-          event.currentTarget.focus({ preventScroll: true })
-          event.currentTarget.setPointerCapture(event.pointerId)
-        }}
-        onPointerMove={(event) => {
-          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
-          const bounds = layoutRef.current?.getBoundingClientRect()
-          if (bounds?.width) resizeEditor(((event.clientX - bounds.left) / bounds.width) * 100)
-        }}
-        onKeyDown={(event) => {
-          switch (event.key) {
-            case 'ArrowLeft': {
-              resizeEditor(editorShare - 3)
-              break
-            }
-            case 'ArrowRight': {
-              resizeEditor(editorShare + 3)
-              break
-            }
-            case 'Home': {
-              resizeEditor(minimumEditorShare)
-              break
-            }
-            case 'End': {
-              resizeEditor(maximumEditorShare)
-              break
-            }
-            default: {
-              return
-            }
-          }
-          event.preventDefault()
-        }}
-      />
-      {/* oxlint-enable jsx-a11y/prefer-tag-over-role */}
+      <EditorSplitter layoutRef={layoutRef} editorId={editorId} editorShare={editorShare} onChange={setEditorShare} />
       <div data-sandbox-pane=''>
         <div data-sandbox-bar=''>
           <span className='flex min-w-0 items-center gap-2.5 text-xs font-medium text-foreground'>
@@ -306,7 +290,7 @@ function SandboxPanels() {
                   />
                 }
               >
-                {full ? <MinimizeIcon aria-hidden='true' /> : <MaximizeIcon aria-hidden='true' />}
+                {fillsScreen ? <MinimizeIcon aria-hidden='true' /> : <MaximizeIcon aria-hidden='true' />}
               </TooltipTrigger>
               <TooltipContent container={tooltipContainer}>{fullscreenLabel}</TooltipContent>
             </Tooltip>

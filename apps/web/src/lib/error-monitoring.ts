@@ -1,13 +1,21 @@
 import type { ErrorEvent, EventHint } from '@sentry/tanstackstart-react'
 
-import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/client'
+import { COMMON_ERROR_STATUSES, MalformedResponseError, ORPCError } from '@orpc/client'
 import * as Sentry from '@sentry/tanstackstart-react'
 
 declare const __SENTRY_RELEASE__: string
 
 const reported = new WeakSet<object>()
 
+const safeContentTypes = new Set(['application/json', 'application/problem+json', 'text/html', 'text/plain'])
+
+function safeHttpStatus(value: unknown) {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 100 && value <= 599 ? value : undefined
+}
+
 const safeMessages = new Set([
+  'Invalid RPC response format.',
+  'Malformed oRPC Response',
   'Failed to fetch',
   'fetch failed',
   'Load failed',
@@ -21,10 +29,15 @@ const safeMessages = new Set([
 ])
 
 function safeDiagnosticMessage(value: string | undefined, type: string | undefined) {
+  if (value && safeMessages.has(value)) return value
+  // oRPC can infer the message from the response body.
+  if (type === 'MalformedResponseError') return 'Malformed oRPC Response'
   if (!value) return type ?? 'Unexpected error'
-  if (safeMessages.has(value)) return value
 
   // Preserve useful diagnostic templates without copying arbitrary error text.
+  const reactError = /^Minified React error #\d{1,4}\b/.exec(value)
+  if (reactError) return reactError[0]
+
   const property = /^Cannot (read|set) properties of (undefined|null)\b/.exec(value)
   if (property) return `Cannot ${property[1]} properties of ${property[2]}`
 
@@ -50,7 +63,11 @@ export function isUnexpectedError(error: unknown) {
   return true
 }
 
-export function reportUnexpectedError(error: unknown, runtime: 'browser' | 'server' = 'server') {
+export function reportUnexpectedError(
+  error: unknown,
+  runtime: 'browser' | 'server' = 'server',
+  path?: readonly string[],
+) {
   if (!Sentry.getClient() || !isUnexpectedError(error)) return
 
   // Server RPC failures are reported before their serialized errors reach the browser.
@@ -59,6 +76,12 @@ export function reportUnexpectedError(error: unknown, runtime: 'browser' | 'serv
   if (typeof error === 'object' && error !== null) {
     if (reported.has(error)) return
     reported.add(error)
+  }
+
+  // Only use procedure identifiers from the typed client, never the request URL or input.
+  if (path?.length === 2 && path.every((part) => /^[a-z][a-z0-9]*$/i.test(part))) {
+    Sentry.captureException(error, { tags: { 'rpc.procedure': path.join('.') } })
+    return
   }
 
   Sentry.captureException(error)
@@ -98,12 +121,20 @@ export function errorMonitoringOptions(runtime: 'browser' | 'server', siteUrl: s
       delete event.contexts
       delete event.transaction
       delete event.server_name
-      event.breadcrumbs = event.breadcrumbs?.map(({ category, level, timestamp, type }) => ({
-        category,
-        level,
-        timestamp,
-        type,
-      }))
+      event.breadcrumbs = event.breadcrumbs?.map(({ category, level, timestamp, type, data }) => {
+        const status = type === 'http' ? safeHttpStatus(data?.status_code) : undefined
+        return { category, level, timestamp, type, data: status ? { status_code: status } : undefined }
+      })
+
+      if (hint.originalException instanceof MalformedResponseError) {
+        const { status, headers } = hint.originalException.response
+        const header = headers['content-type']
+        const contentType = typeof header === 'string' ? header.split(';')[0]?.trim().toLowerCase() : undefined
+        event.tags ??= {}
+        event.tags['http.status_code'] = safeHttpStatus(status)
+        const fallback = header ? 'other' : 'missing'
+        event.tags['rpc.content_type'] = contentType && safeContentTypes.has(contentType) ? contentType : fallback
+      }
 
       for (const exception of event.exception?.values ?? []) {
         exception.value = safeDiagnosticMessage(exception.value, exception.type)

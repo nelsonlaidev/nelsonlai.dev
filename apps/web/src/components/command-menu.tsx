@@ -1,10 +1,6 @@
 import type { SitePanel } from '@/features/account/use-site-panels'
-import type { PostSummary } from '@/features/posts/types'
-import type { ProjectSummary } from '@/features/projects/types'
-import type { Locale } from '@/paraglide/runtime'
-import type { NavigationArtName } from './navigation-art'
+import type { Command } from './command-catalog'
 
-import { SiFacebook, SiGithub, SiInstagram, SiX } from '@icons-pack/react-simple-icons'
 import { authClient } from '@nelsonlaidev/auth/client'
 import { devices } from '@nelsonlaidev/brand/devices'
 import projection from '@nelsonlaidev/brand/projections/nl06.json'
@@ -16,22 +12,11 @@ import { useMatch, useRouter, useSearch } from '@tanstack/react-router'
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  BookOpenIcon,
   CheckIcon,
   ChevronLeftIcon,
-  CircleHelpIcon,
-  ContrastIcon,
-  CopyIcon,
   CornerDownLeftIcon,
   GlobeIcon,
-  LaptopIcon,
-  LayersIcon,
-  LayoutGridIcon,
-  MailIcon,
-  RssIcon,
   SearchIcon,
-  SettingsIcon,
-  UserIcon,
   XIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -39,238 +24,21 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { copyText } from '@/components/clipboard'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
-import { getEquipment } from '@/features/pages/equipment'
-import { Cartridge, postEdition } from '@/features/posts/cartridge'
+import { Cartridge } from '@/features/posts/cartridge'
 import { postIndexOptions } from '@/features/posts/post-index'
-import { projectCaption } from '@/features/projects/catalog'
 import { ProjectArt, projectCover, ProjectIcon } from '@/features/projects/project-art'
-import { previewOptions } from '@/features/projects/project-card'
 import { ProjectPreview } from '@/features/projects/project-header'
 import { projectIndexOptions } from '@/features/projects/project-index'
-import { changeLocale, LOCALE_LABELS } from '@/lib/locales'
-import { HEADER_LINKS } from '@/lib/navigation'
-import { normalizeSearch, scoreNormalized } from '@/lib/search'
+import { previewOptions } from '@/features/projects/project-navigation'
+import { changeLocale } from '@/lib/locales'
+import { normalizeSearch, searchScore } from '@/lib/search'
 import { SITE } from '@/lib/site'
-import { PRIMARY_SOCIAL_LINKS } from '@/lib/social-links'
 import { m } from '@/paraglide/messages'
-import { getLocale, locales, localizeHref } from '@/paraglide/runtime'
+import { getLocale, localizeHref } from '@/paraglide/runtime'
 
+import { createCommands } from './command-catalog'
 import { dismissMenu, menuOverlayClassName, menuPanelClassName } from './menu-motion'
 import { NavigationArt } from './navigation-art'
-
-type Command = {
-  title: string
-  group: string
-  icon: React.ComponentType<{ className?: string }>
-  aliases: string
-  art?: NavigationArtName
-  description?: string
-  meta?: string
-  to?: (typeof HEADER_LINKS)[number]['to'] | '/design' | '/brand'
-  href?: string
-  hash?: string
-  project?: ProjectSummary
-  post?: PostSummary
-  pin?: number[]
-  locale?: Locale
-  action?: 'guide' | 'profile' | 'language' | 'settings' | 'login' | 'theme' | 'email' | 'link'
-}
-
-type CatalogOptions = {
-  actions: string
-  languages: string
-  locale: Locale
-  pages: string
-  posts?: PostSummary[]
-  projects?: ProjectSummary[]
-  session: boolean
-  social: string
-}
-
-function createCommands(options: CatalogOptions) {
-  const { actions, languages, locale, pages, posts, projects, session, social } = options
-
-  const languageNames = new Intl.DisplayNames([locale], { type: 'language' })
-
-  // cspell:language en-US,es,pt-br
-  const gearAliases: Record<string, string> = {
-    'gear-laptop': 'Apple MacBook 筆電 笔记本 ノートパソコン portátil',
-    'gear-monitor': 'display 螢幕 屏幕 モニター',
-    'gear-tower': `pc computer 主機 主机 ${locales.map((lang) => m.uses_tower({}, { locale: lang })).join(' ')}`,
-    'gear-keyboard': '鍵盤 键盘 teclado キーボード',
-    'gear-mouse': '滑鼠 鼠标 マウス ratón',
-    'gear-phone': '手機 手机 スマートフォン teléfono celular',
-    'gear-pods': 'earbuds 耳機 耳机 イヤホン auriculares',
-  }
-  const groups: Record<string, string> = {
-    setup: m.command_gear(),
-    hardware: m.uses_build(),
-    coding: m.uses_dev(),
-    software: m.uses_apps(),
-  }
-
-  const commands: Command[] = [
-    ...HEADER_LINKS.map((link) => ({
-      ...link,
-      title: link.label(),
-      description: link.description(),
-      group: pages,
-      aliases: [
-        link.aliases,
-        link.art === 'projects' ? '' : link.art.replace('nl', 'NL-'),
-        ...locales.map((lang) => link.label({}, { locale: lang })),
-      ].join(' '),
-    })),
-    ...(projects ?? []).map((project) => {
-      const { aliases, card } = projectCaption(project)
-      return {
-        title: project.title,
-        description: card,
-        group: m.nav_projects(),
-        aliases,
-        project,
-        meta: project.techstack.join(' · '),
-        icon: LayersIcon,
-      }
-    }),
-    ...(posts ?? []).map((post) => {
-      const edition = postEdition(post)
-      return {
-        title: post.title,
-        description: post.description,
-        group: m.nav_blog(),
-        aliases: edition.aliases,
-        meta: `${edition.date} · ${m.blog_minutes({ minutes: post.minutes })}`,
-        post,
-        icon: BookOpenIcon,
-      }
-    }),
-    ...getEquipment().map((equipment) => {
-      const hardware = equipment.group === 'hardware'
-      const icon = hardware ? LayersIcon : LayoutGridIcon
-      const device = hardware
-        ? projection.devices.tower
-        : Object.entries(projection.devices).find(([key]) => equipment.id === `gear-${key}`)?.[1]
-      const group = groups[equipment.group] ?? m.nav_uses()
-      return {
-        title: equipment.name,
-        group,
-        description: equipment.description,
-        aliases: [
-          equipment.id,
-          group,
-          equipment.group,
-          equipment.description,
-          gearAliases[equipment.id],
-          equipment.group === 'setup' ? 'gear uses' : equipment.url.split('/')[2],
-        ].join(' '),
-        hash: equipment.id,
-        to: '/uses' as const,
-        art: device ? ('nl06' as const) : undefined,
-        meta: device ? `${m.nav_uses()} · ${devices.nl06.code}` : undefined,
-        pin: device?.pin,
-        icon: equipment.group === 'setup' ? LaptopIcon : icon,
-      }
-    }),
-    {
-      title: m.nav_brand(),
-      to: '/brand',
-      group: pages,
-      icon: LayersIcon,
-      aliases: `brand logos identity ${locales.map((lang) => m.nav_brand({}, { locale: lang })).join(' ')}`,
-    },
-    {
-      title: m.nav_design(),
-      to: '/design',
-      group: pages,
-      icon: LayoutGridIcon,
-      aliases: `design system tokens ${locales.map((lang) => m.nav_design({}, { locale: lang })).join(' ')}`,
-    },
-    {
-      title: 'RSS',
-      href: localizeHref('/rss.xml', { locale }),
-      group: pages,
-      icon: RssIcon,
-      aliases: 'feed subscribe 訂閱',
-    },
-    {
-      title: `${devices.nl11.code} · ${m.nav_design()}`,
-      to: '/design',
-      hash: 'components',
-      group: pages,
-      icon: LayoutGridIcon,
-      aliases: `nl11 components 元件 ${m.design_components()}`,
-    },
-    {
-      title: `${devices.nl01.code} · ${m.studio_help()}`,
-      action: 'guide',
-      group: actions,
-      icon: CircleHelpIcon,
-      aliases: 'nl01 guide help 操作說明',
-    },
-    {
-      title: m.common_labels_settings(),
-      action: 'settings',
-      group: actions,
-      icon: SettingsIcon,
-      aliases: 'settings preferences appearance reading 設定 閱讀',
-    },
-    {
-      title: session ? m.common_labels_account() : m.common_sign_in(),
-      action: session ? 'profile' : 'login',
-      group: actions,
-      icon: UserIcon,
-      aliases: 'account profile sign in login avatar 帳號 登入 頭像',
-    },
-    {
-      title: m.nav_theme(),
-      action: 'theme',
-      group: actions,
-      icon: ContrastIcon,
-      aliases: `appearance theme dark light mode 深色 淺色 主題 ${m.command_mode()}`,
-    },
-    {
-      title: m.command_email(),
-      action: 'email',
-      group: actions,
-      icon: MailIcon,
-      aliases: `copy email mail contact 電郵 ${SITE.email}`,
-    },
-    {
-      title: m.command_link(),
-      action: 'link',
-      group: actions,
-      icon: CopyIcon,
-      aliases: 'copy url link share page 網址',
-    },
-    {
-      title: languages,
-      action: 'language',
-      group: actions,
-      icon: GlobeIcon,
-      aliases: 'language locale translation change 語言',
-    },
-    ...locales.map((lang) => ({
-      title: LOCALE_LABELS[lang],
-      locale: lang,
-      group: languages,
-      icon: GlobeIcon,
-      aliases: [lang, languages, 'language', languageNames.of(lang)].join(' '),
-    })),
-    ...PRIMARY_SOCIAL_LINKS.map(({ title, href }) => ({
-      title,
-      href,
-      group: social,
-      icon: { GitHub: SiGithub, X: SiX, Instagram: SiInstagram, Facebook: SiFacebook }[title],
-      aliases: `${new URL(href).hostname} ${title === 'X' ? 'twitter' : ''} nelsonlaidev social`,
-    })),
-  ]
-
-  return commands.map((item) => ({
-    ...item,
-    search: { title: normalizeSearch(item.title), aliases: normalizeSearch(item.aliases), action: item.action },
-  }))
-}
 
 type CommandMenuProps = {
   open: boolean
@@ -289,7 +57,8 @@ export function CommandMenu(props: CommandMenuProps) {
   const [value, setValue] = useState('')
   const [selected, setSelected] = useState(0)
   const previousSearchRef = useRef('')
-  const [languageOnly, setLanguageOnly] = useState(false)
+  const [scope, setScope] = useState<'commands' | 'languages'>('commands')
+  const languageOnly = scope === 'languages'
   const panelRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -325,9 +94,7 @@ export function CommandMenu(props: CommandMenuProps) {
   if (open && !present) setPresent(true)
 
   const query = normalizeSearch(value)
-  const pages = m.command_pages()
-  const actions = m.command_actions()
-  const social = m.command_social()
+  const signedIn = Boolean(session)
   const languages = m.nav_change_language()
   const locale = getLocale()
 
@@ -347,74 +114,73 @@ export function CommandMenu(props: CommandMenuProps) {
   const failed = searchingCatalog && (postQuery.isLoadingError || projectQuery.isLoadingError)
 
   const commands = useMemo(
-    () =>
-      present
-        ? createCommands({ actions, languages, locale, pages, posts, projects, session: Boolean(session), social })
-        : [],
-    [actions, languages, locale, pages, posts, present, projects, session, social],
+    () => (present ? createCommands({ locale, posts, projects, signedIn }) : []),
+    [locale, posts, present, projects, signedIn],
   )
 
   const matches = useMemo(() => {
     const available = commands.filter((item) => {
-      if (item.action === 'guide' && !home) return false
-      if (languageOnly) return Boolean(item.locale)
-      if (query) return true
-
-      return Boolean(item.art && !item.hash) || item.group === actions || item.group === social
+      if (languageOnly) return item.kind === 'locale'
+      if (item.kind === 'action' && item.action === 'guide' && !home) return false
+      return Boolean(query) || item.showByDefault
     })
+    if (!query) return available
 
-    return query
-      ? available
-          .map((item) => ({ item, score: scoreNormalized(item.search, query) }))
-          .filter((entry) => entry.score > 0)
-          .toSorted((a, b) => b.score - a.score)
-          .map((entry) => entry.item)
-      : available
-  }, [actions, commands, home, languageOnly, query, social])
+    return available
+      .map((item) => ({ item, score: searchScore(item.search, query) }))
+      .filter((entry) => entry.score > 0)
+      .toSorted((a, b) => b.score - a.score)
+      .map((entry) => entry.item)
+  }, [commands, home, languageOnly, query])
   const activeIndex = Math.min(selected, matches.length - 1)
   const active = matches[activeIndex]
 
-  function update(text: string, language = languageOnly) {
+  function updateSearch(text: string, nextScope = scope) {
     setValue(text)
     setSelected(0)
-    setLanguageOnly(language)
+    setScope(nextScope)
     if (listRef.current) listRef.current.scrollTop = 0
   }
 
   function returnToCommands() {
-    update(previousSearchRef.current, false)
+    updateSearch(previousSearchRef.current, 'commands')
     inputRef.current?.focus()
   }
 
-  async function execute(item: Command, modified: boolean) {
+  async function execute(item: Command, openInNewTab: boolean) {
     if (panelRef.current?.hasAttribute('data-closing')) return
 
-    if (item.action === 'language') {
+    const action = item.kind === 'action' ? item.action : undefined
+    if (action === 'language') {
       previousSearchRef.current = value
-      update('', true)
+      updateSearch('', 'languages')
       inputRef.current?.focus()
       return
     }
 
-    if (item.action === 'email' || item.action === 'link') {
-      const text = item.action === 'email' ? SITE.email : globalThis.location.href
+    if (action === 'email' || action === 'link') {
+      const text = action === 'email' ? SITE.email : globalThis.location.href
       const copied = await copyText(text, undefined, () => {
         setPanel(null)
       })
       if (copied) {
         dismissMenu(panelRef.current, () => {
           setPanel(null)
-          toast.add({ type: 'success', title: item.action === 'email' ? m.command_email_copied() : m.studio_copied() })
+          toast.add({ type: 'success', title: action === 'email' ? m.command_email_copied() : m.studio_copied() })
         })
       }
       return
     }
 
-    let path: string | undefined = item.to
-    if (item.project) path = `/projects/${item.project.slug}`
-    if (item.post) path = `/blog/${item.post.slug}`
-    if (item.href || (modified && path)) {
-      const href = item.href ?? localizeHref(path ?? '/') + (item.hash ? `#${item.hash}` : '')
+    let href: string | undefined
+    if (item.kind === 'external' || item.kind === 'social') href = item.href
+    if (openInNewTab) {
+      if (item.kind === 'project') href = localizeHref(`/projects/${item.project.slug}`)
+      if (item.kind === 'post') href = localizeHref(`/blog/${item.post.slug}`)
+      if (item.kind === 'page') href = localizeHref(item.to) + (item.hash ? `#${item.hash}` : '')
+    }
+
+    if (href) {
       globalThis.open(href, '_blank', 'noopener')
       dismissMenu(panelRef.current, () => {
         setPanel(null)
@@ -423,16 +189,23 @@ export function CommandMenu(props: CommandMenuProps) {
     }
 
     dismissMenu(panelRef.current, () => {
-      setPanel(item.action === 'settings' || item.action === 'profile' ? item.action : null)
+      setPanel(action === 'settings' || action === 'profile' ? action : null)
 
-      if (item.project)
-        void router.navigate(previewOptions(router.state.location.pathname, item.project.slug, false, true))
-      if (item.post) void router.navigate({ to: '/blog/$slug', params: { slug: item.post.slug } })
-      if (item.to) void router.navigate({ to: item.to, hash: item.hash })
-      if (item.locale) changeLocale(item.locale)
-      if (item.action === 'login') signInDialogHandle.open(null)
-      if (item.action === 'theme') toggleTheme()
-      if (item.action === 'guide') globalThis.dispatchEvent(new Event('nl.instrument.guide'))
+      if (item.kind === 'project') {
+        void router.navigate(previewOptions(router.state.location.pathname, item.project.slug, { searchAll: true }))
+      } else if (item.kind === 'post') {
+        void router.navigate({ to: '/blog/$slug', params: { slug: item.post.slug } })
+      } else if (item.kind === 'page') {
+        void router.navigate({ to: item.to, hash: item.hash })
+      } else if (item.kind === 'locale') {
+        changeLocale(item.locale)
+      } else if (action === 'login') {
+        signInDialogHandle.open(null)
+      } else if (action === 'theme') {
+        toggleTheme()
+      } else if (action === 'guide') {
+        globalThis.dispatchEvent(new Event('nl.instrument.guide'))
+      }
     })
   }
 
@@ -467,7 +240,7 @@ export function CommandMenu(props: CommandMenuProps) {
       {SITE.author}
     </>
   )
-  const enterLabel = active?.action ? m.command_run() : m.command_open()
+  const enterLabel = active?.kind === 'action' ? m.command_run() : m.command_open()
 
   return (
     <>
@@ -483,7 +256,7 @@ export function CommandMenu(props: CommandMenuProps) {
         onOpenChangeComplete={(next) => {
           if (!next) {
             setPresent(false)
-            update('', false)
+            updateSearch('', 'commands')
           }
         }}
       >
@@ -514,7 +287,7 @@ export function CommandMenu(props: CommandMenuProps) {
           showCloseButton={false}
           aria-label={m.command_search()}
           initialFocus={inputRef}
-          data-expanded={matches.some((item) => item.art ?? item.project ?? item.post)}
+          data-expanded={matches.some((item) => item.hasPreview)}
         >
           <div
             className={cn(
@@ -540,7 +313,7 @@ export function CommandMenu(props: CommandMenuProps) {
               ref={inputRef}
               value={value}
               onChange={(event) => {
-                update(event.currentTarget.value)
+                updateSearch(event.currentTarget.value)
               }}
               onKeyDown={handleKey}
               role='combobox'
@@ -561,7 +334,7 @@ export function CommandMenu(props: CommandMenuProps) {
                 className='-mx-2 grid size-10 shrink-0 place-items-center rounded-lg text-muted-foreground hover:text-foreground [&_svg]:size-4'
                 aria-label={m.command_clear()}
                 onClick={() => {
-                  update('')
+                  updateSearch('')
                   inputRef.current?.focus()
                 }}
               >
@@ -602,7 +375,7 @@ export function CommandMenu(props: CommandMenuProps) {
                   type='button'
                   tabIndex={-1}
                   className='group block w-full scroll-mt-1 text-left'
-                  key={item.group + (item.post?.slug ?? item.project?.slug ?? item.title)}
+                  key={item.key}
                   id={`choice-${index}`}
                   // Native options cannot contain the command icons and shortcut hints.
                   // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
@@ -639,7 +412,7 @@ export function CommandMenu(props: CommandMenuProps) {
                       'group-aria-selected:[&_svg]:text-signal-ink',
                     )}
                   >
-                    {item.project ? (
+                    {item.kind === 'project' ? (
                       <ProjectIcon aria-hidden='true' icon={item.project.icon} />
                     ) : (
                       <item.icon aria-hidden='true' />
@@ -647,7 +420,7 @@ export function CommandMenu(props: CommandMenuProps) {
                     <span className='text-[.99rem] font-[475] tracking-[-.019em] wrap-anywhere min-[801px]:truncate'>
                       {item.title}
                     </span>
-                    {item.locale === locale ? (
+                    {item.kind === 'locale' && item.locale === locale ? (
                       <small>
                         <CheckIcon aria-hidden='true' />
                       </small>
@@ -671,74 +444,7 @@ export function CommandMenu(props: CommandMenuProps) {
               )}
             </div>
 
-            <div
-              id='command-preview'
-              className={cn(
-                'motion-safe:min-[801px]:[transition:width_180ms_cubic-bezier(.2,.74,.19,1),opacity_140ms,visibility_180ms]',
-                'motion-safe:**:data-ping:animate-[ping_2.4s_linear_infinite] motion-safe:**:data-sweep:animate-[sweep_2.4s_linear_infinite]',
-                'motion-safe:**:data-signal:animate-[carry_1.4s_ease-in-out_infinite]',
-                'hidden min-w-0 flex-col bg-[color-mix(in_srgb,var(--background)_64%,var(--panel))] min-[801px]:flex [&>div]:w-[min(40.42vw,22.36rem)] [&>div]:shrink-0',
-                (active?.art ?? active?.project ?? active?.post)
-                  ? 'w-[43%] overflow-y-auto border-l'
-                  : 'invisible w-0 overflow-hidden opacity-0',
-              )}
-            >
-              {active && (active.art ?? active.project ?? active.post) && (
-                <>
-                  <div
-                    className={cn(
-                      'relative isolate grid min-h-38 flex-auto place-items-center p-4',
-                      'before:absolute before:inset-0 before:-z-10',
-                      'before:bg-[radial-gradient(var(--edge-hover)_.8px,transparent_1px)] before:mask-b-from-55%',
-                      'before:bg-size-[13px_13px] before:bg-center before:opacity-40',
-                      'motion-safe:animate-[enter_230ms_cubic-bezier(.2,.74,.19,1)] motion-safe:duration-230 motion-safe:[--enter-opacity:.35] motion-safe:[--enter-y:.25rem]',
-                    )}
-                    key={active.title}
-                  >
-                    {(active.project ?? active.art === 'projects') && (
-                      <ProjectArt project={active.project ?? projectCover} className='w-[89%]' />
-                    )}
-                    {active.post && (
-                      <div className='w-[86%]'>
-                        <Cartridge post={active.post} />
-                      </div>
-                    )}
-                    {active.pin && active.art ? (
-                      <div className='relative grid w-[95%] place-items-center [&>span]:w-full!'>
-                        <NavigationArt art={active.art} dark={dark} />
-                        <svg
-                          aria-hidden='true'
-                          viewBox={`0 0 ${projection.size.join(' ')}`}
-                          className='pointer-events-none absolute inset-0 size-full'
-                        >
-                          <g transform={`translate(${active.pin.join(' ')})`} className='fill-orange'>
-                            <circle r='101' opacity='.34' />
-                            <circle r='52' stroke='white' strokeWidth='16' />
-                          </g>
-                        </svg>
-                      </div>
-                    ) : (
-                      active.art && active.art !== 'projects' && <NavigationArt art={active.art} dark={dark} />
-                    )}
-                  </div>
-                  <div
-                    className={cn(
-                      'px-[1.4rem] pt-[.64rem] pb-[1.48rem] [&_p]:line-clamp-3 [&_p]:text-[.98rem]/[1.48] [&_p]:text-copy',
-                      '[&_small]:font-mono [&_small]:text-[.82rem] [&_small]:text-muted-foreground',
-                      '[&_strong]:mt-[.44rem] [&_strong]:mb-[.52rem] [&_strong]:line-clamp-2',
-                      '[&_strong]:text-[1.36rem]/heading [&_strong]:font-[575] [&_strong]:tracking-[-.036em]',
-                    )}
-                  >
-                    <small>
-                      {active.meta ??
-                        (!active.art || active.art === 'projects' ? active.group : devices[active.art].code)}
-                    </small>
-                    <strong>{active.title}</strong>
-                    <p>{active.description}</p>
-                  </div>
-                </>
-              )}
-            </div>
+            <CommandPreview active={active?.hasPreview ? active : undefined} dark={dark} />
           </div>
 
           <div className='flex min-h-[3.33rem] items-center gap-[.95rem] border-t px-[1.22rem] pb-[env(safe-area-inset-bottom)] text-[.84rem] text-copy short-screen:min-h-[2.6rem]'>
@@ -774,12 +480,84 @@ export function CommandMenu(props: CommandMenuProps) {
                 <kbd>
                   <CornerDownLeftIcon aria-hidden='true' />
                 </kbd>
-                {active?.locale ? m.command_select() : enterLabel}
+                {active?.kind === 'locale' ? m.command_select() : enterLabel}
               </span>
             </div>
           </div>
         </DialogContent>
       </Dialog>
     </>
+  )
+}
+
+function CommandPreview(props: { active: Command | undefined; dark: boolean }) {
+  const { active, dark } = props
+  const project = active?.kind === 'project' ? active.project : undefined
+  const device = active?.art && active.art !== 'projects' ? active.art : undefined
+
+  return (
+    <div
+      id='command-preview'
+      className={cn(
+        'motion-safe:min-[801px]:[transition:width_180ms_cubic-bezier(.2,.74,.19,1),opacity_140ms,visibility_180ms]',
+        'motion-safe:**:data-ping:animate-[ping_2.4s_linear_infinite] motion-safe:**:data-sweep:animate-[sweep_2.4s_linear_infinite]',
+        'motion-safe:**:data-signal:animate-[carry_1.4s_ease-in-out_infinite]',
+        'hidden min-w-0 flex-col bg-[color-mix(in_srgb,var(--background)_64%,var(--panel))] min-[801px]:flex [&>div]:w-[min(40.42vw,22.36rem)] [&>div]:shrink-0',
+        active ? 'w-[43%] overflow-y-auto border-l' : 'invisible w-0 overflow-hidden opacity-0',
+      )}
+    >
+      {active && (
+        <>
+          <div
+            className={cn(
+              'relative isolate grid min-h-38 flex-auto place-items-center p-4',
+              'before:absolute before:inset-0 before:-z-10',
+              'before:bg-[radial-gradient(var(--edge-hover)_.8px,transparent_1px)] before:mask-b-from-55%',
+              'before:bg-size-[13px_13px] before:bg-center before:opacity-40',
+              'motion-safe:animate-[enter_230ms_cubic-bezier(.2,.74,.19,1)] motion-safe:duration-230 motion-safe:[--enter-opacity:.35] motion-safe:[--enter-y:.25rem]',
+            )}
+            key={active.title}
+          >
+            {(project !== undefined || active.art === 'projects') && (
+              <ProjectArt project={project ?? projectCover} className='w-[89%]' />
+            )}
+            {active.kind === 'post' && (
+              <div className='w-[86%]'>
+                <Cartridge post={active.post} />
+              </div>
+            )}
+            {active.pin && device ? (
+              <div className='relative grid w-[95%] place-items-center [&>span]:w-full!'>
+                <NavigationArt art={device} dark={dark} />
+                <svg
+                  aria-hidden='true'
+                  viewBox={`0 0 ${projection.size.join(' ')}`}
+                  className='pointer-events-none absolute inset-0 size-full'
+                >
+                  <g transform={`translate(${active.pin.join(' ')})`} className='fill-orange'>
+                    <circle r='101' opacity='.34' />
+                    <circle r='52' stroke='white' strokeWidth='16' />
+                  </g>
+                </svg>
+              </div>
+            ) : (
+              device && <NavigationArt art={device} dark={dark} />
+            )}
+          </div>
+          <div
+            className={cn(
+              'px-[1.4rem] pt-[.64rem] pb-[1.48rem] [&_p]:line-clamp-3 [&_p]:text-[.98rem]/[1.48] [&_p]:text-copy',
+              '[&_small]:font-mono [&_small]:text-[.82rem] [&_small]:text-muted-foreground',
+              '[&_strong]:mt-[.44rem] [&_strong]:mb-[.52rem] [&_strong]:line-clamp-2',
+              '[&_strong]:text-[1.36rem]/heading [&_strong]:font-[575] [&_strong]:tracking-[-.036em]',
+            )}
+          >
+            <small>{active.meta ?? (device ? devices[device].code : active.group)}</small>
+            <strong>{active.title}</strong>
+            <p>{active.description}</p>
+          </div>
+        </>
+      )}
+    </div>
   )
 }

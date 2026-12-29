@@ -18,9 +18,9 @@ import {
 } from 'lucide-react'
 import { useId } from 'react'
 
-import { LOCALE_LABELS } from '@/lib/locales'
+import { LOCALE_OPTIONS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
-import { isLocale, locales } from '@/paraglide/runtime'
+import { isLocale } from '@/paraglide/runtime'
 
 export type EmailSettings = z.infer<typeof selection> & {
   size: 'desktop' | 'mobile'
@@ -34,7 +34,6 @@ type EmailOptionsProps = {
   onChange: (next: Partial<EmailSettings>) => void
 }
 
-const languages = locales.map((value) => ({ value, label: LOCALE_LABELS[value], lang: value }))
 const templates = [
   { value: 'comment', icon: MessageSquareTextIcon, label: m.email_comment, name: m.email_new_comment },
   { value: 'reply', icon: ReplyIcon, label: m.admin_reply, name: m.email_new_reply },
@@ -101,7 +100,7 @@ export function EmailOptions(props: EmailOptionsProps) {
           </label>
           <ResponsiveSelect
             id={languageId}
-            options={languages}
+            options={LOCALE_OPTIONS}
             popupTheme='light'
             value={locale}
             startIcon={<GlobeIcon aria-hidden='true' />}

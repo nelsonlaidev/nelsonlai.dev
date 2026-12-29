@@ -13,16 +13,20 @@ import * as z from 'zod'
 
 import { baseLocale as defaultLocale, locales } from './project.inlang/settings.json'
 
-if (defaultLocale !== baseLocale || locales.join(',') !== supportedLocales.join(',')) {
-  throw new Error('Keep project.inlang/settings.json and @nelsonlaidev/api/locales in sync.')
+if (
+  defaultLocale !== baseLocale ||
+  locales.length !== supportedLocales.length ||
+  locales.some((locale, index) => locale !== supportedLocales[index])
+) {
+  throw new Error('API locales are out of date. Run pnpm --filter @nelsonlaidev/scripts locales:generate')
 }
 
-async function documentMetadata<
+function documentMetadata<
   T extends {
     _meta: Meta
     content: string
   },
->(document: T, context: CollectionContext, kind: 'blog' | 'projects' | 'pages') {
+>(document: T, kind: 'blog' | 'projects' | 'pages') {
   const { _meta, content: _content, ...metadata } = document
   const [locale, ...slugParts] = _meta.path.split('/')
   const slug = slugParts.join('/')
@@ -31,8 +35,17 @@ async function documentMetadata<
     throw new Error(`Invalid content path: content/${kind}/${_meta.filePath}`)
   }
 
+  return { ...metadata, locale, slug }
+}
+
+async function compileDocument<T extends { _meta: Meta; content: string }>(
+  document: T,
+  context: CollectionContext,
+  kind: 'blog' | 'pages',
+) {
+  const metadata = documentMetadata(document, kind)
   if (kind === 'pages' && !document.content.trim()) {
-    return { ...metadata, code: '', toc: [], locale, slug, minutes: 0 }
+    return { ...metadata, code: '', toc: [], minutes: 0 }
   }
 
   // Include both inline themes in the cache key. Fenced code uses the same dark theme.
@@ -43,14 +56,14 @@ async function documentMetadata<
 
   const [code, { toc, minutes }] = await Promise.all([
     compileMDX({ cache }, document, {
-      cwd: path.resolve(import.meta.dirname, 'content', kind, _meta.directory),
+      cwd: path.resolve(import.meta.dirname, 'content', kind, document._meta.directory),
       remarkPlugins,
       rehypePlugins,
     }),
     context.cache(document.content, getDocumentStats, { key: 'document-stats-v1' }),
   ])
 
-  return { ...metadata, code, toc, locale, slug, minutes }
+  return { ...metadata, code, toc, minutes }
 }
 
 const text = z.string().trim().min(1)
@@ -68,13 +81,13 @@ function shareRevision(...fields: unknown[]) {
 
 async function originalDocument<T extends { _meta: Meta }>(document: T, context: CollectionContext<T>) {
   const [locale, ...parts] = document._meta.path.split('/')
-  if (locale === 'en') return document
+  if (locale === baseLocale) return document
 
   // CollectionContext redeclares collection, but the base Context marks it deprecated.
   // oxlint-disable-next-line typescript/no-deprecated
   const documents = await context.collection.documents()
-  const original = documents.find((item) => item._meta.path === `en/${parts.join('/')}`)
-  if (!original) throw new Error(`Missing English original for ${document._meta.filePath}`)
+  const original = documents.find((item) => item._meta.path === `${baseLocale}/${parts.join('/')}`)
+  if (!original) throw new Error(`Missing ${baseLocale} original for ${document._meta.filePath}`)
   return original
 }
 
@@ -120,11 +133,11 @@ const posts = defineCollection({
     ).toISOString()
     const topic = document.topic ?? original.topic ?? 'notes'
 
-    // Assign the next unused serial once on the English original. Never renumber or recycle it.
+    // Assign the next unused serial once on the original. Never renumber or recycle it.
     const serial = original.cartridge?.serial
     if (!serial) throw new Error(`Missing cartridge serial in ${original._meta.filePath}`)
 
-    if (document._meta.path.startsWith('en/')) {
+    if (document === original) {
       // Check the current collection so incremental builds also catch duplicates.
       // oxlint-disable-next-line typescript/no-deprecated
       const entries = await context.collection.documents()
@@ -137,7 +150,7 @@ const posts = defineCollection({
     }
 
     const cartridge = { ...original.cartridge, ...document.cartridge, serial }
-    const metadata = await documentMetadata(document, context, 'blog')
+    const metadata = await compileDocument(document, context, 'blog')
     const { minutes } = metadata
 
     return {
@@ -191,12 +204,10 @@ const projects = defineCollection({
     summary: text.optional(),
     card: text.optional(),
     note: text.optional(),
-    category: text.optional(),
-    features: z.array(z.object({ title: text, text })).optional(),
   }),
   transform: async (document, context) => {
     const original = await originalDocument(document, context)
-    if (!document._meta.path.startsWith('en/')) {
+    if (document !== original) {
       const overrides = Object.keys(projectFields.shape).filter((key) => Object.hasOwn(document, key))
       if (overrides.length > 0) {
         throw new Error(`Shared project fields in ${document._meta.filePath}: ${overrides.join(', ')}`)
@@ -207,15 +218,17 @@ const projects = defineCollection({
     const { model, icon, techstack, featured } = fields
     const asset = `public/images/devices/${model}.webp`
     if (!existsSync(asset)) throw new Error(`Missing ${asset} for ${original._meta.filePath}`)
-    if (featured && document._meta.path.startsWith('en/')) {
+    if (featured && document === original) {
       // This collection transform uses CollectionContext's own documents, not a singleton.
       // oxlint-disable-next-line typescript/no-deprecated
       const entries = await context.collection.documents()
-      const count = entries.filter((item) => item._meta.path.startsWith('en/') && item.featured === featured).length
+      const count = entries.filter(
+        (item) => item._meta.path.startsWith(`${baseLocale}/`) && item.featured === featured,
+      ).length
       if (count > 1) throw new Error(`Duplicate featured slot ${featured} in ${document._meta.filePath}`)
     }
     return {
-      ...(await documentMetadata(document, context, 'projects')),
+      ...documentMetadata(document, 'projects'),
       ...fields,
       ogVersion: shareRevision(document.title, document.description, techstack.slice(0, 3), model, icon),
     }
@@ -228,7 +241,7 @@ const pages = defineCollection({
   include: '**/*.mdx',
   schema: pageSchema,
   transform: async (document, context) => ({
-    ...(await documentMetadata(document, context, 'pages')),
+    ...(await compileDocument(document, context, 'pages')),
     ogVersion: shareRevision(document.title, document.description),
   }),
 })

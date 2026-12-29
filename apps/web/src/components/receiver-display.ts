@@ -2,7 +2,7 @@ import { devices } from '@nelsonlaidev/brand/devices'
 
 import { visitorColors, visitorSprites } from '@/lib/pixel-avatar'
 
-export function createReceiver(ctx: CanvasRenderingContext2D, fault: boolean, reduced: boolean) {
+export function createReceiver(ctx: CanvasRenderingContext2D, reduced: boolean) {
   const grain = document.createElement('canvas')
   grain.width = 200
   grain.height = 165
@@ -239,9 +239,9 @@ export function createReceiver(ctx: CanvasRenderingContext2D, fault: boolean, re
     }
     type('1 kHz', 100, 145, 11, white)
   }
-  const shows = fault ? [failure, bars, wave] : [noSignal, harbour, scout, cartridge, visitors]
+  const scenes = { noSignal, harbour, scout, cartridge, visitors, failure, bars, wave }
 
-  return (channel: number, time: number, boot: number | undefined, interference: number) => {
+  return (scene: keyof typeof scenes, time: number, boot: number | undefined, interference: number) => {
     if (boot !== undefined) {
       // The tube collapses into a single scan line before the self-test.
       rect(0, 0, 200, 165, black)
@@ -250,7 +250,7 @@ export function createReceiver(ctx: CanvasRenderingContext2D, fault: boolean, re
         ctx.save()
         ctx.translate(0, (165 - height) / 2)
         ctx.scale(1, height / 165)
-        shows[channel]?.(time)
+        scenes[scene](time)
         ctx.restore()
       } else if (boot < 0.4) {
         const radius = 98 * (1 - (boot - 0.18) / 0.22) ** 2 + 1
@@ -270,8 +270,8 @@ export function createReceiver(ctx: CanvasRenderingContext2D, fault: boolean, re
       return
     }
 
-    shows[channel]?.(time)
-    if (channel !== 0) snow(0.075)
+    scenes[scene](time)
+    if (scene !== 'noSignal' && scene !== 'failure') snow(0.075)
     if (interference > 0) snow(0.72 * interference)
   }
 }

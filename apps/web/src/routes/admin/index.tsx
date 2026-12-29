@@ -1,3 +1,4 @@
+import { RecentActivityInputSchema } from '@nelsonlaidev/api/schema/admin'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { AdminDashboard } from '@/features/admin/admin-dashboard'
@@ -7,8 +8,7 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 export const Route = createFileRoute('/admin/')({
-  validateSearch: (search): { filter?: 'comments' | 'messages' } =>
-    search.filter === 'messages' || search.filter === 'comments' ? { filter: search.filter } : {},
+  validateSearch: (search) => RecentActivityInputSchema.safeParse(search).data ?? {},
   head: () =>
     createPrivateSeoHead({
       title: m.admin_overview(),

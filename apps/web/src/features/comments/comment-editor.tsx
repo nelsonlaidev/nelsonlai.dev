@@ -7,7 +7,7 @@ import { m } from '@/paraglide/messages'
 
 type CommentEditorProps = Pick<
   React.ComponentProps<'textarea'>,
-  'id' | 'name' | 'onBlur' | 'aria-invalid' | 'aria-describedby' | 'placeholder'
+  'id' | 'name' | 'onBlur' | 'aria-invalid' | 'aria-describedby' | 'placeholder' | 'autoFocus'
 > & {
   value: string
   onChange: (value: string) => void
@@ -30,9 +30,6 @@ export function CommentEditor(props: CommentEditorProps) {
       required
       maxLength={COMMENT_MAX_LENGTH}
       placeholder={placeholder ?? label}
-      // Reply editors open after an explicit user action.
-      // oxlint-disable-next-line jsx-a11y/no-autofocus
-      autoFocus={isReply}
       onInput={editor.handleInput}
       onChange={(event) => {
         onChange(event.target.value)

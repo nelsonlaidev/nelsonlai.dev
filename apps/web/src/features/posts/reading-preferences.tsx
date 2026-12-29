@@ -5,24 +5,27 @@ import { useLayoutEffect, useState } from 'react'
 import { m } from '@/paraglide/messages'
 
 const defaults = { size: 18, width: 45 }
-const widths = [39, 45, 51]
-const key = 'nl.reader'
+const minimumSize = 16
+const maximumSize = 22
+export const wideReadingWidth = 51
+const widths = [39, defaults.width, wideReadingWidth]
+export const readingPreferencesKey = 'nl.reader'
 
 export function useReadingPreferences() {
   const [settings, setSettings] = useState<typeof defaults | null>(null)
 
   useLayoutEffect(() => {
     function read(event?: StorageEvent) {
-      if (event && event.key !== null && event.key !== key) return
+      if (event && event.key !== null && event.key !== readingPreferencesKey) return
 
       try {
-        const value = JSON.parse(localStorage.getItem(key) ?? 'null') as typeof defaults | null
+        const value = JSON.parse(localStorage.getItem(readingPreferencesKey) ?? 'null') as typeof defaults | null
 
         if (
           value &&
           Number.isInteger(value.size) &&
-          value.size >= 16 &&
-          value.size <= 22 &&
+          value.size >= minimumSize &&
+          value.size <= maximumSize &&
           widths.includes(value.width)
         ) {
           setSettings(value)
@@ -43,11 +46,11 @@ export function useReadingPreferences() {
     read()
 
     globalThis.addEventListener('storage', read)
-    globalThis.addEventListener(key, sync)
+    globalThis.addEventListener(readingPreferencesKey, sync)
 
     return () => {
       globalThis.removeEventListener('storage', read)
-      globalThis.removeEventListener(key, sync)
+      globalThis.removeEventListener(readingPreferencesKey, sync)
     }
   }, [])
 
@@ -56,12 +59,12 @@ export function useReadingPreferences() {
 
 function save(settings: typeof defaults) {
   try {
-    localStorage.setItem(key, JSON.stringify(settings))
+    localStorage.setItem(readingPreferencesKey, JSON.stringify(settings))
   } catch {
     // Apply the choice to this page even when storage is disabled.
   }
 
-  globalThis.dispatchEvent(new CustomEvent(key, { detail: settings }))
+  globalThis.dispatchEvent(new CustomEvent(readingPreferencesKey, { detail: settings }))
 }
 
 export function ReadingPreferences(props: { sample?: string }) {
@@ -70,8 +73,8 @@ export function ReadingPreferences(props: { sample?: string }) {
   const labels = [m.blog_narrow(), m.blog_standard(), m.blog_wide()]
 
   function changeSize(next: number, trigger: HTMLButtonElement) {
-    if (next === 16 || next === 22) {
-      const opposite = trigger.parentElement?.querySelectorAll('button')[next === 16 ? 1 : 0]
+    if (next === minimumSize || next === maximumSize) {
+      const opposite = trigger.parentElement?.querySelectorAll('button')[next === minimumSize ? 1 : 0]
       opposite?.focus({ preventScroll: true })
     }
 
@@ -92,7 +95,7 @@ export function ReadingPreferences(props: { sample?: string }) {
           <div className='mb-[1.3rem] grid min-h-[8.15rem] place-items-center rounded-[10px] bg-muted p-4'>
             <p
               className='leading-compact tracking-label text-pretty'
-              style={{ fontSize: size, width: `${(width / 51) * 100}%` }}
+              style={{ fontSize: size, width: `${(width / wideReadingWidth) * 100}%` }}
             >
               {sample}
             </p>
@@ -120,7 +123,7 @@ export function ReadingPreferences(props: { sample?: string }) {
           <button
             type='button'
             aria-label={`${m.blog_text_size()} −`}
-            disabled={size <= 16}
+            disabled={size <= minimumSize}
             onClick={(event) => {
               changeSize(size - 1, event.currentTarget)
             }}
@@ -138,7 +141,7 @@ export function ReadingPreferences(props: { sample?: string }) {
           <button
             type='button'
             aria-label={`${m.blog_text_size()} +`}
-            disabled={size >= 22}
+            disabled={size >= maximumSize}
             onClick={(event) => {
               changeSize(size + 1, event.currentTarget)
             }}

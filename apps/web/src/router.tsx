@@ -3,7 +3,7 @@ import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query
 
 import { Receiver } from '@/components/receiver'
 import { RouteError } from '@/components/route-error'
-import { projectSearch } from '@/features/projects/project-card'
+import { projectSearch } from '@/features/projects/project-navigation'
 
 import { createQueryClient } from './lib/query-client'
 import { deLocalizeUrl, isExcludedByRouteStrategy, localizeUrl } from './paraglide/runtime'

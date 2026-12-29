@@ -1,29 +1,28 @@
 import { createContext, useEffect, useMemo, useRef, useState } from 'react'
 import * as z from 'zod'
 
-import { useLocaleHandoff } from '@/features/posts/use-locale-handoff'
+import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
 
 const key = 'nl.replies.locale'
 const handoff = z.object({
-  slug: z.string(),
+  scope: z.string(),
   userId: z.string().optional(),
-  active: z.object({ id: z.string(), parentId: z.string().nullable() }).optional(),
+  activeId: z.string().optional(),
   texts: z.array(z.tuple([z.string(), z.string()])),
 })
 
 type ReplyDraftsProps = {
-  slug: string
+  scope: string
   userId?: string
-  pending?: boolean
+  pending: boolean
+  allowAnonymous?: boolean
   children: React.ReactNode
 }
 
-type ActiveReply = z.infer<typeof handoff>['active']
-
 export const ReplyDraftContext = createContext<{
-  active: ActiveReply
+  active: { id: string; focus: boolean } | undefined
   read: (id: string) => string
-  select: (id: string, parentId: string | null) => void
+  select: (id: string) => void
   update: (id: string, text: string) => void
   discard: (id: string) => void
 } | null>(null)
@@ -31,18 +30,19 @@ export const ReplyDraftContext = createContext<{
 ReplyDraftContext.displayName = 'ReplyDrafts'
 
 export function ReplyDrafts(props: ReplyDraftsProps) {
-  const { slug, userId, children } = props
+  const { scope, userId, allowAnonymous = false, children } = props
+  const canTransfer = Boolean(userId) || allowAnonymous
   const stored = useLocaleHandoff(props.pending ? undefined : key, handoff, capture)
-  const initial = stored?.slug === slug && stored.userId === userId ? stored : null
+  const initial = canTransfer && stored?.scope === scope && stored.userId === userId ? stored : null
   const textsRef = useRef(new Map<string, string>(initial?.texts))
   const [revision, setRevision] = useState(0)
-  const [active, setActive] = useState(initial?.active)
+  // Restoring a reply must leave focus in the language picker.
+  const [active, setActive] = useState(() => (initial?.activeId ? { id: initial.activeId, focus: false } : undefined))
 
   function capture(): z.infer<typeof handoff> | undefined {
-    if (!userId && slug !== '/guestbook') return
-    if (!active && textsRef.current.size === 0) return
+    if (!canTransfer || (!active && textsRef.current.size === 0)) return
 
-    return { slug, userId, active, texts: [...textsRef.current] }
+    return { scope, userId, activeId: active?.id, texts: [...textsRef.current] }
   }
 
   useEffect(() => {
@@ -66,13 +66,8 @@ export function ReplyDrafts(props: ReplyDraftsProps) {
       setActive((current) => (current?.id === id ? undefined : current))
     }
 
-    function select(id: string, parentId: string | null) {
-      if (active?.id === id) {
-        setActive(undefined)
-        return
-      }
-
-      setActive({ id, parentId })
+    function select(id: string) {
+      setActive((current) => (current?.id === id ? undefined : { id, focus: true }))
     }
 
     function update(id: string, text: string) {

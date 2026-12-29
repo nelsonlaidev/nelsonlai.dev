@@ -162,6 +162,17 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   )
 }
 
+const choiceItemClassName = cn(
+  'relative flex detent-item w-full min-w-0 cursor-default items-center gap-2.5 rounded-md py-1.5 pr-8 pl-2 text-sm select-none focus-visible:-outline-offset-2',
+  'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
+  'data-inset:pl-8',
+  'data-disabled:pointer-events-none data-disabled:opacity-50',
+  '[&_svg]:pointer-events-none [&_svg]:shrink-0',
+  "[&_svg:not([class*='size-'])]:size-4",
+)
+const choiceIndicatorClassName =
+  'pointer-events-none absolute right-2 flex size-4 items-center justify-center text-signal-ink'
+
 type DropdownMenuCheckboxItemProps = {
   inset?: boolean
 } & WithStringClassName<MenuPrimitive.CheckboxItem.Props>
@@ -173,22 +184,11 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
     <MenuPrimitive.CheckboxItem
       data-slot='dropdown-menu-checkbox-item'
       data-inset={inset}
-      className={cn(
-        'relative flex detent-item w-full min-w-0 cursor-default items-center gap-2.5 rounded-md py-1.5 pr-8 pl-2 text-sm select-none focus-visible:-outline-offset-2',
-        'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
-        'data-inset:pl-8',
-        'data-disabled:pointer-events-none data-disabled:opacity-50',
-        '[&_svg]:pointer-events-none [&_svg]:shrink-0',
-        "[&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
+      className={cn(choiceItemClassName, className)}
       checked={checked}
       {...rest}
     >
-      <span
-        className='pointer-events-none absolute right-2 flex size-4 items-center justify-center text-signal-ink'
-        data-slot='dropdown-menu-checkbox-item-indicator'
-      >
+      <span className={choiceIndicatorClassName} data-slot='dropdown-menu-checkbox-item-indicator'>
         <MenuPrimitive.CheckboxItemIndicator>
           <CheckIcon aria-hidden='true' />
         </MenuPrimitive.CheckboxItemIndicator>
@@ -216,21 +216,10 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
     <MenuPrimitive.RadioItem
       data-slot='dropdown-menu-radio-item'
       data-inset={inset}
-      className={cn(
-        'relative flex detent-item w-full min-w-0 cursor-default items-center gap-2.5 rounded-md py-1.5 pr-8 pl-2 text-sm select-none focus-visible:-outline-offset-2',
-        'data-highlighted:bg-accent data-highlighted:text-accent-foreground',
-        'data-inset:pl-8',
-        'data-disabled:pointer-events-none data-disabled:opacity-50',
-        '[&_svg]:pointer-events-none [&_svg]:shrink-0',
-        "[&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
+      className={cn(choiceItemClassName, className)}
       {...rest}
     >
-      <span
-        className='pointer-events-none absolute right-2 flex size-4 items-center justify-center text-signal-ink'
-        data-slot='dropdown-menu-radio-item-indicator'
-      >
+      <span className={choiceIndicatorClassName} data-slot='dropdown-menu-radio-item-indicator'>
         <MenuPrimitive.RadioItemIndicator>
           {indicator === 'dot' ? (
             <span className='block size-1.75 rounded-full bg-signal forced-colors:bg-[Highlight]' />

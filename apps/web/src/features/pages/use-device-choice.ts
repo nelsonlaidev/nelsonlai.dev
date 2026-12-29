@@ -2,7 +2,7 @@ import { useHydrated } from '@tanstack/react-router'
 import { useState } from 'react'
 import * as z from 'zod'
 
-import { useLocaleHandoff } from '@/features/posts/use-locale-handoff'
+import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
 
 // A language change performs a document navigation. Hand off the selection
 // once to the target locale without making it a persistent device preference.

@@ -21,9 +21,9 @@ type Snapshot = {
 const MAX_UNDO_STACK_SIZE = 100
 
 const MARKER_MAP = {
-  bold: '**',
-  italic: '_',
-  strikethrough: '~~',
+  b: '**',
+  i: '_',
+  s: '~~',
 }
 
 function isSpace(char: string) {
@@ -31,113 +31,123 @@ function isSpace(char: string) {
 }
 
 function getWordBounds(value: string, position: number) {
-  let left = position
-  let right = position
-  while (left > 0 && !isSpace(value[left - 1] ?? ' ')) left -= 1
-  while (right < value.length && !isSpace(value[right] ?? ' ')) right += 1
-  return { left, right }
-}
-
-type DecorationPosition = 'inside' | 'outside' | 'none'
-
-function getDecorationPosition(value: string, start: number, end: number, marker: string): DecorationPosition {
-  const selected = value.slice(start, end)
-  const inside = selected.length >= 2 * marker.length && selected.startsWith(marker) && selected.endsWith(marker)
-  const outside =
-    start >= marker.length &&
-    value.slice(start - marker.length, start) === marker &&
-    value.slice(end, end + marker.length) === marker
-  if (inside) return 'inside'
-  if (outside) return 'outside'
-  return 'none'
-}
-
-function applyPairAtCaret(textarea: HTMLTextAreaElement, position: number, marker: string) {
-  const insert = marker + marker
-  setRangeText(textarea, insert, { start: position, end: position, selectionMode: 'end' })
-  const caretPosition = position + marker.length
-  textarea.setSelectionRange(caretPosition, caretPosition)
-  textarea.focus()
-}
-
-type ToggleAction = 'add' | 'remove'
-
-type DecorationChange = {
-  rangeStart: number
-  rangeEnd: number
-  replacement: string
-  action: ToggleAction
-  position: DecorationPosition
-}
-
-function getReplacementAndRange(value: string, start: number, end: number, marker: string): DecorationChange {
-  const selected = value.slice(start, end)
-  const position = getDecorationPosition(value, start, end, marker)
-
-  if (position === 'inside') {
-    return {
-      rangeStart: start,
-      rangeEnd: end,
-      replacement: selected.slice(marker.length, selected.length - marker.length),
-      action: 'remove',
-      position: 'inside',
-    }
-  }
-
-  if (position === 'outside') {
-    return {
-      rangeStart: start - marker.length,
-      rangeEnd: end + marker.length,
-      replacement: selected,
-      action: 'remove',
-      position: 'outside',
-    }
-  }
-
-  return {
-    rangeStart: start,
-    rangeEnd: end,
-    replacement: marker + selected + marker,
-    action: 'add',
-    position: 'none',
-  }
-}
-
-function computeNewSelection(
-  textarea: HTMLTextAreaElement,
-  action: ToggleAction,
-  markerLength: number,
-  position: DecorationPosition,
-  preserveCaretPosition: boolean,
-) {
-  let { selectionStart, selectionEnd } = textarea
-
-  function shift(delta: number) {
-    selectionStart += delta
-    selectionEnd += delta
-  }
-
-  if (action === 'add' && position === 'none') {
-    shift(markerLength)
-  }
-
-  if (action === 'remove') {
-    if (preserveCaretPosition || position === 'outside') {
-      shift(-markerLength)
-    } else if (position === 'inside') {
-      selectionEnd -= markerLength * 2
-    }
-  }
-
-  return { selectionStart, selectionEnd }
+  let start = position
+  let end = position
+  while (start > 0 && !isSpace(value[start - 1] ?? ' ')) start -= 1
+  while (end < value.length && !isSpace(value[end] ?? ' ')) end += 1
+  return { start, end }
 }
 
 function setRangeText(textarea: HTMLTextAreaElement, replacement: string, options: SetRangeTextOptions = {}) {
   const { start = textarea.selectionStart, end = textarea.selectionEnd, selectionMode = 'preserve' } = options
 
   textarea.setRangeText(replacement, start, end, selectionMode)
-  // Trigger input event to update the value
+  // Native setRangeText does not notify the controlled input or its undo history.
   textarea.dispatchEvent(new InputEvent('input', { bubbles: true }))
+}
+
+function toggleDecoration(textarea: HTMLTextAreaElement, marker: string) {
+  const { value, selectionStart, selectionEnd } = textarea
+  const collapsed = selectionStart === selectionEnd
+  const { start, end } = collapsed ? getWordBounds(value, selectionStart) : { start: selectionStart, end: selectionEnd }
+  const width = marker.length
+
+  if (start === end) {
+    // In whitespace, insert a pair and leave the caret between the markers.
+    setRangeText(textarea, marker + marker, { selectionMode: 'end' })
+    textarea.setSelectionRange(start + width, start + width)
+    textarea.focus()
+    return
+  }
+
+  const selected = value.slice(start, end)
+  const includesMarkers = selected.length >= 2 * width && selected.startsWith(marker) && selected.endsWith(marker)
+  const betweenMarkers = start >= width && value.slice(start - width, start) === marker && value.startsWith(marker, end)
+  let nextStart: number
+  let nextEnd: number
+
+  if (includesMarkers) {
+    // A selected "**word**" becomes a selected "word". A caret stays in the same word.
+    setRangeText(textarea, selected.slice(width, -width), { start, end })
+    nextStart = collapsed ? selectionStart - width : start
+    nextEnd = collapsed ? nextStart : end - 2 * width
+  } else if (betweenMarkers) {
+    setRangeText(textarea, selected, { start: start - width, end: end + width })
+    nextStart = selectionStart - width
+    nextEnd = selectionEnd - width
+  } else {
+    setRangeText(textarea, marker + selected + marker, { start, end })
+    nextStart = selectionStart + width
+    nextEnd = selectionEnd + width
+  }
+
+  const limit = textarea.value.length
+  textarea.setSelectionRange(Math.max(0, Math.min(nextStart, limit)), Math.max(0, Math.min(nextEnd, limit)))
+  textarea.focus()
+}
+
+function handleListContinuation(event: React.KeyboardEvent<HTMLTextAreaElement>) {
+  const textarea = event.currentTarget
+  const { selectionStart, selectionEnd, value } = textarea
+  const lineStart = value.slice(0, selectionStart).lastIndexOf('\n') + 1
+  const line = value.slice(lineStart, selectionStart)
+  const bullet = /^(\s*)([-*+])\s(\[[x\s]\]\s)?/.exec(line)
+  const ordered = /^(\s*)(\d+)\.\s/.exec(line)
+  if (!bullet && !ordered) return
+
+  event.preventDefault()
+
+  // Enter exits an empty item only at the end of a line with no selection.
+  const atLineEnd = selectionStart === value.length || value[selectionStart] === '\n'
+  const empty = bullet ? line === bullet[0] : /^\s*\d+\.\s+$/.test(line)
+  if (atLineEnd && selectionStart === selectionEnd && empty) {
+    setRangeText(textarea, '', { start: lineStart, end: selectionStart, selectionMode: 'start' })
+    return
+  }
+
+  if (bullet) {
+    const [, indent, symbol, checkbox] = bullet
+    const prefix = checkbox ? `${symbol} [ ] ` : `${symbol} `
+    setRangeText(textarea, `\n${indent}${prefix}`, { selectionMode: 'end' })
+  } else if (ordered?.[2]) {
+    const next = Number.parseInt(ordered[2], 10) + 1
+    setRangeText(textarea, `\n${ordered[1]}${next}. `, { selectionMode: 'end' })
+  }
+}
+
+function indentSelection(textarea: HTMLTextAreaElement, outdent: boolean) {
+  const indent = '  '
+  const { selectionStart, selectionEnd, value } = textarea
+  const lineStart = value.slice(0, selectionStart).lastIndexOf('\n') + 1
+  // A selection ending at the next line's start excludes that line.
+  const lastCharacter = Math.max(selectionStart, selectionEnd - 1)
+  const lastLineStart = value.slice(0, lastCharacter).lastIndexOf('\n') + 1
+
+  if (lineStart !== lastLineStart) {
+    const newline = value.indexOf('\n', lastCharacter)
+    const end = newline === -1 ? value.length : newline
+    const lines = value.slice(lineStart, end).split('\n')
+    const replacement = lines
+      .map((line) => {
+        if (!outdent) return indent + line
+        if (line.startsWith(indent)) return line.slice(indent.length)
+        if (line.startsWith('\t')) return line.slice(1)
+        return line
+      })
+      .join('\n')
+    setRangeText(textarea, replacement, { start: lineStart, end })
+    return
+  }
+
+  if (!outdent) {
+    setRangeText(textarea, indent, { selectionMode: 'end' })
+    return
+  }
+
+  const spaceIndented = value.startsWith(indent, lineStart)
+  if (!spaceIndented && value[lineStart] !== '\t') return
+  const width = spaceIndented ? indent.length : 1
+  setRangeText(textarea, '', { start: lineStart, end: lineStart + width })
 }
 
 function createSnapshot(textarea: HTMLTextAreaElement): Snapshot {
@@ -166,15 +176,11 @@ export function useCommentEditor(options: UseCommentEditorOptions) {
   const pushUndo = useCallback((snapshot: Snapshot) => {
     const stack = undoStackRef.current
     const last = stack.at(-1)
-    if (!snapshotsEqual(last, snapshot)) {
-      stack.push(snapshot)
-      if (stack.length > MAX_UNDO_STACK_SIZE) stack.shift()
-    }
-  }, [])
+    if (snapshotsEqual(last, snapshot)) return
 
-  function clearRedo() {
-    redoStackRef.current = []
-  }
+    stack.push(snapshot)
+    if (stack.length > MAX_UNDO_STACK_SIZE) stack.shift()
+  }, [])
 
   function applySnapshot(textarea: HTMLTextAreaElement, snapshot: Snapshot) {
     isApplyingHistoryRef.current = true
@@ -196,15 +202,11 @@ export function useCommentEditor(options: UseCommentEditorOptions) {
     redoStackRef.current.push(current)
 
     const target = stack.at(-1)
-
-    if (target) {
-      applySnapshot(textarea, target)
-    }
+    if (target) applySnapshot(textarea, target)
   }, [])
 
   const redo = useCallback(() => {
     const textarea = textareaRef.current
-
     const next = redoStackRef.current.pop()
 
     if (!textarea || !next) return
@@ -213,62 +215,13 @@ export function useCommentEditor(options: UseCommentEditorOptions) {
     applySnapshot(textarea, next)
   }, [pushUndo])
 
-  const decorateText = useCallback((type: keyof typeof MARKER_MAP) => {
-    const textarea = textareaRef.current
-    if (!textarea) return
-
-    const marker = MARKER_MAP[type]
-    const { value } = textarea
-    let { selectionStart: start, selectionEnd: end } = textarea
-    let preserveCaretPosition = false
-
-    // When no text is selected, operate on the word under the caret.
-    if (start === end) {
-      const { left, right } = getWordBounds(value, start)
-
-      const noWordUnderCaret = left === right
-      if (noWordUnderCaret) {
-        // If no word under caret → insert a pair of markers
-        applyPairAtCaret(textarea, start, marker)
-        return
-      }
-
-      // If there is a word under the caret → select the whole word and keep the caret relative position
-      start = left
-      end = right
-      preserveCaretPosition = true
-    }
-
-    // Calculate replacement text and range
-    const { rangeStart, rangeEnd, replacement, action, position } = getReplacementAndRange(value, start, end, marker)
-
-    // Calculate new selection range
-    const { selectionStart, selectionEnd } = computeNewSelection(
-      textarea,
-      action,
-      marker.length,
-      position,
-      preserveCaretPosition,
-    )
-
-    // Apply replacement and update caret
-    setRangeText(textarea, replacement, {
-      start: rangeStart,
-      end: rangeEnd,
-      selectionMode: 'preserve',
-    })
-    const limit = textarea.value.length
-    textarea.setSelectionRange(Math.max(0, Math.min(selectionStart, limit)), Math.max(0, Math.min(selectionEnd, limit)))
-    textarea.focus()
-  }, [])
-
   const handleInput = useCallback(
     (event: React.InputEvent<HTMLTextAreaElement>) => {
       const textarea = event.currentTarget
-      if (isApplyingHistoryRef.current) return
-      if (isComposingRef.current) return
+      if (isApplyingHistoryRef.current || isComposingRef.current) return
+
       pushUndo(createSnapshot(textarea))
-      clearRedo()
+      redoStackRef.current = []
     },
     [pushUndo],
   )
@@ -285,229 +238,72 @@ export function useCommentEditor(options: UseCommentEditorOptions) {
     (event: React.CompositionEvent<HTMLTextAreaElement>) => {
       isComposingRef.current = false
       pushUndo(createSnapshot(event.currentTarget))
-      clearRedo()
+      redoStackRef.current = []
     },
     [pushUndo],
-  )
-
-  function handleEmptyListItem(event: React.KeyboardEvent<HTMLTextAreaElement>, currentLine: string) {
-    if (!textareaRef.current) return
-
-    const patterns = [
-      /^\s*[-*+]\s\[[x\s]\]\s$/, // Task list item
-      /^\s*\d+\.\s+$/, // Ordered list item
-      /^\s*[-*+]\s$/, // Unordered list item
-    ]
-
-    if (patterns.some((pattern) => pattern.test(currentLine))) {
-      event.preventDefault()
-      const { selectionStart, value } = textareaRef.current
-
-      const lineStart = value.slice(0, selectionStart).lastIndexOf('\n') + 1
-      const lineEnd = selectionStart
-
-      setRangeText(textareaRef.current, '', { start: lineStart, end: lineEnd, selectionMode: 'start' })
-
-      return true
-    }
-
-    return false
-  }
-
-  const handleShortcut = useCallback(
-    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (event.metaKey || event.ctrlKey) {
-        switch (event.key.toLowerCase()) {
-          case 'z': {
-            event.preventDefault()
-            if (event.shiftKey) {
-              redo()
-            } else {
-              undo()
-            }
-            break
-          }
-          case 'y': {
-            event.preventDefault()
-            redo()
-            break
-          }
-          case 'b': {
-            event.preventDefault()
-            decorateText('bold')
-            break
-          }
-          case 'i': {
-            event.preventDefault()
-            decorateText('italic')
-            break
-          }
-          case 's': {
-            event.preventDefault()
-            decorateText('strikethrough')
-            break
-          }
-          default: {
-            break
-          }
-        }
-      }
-    },
-    [decorateText, redo, undo],
-  )
-
-  const handleIndent = useCallback(
-    (event: React.KeyboardEvent<HTMLTextAreaElement>, target: HTMLTextAreaElement) => {
-      // Preserve native Tab navigation. Use editor shortcuts to indent or outdent.
-      if ((!event.metaKey && !event.ctrlKey) || !['[', ']'].includes(event.key)) return
-      const outdent = event.key === '['
-
-      if (outdent && !target.value) return
-
-      event.preventDefault()
-      const indentation = '  '
-      const { selectionStart, selectionEnd, value } = target
-
-      pushUndo(createSnapshot(target))
-
-      if (!value) {
-        setRangeText(target, indentation, { selectionMode: 'end' })
-        clearRedo()
-        return
-      }
-
-      const lineStart = value.slice(0, selectionStart).lastIndexOf('\n') + 1
-      const endWithinIndex = Math.max(selectionStart, selectionEnd - 1)
-      const lastLineStart = value.slice(0, endWithinIndex).lastIndexOf('\n') + 1
-      const nextNewline = value.indexOf('\n', endWithinIndex)
-      const lineBlockEnd = nextNewline === -1 ? value.length : nextNewline
-
-      const isMultiLineSelection = lastLineStart !== lineStart
-
-      if (isMultiLineSelection) {
-        const block = value.slice(lineStart, lineBlockEnd)
-        const lines = block.split('\n')
-
-        if (outdent) {
-          const transformed = lines
-            .map((line) => {
-              if (line.startsWith(indentation)) return line.slice(indentation.length)
-              if (line.startsWith('\t')) return line.slice(1)
-              return line
-            })
-            .join('\n')
-          setRangeText(target, transformed, { start: lineStart, end: lineBlockEnd, selectionMode: 'preserve' })
-        } else {
-          const transformed = lines.map((line) => indentation + line).join('\n')
-          setRangeText(target, transformed, { start: lineStart, end: lineBlockEnd, selectionMode: 'preserve' })
-        }
-        clearRedo()
-        return
-      }
-
-      if (outdent) {
-        if (value.startsWith(indentation, lineStart) || value[lineStart] === '\t') {
-          const indentLength = value.startsWith(indentation, lineStart) ? indentation.length : 1
-          setRangeText(target, '', { start: lineStart, end: lineStart + indentLength, selectionMode: 'preserve' })
-          clearRedo()
-        }
-        return
-      }
-
-      setRangeText(target, indentation, { selectionMode: 'end' })
-      clearRedo()
-    },
-    [pushUndo],
-  )
-
-  const handleEscape = useCallback(
-    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onEscape?.()
-
-        return true
-      }
-
-      return false
-    },
-    [onEscape],
-  )
-
-  const handleModEnter = useCallback(
-    (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
-        onModEnter?.(event)
-
-        return true
-      }
-
-      return false
-    },
-    [onModEnter],
-  )
-
-  const handleListContinuation = useCallback(
-    (event: React.KeyboardEvent<HTMLTextAreaElement>, target: HTMLTextAreaElement) => {
-      const { selectionStart, value } = target
-
-      if (event.key === 'Enter' && !event.shiftKey && !event.metaKey && !event.ctrlKey) {
-        const currentLine = value.slice(0, Math.max(0, selectionStart)).split('\n').pop()
-
-        if (!currentLine) return
-
-        const atLineEnd = selectionStart === value.length || value[selectionStart] === '\n'
-        if (atLineEnd && selectionStart === target.selectionEnd && handleEmptyListItem(event, currentLine)) return
-
-        const taskList = /^(\s*)([-*+])\s\[[x\s]\]\s/.exec(currentLine)
-
-        if (taskList) {
-          event.preventDefault()
-          const text = `\n${taskList[1]}${taskList[2]} [ ] `
-
-          setRangeText(target, text, { selectionMode: 'end' })
-          return
-        }
-
-        const orderedList = /^(\s*)(\d+)\.\s/.exec(currentLine)
-
-        if (orderedList?.[2]) {
-          event.preventDefault()
-          const number = Number.parseInt(orderedList[2], 10) + 1
-          const text = `\n${orderedList[1]}${number}. `
-
-          setRangeText(target, text, { selectionMode: 'end' })
-          return
-        }
-
-        const unorderedList = /^(\s*)([-*+])\s/.exec(currentLine)
-
-        if (unorderedList) {
-          event.preventDefault()
-          const text = `\n${unorderedList[1]}${unorderedList[2]} `
-
-          setRangeText(target, text, { selectionMode: 'end' })
-        }
-      }
-    },
-    [],
   )
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (!textareaRef.current) return
       if (event.nativeEvent.isComposing) return
 
-      handleShortcut(event)
-      handleIndent(event, textareaRef.current)
+      const modified = event.metaKey || event.ctrlKey
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onEscape?.()
+        return
+      }
 
-      if (handleEscape(event)) return
-      if (handleModEnter(event)) return
+      if (event.key === 'Enter') {
+        if (modified) {
+          event.preventDefault()
+          onModEnter?.(event)
+        } else if (!event.shiftKey) {
+          handleListContinuation(event)
+        }
+        return
+      }
 
-      handleListContinuation(event, textareaRef.current)
+      // Keep Tab available for normal focus navigation.
+      if (!modified) return
+      const key = event.key.toLowerCase()
+      const textarea = event.currentTarget
+
+      switch (key) {
+        case 'z': {
+          event.preventDefault()
+          if (event.shiftKey) redo()
+          else undo()
+          break
+        }
+        case 'y': {
+          event.preventDefault()
+          redo()
+          break
+        }
+        case 'b':
+        case 'i':
+        case 's': {
+          event.preventDefault()
+          toggleDecoration(textarea, MARKER_MAP[key])
+          break
+        }
+        case '[':
+        case ']': {
+          const outdent = key === '['
+          if (outdent && !textarea.value) return
+
+          event.preventDefault()
+          pushUndo(createSnapshot(textarea))
+          indentSelection(textarea, outdent)
+          break
+        }
+        default: {
+          break
+        }
+      }
     },
-    [handleEscape, handleListContinuation, handleModEnter, handleShortcut, handleIndent],
+    [onEscape, onModEnter, pushUndo, redo, undo],
   )
 
   useEffect(() => {

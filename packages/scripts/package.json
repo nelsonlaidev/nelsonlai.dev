@@ -6,6 +6,7 @@
   "scripts": {
     "devices:check": "tsx src/generate-devices.ts --check && tsx src/check-devices.ts",
     "devices:generate": "tsx src/generate-devices.ts --write",
+    "locales:generate": "tsx src/generate-locales.ts && pnpm -w exec oxfmt --write packages/api/src/locales.ts",
     "readme:check": "tsx src/check-readmes.ts",
     "readme:images": "pnpm -w exec turbo run build --filter=@nelsonlaidev/web && pnpm -w email:export && NODE_ENV=production tsx src/generate-readme-images.ts",
     "spotify:auth": "tsx src/spotify-auth.ts",

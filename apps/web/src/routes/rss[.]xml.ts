@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { create } from 'xmlbuilder2'
 
 import { ENV } from '@/env'
-import { listPosts } from '@/features/posts/posts.server'
+import { listPosts, postFeedCacheControl } from '@/features/posts/posts.server'
 import { SITE } from '@/lib/site'
 import { getLocalizedUrl } from '@/lib/url'
 import { m } from '@/paraglide/messages'
@@ -58,7 +58,7 @@ export const Route = createFileRoute('/rss.xml')({
         return new Response(channel.end({ prettyPrint: true }), {
           headers: {
             'Content-Type': 'application/rss+xml; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600',
+            'Cache-Control': postFeedCacheControl(),
           },
         })
       },

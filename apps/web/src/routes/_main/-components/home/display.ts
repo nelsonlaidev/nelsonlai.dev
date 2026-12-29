@@ -1,3 +1,5 @@
+import type { InstrumentMetric } from './instrument-stats'
+
 import { devices } from '@nelsonlaidev/brand/devices'
 import { graphemeSegmenter } from '@nelsonlaidev/utils'
 
@@ -7,11 +9,12 @@ import { getLocale } from '@/paraglide/runtime'
 const polar = (a: number, r: number): [number, number] => [Math.sin(a) * r, -Math.cos(a) * r]
 
 type Display = {
-  mode: string
+  mode: 'projects' | 'music' | 'stats' | 'clock' | 'boat' | 'fm'
   active: number
   count: number
   title: string
   value: string
+  metricId?: InstrumentMetric['id']
   source: string
   missing: boolean
   track: { title: string; artist: string } | undefined
@@ -227,32 +230,32 @@ export function createDisplay(c: CanvasRenderingContext2D, state: Display) {
   }
 
   function stats(i: number, p: number) {
-    header(title, `0${i + 1} / 05`)
+    header(title, `0${i + 1} / 0${count}`)
     text(value, 41, 242, state.missing ? 62 : 100, white, 'left', 528)
     text(source, 45, 351, 43, low, 'left', 490)
     c.save()
     c.translate(714, 265)
 
-    if (i === 0) {
+    if (state.metricId === 'hours') {
       for (let j = 0; j < 60; j++)
         line(j % 5 ? low : white, j % 5 ? 2 : 5, polar((j * PI) / 30, 111), polar((j * PI) / 30, j % 5 ? 121 : 132))
       line(orange, 6, [0, 0], polar(p * 0.72 + 0.7, 87))
       line(white, 7, [0, 0], polar(-1, 58))
       dot(0, 0, 8, white)
-    } else if (i === 1) {
+    } else if (state.metricId === 'week') {
       const day = (new Date(Date.now() + 28_800_000).getUTCDay() + 6) % 7
       for (let j = 0; j < 7; j++) {
         rect(-122 + 36 * j, -66, 26, 132, j <= day ? '#dddddd' : '#595959')
         if (j === day) rect(-122 + 36 * j, -66, 26, 132, orange)
       }
-    } else if (i === 2) {
+    } else if (state.metricId === 'stars') {
       c.rotate(0.05 * sin(p))
       for (let j = 0; j < 10; j++) {
         const pts: Array<[number, number]> = []
         for (let k = 0; k <= 10; k++) pts.push(polar((k * PI) / 5, (k % 2 ? 61 : 137) * (1 - j * 0.09)))
         line(j === 0 ? orange : white, j === 0 ? 5 : 1.8, ...pts)
       }
-    } else if (i === 3) {
+    } else if (state.metricId === 'followers') {
       for (const j of [-1, 1, 0]) {
         const left = 76 * j,
           top = j ? -36 : -8,
@@ -279,7 +282,7 @@ export function createDisplay(c: CanvasRenderingContext2D, state: Display) {
       dot(16 * sin(p), 0, 22, '#121212')
     }
     c.restore()
-    scales(i, 5)
+    scales(i, count)
   }
 
   const timeFormatter = new Intl.DateTimeFormat(locale, {
@@ -298,8 +301,8 @@ export function createDisplay(c: CanvasRenderingContext2D, state: Display) {
 
   function clockView(i: number) {
     const now = new Date()
-    const utc = timeFormatter.formatToParts(now)
-    const part = (k: string) => utc.find((p) => p.type === k)?.value ?? ''
+    const timeParts = timeFormatter.formatToParts(now)
+    const part = (k: string) => timeParts.find((p) => p.type === k)?.value ?? ''
     const clock = [part('hour').padStart(2, '0'), part('minute'), part('second')].join(':')
     header(title, hour12 ? part('dayPeriod').toUpperCase() : '24 h')
     text(clock, 450, 248, 162, white, 'center')

@@ -13,7 +13,7 @@ import { primaryActionStyle } from '@/components/action-styles'
 import { catalogIcon, catalogSearch, stepControls } from '@/features/pages/info-layout'
 import { useCatalogSearch } from '@/features/pages/use-catalog-search'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { normalizeSearch, searchScore } from '@/lib/search'
+import { indexSearchItem, searchScore } from '@/lib/search'
 import { m } from '@/paraglide/messages'
 
 import { Cartridge, postEdition, PostIcon } from './cartridge'
@@ -27,9 +27,16 @@ export function FilteredPosts(props: { posts: PostSummary[] }) {
   const { posts } = props
   const hydrated = useHydrated()
   const featureRef = useRef<HTMLElement>(null)
-  const list = useMemo(() => posts.map((post) => ({ ...post, ...postEdition(post) })), [posts])
+  const list = useMemo(
+    () =>
+      posts.map((post) => {
+        const edition = postEdition(post)
+        return { ...post, ...edition, search: indexSearchItem({ title: post.title, aliases: edition.aliases }) }
+      }),
+    [posts],
+  )
   const featured = list.slice(0, 4)
-  const { initial, inputRef, query: search, searching, setQuery } = useCatalogSearch('nl.blog.locale', archive, capture)
+  const { initial, inputRef, query, term, searching, setQuery } = useCatalogSearch('nl.blog.locale', archive, capture)
   const [selection, setSelection] = useState(() =>
     Math.max(
       0,
@@ -46,8 +53,7 @@ export function FilteredPosts(props: { posts: PostSummary[] }) {
     return { slug: active?.slug, query }
   }
 
-  const terms = normalizeSearch(search)
-  const visible = searching ? list.filter((post) => searchScore(post, terms) > 0) : list
+  const visible = searching ? list.filter((post) => searchScore(post.search, term) > 0) : list
 
   function step(direction: number) {
     setChanged(true)
@@ -200,7 +206,7 @@ export function FilteredPosts(props: { posts: PostSummary[] }) {
                 disabled={!hydrated}
                 placeholder={m.blog_search_placeholder()}
                 aria-label={m.blog_search_placeholder()}
-                value={search}
+                value={query}
                 onChange={(event) => {
                   setChanged(false)
                   setQuery(event.target.value)

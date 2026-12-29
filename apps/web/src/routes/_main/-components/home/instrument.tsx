@@ -1,33 +1,29 @@
 import './instrument.css'
 
 import type { ProjectSummary } from '@/features/projects/types'
+import type { ExtraChannel } from './instrument-hardware'
 
 import { devices } from '@nelsonlaidev/brand/devices'
-import { placement } from '@nelsonlaidev/brand/projection'
-import projection from '@nelsonlaidev/brand/projections/nl01.json'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useHydrated } from '@tanstack/react-router'
+import { useHydrated } from '@tanstack/react-router'
 import { ChartColumnIcon, ClockIcon, LayersIcon, MusicIcon, Volume2Icon, VolumeXIcon, XIcon } from 'lucide-react'
 import { useInView } from 'motion/react'
-import { use, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { actionStyle, primaryActionStyle } from '@/components/action-styles'
-import { SiteControlsContext } from '@/components/main-layout'
-import { RotaryDial } from '@/components/rotary-dial'
 import { infoHeading } from '@/features/pages/info-layout'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { trackEvent } from '@/lib/analytics'
 import { getSpotifyStatus } from '@/lib/get-spotify-status'
 import { orpc } from '@/lib/orpc-client'
-import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
+import { InstrumentHardware } from './instrument-hardware'
+import { getMetricText, InstrumentReport, useInstrumentStats } from './instrument-stats'
 import { createPlayer } from './sound'
 import { useInstrumentDisplay } from './use-instrument-display'
 
@@ -44,10 +40,6 @@ function useClockFormatter(locale: string, zone: string, hour12: boolean) {
   )
 }
 
-const { size, controls, masks, feather } = projection
-const { knob } = controls
-const [screenX = 1, screenY = 0] = controls.screen.matrix
-const shadowAngle = `${Math.atan2(screenY, screenX)}rad`
 const modes = [
   { id: 'projects', label: m.nav_projects, icon: LayersIcon, description: m.studio_projects_help },
   { id: 'music', label: m.common_music, icon: MusicIcon, description: m.studio_music_help },
@@ -62,7 +54,6 @@ const cities = [
 ] as const
 
 type Mode = (typeof modes)[number]['id']
-type Key = keyof typeof masks
 
 function readPreference(key: string, expected: string) {
   if (import.meta.env.SSR) return false
@@ -74,7 +65,7 @@ function readPreference(key: string, expected: string) {
   }
 }
 
-function preference(key: string, value: string) {
+function writePreference(key: string, value: string) {
   try {
     localStorage.setItem(key, value)
   } catch {
@@ -90,18 +81,12 @@ export function Instrument(props: {
   const { projects, preview, open } = props
 
   const [mode, setMode] = useState<Mode>('projects')
-  const [extra, setExtra] = useState<'boat' | 'fm' | null>(null)
+  const [extra, setExtra] = useState<ExtraChannel | null>(null)
   const [positions, setPositions] = useState({ projects: 0, music: 0, stats: 0, clock: 0, boat: 5, fm: 0 })
-  const [pressed, setPressed] = useState<Key | null>(null)
   const [hour12, setHour12] = useState(() => readPreference('nl.clock', '12'))
   const [paused, setPaused] = useState(false)
   const [clicks, setClicks] = useState(() => readPreference('nl.clicks', 'on'))
   const hydrated = useHydrated()
-  const edgeId = useId()
-  const wellsId = useId()
-  const dark = use(SiteControlsContext)?.dark
-  const [dayReady, setDayReady] = useState(false)
-  const [nightReady, setNightReady] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [audioError, setAudioError] = useState(false)
   const [panel, setPanel] = useState<{ kind: 'guide' | 'report'; open: boolean }>({ kind: 'guide', open: false })
@@ -113,8 +98,6 @@ export function Instrument(props: {
   const screenRef = useRef<HTMLCanvasElement>(null)
   const previousDisplayRef = useRef<string | undefined>(undefined)
 
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const pressRef = useRef<{ key: Key; at: number; active: boolean; clicked: boolean } | null>(null)
   const visible = useInView(screenRef)
   const reduced = useReducedMotion()
   const intro = useDeviceEntry(machineRef, 'instrument')
@@ -130,58 +113,14 @@ export function Instrument(props: {
 
   const channel = extra ?? mode
   const boot = intro === 'clock' && !preview && channel === 'projects'
-  const stats = {
-    enabled: visible && channel === 'stats',
-    retry: false,
-    staleTime: 300_000,
-    refetchInterval: 300_000,
-    meta: { errorHandledLocally: true },
-  }
-  const total = useQuery(orpc.wakatime.stats.queryOptions(stats))
-  const week = useQuery(orpc.wakatime.week.queryOptions(stats))
-  const github = useQuery(orpc.github.stats.queryOptions(stats))
-  const views = useQuery(orpc.posts.totals.queryOptions(stats))
+  const stats = useInstrumentStats(visible && channel === 'stats')
+
   const music = { enabled: visible && channel === 'music', retry: false, meta: { errorHandledLocally: true } }
   const now = useQuery(orpc.spotify.nowPlaying.queryOptions({ ...music, staleTime: 30_000, refetchInterval: 30_000 }))
   const top = useQuery(
     orpc.spotify.topTracks.queryOptions({ ...music, staleTime: 3_600_000, refetchInterval: 3_600_000 }),
   )
   const tracks = top.data?.slice(0, 4) ?? []
-  const locale = getLocale()
-  const coding = 'https://wakatime.com/@nelsonlaidev'
-  const refreshing = total.isFetching || week.isFetching || github.isFetching || views.isFetching
-  const hours = week.data?.hours
-  const weekly =
-    hours === undefined
-      ? undefined
-      : `${Math.floor(hours).toLocaleString(locale, { style: 'unit', unit: 'hour', unitDisplay: 'narrow' })} ${Math.floor((hours * 60) % 60).toLocaleString(locale, { style: 'unit', unit: 'minute', unitDisplay: 'narrow' })}`
-  const metrics = [
-    [
-      m.dashboard_stat_coding_hours(),
-      total.data
-        ? total.data.hours.toLocaleString(locale, { style: 'unit', unit: 'hour', unitDisplay: 'narrow' })
-        : undefined,
-      'WakaTime',
-      total,
-      coding,
-    ],
-    [m.studio_week(), weekly, 'WakaTime', week, coding],
-    [
-      m.dashboard_stat_github_stars(),
-      github.data?.stars.toLocaleString(locale),
-      'GitHub',
-      github,
-      `${SITE.socials.github}?tab=repositories`,
-    ],
-    [
-      m.dashboard_stat_github_followers(),
-      github.data?.followers.toLocaleString(locale),
-      'GitHub',
-      github,
-      `${SITE.socials.github}?tab=followers`,
-    ],
-    [m.dashboard_stat_blog_total_views(), views.data?.views.toLocaleString(locale), m.nav_blog(), views, '/blog'],
-  ] as const
 
   const count = Math.max(
     1,
@@ -189,7 +128,7 @@ export function Instrument(props: {
       projects: projects.length,
       music: 1 + Math.max(1, tracks.length),
       clock: cities.length,
-      stats: metrics.length,
+      stats: stats.metrics.length,
       fm: player.compositions.length,
       boat: 11,
     }[channel],
@@ -197,34 +136,35 @@ export function Instrument(props: {
   const active = Math.min(count - 1, positions[channel])
   const project = projects[active]
   const [city, zone] = cities[active] ?? cities[0]
-  const [metric, number, source, query] = metrics[active] ?? metrics[0]
+  const metric = stats.metrics[active] ?? stats.metrics[0]
+  const metricValue = getMetricText(metric)
+
   const currentTrack = now.data?.isPlaying ? now.data : undefined
   const track = active ? tracks[active - 1] : currentTrack
   const feed = active ? top : now
   const empty = active ? m.studio_no_tracks() : m.nav_footer_spotify_idle()
   const unavailable = getSpotifyStatus(feed, empty)
   const song = track?.title ?? (feed.isPending ? m.nav_loading() : unavailable)
-  const status = query.data === null ? m.common_not_connected() : m.nav_unavailable()
-  const metricValue = number ?? (query.isPending ? m.nav_loading() : status)
   const value = channel === 'music' ? song : metricValue
 
   const ranking = track ? `${m.studio_top()} #${active}` : m.studio_top()
-  const titleByMode = {
+  const titleByChannel = {
     projects: project?.title ?? m.projects_empty(),
     music: active ? ranking : m.studio_now(),
-    stats: metric,
+    stats: metric.label,
     clock: city(),
     boat: m.studio_boat(),
     fm: player.compositions[active]?.title ?? 'FM',
   }[channel]
-  const title = boot ? m.common_hong_kong() : titleByMode
+  const title = boot ? m.common_hong_kong() : titleByChannel
+
   const modeLabel = modes.find((entry) => entry.id === mode)?.label()
-  const dial = {
+  const dialLabel = {
     boat: `${m.studio_boat()} · ${m.studio_sail()}`,
     fm: `${m.studio_sampler()} · ${m.studio_switch_mix()}`,
     default: `${modeLabel} · ${m.studio_hint()}`,
   }[extra ?? 'default']
-  const clockFormatter = useClockFormatter(locale, zone, hour12)
+  const clockFormatter = useClockFormatter(getLocale(), zone, hour12)
   const clockTime = channel === 'clock' && minute ? clockFormatter.format(minute * 60_000) : ''
 
   const switchTrack = active ? m.studio_now() : m.studio_top()
@@ -237,7 +177,7 @@ export function Instrument(props: {
     boat: '',
     fm: '',
   }[channel]
-  const name = detail ? `${titleByMode} · ${detail}` : titleByMode
+  const name = detail ? `${titleByChannel} · ${detail}` : titleByChannel
   const action = {
     projects: m.command_open(),
     stats: m.studio_view_stats(),
@@ -252,32 +192,6 @@ export function Instrument(props: {
     next: channel === 'projects' ? m.studio_next() : `+ ${name}`,
     play: `${action} · ${name}`,
   }
-
-  useEffect(() => {
-    const images = machineRef.current?.querySelectorAll<HTMLImageElement>('img[data-hardware]')
-    if (!images) return
-
-    // A preloaded image can finish before React attaches its load listener.
-    const controller = new AbortController()
-    for (const image of images) {
-      const markReady = image.dataset.hardware === 'dark' ? setNightReady : setDayReady
-      if (image.naturalWidth) {
-        markReady(true)
-      } else {
-        image.addEventListener(
-          'load',
-          () => {
-            markReady(true)
-          },
-          { once: true, signal: controller.signal },
-        )
-      }
-    }
-
-    return () => {
-      controller.abort()
-    }
-  }, [])
 
   useEffect(() => {
     function openGuide() {
@@ -321,14 +235,10 @@ export function Instrument(props: {
 
   useEffect(() => {
     return () => {
-      clearTimeout(timerRef.current)
       player.dispose()
     }
   }, [player])
 
-  const trackTitle = track?.title
-  const artist = track?.artist
-  const missing = number === undefined
   useInstrumentDisplay({
     screenRef,
     display: {
@@ -337,9 +247,10 @@ export function Instrument(props: {
       count,
       title,
       value,
-      source,
-      missing,
-      track: trackTitle && artist ? { title: trackTitle, artist } : undefined,
+      metricId: metric.id,
+      source: metric.provider,
+      missing: metric.value === undefined,
+      track,
       playing,
       audioError,
       zone: boot ? cities[0][1] : zone,
@@ -437,7 +348,7 @@ export function Instrument(props: {
       }
       case 'clock': {
         setHour12(!hour12)
-        preference('nl.clock', hour12 ? '24' : '12')
+        writePreference('nl.clock', hour12 ? '24' : '12')
         break
       }
       case 'fm': {
@@ -451,29 +362,6 @@ export function Instrument(props: {
     }
   }
 
-  function press(key: Key) {
-    clearTimeout(timerRef.current)
-    pressRef.current = { key, at: performance.now(), active: true, clicked: false }
-    setPressed(key)
-  }
-
-  function lift(key: Key, immediate = false) {
-    const current = pressRef.current
-    if (!current || current.key !== key || (!immediate && !current.active)) return
-
-    clearTimeout(timerRef.current)
-    current.active = false
-    if (current.clicked) pressRef.current = null
-    const remaining = immediate ? 0 : Math.max(0, 100 - (performance.now() - current.at))
-    if (remaining === 0) {
-      setPressed((value) => (value === key ? null : value))
-      return
-    }
-    timerRef.current = setTimeout(() => {
-      setPressed((value) => (value === key ? null : value))
-    }, remaining)
-  }
-
   return (
     <div data-instrument='' className='relative isolate grid min-w-0 justify-items-center self-center'>
       <div data-marks='' className='pointer-events-none absolute inset-0 [grid-area:1/1/2/2]' aria-hidden='true'>
@@ -482,189 +370,17 @@ export function Instrument(props: {
         <b />
         <b />
       </div>
-      <fieldset
-        ref={machineRef}
-        aria-label={devices.nl01.code}
-        data-machine=''
-        data-hydrated={hydrated ? '' : undefined}
-        className='relative w-[93%] select-none [grid-area:1/1/2/2] max-[801px]:w-[96%]'
-        style={{ aspectRatio: size.join('/'), '--shadow-angle': shadowAngle }}
-        onPointerMove={(event) => {
-          if (reduced || event.buttons !== 0 || event.pointerType !== 'mouse') return
-          const node = event.currentTarget
-          const rect = node.getBoundingClientRect()
-          node.style.setProperty('--ry', `${((event.clientX - rect.left) / rect.width - 0.5) * 4}deg`)
-          node.style.setProperty('--rx', `${(0.5 - (event.clientY - rect.top) / rect.height) * 4}deg`)
+      <InstrumentHardware
+        machineRef={machineRef}
+        screenRef={screenRef}
+        visible={visible}
+        dial={{ label: dialLabel, value: channel === 'boat' ? `${active * 10}%` : name, active, count, choose, play }}
+        keyLabels={keyLabels}
+        extra={extra}
+        onExtraChange={(next) => {
+          select(mode, next)
         }}
-        onPointerLeave={(event) => {
-          event.currentTarget.style.removeProperty('--ry')
-          event.currentTarget.style.removeProperty('--rx')
-        }}
-      >
-        {/* Only the visible theme loads initially. Keep the last loaded image
-            underneath the controls until the other theme is ready. */}
-        <img
-          src={devices.nl01.src}
-          alt=''
-          loading={dark ? 'lazy' : 'eager'}
-          fetchPriority={dark ? 'auto' : 'high'}
-          width={size[0]}
-          height={size[1]}
-          data-hardware='light'
-          className={dayReady && !nightReady ? undefined : 'dark:hidden'}
-        />
-        <img
-          src={devices.nl01.dark}
-          alt=''
-          loading={dark ? 'eager' : 'lazy'}
-          fetchPriority={dark ? 'high' : 'auto'}
-          width={size[0]}
-          height={size[1]}
-          data-hardware='dark'
-          className={nightReady && !dayReady ? undefined : 'hidden dark:block'}
-        />
-        <svg
-          aria-hidden='true'
-          viewBox={`0 0 ${size.join(' ')}`}
-          className='pointer-events-none absolute inset-0 size-full'
-        >
-          <defs>
-            <filter id={edgeId}>
-              <feGaussianBlur stdDeviation={feather} />
-            </filter>
-            <mask id={wellsId} maskUnits='userSpaceOnUse' x='0' y='0' width={size[0]} height={size[1]}>
-              {pressed && (
-                <rect
-                  filter={`url(#${edgeId})`}
-                  fill='white'
-                  transform={`matrix(${[...masks[pressed].matrix, ...masks[pressed].center].join(' ')})`}
-                  x={-(masks[pressed].size[0] ?? 0) / 2}
-                  y={-(masks[pressed].size[1] ?? 0) / 2}
-                  width={masks[pressed].size[0]}
-                  height={masks[pressed].size[1]}
-                  rx={masks[pressed].radius}
-                />
-              )}
-            </mask>
-          </defs>
-          <g mask={`url(#${wellsId})`}>
-            {hydrated && visible && (
-              <image href={dark ? devices.nl01.darkPressed : devices.nl01.pressed} width={size[0]} height={size[1]} />
-            )}
-          </g>
-          <g transform={`matrix(${[...knob.matrix, ...knob.center].join(' ')})`}>
-            <g
-              data-needle=''
-              className='stroke-current stroke-[1.7]'
-              style={{ transform: `rotate(${knob.sweep * (active / Math.max(1, count - 1) - 0.5)}deg)` }}
-            >
-              <rect {...knob.needle} fill='#ff5a18' />
-            </g>
-          </g>
-        </svg>
-        <button
-          type='button'
-          style={placement(size, controls.etch)}
-          className='min-h-6.5'
-          aria-label={extra === 'boat' ? devices.nl01.code : `${devices.nl01.code} · ${m.studio_boat()}`}
-          title={extra === 'boat' ? devices.nl01.code : `${devices.nl01.code} · ${m.studio_boat()}`}
-          aria-pressed={extra === 'boat'}
-          onClick={() => {
-            select(mode, extra === 'boat' ? null : 'boat')
-          }}
-        />
-        <button
-          type='button'
-          style={placement(size, controls.screen)}
-          className='overflow-hidden rounded-[6%]'
-          aria-label={keyLabels.play}
-          title={keyLabels.play}
-          onClick={play}
-        >
-          <canvas className='size-full' ref={screenRef} width='900' height='534' />
-        </button>
-        <RotaryDial
-          label={dial}
-          active={active}
-          count={count}
-          value={channel === 'boat' ? `${active * 10}%` : name}
-          style={placement(size, knob)}
-          choose={choose}
-          play={play}
-          angleStep={extra === 'boat' ? 0.35 : 1.05}
-          travel={extra === 'boat' ? 0.19 : 0.46}
-          minimum={extra === 'boat' ? 12 : 26}
-        />
-
-        {(['prev', 'next', 'play', 'grille'] as const).map((key) => {
-          if (key === 'grille') {
-            const grilleLabel =
-              extra === 'fm' ? `${m.common_labels_close()} · ${devices.nl01.code} FM` : `${devices.nl01.code} FM`
-
-            return (
-              <button
-                key={key}
-                type='button'
-                style={placement(size, controls.grille)}
-                aria-label={grilleLabel}
-                title={grilleLabel}
-                className='min-h-10 rounded-lg'
-                aria-pressed={extra === 'fm'}
-                onClick={() => {
-                  select(mode, extra === 'fm' ? null : 'fm')
-                }}
-              />
-            )
-          }
-
-          return (
-            <button
-              key={key}
-              type='button'
-              className='rounded-[14%]'
-              style={placement(size, controls[key])}
-              aria-label={keyLabels[key]}
-              title={keyLabels[key]}
-              onPointerDown={(event) => {
-                if (event.isPrimary && event.button === 0) press(key)
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== ' ' && event.key !== 'Enter') return
-                if (event.repeat) event.preventDefault()
-                else press(key)
-              }}
-              onKeyUp={(event) => {
-                if (event.key === ' ' || event.key === 'Enter') lift(key)
-              }}
-              onBlur={() => {
-                lift(key, true)
-              }}
-              onPointerCancel={() => {
-                lift(key, true)
-              }}
-              onPointerLeave={() => {
-                lift(key, true)
-              }}
-              onPointerUp={() => {
-                lift(key)
-              }}
-              onClick={(event) => {
-                const current = pressRef.current
-                if (current?.key === key && !current.clicked) {
-                  current.clicked = true
-                  if (!current.active) pressRef.current = null
-                } else if (event.detail === 0) {
-                  press(key)
-                  if (pressRef.current) pressRef.current.clicked = true
-                  lift(key)
-                }
-                if (key === 'play') play()
-                else choose(active + (key === 'next' ? 1 : -1))
-              }}
-            />
-          )
-        })}
-      </fieldset>
+      />
       <div data-deck='' className='flex max-w-full items-center justify-center'>
         <fieldset aria-label={devices.nl01.code} data-channels='' className='flex items-center'>
           {modes.map(({ id, label, icon: Icon }) => (
@@ -691,7 +407,7 @@ export function Instrument(props: {
               recordInteraction()
               player.setClicks(!clicks)
               setClicks(player.clicks)
-              preference('nl.clicks', player.clicks ? 'on' : 'off')
+              writePreference('nl.clicks', player.clicks ? 'on' : 'off')
             }}
           >
             {hydrated && clicks ? <Volume2Icon aria-hidden='true' /> : <VolumeXIcon aria-hidden='true' />}
@@ -731,63 +447,7 @@ export function Instrument(props: {
           </DialogTitle>
 
           {panel.kind === 'report' ? (
-            <>
-              <div className='my-[1.4rem] grid border-t'>
-                {metrics.map(([label, value, provider, query, url], index) => {
-                  const checked = query.data && 'checkedAt' in query.data ? query.data.checkedAt : query.dataUpdatedAt
-                  const unavailable = query.data === null ? m.common_not_connected() : m.nav_unavailable()
-
-                  return (
-                    <div
-                      key={label}
-                      aria-current={index === active || undefined}
-                      className='relative grid min-h-17 grid-cols-[1fr_auto] items-center gap-[.6rem] border-b aria-current:before:absolute aria-current:before:-left-3.25 aria-current:before:h-5 aria-current:before:w-1 aria-current:before:rounded-[3px] aria-current:before:bg-orange max-[561px]:min-h-18'
-                    >
-                      <div className='[&>a]:block [&>a]:font-[520] [&>a]:underline-offset-3 [&>a:hover]:underline'>
-                        {url === '/blog' ? (
-                          <Link to='/blog'>{label}</Link>
-                        ) : (
-                          <ExternalLink href={url}>{label}</ExternalLink>
-                        )}
-                        <small className='block text-[.81rem] text-muted-foreground'>
-                          {provider}
-                          {value &&
-                            checked > 0 &&
-                            ` · ${m.dashboard_checked()} ${new Date(checked).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
-                        </small>
-                      </div>
-                      <output
-                        aria-busy={query.isPending}
-                        data-metric-ready={query.isPending ? undefined : ''}
-                        className={cn(
-                          'text-right max-[561px]:max-w-32',
-                          value
-                            ? 'font-mono text-[.97rem]/[normal] font-emphasis'
-                            : 'text-[.85rem]/[normal] text-muted-foreground',
-                        )}
-                      >
-                        {value ?? (query.isPending ? m.nav_loading() : unavailable)}
-                      </output>
-                    </div>
-                  )
-                })}
-              </div>
-              <div className='flex flex-wrap items-center justify-between gap-[.82rem] max-[921px]:gap-2.5'>
-                <button
-                  type='button'
-                  className={cn(actionStyle, 'disabled:cursor-wait disabled:opacity-55')}
-                  disabled={refreshing}
-                  onClick={() => {
-                    void Promise.all([total.refetch(), week.refetch(), github.refetch(), views.refetch()])
-                  }}
-                >
-                  {refreshing ? m.nav_loading() : m.dashboard_refresh()}
-                </button>
-                <Link className={primaryActionStyle} to='/dashboard'>
-                  {m.nav_dashboard()}
-                </Link>
-              </div>
-            </>
+            <InstrumentReport stats={stats} active={metric.id} />
           ) : (
             <>
               <p className='mt-4 leading-copy text-copy'>{m.studio_controls()}</p>

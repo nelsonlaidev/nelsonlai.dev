@@ -1,11 +1,14 @@
+import type { Database } from '@nelsonlaidev/db'
+
 import { users } from '@nelsonlaidev/db/schema/auth'
 import { comments, commentVotes } from '@nelsonlaidev/db/schema/comments'
 import { ORPCError } from '@orpc/server'
-import { and, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import { and, asc, count, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import * as z from 'zod'
 
 import { notifyComment } from '../lib/comment-notifications'
-import { ensurePostRow } from '../lib/ensure-post-row'
+import { ensurePostRow, requirePublishedPost } from '../lib/posts'
 import { createTimestampPagination } from '../pagination'
 import { protectedProcedure, publicQuery } from '../procedures'
 import {
@@ -16,7 +19,60 @@ import {
   ListCommentsOutputSchema,
   VoteCommentInputSchema,
 } from '../schema/comments'
+import { DEFAULT_PAGE_SIZE } from '../schema/pagination'
 import { PostSlugInputSchema } from '../schema/posts'
+
+function commentSelection(viewerId?: string) {
+  return {
+    id: comments.id,
+    body: comments.body,
+    postSlug: comments.postSlug,
+    parentId: comments.parentId,
+    replyToId: comments.replyToId,
+    userId: comments.userId,
+    isDeleted: comments.isDeleted,
+    createdAt: comments.createdAt,
+    replyCount: sql<number>`(
+      select count(*) from ${comments} as replies
+      where replies.parent_id = ${comments.id}
+    )`.mapWith(Number),
+    likeCount: sql<number>`(
+      select count(*) from ${commentVotes}
+      where ${commentVotes.commentId} = ${comments.id}
+        and ${commentVotes.isLike} = true
+    )`.mapWith(Number),
+    liked:
+      viewerId === undefined
+        ? sql<boolean>`false`
+        : sql<boolean>`exists (
+          select 1 from ${commentVotes}
+          where ${commentVotes.commentId} = ${comments.id}
+            and ${commentVotes.userId} = ${viewerId}
+            and ${commentVotes.isLike} = true
+        )`,
+    user: {
+      id: users.id,
+      name: users.name,
+      avatarSeed: users.avatarSeed,
+      role: users.role,
+    },
+  }
+}
+
+async function loadQuotedReplies(db: Database, slug: string, ids: string[]) {
+  if (ids.length === 0) return []
+
+  return db
+    .select({
+      id: comments.id,
+      parentId: comments.parentId,
+      name: users.name,
+      body: sql<string>`left(${comments.body}, 160)`,
+    })
+    .from(comments)
+    .leftJoin(users, eq(users.id, comments.userId))
+    .where(and(inArray(comments.id, ids), eq(comments.postSlug, slug), eq(comments.isDeleted, false)))
+}
 
 const list = publicQuery
   .input(ListCommentsInputSchema)
@@ -30,38 +86,7 @@ const list = publicQuery
       eq(comments.postSlug, input.slug),
       input.parentId ? eq(comments.parentId, input.parentId) : isNull(comments.parentId),
     )
-    const selection = {
-      id: comments.id,
-      body: comments.body,
-      postSlug: comments.postSlug,
-      parentId: comments.parentId,
-      replyToId: comments.replyToId,
-      userId: comments.userId,
-      isDeleted: comments.isDeleted,
-      createdAt: comments.createdAt,
-      replyCount:
-        sql<number>`(select count(*) from ${comments} as replies where replies.parent_id = ${comments.id})`.mapWith(
-          Number,
-        ),
-      likeCount:
-        sql<number>`(select count(*) from ${commentVotes} where ${commentVotes.commentId} = ${comments.id} and ${commentVotes.isLike} = true)`.mapWith(
-          Number,
-        ),
-      liked: context.session
-        ? sql<boolean>`exists (
-        select 1 from ${commentVotes}
-        where ${commentVotes.commentId} = ${comments.id}
-          and ${commentVotes.userId} = ${context.session.user.id}
-          and ${commentVotes.isLike} = true
-      )`
-        : sql<boolean>`false`,
-      user: {
-        id: users.id,
-        name: users.name,
-        avatarSeed: users.avatarSeed,
-        role: users.role,
-      },
-    }
+    const selection = commentSelection(context.session?.user.id)
 
     const rows = await context.db
       .select(selection)
@@ -87,30 +112,66 @@ const list = publicQuery
     }
 
     const page = pagination.getPage(rows)
-    const ids = page.items.flatMap(({ replyToId }) => (replyToId && replyToId !== input.parentId ? [replyToId] : []))
-    const targets =
-      input.parentId && ids.length > 0
-        ? await context.db
-            .select({ id: comments.id, name: users.name, body: sql<string>`left(${comments.body}, 160)` })
-            .from(comments)
-            .leftJoin(users, eq(users.id, comments.userId))
-            .where(
-              and(
-                inArray(comments.id, ids),
-                eq(comments.postSlug, input.slug),
-                eq(comments.parentId, input.parentId),
-                eq(comments.isDeleted, false),
-              ),
-            )
+
+    // A highlighted thread fetches its own page so it can pin a specific reply.
+    const threadIds =
+      input.includeReplies && !input.parentId
+        ? page.items
+            .filter((item) => item.replyCount > 0 && item.id !== input.highlightedCommentId)
+            .map((item) => item.id)
         : []
-    const quotes = new Map(targets.map((target) => [target.id, target]))
+    const reply = alias(comments, 'reply')
+    const replyPagination = createTimestampPagination(reply, { sort: 'oldest', limit: DEFAULT_PAGE_SIZE })
+    let replies: typeof rows = []
+
+    if (threadIds.length > 0) {
+      // The lateral join reads one bounded page per thread using the parent/timestamp index.
+      const root = alias(comments, 'root')
+      const firstReplies = context.db
+        .select({ id: reply.id })
+        .from(reply)
+        .where(and(eq(reply.parentId, root.id), eq(reply.postSlug, input.slug)))
+        .orderBy(...replyPagination.orderBy)
+        .limit(replyPagination.limit)
+        .as('first_replies')
+
+      replies = await context.db
+        .select(selection)
+        .from(root)
+        .innerJoinLateral(firstReplies, sql`true`)
+        .innerJoin(comments, eq(comments.id, firstReplies.id))
+        .leftJoin(users, eq(users.id, comments.userId))
+        .where(inArray(root.id, threadIds))
+        .orderBy(asc(comments.createdAt), asc(comments.id))
+    }
+
+    const repliesByParent = Map.groupBy(replies, (item) => item.parentId)
+    const quotedReplyIds = [...page.items, ...replies].flatMap(({ replyToId, parentId }) =>
+      replyToId && replyToId !== parentId ? [replyToId] : [],
+    )
+    const quotedReplies = await loadQuotedReplies(context.db, input.slug, quotedReplyIds)
+    const quotes = new Map(quotedReplies.map((reply) => [reply.id, reply]))
+
+    function presentComment(comment: (typeof rows)[number]) {
+      const target = comment.replyToId && !comment.isDeleted ? quotes.get(comment.replyToId) : null
+      return {
+        ...comment,
+        quote: target && target.parentId === comment.parentId ? { name: target.name, body: target.body } : null,
+        body: comment.isDeleted ? '' : comment.body,
+      }
+    }
 
     return {
-      comments: page.items.map((comment) => ({
-        ...comment,
-        quote: comment.replyToId && !comment.isDeleted ? (quotes.get(comment.replyToId) ?? null) : null,
-        body: comment.isDeleted ? '' : comment.body,
-      })),
+      comments: page.items.map((comment) => {
+        const thread = repliesByParent.get(comment.id)
+        if (!thread) return presentComment(comment)
+        const { items, nextCursor } = replyPagination.getPage(thread)
+
+        return {
+          ...presentComment(comment),
+          replies: { comments: items.map((item) => presentComment(item)), nextCursor },
+        }
+      }),
       nextCursor: page.nextCursor,
     }
   })
@@ -134,8 +195,7 @@ const create = protectedProcedure
   .input(CreateCommentInputSchema)
   .output(z.object({ id: z.string() }))
   .handler(async ({ input, context }) => {
-    const post = context.getPosts().find((post) => post.slug === input.slug && post.locale === input.locale)
-    if (!post) throw new ORPCError('NOT_FOUND')
+    const post = requirePublishedPost(context, input.slug, input.locale)
 
     const comment = await context.db.transaction(async (tx) => {
       await ensurePostRow(tx, input.slug)
@@ -173,13 +233,14 @@ const create = protectedProcedure
           userId: context.session.user.id,
           parentId: input.parentId,
           replyToId: input.replyToId ?? input.parentId,
+          notificationLocale: input.notificationLocale ?? input.locale,
         })
         .returning()
       if (!created) throw new ORPCError('INTERNAL_SERVER_ERROR')
       return created
     })
 
-    void notifyComment(comment, context.session.user, post, context.db)
+    await notifyComment(context, comment, post)
 
     return { id: comment.id }
   })
@@ -254,20 +315,30 @@ const remove = protectedProcedure
 
 const vote = protectedProcedure
   .input(VoteCommentInputSchema)
-  .output(z.void())
+  .output(z.object({ liked: z.boolean(), likeCount: z.number() }))
   .handler(async ({ input, context }) => {
-    await context.db.transaction(async (tx) => {
+    return context.db.transaction(async (tx) => {
       const [comment] = await tx.select().from(comments).where(eq(comments.id, input.id)).for('update')
       if (!comment || comment.isDeleted) throw new ORPCError('NOT_FOUND')
       const userId = context.session.user.id
-      if (input.isLike === null) {
-        await tx.delete(commentVotes).where(and(eq(commentVotes.userId, userId), eq(commentVotes.commentId, input.id)))
-        return
-      }
-      await tx
-        .insert(commentVotes)
-        .values({ userId, commentId: input.id, isLike: input.isLike })
-        .onConflictDoUpdate({ target: [commentVotes.userId, commentVotes.commentId], set: { isLike: input.isLike } })
+      const write =
+        input.isLike === null
+          ? tx.delete(commentVotes).where(and(eq(commentVotes.userId, userId), eq(commentVotes.commentId, input.id)))
+          : tx
+              .insert(commentVotes)
+              .values({ userId, commentId: input.id, isLike: input.isLike })
+              .onConflictDoUpdate({
+                target: [commentVotes.userId, commentVotes.commentId],
+                set: { isLike: input.isLike },
+              })
+      await write
+
+      const [result] = await tx
+        .select({ total: count() })
+        .from(commentVotes)
+        .where(and(eq(commentVotes.commentId, input.id), eq(commentVotes.isLike, true)))
+
+      return { liked: input.isLike === true, likeCount: result?.total ?? 0 }
     })
   })
 

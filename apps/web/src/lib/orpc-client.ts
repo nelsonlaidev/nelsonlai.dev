@@ -1,7 +1,7 @@
 import type { RouterClient } from '@orpc/server'
 
 import { router } from '@nelsonlaidev/api/routers'
-import { createORPCClient, onError } from '@orpc/client'
+import { createORPCClient, MalformedResponseError, onError } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 import { createRouterClient } from '@orpc/server'
 import { createTanstackQueryUtils } from '@orpc/tanstack-query'
@@ -32,6 +32,16 @@ const getORPCClient = createIsomorphicFn()
   .client((): RouterClient<typeof router> => {
     const link = new RPCLink({
       url: '/api/rpc',
+      interceptors: [
+        async (options) => {
+          try {
+            return await options.next()
+          } catch (error) {
+            if (error instanceof MalformedResponseError) reportUnexpectedError(error, 'browser', options.path)
+            throw error
+          }
+        },
+      ],
     })
 
     return createORPCClient(link)

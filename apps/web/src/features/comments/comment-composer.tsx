@@ -1,3 +1,5 @@
+import type { Locale } from '@/paraglide/runtime'
+
 import { COMMENT_MAX_LENGTH, CreateCommentInputSchema } from '@nelsonlaidev/api/schema/comments'
 import { authClient } from '@nelsonlaidev/auth/client'
 import { cn } from '@nelsonlaidev/ui/cn'
@@ -14,18 +16,25 @@ import { use, useId, useState } from 'react'
 
 import { primaryStyle } from '@/components/action-styles'
 import { LoadingStatus } from '@/components/loading-status'
+import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 import { CommentEditor } from './comment-editor'
 import { invalidatePostComments } from './comments.queries'
-import { ReplyDraftContext } from './reply-drafts'
+
+const actionClassName = cn(
+  primaryStyle,
+  'studio-action h-auto min-h-[2.4rem] rounded-control px-4 text-[.92rem] leading-normal font-medium tracking-label disabled:opacity-45 max-[561px]:ml-auto',
+)
 
 type CommentComposerProps = {
+  locale?: Locale
   slug: string
   parentId?: string
   replyToId?: string
@@ -35,24 +44,22 @@ type CommentComposerProps = {
 
 export function CommentComposer(props: CommentComposerProps) {
   const { slug, parentId, replyToId, recipient, onCancel } = props
+  const isReply = Boolean(parentId)
   const drafts = use(ReplyDraftContext)
   const draftId = replyToId ?? ''
   const [revision, setRevision] = useState(0)
   const [initialBody] = useState(() => drafts?.read(draftId) ?? '')
+
   const inputId = useId()
   const errorId = `${inputId}-error`
   const hintId = `${inputId}-hint`
   const replyingTo = recipient ? `${m.blog_reply_to()} ${recipient}` : undefined
-  const description = replyingTo || !parentId ? hintId : undefined
-  const sendLabel = parentId ? m.blog_comments_reply() : m.blog_comments_send_comment()
+  const descriptionId = replyingTo || !isReply ? hintId : undefined
+  const sendLabel = isReply ? m.blog_comments_reply() : m.blog_comments_send_comment()
+
   const session = authClient.useSession()
   const user = session.data?.user
   const queryClient = useQueryClient()
-
-  const action = cn(
-    primaryStyle,
-    'studio-action h-auto min-h-[2.4rem] rounded-control px-4 text-[.92rem] leading-normal font-medium tracking-label disabled:opacity-45 max-[561px]:ml-auto',
-  )
 
   const form = useForm({
     defaultValues: { body: initialBody },
@@ -61,7 +68,15 @@ export function CommentComposer(props: CommentComposerProps) {
     },
     onSubmit: ({ value }) => {
       if (!session.data || mutation.isPending) return
-      mutation.mutate({ slug, parentId, replyToId, body: value.body.trim(), locale: getLocale() })
+      const notificationLocale = getLocale()
+      mutation.mutate({
+        slug,
+        parentId,
+        replyToId,
+        body: value.body.trim(),
+        locale: props.locale ?? notificationLocale,
+        notificationLocale,
+      })
     },
   })
 
@@ -78,7 +93,7 @@ export function CommentComposer(props: CommentComposerProps) {
         await invalidatePostComments(queryClient, slug)
         toast.add({
           type: 'success',
-          title: parentId ? m.success_reply_posted() : m.success_comment_posted(),
+          title: isReply ? m.success_reply_posted() : m.success_comment_posted(),
         })
       },
       onError: (error) => {
@@ -86,19 +101,24 @@ export function CommentComposer(props: CommentComposerProps) {
           type: 'error',
           title: getMutationErrorMessage(
             error,
-            parentId ? m.error_create_reply_failed() : m.error_create_comment_failed(),
+            isReply ? m.error_create_reply_failed() : m.error_create_comment_failed(),
           ),
         })
       },
     }),
   )
 
-  if (session.isPending)
+  if (session.isPending) {
     return (
       <Skeleton className='h-36 w-full'>
         <LoadingStatus />
       </Skeleton>
     )
+  }
+
+  const commentHint = user ? m.blog_comment_hint() : m.blog_comment_sign_in()
+  const submitLabel = mutation.isPending ? m.common_loading() : sendLabel
+
   return (
     <form
       noValidate
@@ -131,12 +151,14 @@ export function CommentComposer(props: CommentComposerProps) {
       <InputGroup className='h-auto min-w-0 flex-col items-stretch overflow-hidden rounded-control border-edge!'>
         <form.Field name='body'>
           {(field) => {
-            const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid
+            const { isTouched, isValid, errors } = field.state.meta
+            const isInvalid = isTouched && !isValid
+            const describedBy = isInvalid ? [descriptionId, errorId].filter(Boolean).join(' ') : descriptionId
 
             return (
               <Field data-invalid={isInvalid} className='gap-0'>
                 <FieldLabel htmlFor={inputId} className='sr-only'>
-                  {parentId ? m.blog_comments_reply_to_comment() : m.blog_comments_placeholder()}
+                  {isReply ? m.blog_comments_reply_to_comment() : m.blog_comments_placeholder()}
                 </FieldLabel>
                 {replyingTo && (
                   <span
@@ -153,9 +175,9 @@ export function CommentComposer(props: CommentComposerProps) {
                   name={field.name}
                   value={field.state.value}
                   onBlur={field.handleBlur}
-                  placeholder={parentId ? m.blog_comments_reply_placeholder() : undefined}
+                  placeholder={isReply ? m.blog_comments_reply_placeholder() : undefined}
                   aria-invalid={isInvalid}
-                  aria-describedby={isInvalid ? [description, errorId].filter(Boolean).join(' ') : description}
+                  aria-describedby={describedBy}
                   onChange={(value) => {
                     field.handleChange(value)
                     drafts?.update(draftId, value)
@@ -165,29 +187,23 @@ export function CommentComposer(props: CommentComposerProps) {
                   }}
                   onCancel={onCancel}
                   disabled={!user || mutation.isPending}
-                  isReply={Boolean(parentId)}
+                  isReply={isReply}
+                  // Focus only the editor opened by the user's reply action.
+                  // oxlint-disable-next-line jsx-a11y/no-autofocus
+                  autoFocus={Boolean(isReply && drafts?.active?.focus)}
                 />
                 {isInvalid && (
                   <FieldError
                     id={errorId}
                     className='px-4 text-sm'
-                    errors={field.state.meta.errors.map((error) => {
-                      if (error && 'code' in error) {
-                        if (error.code === 'too_small') {
-                          return {
-                            message: parentId ? m.error_reply_cannot_be_empty() : m.error_comment_cannot_be_empty(),
-                          }
-                        }
-                        if (error.code === 'too_big') {
-                          return { message: m.error_message_too_long({ limit: COMMENT_MAX_LENGTH }) }
-                        }
-                      }
-                      return { message: m.error_something_went_wrong() }
+                    errors={getTextFieldErrors(errors, {
+                      empty: isReply ? m.error_reply_cannot_be_empty() : m.error_comment_cannot_be_empty(),
+                      tooLong: m.error_message_too_long({ limit: COMMENT_MAX_LENGTH }),
                     })}
                   />
                 )}
                 <div className='flex items-center justify-between gap-[.85rem] pt-[.55rem] pr-[.85rem] pb-[.85rem] pl-[1.05rem] max-[561px]:flex-wrap max-[561px]:px-[.72rem] max-[561px]:pt-2 max-[561px]:pb-[.7rem]'>
-                  {parentId ? (
+                  {isReply ? (
                     <button
                       type='button'
                       className='min-h-[2.2rem] text-copy underline-offset-3 hover:text-foreground hover:underline max-[561px]:min-h-[2.6rem]'
@@ -198,17 +214,21 @@ export function CommentComposer(props: CommentComposerProps) {
                     </button>
                   ) : (
                     <small id={hintId} className='max-w-[36ch] text-[.81rem]/compact text-muted-foreground'>
-                      {user ? m.blog_comment_hint() : m.blog_comment_sign_in()}
+                      {commentHint}
                     </small>
                   )}
                   {user ? (
-                    <Button type='submit' className={action} disabled={mutation.isPending || !field.state.value.trim()}>
-                      {mutation.isPending ? m.common_loading() : sendLabel}
+                    <Button
+                      type='submit'
+                      className={actionClassName}
+                      disabled={mutation.isPending || !field.state.value.trim()}
+                    >
+                      {submitLabel}
                     </Button>
                   ) : (
                     <DialogTrigger
                       handle={signInDialogHandle}
-                      render={<Button type='button' className={action} disabled={session.isPending} />}
+                      render={<Button type='button' className={actionClassName} />}
                     >
                       {m.common_sign_in()}
                     </DialogTrigger>

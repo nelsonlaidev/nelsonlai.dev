@@ -1,16 +1,33 @@
 import type { SitePanel } from '@/features/account/use-site-panels'
 
-import { createContext, useEffect, useMemo } from 'react'
+import { useSearch } from '@tanstack/react-router'
+import { createContext, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
-import { SettingsDialog } from '@/features/account/settings-dialog'
 import { useSitePanels } from '@/features/account/use-site-panels'
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
 import { useSiteTheme } from '@/hooks/use-site-theme'
 
-import { CommandMenu } from './command-menu'
 import { Footer } from './footer'
 import { Header } from './header'
 import { dismissMenu } from './menu-motion'
+import { NavigationSpinner } from './navigation-spinner'
+
+const CommandMenu = lazy(async () => {
+  const { CommandMenu } = await import('./command-menu')
+  return { default: CommandMenu }
+})
+
+const SettingsDialog = lazy(async () => {
+  const { SettingsDialog } = await import('@/features/account/settings-dialog')
+  return { default: SettingsDialog }
+})
+
+// Keep each dialog mounted after first use so it can animate out and restore focus.
+function useHasOpened(open: boolean) {
+  const [opened, setOpened] = useState(open)
+  if (open && !opened) setOpened(true)
+  return opened
+}
 
 export const SiteControlsContext = createContext<{
   dark: boolean
@@ -24,6 +41,9 @@ export function MainLayout(props: { children: React.ReactNode }) {
   const { children } = props
   const { activePanel, setPanel, account, settings } = useSitePanels()
   const { dark, theme, changeTheme, toggleTheme } = useSiteTheme()
+  const searchAll = useSearch({ strict: false, select: (search) => search.searchAll })
+  const showCommands = useHasOpened(activePanel === 'search' || !!searchAll)
+  const showSettings = useHasOpened(settings.open)
 
   const controls = useMemo(
     () => ({ dark, changeTheme, toggleTheme, setPanel }),
@@ -82,9 +102,16 @@ export function MainLayout(props: { children: React.ReactNode }) {
       <Footer />
 
       <SignInDialog />
-      <CommandMenu open={activePanel === 'search'} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
-
-      <SettingsDialog {...settings} theme={theme} changeTheme={changeTheme} />
+      {showCommands && (
+        <Suspense fallback={<NavigationSpinner />}>
+          <CommandMenu open={activePanel === 'search'} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
+        </Suspense>
+      )}
+      {showSettings && (
+        <Suspense fallback={<NavigationSpinner />}>
+          <SettingsDialog {...settings} theme={theme} changeTheme={changeTheme} />
+        </Suspense>
+      )}
     </div>
   )
 }

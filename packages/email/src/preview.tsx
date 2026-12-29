@@ -89,7 +89,14 @@ export function renderEmailPreview(options: EmailPreviewOptions) {
   }
 
   const email = isReply ? (
-    <ReplyEmailTemplate {...common} reply={reply} replierName={actor} replyUrl='#preview' unsubscribeUrl='#preview' />
+    <ReplyEmailTemplate
+      {...common}
+      reply={reply}
+      replierName={actor}
+      replyUrl='#preview'
+      settingsUrl='#preview'
+      unsubscribeUrl='#preview'
+    />
   ) : (
     <CommentEmailTemplate {...common} commenterName={actor} commentUrl='#preview' />
   )

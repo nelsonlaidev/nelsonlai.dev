@@ -6,9 +6,9 @@ import {
 import { GlobeIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 
-import { changeLocale, LOCALE_LABELS } from '@/lib/locales'
+import { changeLocale, LOCALE_LABELS, LOCALE_OPTIONS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
-import { getLocale, locales } from '@/paraglide/runtime'
+import { getLocale } from '@/paraglide/runtime'
 
 export function LocaleSwitcher() {
   const locale = getLocale()
@@ -80,16 +80,16 @@ export function LocaleSwitcher() {
             choice?.focus()
           }}
         >
-          {locales.map((value) => (
+          {LOCALE_OPTIONS.map(({ value, label, lang }) => (
             <DropdownMenuRadioItem
               key={value}
               value={value}
               className='min-h-[2.7rem] pl-3 text-[.89rem]'
               closeOnClick
-              lang={value}
+              lang={lang}
               indicator='dot'
             >
-              {LOCALE_LABELS[value]}
+              {label}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -21,10 +21,10 @@ const brand = path.resolve(import.meta.dirname, '../../brand/src')
 const publicDir = path.resolve(import.meta.dirname, '../../../apps/web/public')
 const projections = path.join(brand, 'projections')
 const directories: Record<string, 'email' | 'control-panel'> = { nl10: 'email', nl11: 'control-panel' }
-const files = new Set(readdirSync(projections).filter((file) => file.endsWith('.json')))
-const layouts = new Map<string, Record<string, unknown>>()
+const unreferencedProjections = new Set(readdirSync(projections).filter((file) => file.endsWith('.json')))
+const checkedLayouts = new Map<string, Record<string, unknown>>()
 const problems: string[] = []
-const images: Array<Promise<void>> = []
+const imageChecks: Array<Promise<void>> = []
 
 function checkGroup(name: string, value: unknown): value is Record<string, unknown> {
   if (value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length > 0) return true
@@ -64,10 +64,22 @@ function checkSize(name: string, value: unknown): value is [number, number] {
 
 function checkRect(name: string, value: unknown, limit: number): value is [number, number, number, number] {
   if (!checkTuple(name, value, 4)) return false
-  const [x = 0, y = 0, w = 0, h = 0] = value
-  if (x >= 0 && y >= 0 && w > 0 && h > 0 && x + w <= limit && y + h <= limit) return true
+  const [x = 0, y = 0, width = 0, height = 0] = value
+  if (x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= limit && y + height <= limit) return true
   problems.push(`${name}: expected a nonempty rectangle within 0–${limit}`)
   return false
+}
+
+function checkKnob(name: string, knob: Record<string, unknown>) {
+  if (!Number.isFinite(knob.sweep)) problems.push(`${name}.sweep: expected a finite angle`)
+
+  const { needle } = knob
+  if (!checkGroup(`${name}.needle`, needle)) return
+
+  checkSize(`${name}.needle`, [needle.width, needle.height])
+  for (const field of ['x', 'y', 'rx']) {
+    if (!Number.isFinite(needle[field])) problems.push(`${name}.needle.${field}: expected a finite number`)
+  }
 }
 
 function checkInstrument(data: Record<string, unknown>) {
@@ -75,12 +87,12 @@ function checkInstrument(data: Record<string, unknown>) {
     problems.push('nl01.feather: expected a nonnegative blur radius')
   }
 
-  for (const group of ['controls', 'masks']) {
+  const buttons = ['prev', 'next', 'play']
+  const groups = { controls: [...buttons, 'screen', 'knob', 'etch', 'grille'], masks: buttons }
+
+  for (const [group, keys] of Object.entries(groups)) {
     const parts = data[group]
     if (!checkGroup(`nl01.${group}`, parts)) continue
-
-    const keys = ['prev', 'next', 'play']
-    if (group === 'controls') keys.push('screen', 'knob', 'etch', 'grille')
 
     for (const key of keys) {
       const part = parts[key]
@@ -92,19 +104,11 @@ function checkInstrument(data: Record<string, unknown>) {
       checkCorners(`${name}.corners`, part.corners, 4)
       if (checkTuple(`${name}.matrix`, part.matrix, 4)) checkMatrix(`${name}.matrix`, part.matrix)
 
-      if (group !== 'masks' && key !== 'knob') continue
-      if (typeof part.radius !== 'number' || !Number.isFinite(part.radius) || part.radius <= 0) {
+      const needsRadius = group === 'masks' || key === 'knob'
+      if (needsRadius && (typeof part.radius !== 'number' || !Number.isFinite(part.radius) || part.radius <= 0)) {
         problems.push(`${name}.radius: expected a positive radius`)
       }
-      if (key !== 'knob') continue
-      if (!Number.isFinite(part.sweep)) problems.push(`${name}.sweep: expected a finite angle`)
-      if (checkGroup(`${name}.needle`, part.needle)) {
-        const { width, height } = part.needle
-        checkSize(`${name}.needle`, [width, height])
-        for (const field of ['x', 'y', 'rx']) {
-          if (!Number.isFinite(part.needle[field])) problems.push(`${name}.needle.${field}: expected a finite number`)
-        }
-      }
+      if (key === 'knob') checkKnob(name, part)
     }
   }
 }
@@ -118,13 +122,14 @@ function checkDesk(value: unknown) {
     checkTuple(`${name}.pin`, item.pin, 2)
     if (!checkPoints(`${name}.shape`, item.shape)) continue
 
+    // The shoelace sum is twice the signed area. Either winding is valid.
     const points = item.shape
-    let area = 0
-    for (const [i, [x, y]] of points.entries()) {
-      const next = points[(i + 1) % points.length]
-      if (next) area += x * next[1] - y * next[0]
+    let twiceArea = 0
+    for (const [index, [x, y]] of points.entries()) {
+      const next = points[(index + 1) % points.length]
+      if (next) twiceArea += x * next[1] - y * next[0]
     }
-    if (!Number.isFinite(area) || area === 0) problems.push(`${name}.shape: degenerate polygon`)
+    if (!Number.isFinite(twiceArea) || twiceArea === 0) problems.push(`${name}.shape: degenerate polygon`)
   }
 }
 
@@ -177,9 +182,9 @@ function checkReceiver(data: Record<string, unknown>) {
 
 function checkProjection(id: string, file: string) {
   // Multiple variants can share one layout. Check its controls once and compare every variant's size.
-  const cached = layouts.get(file)
+  const cached = checkedLayouts.get(file)
   if (cached) return cached
-  if (!files.delete(file)) {
+  if (!unreferencedProjections.delete(file)) {
     problems.push(`${id}: missing projection ${file}`)
     return
   }
@@ -193,7 +198,7 @@ function checkProjection(id: string, file: string) {
   }
   if (!checkGroup(file, data)) return
 
-  layouts.set(file, data)
+  checkedLayouts.set(file, data)
   const name = path.basename(file, '.json')
   switch (id) {
     case 'nl01': {
@@ -238,6 +243,62 @@ function checkProjection(id: string, file: string) {
   return data
 }
 
+function checkPartImages(id: string, variant: DeviceVariant, parts: unknown) {
+  if (variant.parts === undefined && parts === undefined) return
+  if (!checkGroup(`${id}.parts`, parts) || !checkGroup(`${variant.image} parts`, variant.parts)) return
+
+  for (const key of Object.keys(parts)) {
+    if (!Object.hasOwn(variant.parts, key)) problems.push(`${id}.parts.${key}: missing image in manifest`)
+  }
+
+  for (const [key, file] of Object.entries(variant.parts)) {
+    const rect = parts[key]
+    const name = `${id}.parts.${key}`
+    if (!checkTuple(name, rect, 4)) continue
+
+    const size = rect.slice(2)
+    if (checkSize(name, size)) imageChecks.push(checkImage(deviceImage(file, directories[id]), size))
+  }
+}
+
+function checkVariant(id: string, variant: DeviceVariant, cameraSize?: number[]) {
+  const { image, size, thumbnail, projection, pressed } = variant
+  if (!checkSize(image, size)) return
+
+  if (thumbnail !== undefined) {
+    const longest = Math.max(...size)
+    const thumbnailSize = size.map((side) => Math.round((160 * side) / longest))
+    imageChecks.push(checkImage(deviceImage(thumbnail, 'navigation'), thumbnailSize))
+  }
+
+  // The status site owns the full NL–12 images and projections.
+  if (id === 'nl12') return
+  imageChecks.push(checkImage(deviceImage(image, directories[id]), size))
+
+  const layout = projection === undefined ? undefined : checkProjection(id, projection)
+
+  // NL–09 uses percentages. NL–11 uses camera coordinates before resizing the body.
+  if (layout && id !== 'nl09' && checkSize(`${image} projection`, layout.size)) {
+    const expected = cameraSize ?? size
+    if (layout.size[0] !== expected[0] || layout.size[1] !== expected[1]) {
+      problems.push(`${image}: expected projection ${expected.join(' × ')}, received ${layout.size.join(' × ')}`)
+    }
+  }
+
+  if (pressed !== undefined) {
+    let pressedSize = size
+    if (id === 'nl08') {
+      // Only the receiver crops the pressed image to the button.
+      if (!checkRect('nl08.pressed', layout?.pressed, 1)) return
+      const [width, height] = size
+      pressedSize = [Math.round(width * layout.pressed[2]), Math.round(height * layout.pressed[3])]
+    }
+    imageChecks.push(checkImage(deviceImage(pressed), pressedSize))
+  }
+
+  checkPartImages(id, variant, layout?.parts)
+}
+
 for (const [id, device] of Object.entries(manifest)) {
   if (!/^nl\d{2}$/.test(id) || device.code !== `NL–${id.slice(2)}`) problems.push(`${id}: invalid code ${device.code}`)
   if (!('variants' in device)) {
@@ -245,70 +306,22 @@ for (const [id, device] of Object.entries(manifest)) {
     continue
   }
 
-  const directory = directories[id] ?? 'devices'
   const cameraSize = 'cameraSize' in device ? device.cameraSize : undefined
   if (cameraSize !== undefined && !checkSize(`${id}.cameraSize`, cameraSize)) continue
 
   const variants: DeviceVariant[] = Object.values(device.variants)
   if ('slides' in device) variants.push(...Object.values(device.slides))
 
-  for (const variant of variants) {
-    const { image, size } = variant
-    if (!checkSize(image, size)) continue
-    const [width, height] = size
-
-    if (variant.thumbnail !== undefined) {
-      const longest = Math.max(width, height)
-      const thumbnailSize = size.map((side) => Math.round((160 * side) / longest))
-      images.push(checkImage(deviceImage(variant.thumbnail, 'navigation'), thumbnailSize))
-    }
-
-    // The status site owns the full NL–12 images and projections.
-    if (id === 'nl12') continue
-    images.push(checkImage(deviceImage(image, directory), size))
-
-    const layout = variant.projection === undefined ? undefined : checkProjection(id, variant.projection)
-
-    // NL–09 uses percentages. NL–11 uses camera coordinates before resizing the body.
-    if (layout && id !== 'nl09' && checkSize(`${image} projection`, layout.size)) {
-      const expected = cameraSize ?? size
-      if (layout.size[0] !== expected[0] || layout.size[1] !== expected[1]) {
-        problems.push(`${image}: expected projection ${expected.join(' × ')}, received ${layout.size.join(' × ')}`)
-      }
-    }
-
-    if (variant.pressed !== undefined) {
-      let pressedSize = size
-      if (id === 'nl08') {
-        if (!checkRect('nl08.pressed', layout?.pressed, 1)) continue
-        pressedSize = [Math.round(width * layout.pressed[2]), Math.round(height * layout.pressed[3])]
-      }
-      images.push(checkImage(deviceImage(variant.pressed), pressedSize))
-    }
-
-    if (variant.parts === undefined && layout?.parts === undefined) continue
-    if (!checkGroup(`${id}.parts`, layout?.parts) || !checkGroup(`${image} parts`, variant.parts)) continue
-
-    for (const key of Object.keys(layout.parts)) {
-      if (!Object.hasOwn(variant.parts, key)) problems.push(`${id}.parts.${key}: missing image in manifest`)
-    }
-    for (const [key, file] of Object.entries(variant.parts)) {
-      const part = layout.parts[key]
-      const name = `${id}.parts.${key}`
-      if (!checkTuple(name, part, 4)) continue
-      const partSize = part.slice(2)
-      if (checkSize(name, partSize)) images.push(checkImage(deviceImage(file, directory), partSize))
-    }
-  }
+  for (const variant of variants) checkVariant(id, variant, cameraSize)
 }
 
-images.push(checkImage(devices.nl07.src))
+imageChecks.push(checkImage(devices.nl07.src))
 for (const id of ['nl02', 'nl03', 'nl04'] as const) {
-  images.push(checkImage(`/images/navigation/${id}.svg`, devices[id].size))
+  imageChecks.push(checkImage(`/images/navigation/${id}.svg`, devices[id].size))
 }
 
-await Promise.all(images)
-for (const file of files) problems.push(`${file}: unexpected projection`)
+await Promise.all(imageChecks)
+for (const file of unreferencedProjections) problems.push(`${file}: unexpected projection`)
 
 if (problems.length > 0) {
   console.error('Device validation failed\n%s', problems.toSorted().join('\n'))
@@ -317,7 +330,7 @@ if (problems.length > 0) {
   console.log(
     'Checked %d devices, %d projections and %d images.',
     Object.keys(manifest).length,
-    layouts.size,
-    images.length,
+    checkedLayouts.size,
+    imageChecks.length,
   )
 }

@@ -34,6 +34,10 @@ Open [localhost:3000](http://localhost:3000). The root `pnpm dev` command starts
 
 To resume development later, run `docker compose up -d --wait` and `pnpm dev`. Stop the dev server with Ctrl+C and run `docker compose down` to stop the services and keep their data.
 
+## Edit a project
+
+Use the English file under `apps/web/content/projects/en` for shared fields such as links, dates, technologies, artwork, and featured order. Each translation supplies its own title, description, update date, and optional `summary`, `card`, and `note` text. The project list, preview, and detail page use front matter. The build skips the MDX body and older `features` and `category` fields, so new projects can omit them.
+
 ## Verify changes
 
 Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).

@@ -20,7 +20,6 @@ import { RotaryDial } from './rotary-dial'
 
 const [width = 1, height = 1] = projection.size
 const [left = 0, top = 0, w = 0, h = 0] = projection.pressed
-const stations = ['', '/', '/projects/scoutly', '/blog', '/guestbook'] as const
 
 // Use the projected axis lengths so the canvas and dial keep their native proportions before shearing.
 function plane(part: number[][]) {
@@ -58,11 +57,22 @@ export function Receiver(props: { retry?: () => void }) {
   useDeviceEntry(machineRef, 'receiver')
 
   const fault = !!retry
-  const names = fault
-    ? [m.fault_code(), m.fault_pattern(), m.fault_wave()]
-    : [m.receiver_empty(), m.nav_home(), 'Scoutly', m.nav_blog(), m.nav_guestbook()]
+  const stations = fault
+    ? ([
+        { scene: 'failure', label: m.fault_code(), code: 'ERR' },
+        { scene: 'bars', label: m.fault_pattern(), code: 'RGB' },
+        { scene: 'wave', label: m.fault_wave(), code: 'OSC' },
+      ] as const)
+    : ([
+        { scene: 'noSignal', label: m.receiver_empty() },
+        { scene: 'harbour', label: m.nav_home(), to: '/' },
+        { scene: 'scout', label: 'Scoutly', to: '/projects/scoutly' },
+        { scene: 'cartridge', label: m.nav_blog(), to: '/blog' },
+        { scene: 'visitors', label: m.nav_guestbook(), to: '/guestbook' },
+      ] as const)
+  const station = stations[channel] ?? stations[0]
+  const { scene, label: name } = station
   const tune = fault ? m.fault_tune() : m.receiver_tune()
-  const name = names[channel] ?? ''
   const action = channel ? name : m.receiver_play()
   const openLabel = channel ? `${m.command_open()} · ${name}` : action
 
@@ -80,8 +90,8 @@ export function Receiver(props: { retry?: () => void }) {
     const context = canvasRef.current?.getContext('2d', { alpha: false })
     if (!context) return
 
-    drawRef.current = createReceiver(context, fault, reduced)
-  }, [fault, reduced])
+    drawRef.current = createReceiver(context, reduced)
+  }, [reduced])
 
   useEffect(() => {
     const draw = drawRef.current
@@ -93,14 +103,14 @@ export function Receiver(props: { retry?: () => void }) {
       const now = performance.now()
       const progress = restarting && fault ? Math.min(1, (now - bootRef.current) / 800) : undefined
       draw(
-        channel,
+        scene,
         reduced ? 0.52 : now / 1000,
         progress,
         reduced ? 0 : Math.max(0, 1 - (now - changedRef.current) / 150),
       )
     }
 
-    const interval = channel === 2 ? 48 : 85
+    const interval = scene === 'scout' || scene === 'wave' ? 48 : 85
     let timer: ReturnType<typeof setInterval> | undefined
     function syncPlayback() {
       clearInterval(timer)
@@ -116,7 +126,7 @@ export function Receiver(props: { retry?: () => void }) {
       document.removeEventListener('visibilitychange', syncPlayback)
       clearInterval(timer)
     }
-  }, [channel, reduced, visible, fault, restarting])
+  }, [scene, reduced, visible, fault, restarting])
 
   function tick() {
     try {
@@ -140,7 +150,7 @@ export function Receiver(props: { retry?: () => void }) {
   }
 
   function choose(index: number) {
-    const next = ((index % names.length) + names.length) % names.length
+    const next = ((index % stations.length) + stations.length) % stations.length
     if (restarting || channel === next) return
 
     tick()
@@ -165,16 +175,15 @@ export function Receiver(props: { retry?: () => void }) {
       return
     }
 
-    const to = stations[channel]
-    if (!to) {
+    if (!('to' in station)) {
       choose(1)
       return
     }
 
     tick()
-    async function navigateToStation() {
-      if (!to) return
+    const { to } = station
 
+    async function navigateToStation() {
       try {
         await (to === '/projects/scoutly'
           ? navigate({ to: '/projects/$slug', params: { slug: 'scoutly' } })
@@ -330,7 +339,7 @@ export function Receiver(props: { retry?: () => void }) {
             data-counter=''
             style={plane(projection.counter)}
           >
-            {fault ? ['ERR', 'RGB', 'OSC'][channel] : `CH 0${channel}`}
+            {'code' in station ? station.code : `CH 0${channel}`}
           </div>
           <RotaryDial
             receiver
@@ -338,16 +347,16 @@ export function Receiver(props: { retry?: () => void }) {
             value={`0${channel} · ${name}`}
             choose={choose}
             play={play}
-            count={names.length}
+            count={stations.length}
             active={channel}
-            angleStep={(Math.PI * 1.5) / (names.length - 1)}
+            angleStep={(Math.PI * 1.5) / (stations.length - 1)}
             minimum={20}
             travel={0.39}
             style={plane(projection.dial)}
           >
             <span
               className='absolute inset-0 ease-[cubic-bezier(.2,.74,.19,1)] before:absolute before:top-[7%] before:left-[47%] before:h-[31%] before:w-[6%] before:rounded-[.23cqw] before:bg-[#1c1b1c] before:shadow-[0_.13cqw_#fff6] motion-safe:transition-transform motion-safe:duration-190 motion-safe:[[role=slider]:active_&]:duration-80'
-              style={{ transform: `rotate(${-135 + (channel * 270) / (names.length - 1)}deg)` }}
+              style={{ transform: `rotate(${-135 + (channel * 270) / (stations.length - 1)}deg)` }}
             />
           </RotaryDial>
           <button
@@ -372,9 +381,9 @@ export function Receiver(props: { retry?: () => void }) {
             '[&_button]:aria-pressed:before:h-0.5 [&_button]:aria-pressed:before:w-4 [&_button]:aria-pressed:before:rounded-[1px] [&_button]:aria-pressed:before:bg-orange',
           )}
         >
-          {names.map((label, i) => (
+          {stations.map(({ label, scene }, i) => (
             <button
-              key={label}
+              key={scene}
               type='button'
               data-press=''
               title={`0${i} · ${label}`}

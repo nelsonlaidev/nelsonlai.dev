@@ -21,42 +21,49 @@ const paths = new Set(
 
 const targets = new Set(paths)
 
-for (const path of paths) {
-  let parent = dirname(path)
+for (const file of paths) {
+  let parent = dirname(file)
   while (parent !== '.') {
     targets.add(parent)
     parent = dirname(parent)
   }
 }
 
-const files = [...paths].filter((p) => /(?:^|\/)README\.md$/.test(p))
-const problems: string[] = []
-let links = 0
+function hasMarkdownHeading(file: string, anchor: string) {
+  const markdown = readFileSync(path.resolve(root, file), 'utf-8')
 
-for (const file of [...files, 'ASSETS.md', 'NOTICE.md', 'docs/development.md']) {
+  for (const [, heading] of markdown.matchAll(/^#+ (.+)$/gm)) {
+    const id = heading
+      ?.toLowerCase()
+      .replaceAll(/[^\w -]/g, '')
+      .replaceAll(' ', '-')
+    if (id === anchor) return true
+  }
+
+  return false
+}
+
+const readmes = [...paths].filter((file) => /(?:^|\/)README\.md$/.test(file))
+const problems: string[] = []
+let localLinks = 0
+
+for (const file of [...readmes, 'ASSETS.md', 'NOTICE.md', 'docs/development.md']) {
   const body = readFileSync(path.resolve(root, file), 'utf-8').replaceAll(/^```[^\n]*\n[\s\S]*?^```/gm, '')
-  for (const match of body.matchAll(/\]\(([^)]+)\)|(?:src|srcset|href)="([^"]+)"/g)) {
-    const url = match.slice(1).join('')
-    if (/^(?:https?|mailto):/.test(url)) continue
-    links += 1
+
+  for (const [, markdownLink, htmlLink] of body.matchAll(/\]\(([^)]+)\)|(?:src|srcset|href)="([^"]+)"/g)) {
+    const url = markdownLink ?? htmlLink
+    if (!url || /^(?:https?|mailto):/.test(url)) continue
+    localLinks += 1
+
     const [pathname, anchor] = url.split('#')
-    const dest = pathname ? join(dirname(file), decodeURIComponent(pathname)).replace(/\/$/, '') : file
-    if (!targets.has(dest)) {
+    const target = pathname ? join(dirname(file), decodeURIComponent(pathname)).replace(/\/$/, '') : file
+    if (!targets.has(target) || (anchor && target.endsWith('.md') && !hasMarkdownHeading(target, anchor))) {
       problems.push(`${file} → ${url}`)
-    } else if (anchor && dest.endsWith('.md')) {
-      const markdown = readFileSync(path.resolve(root, dest), 'utf-8')
-      const headings = [...markdown.matchAll(/^#+ (.+)$/gm)].map((h) =>
-        (h[1] ?? '')
-          .toLowerCase()
-          .replaceAll(/[^\w -]/g, '')
-          .replaceAll(' ', '-'),
-      )
-      if (!headings.includes(anchor)) problems.push(`${file} → ${url}`)
     }
   }
 }
 
-const sizes = {
+const imageSizes = {
   'hero-light': [2400, 1000],
   'hero-dark': [2400, 1000],
   assembly: [1800, 830],
@@ -70,19 +77,22 @@ const sizes = {
 }
 
 await Promise.all(
-  Object.entries(sizes).map(async ([name, [width, height]]) => {
+  Object.entries(imageSizes).map(async ([name, [width, height]]) => {
     const meta = await sharp(path.resolve(root, `.github/images/${name}.webp`)).metadata()
-    if (meta.width !== width || (meta.pageHeight ?? meta.height) !== height)
+    if (meta.width !== width || (meta.pageHeight ?? meta.height) !== height) {
       problems.push(`${name} has incorrect dimensions`)
-    if (name === 'preview' && (meta.loop !== 0 || meta.delay?.reduce((sum, n) => sum + n, 0) !== 8000))
-      problems.push('Expected an eight-second repeating preview')
+    }
+
+    if (name !== 'preview') return
+    const duration = meta.delay?.reduce((total, delay) => total + delay, 0)
+    if (meta.loop !== 0 || duration !== 8000) problems.push('Expected an eight-second repeating preview')
   }),
 )
 
 if (problems.length > 0) throw new Error(problems.join('\n'))
 console.log(
   'Checked %d READMEs, %d local references and %d illustrations.',
-  files.length,
-  links,
-  Object.keys(sizes).length,
+  readmes.length,
+  localLinks,
+  Object.keys(imageSizes).length,
 )

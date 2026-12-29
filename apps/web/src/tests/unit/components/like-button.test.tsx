@@ -36,8 +36,10 @@ vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toas
 
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {
+    admin: { stats: { key: () => ['admin', 'stats'] } },
     posts: {
       stats: { key: () => ['posts', 'stats'] },
+      popular: { key: () => ['posts', 'popular'] },
       totals: { key: () => ['posts', 'totals'] },
       likes: { queryOptions: () => ({ queryKey: ['posts', 'likes'], queryFn: fixture.load }) },
       like: { mutationOptions: (options: object) => ({ ...options, mutationFn: fixture.save }) },
@@ -52,7 +54,7 @@ function ArticleLikes() {
     <>
       <LikeButton state={state} />
       <LikeButton state={state} />
-      {state.query.data && <output>{state.query.data.likes + state.draft}</output>}
+      {state.totalLikes !== undefined && <output>{state.totalLikes}</output>}
     </>
   )
 }

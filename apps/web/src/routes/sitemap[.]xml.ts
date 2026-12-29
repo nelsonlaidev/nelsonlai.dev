@@ -3,10 +3,10 @@ import type { SitemapItemLoose } from 'sitemap'
 import { Readable } from 'node:stream'
 
 import { createFileRoute } from '@tanstack/react-router'
-import { allPages, allPosts, allProjects } from 'content-collections'
+import { allPages, allProjects } from 'content-collections'
 import { EnumChangefreq, ErrorLevel, SitemapStream, streamToPromise } from 'sitemap'
 
-import { isPublishedPost } from '@/features/posts/posts.server'
+import { postFeedCacheControl, publishedPosts } from '@/features/posts/posts.server'
 import { getLocalizedUrl } from '@/lib/url'
 import { locales } from '@/paraglide/runtime'
 
@@ -14,8 +14,9 @@ export const Route = createFileRoute('/sitemap.xml')({
   server: {
     handlers: {
       GET: async () => {
+        const published = publishedPosts({ preview: false })
         const entries = locales.flatMap((locale) => {
-          const posts = allPosts.filter((post) => post.locale === locale && isPublishedPost(post))
+          const posts = published.filter((post) => post.locale === locale)
           const projects = allProjects.filter((project) => project.locale === locale)
 
           return [
@@ -91,7 +92,7 @@ export const Route = createFileRoute('/sitemap.xml')({
         return new Response(xml.toString(), {
           headers: {
             'Content-Type': 'application/xml; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600',
+            'Cache-Control': postFeedCacheControl(),
           },
         })
       },

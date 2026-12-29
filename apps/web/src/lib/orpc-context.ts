@@ -9,6 +9,7 @@ import { publishedPosts } from '@/features/posts/posts.server'
 
 import { auth } from './auth'
 import { db } from './db'
+import { getLocalizedUrl } from './url'
 
 const sessions = new WeakMap<Request, ReturnType<typeof readSession>>()
 
@@ -58,5 +59,6 @@ export async function createORPCContext(request: Request, group?: string): Promi
     guestbookTokenHash,
     headers: request.headers,
     getPosts: publishedPosts,
+    getLocalizedUrl,
   }
 }

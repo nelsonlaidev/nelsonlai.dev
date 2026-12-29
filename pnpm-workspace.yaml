@@ -97,7 +97,7 @@ catalog:
     github-slugger: 2.0.0
     jose: 6.3.1
     jsdom: 31.2.0
-    knip: 6.58.0
+    knip: 6.59.0
     lefthook: 2.3.2
     lucide-react: 1.90.0
     markdown-to-jsx: 9.11.0
@@ -143,10 +143,9 @@ catalog:
     xmlbuilder2: 5.1.1
     yet-another-react-lightbox: 3.33.1
     zod: 4.6.7
+    negotiator: 1.1.0
+    '@types/negotiator': 0.6.5
 
 minimumReleaseAgeExclude:
   - '@nelsonlaidev/oxlint-config@1.4.0'
-  - knip@6.58.0
-
-patchedDependencies:
-  knip@6.58.0: patches/knip@6.58.0.patch
+  - knip@6.59.0

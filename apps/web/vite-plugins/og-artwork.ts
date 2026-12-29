@@ -1,11 +1,20 @@
 import type { Plugin } from 'vite'
 
+import { globSync } from 'node:fs'
+import path from 'node:path'
+
 import { devices } from '@nelsonlaidev/brand/devices'
 
 const moduleId = 'virtual:og-artwork'
 
+export const projectImages = globSync(
+  ['images/devices/{links,uprest,keycap,scoutly-clear}.webp', 'images/devices/projects/*.webp'],
+  { cwd: path.resolve(import.meta.dirname, '../public') },
+).map((file) => `/${file.split(path.sep).join('/')}`)
+
 // Vite needs literal import paths. Only include the plates used by the server's share cards.
 const images = [
+  ...projectImages,
   devices.nl02.src,
   devices.nl02.switch,
   devices.nl03.src,

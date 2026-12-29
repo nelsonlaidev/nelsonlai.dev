@@ -1,4 +1,4 @@
-import type { VideoCoverProps } from './video-cover'
+import type { VideoCoverDetails } from './video-cover'
 
 import { cn } from '@nelsonlaidev/ui/cn'
 import { NativeSelect } from '@nelsonlaidev/ui/components/native-select'
@@ -17,10 +17,11 @@ import {
 import { usePlayer, Video, VideoPlayer } from '@videojs/react/video'
 import { formatTime } from '@videojs/utils/time'
 import { MaximizeIcon, MinimizeIcon, PauseIcon, PlayIcon, RotateCcwIcon, Volume2Icon, VolumeXIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { m } from '@/paraglide/messages'
 
+import { useFullscreenFallback } from './use-fullscreen-fallback'
 import { VideoCover } from './video-cover'
 
 const focusClassName =
@@ -36,12 +37,12 @@ const noticeClassName = cn(
   '@max-[455px]:bottom-[4%] @max-[455px]:text-[.8rem]',
 )
 
-type PlayerProps = Omit<VideoCoverProps, 'duration' | 'artwork' | 'number'> &
-  Pick<VideoCoverProps, 'artwork' | 'number'> & {
-    media: React.ComponentProps<'video'>
-    duration?: number
-    silent: boolean
-  }
+type PlayerProps = {
+  media: React.ComponentProps<'video'>
+  cover: VideoCoverDetails
+  duration?: number
+  silent: boolean
+}
 
 export default function Player(props: PlayerProps) {
   return (
@@ -52,33 +53,34 @@ export default function Player(props: PlayerProps) {
 }
 
 function VideoSkin(props: PlayerProps) {
-  const { media, silent, duration, artwork, number, ...cover } = props
-  const { started, paused, ended, muted, error, isFullscreen, fullscreenAvailability, total } = usePlayer((state) => ({
-    started: state.started,
-    paused: state.paused,
-    ended: state.ended,
-    muted: state.muted,
-    error: state.error,
-    isFullscreen: state.isFullscreen,
-    fullscreenAvailability: state.fullscreenAvailability,
-    total: state.duration,
-  }))
+  const { media, silent, duration, cover } = props
+  const { started, paused, ended, muted, error, isFullscreen, fullscreenAvailability, mediaDuration } = usePlayer(
+    (state) => ({
+      started: state.started,
+      paused: state.paused,
+      ended: state.ended,
+      muted: state.muted,
+      error: state.error,
+      isFullscreen: state.isFullscreen,
+      fullscreenAvailability: state.fullscreenAvailability,
+      mediaDuration: state.duration,
+    }),
+  )
   const player = usePlayer()
   const speed = usePlaybackRateOptions()
   const transportRef = useRef<HTMLButtonElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const fullscreenButtonRef = useRef<HTMLButtonElement>(null)
-  const [expanded, setExpanded] = useState(false)
+  const { expanded, setExpanded, fullscreenButtonRef, popoverProps } = useFullscreenFallback(containerRef)
 
   const active = (started || !paused) && !error
-  const full = isFullscreen || expanded
+  const fillsScreen = isFullscreen || expanded
   const action = paused ? m.video_play() : m.video_pause()
   const playback = ended ? m.video_replay() : action
   const TransportIcon = paused ? PlayIcon : PauseIcon
   const sound = muted ? m.video_unmute() : m.video_mute()
-  const fullscreen = full ? m.video_exit() : m.video_enter()
-  const seconds = Number.isFinite(total) && total > 0 ? total : duration
-  const end = seconds ? formatTime(Math.ceil(seconds)) : undefined
+  const fullscreenLabel = fillsScreen ? m.video_exit() : m.video_enter()
+  const seconds = Number.isFinite(mediaDuration) && mediaDuration > 0 ? mediaDuration : duration
+  const durationLabel = seconds ? formatTime(Math.ceil(seconds)) : undefined
 
   useEffect(() => {
     if (active) transportRef.current?.focus({ preventScroll: true })
@@ -106,31 +108,12 @@ function VideoSkin(props: PlayerProps) {
 
   useHotkey({ keys: 'f', action: 'toggleFullscreen', onActivate: toggleFullscreen, disabled: !active })
 
-  useEffect(() => {
-    if (!expanded) return
-    const container = containerRef.current
-    if (!container) return
-
-    try {
-      if (typeof container.showPopover === 'function') container.showPopover()
-      else container.removeAttribute('popover')
-    } catch {
-      // Preserve the fixed-position fallback if top-layer entry is unavailable.
-      container.removeAttribute('popover')
-    }
-
-    fullscreenButtonRef.current?.focus({ preventScroll: true })
-  }, [expanded])
-
   return (
     <Container
       ref={containerRef}
       aria-label={cover.title}
       tabIndex={-1}
-      popover={expanded ? 'auto' : undefined}
-      onToggle={(event) => {
-        if (event.newState === 'closed') setExpanded(false)
-      }}
+      {...popoverProps}
       data-video-expanded={expanded ? '' : undefined}
       className={cn(
         '[&:fullscreen]:m-0 [&:fullscreen]:size-full [&:fullscreen]:rounded-none [&:fullscreen]:bg-black [&:fullscreen]:[&_video]:h-full',
@@ -181,7 +164,7 @@ function VideoSkin(props: PlayerProps) {
                   </MuteButton>
                 )}
 
-                {ended ? <span>{end}</span> : <Time.Value type='current' />}
+                {ended ? <span>{durationLabel}</span> : <Time.Value type='current' />}
                 <TimeSlider.Root
                   className={cn(
                     'group/rail relative mx-3 flex h-11 min-w-0 flex-1 cursor-pointer touch-pan-y items-center @max-[455px]:mx-2.25',
@@ -198,7 +181,7 @@ function VideoSkin(props: PlayerProps) {
                     type='pointer'
                   />
                 </TimeSlider.Root>
-                <span className='@max-[345px]:hidden'>{end}</span>
+                <span className='@max-[345px]:hidden'>{durationLabel}</span>
 
                 {speed && (
                   <label className={cn(controlClassName, 'ml-1 @max-[455px]:ml-0')}>
@@ -225,11 +208,11 @@ function VideoSkin(props: PlayerProps) {
                   ref={fullscreenButtonRef}
                   type='button'
                   className={controlClassName}
-                  aria-label={fullscreen}
-                  title={fullscreen}
+                  aria-label={fullscreenLabel}
+                  title={fullscreenLabel}
                   onClick={toggleFullscreen}
                 >
-                  {full ? <MinimizeIcon aria-hidden='true' /> : <MaximizeIcon aria-hidden='true' />}
+                  {fillsScreen ? <MinimizeIcon aria-hidden='true' /> : <MaximizeIcon aria-hidden='true' />}
                 </button>
               </div>
             </Controls.Content>
@@ -244,11 +227,7 @@ function VideoSkin(props: PlayerProps) {
         </>
       ) : (
         <>
-          {artwork ? (
-            <VideoCover {...cover} artwork={artwork} duration={end} />
-          ) : (
-            number !== undefined && <VideoCover {...cover} number={number} duration={end} />
-          )}
+          <VideoCover {...cover} duration={durationLabel} />
           {error && <output className={noticeClassName}>{m.video_failure()}</output>}
         </>
       )}

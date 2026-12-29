@@ -1,37 +1,49 @@
 import type { Locale } from '@/paraglide/runtime'
-import type { PostSummary } from './types'
 
 import { allPosts } from 'content-collections'
 
 import { isLocale } from '@/paraglide/runtime'
 
-export function isPublishedPost(post: (typeof allPosts)[number]) {
-  return Date.parse(post.availableAt) <= Date.now()
+type Post = (typeof allPosts)[number]
+
+export function isPublishedPost(post: Post, now = Date.now()) {
+  return Date.parse(post.availableAt) <= now
 }
 
-type Post = (typeof allPosts)[number]
+const byDate = allPosts.toSorted(
+  (left, right) =>
+    Date.parse(right.publishedAt) - Date.parse(left.publishedAt) || left.slug.localeCompare(right.slug, 'en'),
+)
 
 let published: Post[] = []
 let nextRelease = 0
 
-export function publishedPosts() {
-  if (import.meta.env.DEV) return allPosts
+export function publishedPosts({ preview = import.meta.env.DEV } = {}) {
+  if (preview) return byDate
 
   const now = Date.now()
   if (now < nextRelease) return published
 
   nextRelease = Number.POSITIVE_INFINITY
-  published = allPosts.filter((post) => {
-    const release = Date.parse(post.availableAt)
-    if (release > now) nextRelease = Math.min(nextRelease, release)
+  published = byDate.filter((post) => {
+    if (isPublishedPost(post, now)) return true
 
-    return release <= now
+    nextRelease = Math.min(nextRelease, Date.parse(post.availableAt))
+    return false
   })
 
   return published
 }
 
-function summarizePost(post: Post, editions: Post[]): PostSummary {
+// Feeds generated just before a scheduled release must expire by the time it goes live.
+export function postFeedCacheControl() {
+  if (import.meta.env.DEV) return 'no-store'
+
+  const maxAge = Math.max(0, Math.min(3600, Math.floor((nextRelease - Date.now()) / 1000)))
+  return `public, max-age=${maxAge}`
+}
+
+function summarizePost(post: Post, editions: Post[]) {
   return {
     slug: post.slug,
     title: post.title,
@@ -69,16 +81,12 @@ export function findPost(slug: string, locale: Locale, fallbackLocale?: Locale) 
   }
 }
 
-export function listPosts(locale: Locale, limit: number | null = null): PostSummary[] {
+export function listPosts(locale: Locale, limit: number | null = null) {
   const publishedList = publishedPosts()
   const editions = Map.groupBy(publishedList, (post) => post.slug)
 
   return publishedList
     .filter((post) => post.locale === locale)
-    .toSorted(
-      (left, right) =>
-        Date.parse(right.publishedAt) - Date.parse(left.publishedAt) || left.slug.localeCompare(right.slug, 'en'),
-    )
     .slice(0, limit ?? undefined)
     .map((post) => summarizePost(post, editions.get(post.slug) ?? []))
 }

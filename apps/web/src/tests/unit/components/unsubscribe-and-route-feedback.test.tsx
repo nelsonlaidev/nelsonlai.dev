@@ -2,7 +2,7 @@ import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 import { ORPCError } from '@orpc/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { NavigationSpinner } from '@/components/navigation-spinner'
 import { RouteError } from '@/components/route-error'
@@ -36,6 +36,7 @@ vi.mock('motion/react', async (importOriginal) => ({
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal()),
   Link: (props: MockLinkProps) => <a href={props.to}>{props.children}</a>,
+  useNavigate: () => vi.fn<() => Promise<void>>(),
   useRouter: () => ({ invalidate: fixture.invalidate }),
 }))
 
@@ -73,6 +74,8 @@ beforeEach(() => {
   })
   fixture.unsubscribe.mockResolvedValue()
 })
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('Public system states with isolated API fixtures', () => {
   test('missing token stays invalid and never inspects or writes', () => {
@@ -136,6 +139,9 @@ describe('Public system states with isolated API fixtures', () => {
   })
 
   test('route error retries the router before resetting its boundary', async () => {
+    // The receiver can retry a route without a canvas rendering context in jsdom.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+
     render(<RouteError error={new Error('Local fixture')} reset={fixture.reset} info={{ componentStack: '' }} />)
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: m.common_retry() }))

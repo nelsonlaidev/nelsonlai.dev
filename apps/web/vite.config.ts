@@ -18,18 +18,10 @@ import { languageIconsPlugin } from './vite-plugins/language-icons.ts'
 import { ogArtworkPlugin } from './vite-plugins/og-artwork.ts'
 import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
+import { emailFontPath, publicAssetsPlugin } from './vite-plugins/public-assets.ts'
 import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
 
 const resolveFromWeb = createRequire(import.meta.url).resolve
-const emailFontPath = '/fonts/geist-latin-wght-normal.woff2'
-const publicAssets = [
-  {
-    url: emailFontPath,
-    source: resolveFromWeb('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'),
-    type: 'font/woff2',
-  },
-  { url: '/mark.svg', source: resolveFromWeb('@nelsonlaidev/brand/mark.svg'), type: 'image/svg+xml' },
-]
 const ogBaseFontFiles = [
   '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
   '@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2',
@@ -86,31 +78,7 @@ const config = defineConfig({
     external: ['sharp'],
   },
   plugins: [
-    {
-      name: 'workspace-public-assets',
-      configureServer(server) {
-        server.middlewares.use((request, response, next) => {
-          const url = request.url?.split('?')[0]
-          const asset = publicAssets.find((item) => item.url === url)
-          if (!asset || (request.method !== 'GET' && request.method !== 'HEAD')) {
-            next()
-            return
-          }
-
-          const data = readFileSync(asset.source)
-          response.setHeader('Content-Type', asset.type)
-          response.setHeader('Content-Length', data.byteLength)
-          if (url === emailFontPath) response.setHeader('Access-Control-Allow-Origin', '*')
-          response.end(request.method === 'HEAD' ? undefined : data)
-        })
-      },
-      generateBundle() {
-        if (this.environment.name !== 'client') return
-        for (const asset of publicAssets) {
-          this.emitFile({ type: 'asset', fileName: asset.url.slice(1), source: readFileSync(asset.source) })
-        }
-      },
-    },
+    publicAssetsPlugin(),
     languageIconsPlugin(),
     ogArtworkPlugin,
     ogFontsPlugin(),
@@ -120,6 +88,7 @@ const config = defineConfig({
     paraglidePlugin,
     devtools(),
     nitro({
+      compressPublicAssets: { brotli: true, gzip: true },
       exportConditions: ['!unwasm'],
       routeRules: {
         // Email clients load this public font from a different origin.

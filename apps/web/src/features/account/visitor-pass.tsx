@@ -1,25 +1,22 @@
 import type { Session } from '@nelsonlaidev/auth'
 
-import { authClient } from '@nelsonlaidev/auth/client'
 import { devices } from '@nelsonlaidev/brand/devices'
 import { Logo } from '@nelsonlaidev/brand/logo'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
-import { toast } from '@nelsonlaidev/ui/components/toast'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useHydrated, useRouter } from '@tanstack/react-router'
+import { useHydrated } from '@tanstack/react-router'
 import { PencilIcon, ShuffleIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { primaryActionStyle } from '@/components/action-styles'
 import { UserAvatar } from '@/components/user-avatar'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
-import { orpc } from '@/lib/orpc-client'
 import { avatarColor, avatarSeed, defaultAvatarSeed, visitorColors, visitorSprites } from '@/lib/pixel-avatar'
 import { m } from '@/paraglide/messages'
+
+import { useAvatarMutation } from './account.queries'
 
 type VisitorPassProps = {
   user?: Session['user']
@@ -267,30 +264,5 @@ export function VisitorPass(props: VisitorPassProps) {
         </div>
       </div>
     </div>
-  )
-}
-
-export function useAvatarMutation() {
-  const queryClient = useQueryClient()
-  const router = useRouter()
-  const { refetch } = authClient.useSession()
-
-  return useMutation(
-    orpc.account.updateAvatar.mutationOptions({
-      onSuccess: async () => {
-        await Promise.all([
-          refetch(),
-          router.invalidate(),
-          ...[orpc.guestbook.key(), orpc.comments.key(), orpc.admin.key()].map(async (queryKey) =>
-            queryClient.invalidateQueries({ queryKey }),
-          ),
-        ])
-
-        toast.add({ type: 'success', title: m.success_avatar_updated() })
-      },
-      onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_update_avatar_failed()) })
-      },
-    }),
   )
 }

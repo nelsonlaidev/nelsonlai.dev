@@ -33,7 +33,7 @@ vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toas
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {
     guestbook: {
-      list: { key: () => ['local-guestbook'] },
+      key: () => ['local-guestbook'],
       create: { mutationOptions: (options: object) => ({ ...options, mutationFn: fixture.create }) },
     },
   },

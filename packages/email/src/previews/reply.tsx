@@ -17,5 +17,6 @@ ReplyEmailPreview.PreviewProps = {
   postTitle: 'Designing for small screens',
   postUrl: 'https://example.invalid/blog/designing-for-small-screens',
   siteUrl: 'http://localhost:3000',
+  settingsUrl: 'https://example.invalid/account/settings',
   unsubscribeUrl: 'https://example.invalid/unsubscribe?token=preview-only',
 } satisfies ReplyEmailTemplateProps

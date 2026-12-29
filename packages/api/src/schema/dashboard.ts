@@ -1,11 +1,11 @@
 import * as z from 'zod'
 
-const day = z.object({ date: z.iso.date(), value: z.number().nonnegative() })
+export const DailyValueSchema = z.object({ date: z.iso.date(), value: z.number().nonnegative() })
 const metric = z.object({ name: z.string(), value: z.number().nonnegative() })
 
 const historySchema = z.object({
   checkedAt: z.number(),
-  days: z.array(day),
+  days: z.array(DailyValueSchema),
 })
 
 export const ContributionsSchema = z.object({

@@ -14,11 +14,11 @@ import { getPageMetadata } from '@/features/pages/pages.functions'
 import { postIndexOptions } from '@/features/posts/post-index'
 import { projectIndexOptions } from '@/features/projects/project-index'
 import { createJsonLdWebPage } from '@/lib/json-ld'
-import { LOCALE_LABELS } from '@/lib/locales'
+import { LOCALE_OPTIONS } from '@/lib/locales'
 import { getOgImagePath } from '@/lib/og'
 import { createSeoHead, socialTitle } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
-import { getLocale, isLocale, locales, localizeHref } from '@/paraglide/runtime'
+import { getLocale, isLocale, localizeHref } from '@/paraglide/runtime'
 
 type Selection = { page?: string; locale?: Locale; platform?: string }
 
@@ -216,7 +216,7 @@ function BrandPage() {
               className='pl-3.5 font-book tracking-label'
               aria-label={m.brand_language()}
               value={locale}
-              options={locales.map((value) => ({ value, label: LOCALE_LABELS[value], lang: value }))}
+              options={LOCALE_OPTIONS}
               onValueChange={(value) => {
                 if (isLocale(value)) change({ locale: value })
               }}

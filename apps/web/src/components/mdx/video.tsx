@@ -1,3 +1,5 @@
+import type { VideoCoverDetails } from './video-cover'
+
 import { cn } from '@nelsonlaidev/ui/cn'
 import { CatchBoundary, useHydrated } from '@tanstack/react-router'
 import { lazy, Suspense, useId } from 'react'
@@ -41,11 +43,14 @@ export function Video(props: VideoProps) {
   const path = src.split(/[?#]/)[0] ?? src
   const filename = name ?? path.split('/').at(-1) ?? 'Video'
   const caption = title ?? filename
-  const hasCover = !!artwork || (!!title && number !== undefined)
   const media = { src, width: 1920, height: 1080, 'aria-label': caption, playsInline: true, preload: 'none', ...rest }
 
+  let cover: VideoCoverDetails | undefined
+  if (artwork) cover = { title: caption, shortTitle, name: filename, artwork }
+  else if (title && number !== undefined) cover = { title, shortTitle, name: filename, number }
+
   // Native playback keeps captions, autoplay and explicit browser controls intact.
-  const enhanced = hydrated && !native && controls && !media.children && !media.autoPlay && hasCover
+  const canEnhance = hydrated && !native && controls && !media.children && !media.autoPlay
 
   // Authors can provide caption tracks as children or a text description for silent recordings.
   // oxlint-disable-next-line jsx-a11y/media-has-caption
@@ -68,17 +73,13 @@ export function Video(props: VideoProps) {
       aria-label={caption}
       aria-describedby={description ? descriptionId : undefined}
     >
-      {enhanced ? (
+      {canEnhance && cover ? (
         <CatchBoundary getResetKey={() => src} errorComponent={() => fallback}>
           <Suspense fallback={fallback}>
             <VideoPlayer
               key={src}
               media={media}
-              title={caption}
-              shortTitle={shortTitle}
-              name={filename}
-              number={number}
-              artwork={artwork}
+              cover={cover}
               duration={duration ?? videoDurations.get(path)}
               silent={silent}
             />

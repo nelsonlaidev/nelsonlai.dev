@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
 
 import { MainLayout } from '@/components/main-layout'
-import { projectSearch } from '@/features/projects/project-card'
+import { projectSearch } from '@/features/projects/project-navigation'
 
 export const Route = createFileRoute('/_main')({
   validateSearch: projectSearch,

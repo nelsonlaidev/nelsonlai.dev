@@ -9,6 +9,7 @@ import { useId, useMemo, useRef, useState } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
+import { dialIndexForKey } from '@/components/rotary-dial'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
@@ -39,12 +40,11 @@ const positioned =
   'absolute left-(--x) top-(--y) w-(--w) h-(--h) max-[701px]:left-(--mx) max-[701px]:top-(--my) max-[701px]:w-(--mw) max-[701px]:h-(--mh)'
 
 export function AdminTrendChart() {
-  const [range, setRange] = useState(1)
+  const [periodIndex, setPeriodIndex] = useState(1)
   const [mode, setMode] = useState<'line' | 'bar'>('line')
-  const [solo, setSolo] = useState<Series | null>(null)
+  const [hiddenSeries, setHiddenSeries] = useState<Series | null>(null)
   const [drawn, setDrawn] = useState(false)
-  const dragRef = useRef<{ x: number; y: number; start: number; moved: boolean } | null>(null)
-  const days = periods[range] ?? 30
+  const days = periods[periodIndex] ?? 30
   const query = useQuery(
     orpc.admin.trends.queryOptions({
       input: { days, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
@@ -103,10 +103,10 @@ export function AdminTrendChart() {
               <button
                 type='button'
                 key={key}
-                aria-pressed={!solo || solo === key}
+                aria-pressed={hiddenSeries !== key}
                 className='flex min-h-6 items-center gap-[.65cqw] rounded-control text-[clamp(12px,1.42cqw,16px)] font-[445] aria-[pressed=false]:line-through aria-[pressed=false]:opacity-62 max-[701px]:gap-[1.4cqw] max-[701px]:text-[clamp(11px,3.35cqw,15px)]'
                 onClick={() => {
-                  setSolo(solo && solo !== key ? null : (series.find((value) => value !== key) ?? null))
+                  setHiddenSeries(hiddenSeries === key ? null : key)
                 }}
               >
                 <i
@@ -129,68 +129,17 @@ export function AdminTrendChart() {
           {query.data?.length === 0 && m.admin_dashboard_trends_no_data()}
           {query.data && query.data.length > 0 && (
             <ActivityPlot
-              key={String(days) + mode + (solo ?? '')}
+              key={`${days}-${mode}-${hiddenSeries ?? 'all'}`}
               days={query.data}
               mode={mode}
               labels={labels}
-              visible={series.filter((key) => !solo || solo === key)}
+              visible={series.filter((key) => hiddenSeries !== key)}
             />
           )}
         </div>
       </div>
 
-      <button
-        type='button'
-        style={{ ...monitorPart('dial'), transform: `rotate(${String((range - 1) * 60)}deg)` }}
-        aria-label={`${m.admin_range()} · ${period}`}
-        title={m.admin_hint()}
-        className={cn(
-          positioned,
-          'translate-none cursor-grab touch-none rounded-full active:cursor-grabbing active:transition-none motion-safe:transition-transform motion-safe:duration-290 motion-safe:ease-[cubic-bezier(.23,.81,.33,1.21)]',
-        )}
-        onPointerDown={(event) => {
-          if (event.button !== 0 || !event.isPrimary) return
-          event.currentTarget.setPointerCapture(event.pointerId)
-          dragRef.current = { x: event.clientX, y: event.clientY, start: range, moved: false }
-        }}
-        onPointerMove={(event) => {
-          const start = dragRef.current
-          if (!start || event.currentTarget.clientWidth <= 0) return
-
-          const delta = event.clientX - start.x + start.y - event.clientY
-          if (Math.abs(delta) > 5) start.moved = true
-          if (start.moved)
-            setRange(
-              Math.max(0, Math.min(2, start.start + Math.round(delta / (event.currentTarget.clientWidth * 0.37)))),
-            )
-        }}
-        onPointerCancel={() => {
-          dragRef.current = null
-        }}
-        onPointerUp={() => {
-          if (dragRef.current && !dragRef.current.moved) setRange((range + 1) % 3)
-          dragRef.current = null
-        }}
-        onClick={(event) => {
-          if (!event.detail && !dragRef.current) setRange((range + 1) % 3)
-        }}
-        onKeyDown={(event) => {
-          const next = new Map([
-            ['ArrowLeft', range - 1],
-            ['ArrowDown', range - 1],
-            ['ArrowRight', range + 1],
-            ['ArrowUp', range + 1],
-            ['Home', 0],
-            ['End', 2],
-          ]).get(event.key)
-          if (next === undefined) return
-
-          event.preventDefault()
-          setRange(Math.min(2, Math.max(0, next)))
-        }}
-      >
-        <i className='absolute top-[9%] left-[47.9%] h-[24%] w-[4.2%] rounded-full bg-[#ff621e] shadow-[0_0_0_1px_#16161677,inset_0_1px_2px_#fff5,0_0_6px_#ec43062b]' />
-      </button>
+      <PeriodDial index={periodIndex} period={period} onChange={setPeriodIndex} />
 
       {(['line', 'bar'] as const).map((key) => (
         <button
@@ -217,6 +166,63 @@ export function AdminTrendChart() {
   )
 }
 
+function PeriodDial(props: { index: number; period: string; onChange: (index: number) => void }) {
+  const { index, period, onChange } = props
+  const lastIndex = periods.length - 1
+  const nextIndex = (index + 1) % periods.length
+  const dragRef = useRef<{ x: number; y: number; startIndex: number; moved: boolean } | null>(null)
+
+  return (
+    <button
+      type='button'
+      style={{ ...monitorPart('dial'), transform: `rotate(${String((index - 1) * 60)}deg)` }}
+      aria-label={`${m.admin_range()} · ${period}`}
+      title={m.admin_hint()}
+      className={cn(
+        positioned,
+        'translate-none cursor-grab touch-none rounded-full active:cursor-grabbing active:transition-none motion-safe:transition-transform motion-safe:duration-290 motion-safe:ease-[cubic-bezier(.23,.81,.33,1.21)]',
+      )}
+      onPointerDown={(event) => {
+        if (event.button !== 0 || !event.isPrimary) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        dragRef.current = { x: event.clientX, y: event.clientY, startIndex: index, moved: false }
+      }}
+      onPointerMove={(event) => {
+        const drag = dragRef.current
+        const width = event.currentTarget.clientWidth
+        if (!drag || width <= 0) return
+
+        // Dragging up or right advances the dial. Once dragged, release is no longer a click.
+        const distance = event.clientX - drag.x + drag.y - event.clientY
+        if (!drag.moved && Math.abs(distance) <= 5) return
+
+        drag.moved = true
+        const steps = Math.round(distance / (width * 0.37))
+        onChange(Math.max(0, Math.min(lastIndex, drag.startIndex + steps)))
+      }}
+      onPointerCancel={() => {
+        dragRef.current = null
+      }}
+      onPointerUp={() => {
+        if (dragRef.current && !dragRef.current.moved) onChange(nextIndex)
+        dragRef.current = null
+      }}
+      onClick={(event) => {
+        if (!event.detail && !dragRef.current) onChange(nextIndex)
+      }}
+      onKeyDown={(event) => {
+        const next = dialIndexForKey(event.key, index, periods.length)
+        if (next === null) return
+
+        event.preventDefault()
+        onChange(Math.min(lastIndex, Math.max(0, next)))
+      }}
+    >
+      <i className='absolute top-[9%] left-[47.9%] h-[24%] w-[4.2%] rounded-full bg-[#ff621e] shadow-[0_0_0_1px_#16161677,inset_0_1px_2px_#fff5,0_0_6px_#ec43062b]' />
+    </button>
+  )
+}
+
 type ActivityPlotProps = {
   days: AdminTrendsOutput
   mode: 'bar' | 'line'
@@ -236,7 +242,8 @@ function ActivityPlot(props: ActivityPlotProps) {
   )
 
   // NL–09 has four equal grid intervals and centers each day in its own column.
-  const maximum = Math.max(4, 4 * Math.ceil(Math.max(...days.flatMap((day) => visible.map((key) => day[key]))) / 4))
+  const peak = Math.max(...days.flatMap((day) => visible.map((key) => day[key])))
+  const maximum = Math.max(4, 4 * Math.ceil(peak / 4))
   const step = 100 / days.length
   const x = (index: number) => (index + 0.5) * step
   const y = (value: number) => 100 * (1 - value / maximum)
@@ -255,7 +262,9 @@ function ActivityPlot(props: ActivityPlotProps) {
     const rect = event.currentTarget.getBoundingClientRect()
     if (rect.width <= 0) return
 
-    setCursor(Math.min(last, Math.max(0, Math.floor(((event.clientX - rect.left) * days.length) / rect.width))))
+    const offset = event.clientX - rect.left
+    const dayIndex = Math.floor((offset * days.length) / rect.width)
+    setCursor(Math.min(last, Math.max(0, dayIndex)))
     setInspecting(true)
   }
 

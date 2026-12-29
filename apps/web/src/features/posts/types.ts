@@ -1,26 +1,4 @@
-import type { Outputs } from '@nelsonlaidev/api/routers'
-import type { Post } from 'content-collections'
-import type { Locale } from '@/paraglide/runtime'
+import type { findPost, listPosts } from './posts.server'
 
-export type PostSummary = Pick<
-  Post,
-  | 'slug'
-  | 'title'
-  | 'description'
-  | 'publishedAt'
-  | 'updatedAt'
-  | 'topic'
-  | 'cartridge'
-  | 'lead'
-  | 'summary'
-  | 'keywords'
-  | 'ogVersion'
-> & {
-  shortLabel?: string
-  minutes: number
-  englishTitle: string
-  translatedTitles?: string[]
-}
-export type PostDetail = PostSummary & Pick<Post, 'code' | 'toc'> & { locale: Locale }
-
-export type PostStats = Outputs['posts']['stats'][number]
+export type PostSummary = ReturnType<typeof listPosts>[number]
+export type PostDetail = NonNullable<ReturnType<typeof findPost>>

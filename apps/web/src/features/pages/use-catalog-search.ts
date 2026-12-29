@@ -3,7 +3,8 @@ import type { ZodType } from 'zod'
 import { useHydrated, useRouter } from '@tanstack/react-router'
 import { useLayoutEffect, useRef, useState } from 'react'
 
-import { useLocaleHandoff } from '@/features/posts/use-locale-handoff'
+import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
+import { normalizeSearch } from '@/lib/search'
 
 // Match the router's scroll snapshot to the filters that produced that layout.
 // Keep the original list key while a masked project dialog changes the URL.
@@ -47,5 +48,5 @@ export function useCatalogSearch<T extends { query: string }>(
     }
   }, [searching])
 
-  return { initial, inputRef, query, searching, setQuery: setValue }
+  return { initial, inputRef, query, term: normalizeSearch(query), searching, setQuery: setValue }
 }
