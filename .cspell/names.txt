@@ -36,6 +36,7 @@ shiki
 shikijs
 spotify
 takumi
+tegami
 tokyo
 tsgolint
 umami

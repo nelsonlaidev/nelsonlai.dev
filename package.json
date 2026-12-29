@@ -26,6 +26,7 @@
     "spellcheck": "cspell lint --no-progress",
     "storybook": "turbo run storybook --filter=@nelsonlaidev/storybook",
     "storybook:build": "turbo run storybook:build --filter=@nelsonlaidev/storybook",
+    "tegami": "node scripts/tegami.ts",
     "test:e2e": "pnpm --filter @nelsonlaidev/web test:e2e",
     "test:e2e:inspector": "pnpm --filter @nelsonlaidev/web test:e2e:inspector",
     "test:e2e:install": "pnpm --filter @nelsonlaidev/web test:e2e:install",
@@ -53,6 +54,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "tegami": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:"
   },
