@@ -4,9 +4,6 @@ node_modules/
 # Turborepo
 .turbo/
 
-# TypeScript
-tsconfig.tsbuildinfo
-
 # Environment Variables
 .env
 .env.*

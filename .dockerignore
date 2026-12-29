@@ -22,7 +22,6 @@
 **/node_modules
 **/.DS_Store
 **/.turbo
-**/*.tsbuildinfo
 **/dist
 **/src/env.ts
 

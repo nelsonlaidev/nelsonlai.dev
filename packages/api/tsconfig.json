@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "jsx": "react-jsx",
-    "types": ["@total-typescript/ts-reset", "node"]
+    "types": ["@total-typescript/ts-reset", "node"],
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo"
   },
   "extends": "@nelsonlaidev/typescript-config/library.json",
   "include": ["**/*.ts", "**/*.tsx"]
