@@ -28,6 +28,7 @@ londres
 macbook
 nelsonlai
 nelsonlaidev
+nodebox
 noto
 orbstack
 paraglide
