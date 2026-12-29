@@ -1,6 +1,5 @@
 FROM node:24-bookworm-slim AS base
 WORKDIR /app
-COPY .varlock/config.json ./.varlock/config.json
 
 FROM base AS tools
 COPY package.json pnpm-workspace.yaml ./

@@ -13,7 +13,6 @@
 .git/refs/*
 !.git/refs/heads/
 !.git/refs/heads/**
-!.varlock/config.json
 !apps/
 apps/*
 !apps/web/
