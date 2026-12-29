@@ -3,12 +3,8 @@ antec
 asus
 bowser
 bradlc
-calleja
 cleanshot
-cobe
 codesandbox
-dmno
-facebook
 figma
 fuma
 fumadocs
@@ -16,7 +12,6 @@ ghostty
 googlebot
 iina
 inlang
-instagram
 karabiner
 keka
 keychron
@@ -34,7 +29,6 @@ orbstack
 paraglide
 paralleldrive
 planetscale
-reactquery
 ryzen
 sandpack
 scoutly
@@ -51,4 +45,3 @@ uprest
 vocs
 wakatime
 wevm
-youtube
