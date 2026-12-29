@@ -22,7 +22,7 @@ export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<
         const userName = user?.name ?? m.common_labels_deleted_user()
 
         return (
-          <div className='flex min-w-0 items-center gap-3.25 max-[1151px]:gap-2.5 max-[701px]:items-start max-[701px]:gap-3'>
+          <span className='flex min-w-0 items-center gap-3.25 max-[1151px]:gap-2.5 max-[701px]:items-start max-[701px]:gap-3'>
             <UserAvatar
               id={user?.id}
               name={userName}
@@ -48,7 +48,7 @@ export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<
                 {row.original.body || m.admin_deleted()}
               </span>
             </span>
-          </div>
+          </span>
         )
       },
     },

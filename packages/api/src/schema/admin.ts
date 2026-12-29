@@ -38,12 +38,12 @@ export const ModerateInputSchema = z.object({
   action: z.enum(['suspend', 'resume', 'remove', 'restore']),
 })
 
-const totals = {
+export const DirectoryTotalsSchema = z.object({
   all: z.number(),
   middle: z.number(),
   flagged: z.number(),
   days: z.array(DailyValueSchema),
-}
+})
 
 export const ListCommentsOutputSchema = z.object({
   author: UserSummarySchema.nullable(),
@@ -62,7 +62,6 @@ export const ListCommentsOutputSchema = z.object({
       user: UserSummarySchema.extend({ email: z.string() }).nullable(),
     }),
   ),
-  ...totals,
   pageCount: z.number(),
   totalCount: z.number(),
 })
@@ -75,7 +74,6 @@ export const ListUsersOutputSchema = z.object({
       createdAt: z.date(),
     }),
   ),
-  ...totals,
   pageCount: z.number(),
   totalCount: z.number(),
 })

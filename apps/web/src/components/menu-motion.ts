@@ -20,7 +20,7 @@ export function dismissMenu(panel: HTMLElement | null, after: () => void) {
 
   panel?.style.removeProperty('translate')
 
-  if (!panel || !globalThis.matchMedia('(max-width: 800px) and (prefers-reduced-motion: no-preference)').matches) {
+  if (!panel || !globalThis.matchMedia('(width < 801px) and (prefers-reduced-motion: no-preference)').matches) {
     after()
     return
   }

@@ -66,7 +66,7 @@ export const StatesAndComposition = meta.story({
         <PlusIcon aria-hidden='true' data-icon='inline-start' />
         Add item
       </Button>
-      <Button nativeButton={false} render={<a href='#local-destination' />}>
+      <Button nativeButton={false} render={<a href='./dial.svg' />}>
         Local link
         <ArrowRightIcon aria-hidden='true' data-icon='inline-end' />
       </Button>

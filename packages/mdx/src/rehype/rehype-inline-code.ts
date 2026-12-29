@@ -41,6 +41,13 @@ async function transformer(tree: Root) {
     if (!code || !lang) return
 
     const isLang = !lang.startsWith('.')
+    // Keep unknown suffixes literal instead of failing the entire document.
+    if (
+      isLang &&
+      !['plaintext', 'text', 'txt', 'ansi'].includes(lang) &&
+      !highlighter.getLoadedLanguages().includes(lang)
+    )
+      return
 
     const hast = highlighter.codeToHast(code, {
       themes: INLINE_SHIKI_THEMES,

@@ -5,6 +5,7 @@ import { useLayoutEffect, useState } from 'react'
 import { m } from '@/paraglide/messages'
 
 const defaults = { size: 18, width: 45 }
+let unsaved: typeof defaults | undefined
 const minimumSize = 16
 const maximumSize = 22
 export const wideReadingWidth = 51
@@ -18,6 +19,11 @@ export function useReadingPreferences() {
     function read(event?: StorageEvent) {
       if (event && event.key !== null && event.key !== readingPreferencesKey) return
 
+      if (event) unsaved = undefined
+      if (unsaved) {
+        setSettings(unsaved)
+        return
+      }
       try {
         const value = JSON.parse(localStorage.getItem(readingPreferencesKey) ?? 'null') as typeof defaults | null
 
@@ -60,8 +66,10 @@ export function useReadingPreferences() {
 function save(settings: typeof defaults) {
   try {
     localStorage.setItem(readingPreferencesKey, JSON.stringify(settings))
+    unsaved = undefined
   } catch {
-    // Apply the choice to this page even when storage is disabled.
+    // Keep newly mounted controls in sync when storage is blocked.
+    unsaved = settings
   }
 
   globalThis.dispatchEvent(new CustomEvent(readingPreferencesKey, { detail: settings }))

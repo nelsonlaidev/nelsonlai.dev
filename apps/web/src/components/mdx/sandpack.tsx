@@ -141,7 +141,7 @@ function SandboxPanels() {
   const { code } = useActiveCode()
   const { sandpack } = useSandpack()
   const { refresh } = useSandpackNavigation()
-  const { copy, copied, inputProps } = useCopyFeedback(m.blog_code_copied())
+  const { copy, copied, inputProps } = useCopyFeedback(m.blog_code_copied(), exitFullscreen)
   const copyLabel = copied ? m.blog_code_copied() : m.common_aria_labels_copy_code()
   const fillsScreen = fullscreen || expanded
   const fullscreenLabel = fillsScreen ? m.video_exit() : m.video_enter()
@@ -164,19 +164,16 @@ function SandboxPanels() {
     }
   }, [])
 
+  async function exitFullscreen() {
+    setExpanded(false)
+    if (document.fullscreenElement && document.fullscreenElement === layoutRef.current) await document.exitFullscreen()
+  }
+
   async function toggleFullscreen() {
     const layout = layoutRef.current
     if (!layout) return
 
-    if (document.fullscreenElement === layout) {
-      await document.exitFullscreen()
-      return
-    }
-
-    if (expanded) {
-      setExpanded(false)
-      return
-    }
+    if (document.fullscreenElement === layout || expanded) return exitFullscreen()
 
     try {
       if (typeof layout.requestFullscreen === 'function') {

@@ -1,7 +1,7 @@
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { QueryCache, QueryClient } from '@tanstack/react-query'
 
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { m } from '@/paraglide/messages'
 
 export function createQueryClient() {
@@ -15,7 +15,7 @@ export function createQueryClient() {
         toast.add({
           id: `query:${query.queryHash}`,
           type: 'error',
-          title: getMutationErrorMessage(error, m.common_error()),
+          title: getRequestErrorMessage(error, m.common_error()),
           actionProps: {
             children: m.common_retry(),
             onClick: () => {

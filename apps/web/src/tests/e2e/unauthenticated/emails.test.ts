@@ -19,9 +19,11 @@ test('reply preview is sandboxed and clicking notification links stays within th
   await expect(frame).toHaveCSS('width', '600px')
   const preview = page.frameLocator('iframe')
   await expect(preview.locator('html')).toHaveAttribute('lang', 'en')
-  const link = preview.getByRole('link', { name: 'Unsubscribe from this thread' })
+  const link = preview.getByRole('link', { name: 'Stop emails about replies to this comment' })
   await link.click()
-  await expect(page.locator('[data-slot="toast"]')).toContainText(`${en.email_preview} · Unsubscribe from this thread`)
+  await expect(page.locator('[data-slot="toast"]')).toContainText(
+    `${en.email_preview} · Stop emails about replies to this comment`,
+  )
   await expect(page).toHaveURL('/emails')
   expect(context.pages()).toHaveLength(1)
   await expect(link).toBeVisible()
@@ -35,7 +37,7 @@ test('comment, locale, length, images and viewport are restored from a shared pr
   await page.getByRole('button', { name: en.email_new_comment }).click()
   const frame = page.frameLocator('iframe')
   await expect(frame.locator('body')).toContainText('Mira Chen')
-  await expect(frame.getByRole('link', { name: 'Unsubscribe from this thread' })).toHaveCount(0)
+  await expect(frame.getByRole('link', { name: 'Stop emails about replies to this comment' })).toHaveCount(0)
   await page.getByRole('combobox', { name: en.email_language }).click()
   await page.getByRole('option', { name: LOCALE_LABELS['zh-TW'], exact: true }).click()
   await expect(frame.locator('html')).toHaveAttribute('lang', 'zh-TW')

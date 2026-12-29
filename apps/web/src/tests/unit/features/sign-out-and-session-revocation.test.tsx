@@ -50,6 +50,7 @@ vi.mock('@/lib/orpc-client', async () => {
     orpc: createTanstackQueryUtils({
       account: {
         listSessions: fixture.sessions,
+        sessionLocations: vi.fn<() => Promise<object>>().mockResolvedValue({}),
         revokeSession: fixture.revoke,
       },
     }),

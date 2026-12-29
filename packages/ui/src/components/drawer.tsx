@@ -130,7 +130,7 @@ export function DrawerContent(props: DrawerContentProps) {
   const swipeAxis = swipeDirection === 'down' || swipeDirection === 'up' ? 'y' : 'x'
 
   return (
-    <DrawerPortal data-slot='drawer-portal'>
+    <DrawerPortal>
       {modal === true && <DrawerOverlay data-snap-points={hasSnapPoints ? '' : undefined} />}
       <DrawerPrimitive.Viewport
         data-slot='drawer-viewport'

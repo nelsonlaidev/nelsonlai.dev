@@ -6,7 +6,6 @@ import { CalendarIcon, ClockIcon, EyeIcon, HeartIcon, HistoryIcon } from 'lucide
 import { useEffect, useRef } from 'react'
 import { useFormatter } from 'use-intl'
 
-import { useFormattedDate } from '@/hooks/use-formatted-date'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
@@ -21,11 +20,10 @@ type BlogHeaderProps = {
 
 export function BlogHeader(props: BlogHeaderProps) {
   const { post, likes } = props
-  const { date, label, color } = postEdition(post)
+  const edition = postEdition(post)
+  const { date, label, color } = edition
   const format = useFormatter()
-  const updated =
-    useFormattedDate(post.updatedAt) ??
-    format.dateTime(new Date(post.updatedAt), 'short', { timeZone: 'Asia/Hong_Kong' })
+  const updated = format.dateTime(new Date(post.updatedAt), 'short', { timeZone: 'Asia/Hong_Kong' })
   const queryClient = useQueryClient()
   const lastIncrementedSlugRef = useRef<string | undefined>(undefined)
   const mutation = useMutation(
@@ -112,7 +110,7 @@ export function BlogHeader(props: BlogHeaderProps) {
         id='reader-art'
         className='relative isolate grid place-items-center before:absolute before:inset-[-10%_-8%] before:-z-1 before:bg-[radial-gradient(var(--edge)_.85px,transparent_1px)] before:mask-[radial-gradient(ellipse,#000_36%,transparent_78%)] before:bg-size-[15px_15px] before:bg-center max-[801px]:hidden [&_img:last-child]:drop-shadow-[0_3px_2px_#0008] [&_svg]:opacity-100 [&>span]:w-[94%]'
       >
-        <Cartridge post={post} />
+        <Cartridge post={post} edition={edition} />
       </div>
     </header>
   )

@@ -28,8 +28,16 @@ const {
 
 export const panelVariants = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const
 export const panelSizes = ['xs', 'sm', 'default', 'lg'] as const
-export const sizeLabels = ['XS', 'S', 'M', 'L'] as const
-export type PanelSettings = { variant: 0 | 1 | 2 | 3 | 4 | 5; size: 0 | 1 | 2 | 3; icon: boolean }
+export const sizeLabels = ['XS', 'S', 'M', 'L'] as const satisfies {
+  length: typeof panelSizes.length
+} & readonly string[]
+type PanelIndex<T extends readonly string[]> =
+  Exclude<keyof T, keyof (readonly string[])> extends `${infer Index extends number}` ? Index : never
+export type PanelSettings = {
+  variant: PanelIndex<typeof panelVariants>
+  size: PanelIndex<typeof panelSizes>
+  icon: boolean
+}
 export type PanelState = PanelSettings & { phase: 'idle' | 'busy' | 'done' }
 export type PanelControls = {
   set: (next: Partial<PanelSettings>) => void
@@ -135,6 +143,7 @@ export function mountNL11(host: HTMLElement, options: PanelOptions): PanelContro
   function range(node: HTMLInputElement, name: 'variant' | 'size') {
     const isDial = node === rotary
     let pointer: number | null = null
+    let axis: 'x' | 'y' | undefined
     let x: number, y: number, start: number, moved: boolean
 
     function update(value: number) {
@@ -151,14 +160,17 @@ export function mountNL11(host: HTMLElement, options: PanelOptions): PanelContro
       if (Math.hypot(event.clientX - x, event.clientY - y) > 3) moved = true
 
       if (isDial) {
-        if (moved) update(start + (Math.abs(dx) > Math.abs(dy) ? dx : -dy) / 80)
+        if (moved) {
+          axis ??= Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+          update(start + (axis === 'x' ? dx : -dy) / 80)
+        }
         return
       }
 
       const horizontal = ((event.clientX - rect.left) * width) / rect.width - slider[0][0]
       const vertical = ((event.clientY - rect.top) * height) / rect.height - slider[0][1]
       const offset = horizontal * (slider[1][0] - slider[0][0]) + vertical * (slider[1][1] - slider[0][1])
-      update((3 * offset) / length(slider) ** 2)
+      update(((panelSizes.length - 1) * offset) / length(slider) ** 2)
     }
 
     node.addEventListener(
@@ -191,6 +203,7 @@ export function mountNL11(host: HTMLElement, options: PanelOptions): PanelContro
         y = event.clientY
         start = state[name]
         moved = false
+        axis = undefined
 
         drag(event)
       },
@@ -212,8 +225,8 @@ export function mountNL11(host: HTMLElement, options: PanelOptions): PanelContro
     for (const type of ['pointercancel', 'lostpointercapture'] as const) {
       node.addEventListener(
         type,
-        () => {
-          pointer = null
+        (event) => {
+          if (pointer === event.pointerId) pointer = null
         },
         { signal },
       )

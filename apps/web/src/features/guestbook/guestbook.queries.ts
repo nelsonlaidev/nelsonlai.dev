@@ -15,7 +15,7 @@ export function guestbookMessagesInfiniteOptions(sort: 'newest' | 'oldest' = 'ne
 
 type MessagePage = Outputs['guestbook']['list']
 
-export function updateGuestbookMessage(
+export async function updateGuestbookMessage(
   client: QueryClient,
   id: string,
   change: { userId: string; like: Outputs['guestbook']['like'] } | { reply: Outputs['guestbook']['reply'] },
@@ -33,6 +33,8 @@ export function updateGuestbookMessage(
     return { ...page, messages: page.messages.with(index, { ...message, ...patch }) }
   }
 
+  if ('reply' in change) void client.invalidateQueries({ queryKey: orpc.admin.key() })
+  await client.cancelQueries({ queryKey })
   // A visitor link may have fetched a single message outside the infinite list.
   client.setQueriesData<MessagePage | InfiniteData<MessagePage>>({ queryKey }, (data) => {
     if (!data) return

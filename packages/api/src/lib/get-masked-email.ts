@@ -7,5 +7,5 @@ export function getMaskedEmail(email: string) {
   const username = email.slice(0, atIndex)
   const domain = email.slice(atIndex + 1)
 
-  return `${username.slice(0, 2)}***@${domain}`
+  return `${username.slice(0, Math.min(2, username.length - 1))}***@${domain}`
 }

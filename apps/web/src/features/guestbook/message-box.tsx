@@ -11,7 +11,7 @@ import { use, useId, useState } from 'react'
 
 import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -51,10 +51,11 @@ export function MessageBox(props: MessageBoxProps) {
         drafts?.discard('')
         form.reset({ body: '' })
         toast.add({ type: 'success', title: m.success_message_created() })
+        void queryClient.invalidateQueries({ queryKey: orpc.admin.key() })
         void queryClient.invalidateQueries({ queryKey: orpc.guestbook.key() })
       },
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_create_message_failed()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_create_message_failed()) })
       },
     }),
   )
@@ -67,7 +68,9 @@ export function MessageBox(props: MessageBoxProps) {
         {user ? (
           <>
             <UserAvatar id={user.id} name={user.name} avatarSeed={user.avatarSeed} author={user.role === 'admin'} />
-            <span>{user.name}</span>
+            <span className='min-w-0 wrap-anywhere' dir='auto'>
+              {user.name}
+            </span>
           </>
         ) : (
           <div className='flex items-center gap-2'>

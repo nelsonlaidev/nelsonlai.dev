@@ -1,7 +1,7 @@
 import type { Plugin } from 'vite'
 
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -14,6 +14,7 @@ import { projectImages } from './og-artwork.ts'
 export const emailFontPath = '/fonts/geist-latin-wght-normal.woff2'
 const resolveFile = createRequire(import.meta.url).resolve
 const moduleId = 'virtual:home-artwork'
+const contentId = 'virtual:content-artwork'
 const publicDir = path.resolve(import.meta.dirname, '../public')
 
 // Preserve the 13:10 and 55:37 frames exactly so the projected controls and prints stay aligned.
@@ -25,11 +26,21 @@ const sources = [
   ...projectImages.map((src) => ({ src, widths: projectWidths })),
 ]
 
+const contentSources = [
+  ...[devices.nl06.src, devices.nl06.dark].map((src) => ({ src, widths: [480, 768, 1080] })),
+  ...globSync('images/{uses,website-icons,blog}/**/*.{png,jpg,webp}', { cwd: publicDir })
+    .toSorted()
+    .map((file) => {
+      const src = `/${file.split(path.sep).join('/')}`
+      return { src, widths: src.startsWith('/images/blog/') ? [480, 768, 1080, 1536] : [48, 96, 144] }
+    }),
+]
+
 type PublicAsset = { data: Buffer; type: string }
 
-async function buildHomeArtwork(assets: Map<string, PublicAsset>) {
+async function buildArtwork(assets: Map<string, PublicAsset>, images: typeof sources) {
   const entries = await Promise.all(
-    sources.map(async ({ src, widths }) => {
+    images.map(async ({ src, widths }) => {
       const image = sharp(await readFile(path.join(publicDir, src)))
       const { width } = await image.metadata()
       const candidates = await Promise.all(
@@ -38,7 +49,7 @@ async function buildHomeArtwork(assets: Map<string, PublicAsset>) {
           .map(async (w) => {
             const data = await image.clone().resize(w).webp({ quality: 90 }).toBuffer()
             const hash = createHash('sha256').update(data).digest('hex').slice(0, 12)
-            const url = `/assets/${path.basename(src, '.webp')}-${w}-${hash}.webp`
+            const url = `/assets/${path.parse(src).name}-${w}-${hash}.webp`
             assets.set(url, { data, type: 'image/webp' })
             return `${url} ${w}w`
           }),
@@ -60,18 +71,21 @@ export function publicAssetsPlugin(): Plugin {
     ],
     ['/mark.svg', { data: readFileSync(resolveFile('@nelsonlaidev/brand/mark.svg')), type: 'image/svg+xml' }],
   ])
-  let artwork: Promise<string> | undefined
+  const artwork = new Map<string, Promise<string>>()
 
   return {
     name: 'workspace-public-assets',
     resolveId(id) {
-      return id === moduleId ? `\0${moduleId}` : null
+      return id === moduleId || id === contentId ? `\0${id}` : null
     },
     async load(id) {
-      if (id !== `\0${moduleId}`) return
-      // Share one set of candidates between server-rendered markup and the client bundle.
-      artwork ??= buildHomeArtwork(assets)
-      return artwork
+      if (id !== `\0${moduleId}` && id !== `\0${contentId}`) return
+      // Share candidates between server and client without loading article URLs on the homepage.
+      const existing = artwork.get(id)
+      if (existing) return existing
+      const candidates = buildArtwork(assets, id === `\0${moduleId}` ? sources : contentSources)
+      artwork.set(id, candidates)
+      return candidates
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {

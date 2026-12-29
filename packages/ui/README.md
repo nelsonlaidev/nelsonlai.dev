@@ -30,6 +30,7 @@ import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 
 const translations = {
   loading: 'Loading',
+  notifications: 'Notifications',
   close: 'Close',
   treeView: 'Files',
   sidebarTitle: 'Navigation',

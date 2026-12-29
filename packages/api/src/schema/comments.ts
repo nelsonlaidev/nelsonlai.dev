@@ -48,11 +48,11 @@ export const CreateCommentInputSchema = PostSlugInputSchema.extend({
   notificationLocale: z.enum(locales).optional(),
 })
 
-export const DeleteCommentInputSchema = z.object({
+export const CommentIdInputSchema = z.object({
   id: z.string().min(1).max(100),
 })
 
-export const VoteCommentInputSchema = DeleteCommentInputSchema.extend({
+export const VoteCommentInputSchema = CommentIdInputSchema.extend({
   isLike: z.literal(true).nullable(),
 })
 

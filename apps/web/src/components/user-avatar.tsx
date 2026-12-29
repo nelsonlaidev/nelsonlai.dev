@@ -6,6 +6,7 @@ import {
   authorPath,
   authorViewBox,
   avatarColor,
+  avatarSeedCount,
   defaultAvatarSeed,
   visitorColors,
   visitorPath,
@@ -30,8 +31,10 @@ export function UserAvatar(props: UserAvatarProps) {
     )
   }
 
-  const count = visitorSprites.length * visitorColors.length
-  const seed = typeof avatarSeed === 'number' ? ((avatarSeed % count) + count) % count : defaultAvatarSeed(id ?? '')
+  const seed =
+    typeof avatarSeed === 'number'
+      ? ((avatarSeed % avatarSeedCount) + avatarSeedCount) % avatarSeedCount
+      : defaultAvatarSeed(id ?? '')
   const index = seed % visitorSprites.length
   const color = visitorColors[avatarColor(seed)]
 

@@ -82,7 +82,7 @@ export function FilteredPosts(props: { posts: PostSummary[] }) {
               data-cartridge-control=''
               className='relative w-[94%] max-[721px]:w-[min(98%,23.5rem)] min-[721px]:max-[1021px]:w-[99%]'
             >
-              <Cartridge post={active} />
+              <Cartridge post={active} edition={active} />
               <button
                 type='button'
                 onClick={() => {

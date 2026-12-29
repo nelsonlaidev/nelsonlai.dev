@@ -43,6 +43,7 @@ test('anonymous ownership starts on first post and stays with the same browser',
     await page.reload()
     await expect(page.getByText(body, { exact: true })).toHaveCount(0)
     expect(await db.query.guestbookMessages.findFirst({ where: { id: message.id } })).toBeUndefined()
+    expect(await db.query.guestbookVisitors.findFirst({ where: { id: visitorId } })).toBeUndefined()
   } finally {
     const [remaining] = await db
       .delete(guestbookMessages)

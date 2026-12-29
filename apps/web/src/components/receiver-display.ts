@@ -208,8 +208,8 @@ export function createReceiver(ctx: CanvasRenderingContext2D, reduced: boolean) 
     grid()
     ctx.shadowBlur = 10
     ctx.shadowColor = orange
-    const zero = [14, 27, 27, 27, 27, 27, 14]
-    ;[[31, 24, 30, 3, 3, 27, 14], zero, zero].forEach((glyph, i) => {
+    const letterR = [30, 27, 27, 30, 28, 26, 25]
+    ;[[31, 24, 24, 30, 24, 24, 31], letterR, letterR].forEach((glyph, i) => {
       glyph.forEach((bits, y) => {
         const dx = time % 5 > 4.82 && y === 3 ? 4 : 0
         for (let x = 0; x < 5; x++) if (bits & (16 >> x)) rect(30 + i * 50 + 8 * x + dx, 42 + y * 8, 8, 8, '#ff7a32')

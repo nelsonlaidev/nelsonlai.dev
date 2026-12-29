@@ -18,6 +18,8 @@ type MockLinkProps = {
 
 const fixture = vi.hoisted(() => ({
   users: vi.fn<() => Promise<object>>(),
+  totals: vi.fn<() => Promise<object>>(),
+  locations: vi.fn<() => Promise<object>>(),
   comments: vi.fn<() => Promise<object>>(),
   sessions: vi.fn<() => Promise<object[]>>(),
   preference: vi.fn<
@@ -55,10 +57,20 @@ vi.mock('@/lib/orpc-client', () => {
   return {
     orpc: {
       admin: {
-        user: { list: query('users', fixture.users) },
-        comment: { list: query('comments', fixture.comments) },
+        user: {
+          totals: query('userTotals', fixture.totals),
+          list: query('users', fixture.users),
+        },
+        comment: {
+          totals: query('commentTotals', fixture.totals),
+          list: query('comments', fixture.comments),
+        },
       },
-      account: { listSessions: query('sessions', fixture.sessions), revokeSession: mutation },
+      account: {
+        listSessions: query('sessions', fixture.sessions),
+        sessionLocations: query('locations', fixture.locations),
+        revokeSession: mutation,
+      },
       notifications: { getEmailPreferences: query('preference', fixture.preference), setEmailPreferences: mutation },
     },
   }
@@ -72,6 +84,8 @@ beforeEach(async () => {
   await setLocale('en', { reload: false })
   vi.resetAllMocks()
 
+  fixture.totals.mockResolvedValue(totals)
+  fixture.locations.mockResolvedValue({})
   fixture.users.mockResolvedValue({ ...totals, users: [], pageCount: 0 })
   fixture.comments.mockResolvedValue({ ...totals, comments: [], pageCount: 0 })
   fixture.sessions.mockResolvedValue([])

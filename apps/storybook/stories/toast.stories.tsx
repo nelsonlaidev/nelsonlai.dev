@@ -125,6 +125,7 @@ function UpdateExample() {
   return (
     <div className='flex gap-3'>
       <Button
+        disabled={!!id}
         onClick={() => {
           setId(manager.add({ type: 'loading', title: 'Preparing local preview', timeout: 0 }))
         }}
@@ -135,6 +136,7 @@ function UpdateExample() {
         disabled={!id}
         onClick={() => {
           if (id) manager.update(id, { type: 'success', title: 'Preview ready', timeout: 5000 })
+          setId(undefined)
         }}
       >
         Complete

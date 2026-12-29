@@ -17,6 +17,7 @@ export function ScrollArea(props: ScrollAreaProps) {
         {children}
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar />
+      <ScrollBar orientation='horizontal' />
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   )

@@ -18,19 +18,24 @@ import { LOCALE_OPTIONS } from '@/lib/locales'
 import { getOgImagePath } from '@/lib/og'
 import { createSeoHead, socialTitle } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
-import { getLocale, isLocale, localizeHref } from '@/paraglide/runtime'
+import { baseLocale, getLocale, isLocale, localizeHref } from '@/paraglide/runtime'
+
+const platforms = [
+  { key: 'image', label: m.brand_image },
+  { key: 'x', label: 'X' },
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'discord', label: 'Discord' },
+] as const
 
 type Selection = { page?: string; locale?: Locale; platform?: string }
 
 export const Route = createFileRoute('/_main/brand')({
   validateSearch: (search): Selection => ({
     // TanStack Router decodes unquoted numeric search values as numbers.
-    page: typeof search.page === 'string' || search.page === 404 || search.page === 500 ? String(search.page) : 'home',
-    locale: isLocale(search.locale) ? search.locale : getLocale(),
-    platform:
-      typeof search.platform === 'string' && ['x', 'linkedin', 'discord'].includes(search.platform)
-        ? search.platform
-        : 'image',
+    page:
+      typeof search.page === 'string' || search.page === 404 || search.page === 500 ? String(search.page) : undefined,
+    locale: isLocale(search.locale) ? search.locale : undefined,
+    platform: platforms.find(({ key }) => key === search.platform)?.key,
   }),
   loaderDeps: ({ search }) => ({ locale: search.locale ?? getLocale() }),
   loader: async ({ context, deps }) => {
@@ -58,7 +63,7 @@ function BrandPage() {
   const { projects, posts, locale, metadata } = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
-  const { platform } = search
+  const { platform = 'image' } = search
   const mainPages = sharePages(locale).map((item) => {
     const page = metadata.find(({ slug }) => slug === item.id)
     let ogVersion: string | undefined
@@ -179,7 +184,8 @@ function BrandPage() {
                 target='_blank'
                 rel='noopener'
                 className='flex items-center gap-1.5 text-[.92rem] font-emphasis underline-offset-4 hover:underline max-[641px]:-my-2 max-[641px]:min-h-11'
-                href={localizeHref(path, { locale })}
+                href={locale === baseLocale ? `${path}?previewLocale=${baseLocale}` : localizeHref(path, { locale })}
+                hrefLang={locale}
               >
                 {m.brand_open()}
                 <ExternalLinkIcon aria-hidden='true' className='size-4' />
@@ -225,7 +231,7 @@ function BrandPage() {
           <fieldset>
             <legend>{m.brand_platform()}</legend>
             <div className='mt-[.52rem] flex gap-0.5 rounded-[11px] bg-muted p-1 max-[641px]:mt-1.5'>
-              {['image', 'x', 'linkedin', 'discord'].map((key, i) => (
+              {platforms.map(({ key, label }) => (
                 <button
                   type='button'
                   key={key}
@@ -235,7 +241,7 @@ function BrandPage() {
                     change({ platform: key })
                   }}
                 >
-                  {[m.brand_image(), 'X', 'LinkedIn', 'Discord'][i]}
+                  {typeof label === 'string' ? label : label()}
                 </button>
               ))}
             </div>

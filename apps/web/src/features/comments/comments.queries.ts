@@ -23,7 +23,7 @@ function commentListKey(slug: string, userId?: string) {
   return [...orpc.comments.list.key(), { input: { slug }, ...(userId && { userId }) }]
 }
 
-export function updateCommentVote(
+export async function updateCommentVote(
   client: QueryClient,
   slug: string,
   userId: string,
@@ -39,6 +39,7 @@ export function updateCommentVote(
     return { ...comment, replies: { ...replies, comments: replies.comments.map((reply) => applyVote(reply)) } }
   }
 
+  await client.cancelQueries({ queryKey: commentListKey(slug, userId) })
   client.setQueriesData<InfiniteData<Outputs['comments']['list']>>(
     { queryKey: commentListKey(slug, userId) },
     (data) => {
@@ -57,6 +58,7 @@ export function updateCommentVote(
 export async function invalidatePostComments(client: QueryClient, slug: string) {
   await Promise.all([
     client.invalidateQueries({ queryKey: commentListKey(slug) }),
+    client.invalidateQueries({ queryKey: orpc.admin.key() }),
     client.invalidateQueries({ queryKey: orpc.comments.counts.key({ input: { slug } }) }),
   ])
 }

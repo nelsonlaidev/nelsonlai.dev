@@ -116,6 +116,7 @@ function RootDocument(props: RootDocumentProps) {
       treeView: m.common_aria_labels_tree_view({}, { locale }),
       sidebarTitle: m.admin_sidebar_title({}, { locale }),
       sidebarDescription: m.admin_sidebar_description({}, { locale }),
+      notifications: m.account_notifications({}, { locale }),
       toggleSidebar: m.common_aria_labels_toggle_sidebar({}, { locale }),
     }),
     [locale],

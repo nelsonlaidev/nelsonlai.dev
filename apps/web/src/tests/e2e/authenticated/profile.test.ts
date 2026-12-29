@@ -62,12 +62,46 @@ test.describe('profile toasts', () => {
       const request = await pending.promise
       await expect(save).toBeDisabled()
       await expect(name).not.toBeEditable()
+      await page.getByRole('button', { name: en.account_reading, exact: true }).click()
+      await page.getByRole('button', { name: en.account_profile, exact: true }).click()
+      await expect(name).not.toBeEditable()
+      await expect(save).toBeDisabled()
       await request.continue()
       await expect(toastTitle(page, 'success', en.success_name_updated)).toBeVisible()
       await expect(name).toHaveValue('Test writer')
       await page.reload()
       await expect(name).toHaveValue('Test writer')
       await expect(save).toBeDisabled()
+    } finally {
+      await db.update(users).set({ name: previous }).where(eq(users.id, TEST_UNIQUE_ID))
+    }
+  })
+
+  test('retrying a failed session refresh does not repeat the name update', async ({ page }) => {
+    await page.goto('/account')
+    const name = page.getByRole('textbox', { name: en.account_display_name })
+    const previous = await name.inputValue()
+    let writes = 0
+    await page.route('**/api/rpc/account/updateName', async (route) => {
+      writes += 1
+      await route.continue()
+    })
+    await page.route('**/api/auth/get-session**', async (route) => {
+      await route.fulfill({ status: 503, json: { message: 'Unavailable' } })
+    })
+    try {
+      await name.fill('Retry Reader')
+      await name.press('Enter')
+      const warning = page
+        .locator('[data-slot="toast"][data-type="warning"]')
+        .filter({ hasText: en.error_profile_refresh })
+      await expect(warning).toBeVisible()
+      await expect(toastTitle(page, 'success', en.success_name_updated)).toHaveCount(0)
+      await page.unroute('**/api/auth/get-session**')
+      await warning.getByRole('button', { name: en.common_retry }).click()
+      await expect(toastTitle(page, 'success', en.success_name_updated)).toBeVisible()
+      await expect(page.getByRole('dialog').getByRole('strong').filter({ hasText: 'Retry Reader' })).toBeVisible()
+      expect(writes).toBe(1)
     } finally {
       await db.update(users).set({ name: previous }).where(eq(users.id, TEST_UNIQUE_ID))
     }
@@ -102,9 +136,16 @@ test.describe('profile toasts', () => {
 
   test('persists the new avatar after saving', async ({ page }) => {
     const previous = await avatarSeed()
-
+    const pending = Promise.withResolvers<Route>()
+    await page.route('**/api/rpc/account/updateAvatar', (route) => {
+      pending.resolve(route)
+    })
     try {
       await chooseAvatar(page)
+      const request = await pending.promise
+      await expect(page.getByRole('group', { name: en.account_avatar }).getByRole('button').first()).toBeDisabled()
+      await expect(page.getByRole('button', { name: en.account_more })).toBeDisabled()
+      await request.continue()
       await expect(toastTitle(page, 'success', en.success_avatar_updated)).toBeVisible()
 
       const saved = await avatarSeed()

@@ -45,13 +45,24 @@ test.describe('brand', () => {
     expect(await result.failure()).toBeNull()
   })
 
+  test('opens the selected English page under a different language preference', async ({ page, context }) => {
+    await context.setExtraHTTPHeaders({ 'Accept-Language': 'ja' })
+    await page.goto('/ja/brand?page=about&locale=en')
+    const link = page.getByRole('figure').getByRole('link', { name: /.+/ }).first()
+    const popup = page.waitForEvent('popup')
+    await link.click()
+    const target = await popup
+    await expect(target.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(target).toHaveURL('/about?previewLocale=en')
+  })
+
   test('brand preview wraps backwards from home and returns to the original page', async ({ page }) => {
     const open = page.getByRole('link', { name: en.brand_open })
-    await expect(open).toHaveAttribute('href', '/')
+    await expect(open).toHaveAttribute('href', '/?previewLocale=en')
     await page.getByRole('button', { name: en.brand_previous }).click()
     await expect(open).toHaveAttribute('href', /^\/blog\//)
     await page.getByRole('button', { name: en.brand_next }).click()
-    await expect(open).toHaveAttribute('href', '/')
+    await expect(open).toHaveAttribute('href', '/?previewLocale=en')
     await expect(page.getByRole('combobox', { name: en.brand_page })).toHaveText(en.nav_home)
   })
 
@@ -114,7 +125,7 @@ test('about links to contact, guestbook, dashboard and the full setup', async ({
 
 test('desk lighting works independently of site appearance and hidden markers survive reload', async ({ page }) => {
   await page.goto('/uses')
-  const markers = page.getByRole('button', { name: en.dashboard_markers })
+  const markers = page.getByRole('button', { name: en.uses_markers })
   const night = page.getByRole('button', { name: en.uses_night, exact: true })
   await expect(markers).toHaveAttribute('aria-pressed', 'true')
   await night.click()

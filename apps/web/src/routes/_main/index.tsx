@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import { pageWidth } from '@/features/pages/info-layout'
 import { getPosts } from '@/features/posts/posts.functions'
-import { pageWidth } from '@/features/projects/catalog'
 import { ProjectCard } from '@/features/projects/project-card'
 import { ProjectPreview } from '@/features/projects/project-header'
 import { getProjects } from '@/features/projects/projects.functions'
@@ -44,15 +44,14 @@ export const Route = createFileRoute('/_main/')({
       }),
     })
 
-    // The browser discovers the eager light image in the HTML. Start the night
-    // image before hydration when the root script finds a dark preference.
+    // Preload only the visible theme before hydration.
     return {
       ...head,
       scripts: [
         ...head.scripts,
         {
-          children: `if (document.documentElement.dataset.theme === 'dark') {
-            const { sizes, srcSet, src } = ${JSON.stringify(instrumentArtwork.dark)}
+          children: `{
+            const { sizes, srcSet, src } = document.documentElement.dataset.theme === 'dark' ? ${JSON.stringify(instrumentArtwork.dark)} : ${JSON.stringify(instrumentArtwork.light)}
             const artwork = new Image()
             artwork.fetchPriority = 'high'
             artwork.sizes = sizes

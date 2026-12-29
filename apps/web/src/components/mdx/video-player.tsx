@@ -124,10 +124,18 @@ function VideoSkin(props: PlayerProps) {
       <Video
         {...media}
         fallback={null}
-        onError={(event) => {
+        onError={async (event) => {
           // A failed load can leave paused false, making the retry button toggle playback off.
           event.currentTarget.pause()
+          setExpanded(false)
           media.onError?.(event)
+          if (isFullscreen) {
+            try {
+              await player.exitFullscreen()
+            } catch {
+              // The browser may already have exited after a media error.
+            }
+          }
         }}
       />
       {active ? (

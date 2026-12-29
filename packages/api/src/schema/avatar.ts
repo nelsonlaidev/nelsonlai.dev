@@ -1,3 +1,7 @@
+// Seed v1 persists the sprite index and color band. Changing either tuple length requires a migration.
+const spriteCount = 29
+const colorCount = 16
+
 // Eleven-pixel silhouettes. Bits are read from left to right, top to bottom.
 export const visitorSprites = [
   [0, 514, 774, 910, 1022, 2047, 1771, 1771, 2047, 1022, 508], // cat
@@ -29,7 +33,7 @@ export const visitorSprites = [
   [0, 2047, 1025, 1285, 1157, 1285, 1025, 2047, 112, 508, 0],
   [112, 248, 508, 508, 248, 112, 1022, 2047, 1771, 2047, 0],
   [0, 32, 96, 224, 480, 1022, 126, 28, 24, 16, 0],
-]
+] as const satisfies readonly number[][] & { length: typeof spriteCount }
 
 export const visitorColors = [
   '#c7b2ff',
@@ -48,6 +52,6 @@ export const visitorColors = [
   '#dee589',
   '#ffa6ae',
   '#85d8ed',
-]
+] as const satisfies readonly string[] & { length: typeof colorCount }
 
-export const avatarSeedCount = visitorSprites.length * visitorColors.length
+export const avatarSeedCount = spriteCount * colorCount

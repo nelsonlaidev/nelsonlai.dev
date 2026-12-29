@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
     checkedAt: Date.now(),
     days,
     editors: [{ name: 'Test editor', value: 80 }],
-    languages: [{ name: 'TypeScript', value: 120 }],
+    languages: [{ name: 'TypeScript', value: 100 }],
   })
   await fulfillRpc(page, 'umami', 'traffic', {
     checkedAt: Date.now(),
@@ -86,8 +86,7 @@ test('switching sources changes units and hides the graph for unavailable data',
   await expect(terminal).toContainText(en.dashboard_no_signal)
   await expect(terminal.getByRole('slider')).toHaveCount(1)
   await terminal.getByRole('button', { name: en.common_music }).click()
-  await expect(terminal).toContainText(en.dashboard_plays)
-  await expect(terminal).toContainText(en.dashboard_no_signal)
+  await expect(page.locator('#music')).toBeFocused()
   await terminal.getByRole('button', { name: en.dashboard_web }).click()
   await expect(terminal.getByRole('slider', { name: new RegExp(en.dashboard_page_views) })).toBeVisible()
 })

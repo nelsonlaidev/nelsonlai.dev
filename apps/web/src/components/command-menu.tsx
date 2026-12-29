@@ -55,7 +55,7 @@ export function CommandMenu(props: CommandMenuProps) {
   const { projectPreview: preview, searchAll } = useSearch({ strict: false })
   const [present, setPresent] = useState(open)
   const [value, setValue] = useState('')
-  const [selected, setSelected] = useState(0)
+  const [selected, setSelected] = useState<string>()
   const previousSearchRef = useRef('')
   const [scope, setScope] = useState<'commands' | 'languages'>('commands')
   const languageOnly = scope === 'languages'
@@ -71,7 +71,7 @@ export function CommandMenu(props: CommandMenuProps) {
       const panel = panelRef.current
       if (!panel || panel.hasAttribute('data-closing')) return
 
-      if (viewport?.scale === 1 && globalThis.matchMedia('(width <= 800px)').matches) {
+      if (viewport?.scale === 1 && globalThis.matchMedia('(width < 801px)').matches) {
         panel.style.setProperty('--visible-height', `${viewport.height}px`)
         panel.style.setProperty('--visible-top', `${viewport.offsetTop}px`)
       } else {
@@ -132,12 +132,15 @@ export function CommandMenu(props: CommandMenuProps) {
       .toSorted((a, b) => b.score - a.score)
       .map((entry) => entry.item)
   }, [commands, home, languageOnly, query])
-  const activeIndex = Math.min(selected, matches.length - 1)
+  const activeIndex = Math.max(
+    0,
+    matches.findIndex((item) => item.key === selected),
+  )
   const active = matches[activeIndex]
 
   function updateSearch(text: string, nextScope = scope) {
     setValue(text)
-    setSelected(0)
+    setSelected(undefined)
     setScope(nextScope)
     if (listRef.current) listRef.current.scrollTop = 0
   }
@@ -224,7 +227,7 @@ export function CommandMenu(props: CommandMenuProps) {
     if (matches.length > 0 && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault()
       const index = (activeIndex + (event.key === 'ArrowUp' ? -1 : 1) + matches.length) % matches.length
-      setSelected(index)
+      setSelected(matches[index]?.key)
       listRef.current?.children[index]?.scrollIntoView({ block: 'nearest' })
     }
   }
@@ -383,7 +386,7 @@ export function CommandMenu(props: CommandMenuProps) {
                   aria-label={`${item.title} · ${item.group}`}
                   aria-selected={index === activeIndex}
                   onPointerMove={(event) => {
-                    if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) setSelected(index)
+                    if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) setSelected(item.key)
                   }}
                   onMouseDown={(event) => {
                     event.preventDefault()

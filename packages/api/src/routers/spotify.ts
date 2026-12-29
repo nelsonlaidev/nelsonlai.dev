@@ -75,7 +75,10 @@ async function getSpotifyAccess(credentials: Credentials, rejectedToken?: string
 }
 
 async function spotifyRequest(endpoint: Parameters<typeof fetchSpotify>[0], credentials: Credentials) {
-  if (retryAt <= Date.now()) retryAt = (await cache.spotify.retryAt.get(credentials.cacheKey)) ?? 0
+  if (retryAt <= Date.now()) {
+    const stored = await cache.spotify.retryAt.get(credentials.cacheKey)
+    retryAt = Math.max(retryAt, stored ?? 0)
+  }
   if (Date.now() < retryAt) throw new ORPCError('TOO_MANY_REQUESTS')
 
   const accessToken = await getSpotifyAccess(credentials)
@@ -95,8 +98,12 @@ async function spotifyRequest(endpoint: Parameters<typeof fetchSpotify>[0], cred
   if (response.status === 429) {
     const seconds = Number(response.headers.get('Retry-After'))
     const delay = Number.isFinite(seconds) && seconds > 0 ? Math.min(Math.ceil(seconds), 300) : 30
-    retryAt = Date.now() + delay * 1000
-    await cache.spotify.retryAt.set(credentials.cacheKey, retryAt, delay)
+    const deadline = Date.now() + delay * 1000
+    if (deadline > retryAt) {
+      retryAt = deadline
+      const stored = await cache.spotify.extendRetryAt(credentials.cacheKey, deadline)
+      retryAt = Math.max(retryAt, stored)
+    }
 
     throw new ORPCError('TOO_MANY_REQUESTS')
   }
@@ -119,68 +126,62 @@ const getNowPlaying = publicQuery.output(SpotifyNowPlayingSchema).handler(async 
   const credentials = getCredentials()
   if (!credentials) return { isPlaying: false, reason: 'notConnected' }
 
-  const cached = await cache.spotify.nowPlaying.get(credentials.cacheKey)
-  if (cached !== null) return cached
+  return cache.spotify.nowPlaying.getOrLoad(credentials.cacheKey, async () => {
+    const body = await spotifyRequest('nowPlaying', credentials)
+    const playback = body === null ? null : SpotifyPlaybackResponseSchema.parse(body)
+    const track =
+      playback?.is_playing && playback.item?.type === 'track' ? SpotifyTrackSchema.safeParse(playback.item) : null
 
-  const body = await spotifyRequest('nowPlaying', credentials)
-  const playback = body === null ? null : SpotifyPlaybackResponseSchema.parse(body)
-  const track =
-    playback?.is_playing && playback.item?.type === 'track' ? SpotifyTrackSchema.safeParse(playback.item) : null
+    const result = track?.success
+      ? { isPlaying: true as const, ...trackDetails(track.data) }
+      : { isPlaying: false as const }
 
-  const result = track?.success
-    ? { isPlaying: true as const, ...trackDetails(track.data) }
-    : { isPlaying: false as const }
-
-  await cache.spotify.nowPlaying.set(credentials.cacheKey, result)
-  return result
+    return result
+  })
 })
 
 const topTracks = publicQuery.output(TopTracksSchema.nullable()).handler(async () => {
   const credentials = getCredentials()
   if (!credentials) return null
 
-  const cached = await cache.spotify.topTracks.get(credentials.cacheKey)
-  if (cached !== null) return cached
+  return cache.spotify.topTracks.getOrLoad(credentials.cacheKey, async () => {
+    const body = await spotifyRequest('topTracks', credentials)
+    if (!body) return []
 
-  const body = await spotifyRequest('topTracks', credentials)
-  if (!body) return []
+    const { items } = z.object({ items: z.array(SpotifyTrackSchema) }).parse(body)
+    const result = items.map((item) => trackDetails(item))
 
-  const { items } = z.object({ items: z.array(SpotifyTrackSchema) }).parse(body)
-  const result = items.map((item) => trackDetails(item))
-
-  await cache.spotify.topTracks.set(credentials.cacheKey, result)
-  return result
+    return result
+  })
 })
 
 const topArtists = publicQuery.output(TopArtistsSchema.nullable()).handler(async () => {
   const credentials = getCredentials()
   if (!credentials) return null
 
-  const cached = await cache.spotify.topArtists.get(credentials.cacheKey)
-  if (cached !== null) return cached
+  return cache.spotify.topArtists.getOrLoad(credentials.cacheKey, async () => {
+    const body = await spotifyRequest('topArtists', credentials)
+    if (!body) return []
 
-  const body = await spotifyRequest('topArtists', credentials)
-  if (!body) return []
+    const { items } = z
+      .object({
+        items: z.array(
+          z.object({
+            name: z.string(),
+            external_urls: z.object({ spotify: z.string().regex(/^https:\/\/open\.spotify\.com\/artist\//) }),
+            images: Images,
+          }),
+        ),
+      })
+      .parse(body)
+    const result = items.map((artist) => ({
+      name: artist.name,
+      url: artist.external_urls.spotify,
+      imageUrl: artist.images?.[0]?.url ?? null,
+    }))
 
-  const { items } = z
-    .object({
-      items: z.array(
-        z.object({
-          name: z.string(),
-          external_urls: z.object({ spotify: z.string().regex(/^https:\/\/open\.spotify\.com\/artist\//) }),
-          images: Images,
-        }),
-      ),
-    })
-    .parse(body)
-  const result = items.map((artist) => ({
-    name: artist.name,
-    url: artist.external_urls.spotify,
-    imageUrl: artist.images?.[0]?.url ?? null,
-  }))
-
-  await cache.spotify.topArtists.set(credentials.cacheKey, result)
-  return result
+    return result
+  })
 })
 
 export const spotifyRouter = {

@@ -152,7 +152,7 @@ export function DropdownMenuSubContent(props: DropdownMenuSubContentProps) {
   return (
     <DropdownMenuContent
       data-slot='dropdown-menu-sub-content'
-      className={cn(popupClassName, 'w-max min-w-[min(10rem,var(--available-width))] overflow-y-auto p-1.5', className)}
+      className={cn('min-w-[min(10rem,var(--available-width))]', className)}
       align={align}
       alignOffset={alignOffset}
       side={side}

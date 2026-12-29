@@ -55,6 +55,19 @@ export function Messages(props: { title: string; userId?: string }) {
   const [flash, setFlash] = useState<{ id: string; arrival?: boolean }>()
   const [previewId, setPreviewId] = useState<string>()
   const [selection, setSelection] = useState<VisitorSelection>()
+  useEffect(() => {
+    function followFragment() {
+      const id = /^#note-([\w-]{1,100})$/.exec(location.hash)?.[1]
+      if (id) setSelection({ id })
+    }
+    // The server never receives a fragment, so apply the initial link after hydration.
+    // oxlint-disable-next-line @eslint-react/set-state-in-effect
+    followFragment()
+    globalThis.addEventListener('hashchange', followFragment)
+    return () => {
+      globalThis.removeEventListener('hashchange', followFragment)
+    }
+  }, [])
   const target = selection?.id
   const [returning, setReturning] = useState(false)
   const [displayVisible, setDisplayVisible] = useState(true)
@@ -75,6 +88,7 @@ export function Messages(props: { title: string; userId?: string }) {
     orpc.guestbook.list.queryOptions({
       input: { target },
       queryKey: [...orpc.guestbook.list.key(), { target, userId }],
+      meta: { errorHandledLocally: true },
       enabled: Boolean(target) && !targetLoaded,
     }),
   )
@@ -117,13 +131,24 @@ export function Messages(props: { title: string; userId?: string }) {
       handledSelectionRef.current = selection
       item.focus({ preventScroll: true })
       item.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' })
-    } else if (targetQuery.isError || targetQuery.data?.messages.length === 0) {
+    } else if (!targetQuery.isFetching && (targetQuery.isError || targetQuery.data?.messages.length === 0)) {
       handledSelectionRef.current = selection
       toast.add({ type: 'error', title: m.error_failed_to_load_messages() })
       void client.invalidateQueries({ queryKey: orpc.guestbook.visitors.key() })
       void client.invalidateQueries({ queryKey: guestbookMessagesInfiniteOptions(sort, userId).queryKey })
     }
-  }, [target, selection, targetLoaded, targetQuery.isError, targetQuery.data, reduced, client, sort, userId])
+  }, [
+    target,
+    selection,
+    targetLoaded,
+    targetQuery.isFetching,
+    targetQuery.isError,
+    targetQuery.data,
+    reduced,
+    client,
+    sort,
+    userId,
+  ])
 
   const waitingForTarget = target && !targetLoaded && targetQuery.isFetching
   useEffect(() => {
@@ -166,7 +191,9 @@ export function Messages(props: { title: string; userId?: string }) {
       setRequestedPage(visitors.page)
       requestAnimationFrame(() => {
         displayRef.current?.scrollIntoView({ block: 'center' })
-        document.querySelector<HTMLElement>(`#visitor-${CSS.escape(returnTo.userId)}`)?.focus({ preventScroll: true })
+        const button = document.querySelector<HTMLElement>(`#visitor-${CSS.escape(returnTo.userId)}`)
+        const destination = button ?? displayRef.current?.querySelector<HTMLButtonElement>('button:enabled')
+        destination?.focus({ preventScroll: true })
       })
     } catch {
       toast.add({ type: 'error', title: m.error_failed_to_load_messages() })
@@ -225,6 +252,7 @@ export function Messages(props: { title: string; userId?: string }) {
             }}
             onSelect={(visitor) => {
               clearPreview()
+              if (visitor.id === target && !targetLoaded) void targetQuery.refetch()
               setSelection(visitor)
               setFlash({ id: visitor.id })
             }}

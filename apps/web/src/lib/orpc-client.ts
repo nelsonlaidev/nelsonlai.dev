@@ -32,9 +32,15 @@ const getORPCClient = createIsomorphicFn()
   .client((): RouterClient<typeof router> => {
     const link = new RPCLink({
       url: '/api/rpc',
+      fetch: async (url, init, _options, path) =>
+        fetch(url, path[0] === 'posts' && path[1] === 'like' ? { ...init, keepalive: true } : init),
       interceptors: [
         async (options) => {
           try {
+            // The browser must receive the first HttpOnly visitor cookie before another tab posts.
+            if (options.path[0] === 'guestbook' && options.path[1] === 'create' && 'locks' in navigator) {
+              return await navigator.locks.request('nl.guestbook.create', async () => options.next())
+            }
             return await options.next()
           } catch (error) {
             if (error instanceof MalformedResponseError) reportUnexpectedError(error, 'browser', options.path)

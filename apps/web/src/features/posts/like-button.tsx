@@ -8,7 +8,7 @@ import { useDebouncedCallback } from 'use-debounce'
 
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -57,9 +57,7 @@ export function usePostLike(slug: string) {
 
         toast.add({
           type: 'error',
-          title: limited
-            ? m.error_like_limit_reached()
-            : getMutationErrorMessage(error, m.error_something_went_wrong()),
+          title: limited ? m.error_like_limit_reached() : getRequestErrorMessage(error, m.error_something_went_wrong()),
         })
       },
       onSettled: () => {
@@ -72,12 +70,16 @@ export function usePostLike(slug: string) {
     mutation.mutate({ slug, value })
   }, 1000)
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const flush = () => {
       scheduleSave.flush()
-    },
-    [scheduleSave],
-  )
+    }
+    globalThis.addEventListener('pagehide', flush)
+    return () => {
+      globalThis.removeEventListener('pagehide', flush)
+      flush()
+    }
+  }, [scheduleSave])
 
   function like() {
     if (!query.data || mutation.isPending) return

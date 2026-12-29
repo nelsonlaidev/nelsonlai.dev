@@ -17,10 +17,6 @@ export const LikePostInputSchema = PostSlugInputSchema.extend({
   value: z.number().int().min(1).max(MAX_POST_LIKES),
 })
 
-export const PostStatsInputSchema = z.object({
-  slugs: z.array(z.string().trim().min(1)).max(50),
-})
-
 export const PostStatsListSchema = z.array(
   z.object({
     slug: z.string(),

@@ -54,6 +54,15 @@ const version = createHash('sha256')
 for (const file of shareInputs) {
   version.update(file).update(readFileSync(path.resolve(import.meta.dirname, file)))
 }
+for (const family of ['noto-sans-tc', 'noto-sans-sc', 'noto-sans-jp']) {
+  const ranges = `@fontsource-variable/${family}/unicode.json`
+  const directory = path.dirname(resolveFromWeb(ranges))
+  version.update(ranges).update(readFileSync(resolveFromWeb(ranges)))
+  for (const file of globSync('files/*-wght-normal.woff2', { cwd: directory }).toSorted()) {
+    version.update(file).update(readFileSync(path.join(directory, file)))
+  }
+}
+version.update(readFileSync(path.resolve(path.dirname(resolveFromWeb('takumi-js')), '../package.json')))
 for (const specifier of ogBaseFontFiles) {
   version.update(specifier).update(readFileSync(resolveFromWeb(specifier)))
 }

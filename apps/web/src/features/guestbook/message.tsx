@@ -15,7 +15,8 @@ import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
+import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
@@ -51,20 +52,20 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
       onError: (error, input) => {
         toast.add({
           type: 'error',
-          title: getMutationErrorMessage(
+          title: getRequestErrorMessage(
             error,
             input.body === null ? m.error_delete_message_failed() : m.error_create_reply_failed(),
           ),
         })
       },
-      onSuccess: (result, input) => {
+      onSuccess: async (result, input) => {
         toast.add({
           type: 'success',
           title: input.body === null ? m.success_message_deleted() : m.success_reply_posted(),
         })
         form.reset({ body: '' })
         drafts?.discard(id)
-        updateGuestbookMessage(client, input.id, { reply: result })
+        return updateGuestbookMessage(client, input.id, { reply: result })
       },
     }),
   )
@@ -220,11 +221,13 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
                       }}
                     />
                     {invalid && (
-                      <FieldError id={`${inputId}-error`}>
-                        {field.state.meta.errors.some((error) => error && 'code' in error && error.code === 'too_big')
-                          ? m.error_message_too_long({ limit: GUESTBOOK_MESSAGE_MAX_LENGTH })
-                          : m.error_message_cannot_be_empty()}
-                      </FieldError>
+                      <FieldError
+                        id={`${inputId}-error`}
+                        errors={getTextFieldErrors(field.state.meta.errors, {
+                          empty: m.error_message_cannot_be_empty(),
+                          tooLong: m.error_message_too_long({ limit: GUESTBOOK_MESSAGE_MAX_LENGTH }),
+                        })}
+                      />
                     )}
                   </Field>
                 )
@@ -261,10 +264,10 @@ function MessageLikeButton(props: { message: GuestbookMessage; viewerId?: string
   const like = useMutation(
     orpc.guestbook.like.mutationOptions({
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_something_went_wrong()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_something_went_wrong()) })
       },
-      onSuccess: (result, input) => {
-        if (viewerId) updateGuestbookMessage(client, input.id, { like: result, userId: viewerId })
+      onSuccess: async (result, input) => {
+        if (viewerId) await updateGuestbookMessage(client, input.id, { like: result, userId: viewerId })
       },
     }),
   )

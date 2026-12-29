@@ -25,7 +25,7 @@ export const toast: typeof manager = {
 type ToastProviderProps = ToastPrimitive.Provider.Props
 
 export function ToastProvider(props: ToastProviderProps) {
-  return <ToastPrimitive.Provider {...props} />
+  return <ToastPrimitive.Provider data-slot='toast-provider' {...props} />
 }
 
 type ToastPortalProps = ToastPrimitive.Portal.Props
@@ -207,7 +207,7 @@ function ToastIcon(props: ToastIconProps) {
   )
 }
 
-function ToastList() {
+function ToastList(props: { timeout?: number }) {
   const { toasts, close } = ToastPrimitive.useToastManager()
 
   // Base UI hides overflow temporarily. Retire it so old notices cannot reappear.
@@ -219,7 +219,10 @@ function ToastList() {
 
   return toasts.map((toastItem) => {
     const compact =
-      toastItem.type === 'success' && !toastItem.description && !toastItem.actionProps && toastItem.timeout !== 0
+      toastItem.type === 'success' &&
+      !toastItem.description &&
+      !toastItem.actionProps &&
+      (toastItem.timeout ?? props.timeout) !== 0
     return (
       <Toast
         className={cn(
@@ -248,13 +251,14 @@ type ToasterProps = ToastPrimitive.Provider.Props
 
 export function Toaster(props: ToasterProps) {
   const { children, toastManager = toast, ...rest } = props
+  const label = useUITranslation('notifications')
 
   return (
     <ToastProvider toastManager={toastManager} {...rest}>
       {children}
       <ToastPortal>
-        <ToastViewport>
-          <ToastList />
+        <ToastViewport aria-label={label}>
+          <ToastList timeout={rest.timeout} />
         </ToastViewport>
       </ToastPortal>
     </ToastProvider>

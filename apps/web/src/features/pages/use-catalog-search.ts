@@ -35,7 +35,8 @@ export function useCatalogSearch<T extends { query: string }>(
 
   const inputRef = useRef<HTMLInputElement>(null)
   const query = hydrated ? value : ''
-  const searching = Boolean(query.trim())
+  const term = normalizeSearch(query)
+  const searching = Boolean(term)
 
   // Keep the focused field on screen when the feature above it collapses or returns.
   useLayoutEffect(() => {
@@ -48,5 +49,5 @@ export function useCatalogSearch<T extends { query: string }>(
     }
   }, [searching])
 
-  return { initial, inputRef, query, term: normalizeSearch(query), searching, setQuery: setValue }
+  return { initial, inputRef, query, term, searching, setQuery: setValue }
 }

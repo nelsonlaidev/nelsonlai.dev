@@ -37,9 +37,17 @@ type DialogExampleProps = {
 function DialogExample(props: DialogExampleProps) {
   const { closeIcon = true, long = false } = props
   const [open, setOpen] = useState(false)
+  const [saved, setSaved] = useState('A dial study')
+  const [draft, setDraft] = useState(saved)
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setDraft(saved)
+        setOpen(next)
+      }}
+    >
       <DialogTrigger render={<Button />}>Open dialog</DialogTrigger>
       <DialogContent showCloseButton={closeIcon} className='max-h-[85dvh] overflow-y-auto'>
         <DialogHeader>
@@ -48,7 +56,13 @@ function DialogExample(props: DialogExampleProps) {
         </DialogHeader>
         <div className='space-y-2'>
           <Label htmlFor='dialog-title'>Draft title</Label>
-          <Input id='dialog-title' defaultValue='A dial study' />
+          <Input
+            id='dialog-title'
+            value={draft}
+            onChange={(event) => {
+              setDraft(event.currentTarget.value)
+            }}
+          />
         </div>
         {long && (
           <div className='space-y-4'>
@@ -60,7 +74,14 @@ function DialogExample(props: DialogExampleProps) {
           </div>
         )}
         <DialogFooter showCloseButton closeLabel='Cancel'>
-          <DialogClose render={<Button />}>Keep local draft</DialogClose>
+          <DialogClose
+            onClick={() => {
+              setSaved(draft)
+            }}
+            render={<Button />}
+          >
+            Keep local draft
+          </DialogClose>
         </DialogFooter>
       </DialogContent>
     </Dialog>

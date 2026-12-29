@@ -12,7 +12,6 @@ import {
   PopularPostsSchema,
   PostLikesSchema,
   PostSlugInputSchema,
-  PostStatsInputSchema,
   PostStatsListSchema,
   PostTotalsSchema,
 } from '../schema/posts'
@@ -50,7 +49,10 @@ const getLikes = publicQuery
       .from(posts)
       .leftJoin(
         postLikes,
-        and(eq(postLikes.postSlug, posts.slug), eq(postLikes.anonKey, getAnonymousKey(context.headers))),
+        and(
+          eq(postLikes.postSlug, posts.slug),
+          eq(postLikes.anonKey, getAnonymousKey(context.headers, context.localClient)),
+        ),
       )
       .where(eq(posts.slug, input.slug))
 
@@ -63,7 +65,7 @@ const likePost = publicProcedure
   .handler(async ({ input, context }) => {
     requirePublishedPost(context, input.slug)
 
-    const anonKey = getAnonymousKey(context.headers)
+    const anonKey = getAnonymousKey(context.headers, context.localClient)
 
     return context.db.transaction(async (tx) => {
       await ensurePostRow(tx, input.slug)
@@ -96,21 +98,6 @@ const likePost = publicProcedure
     })
   })
 
-const getStats = publicQuery
-  .input(PostStatsInputSchema)
-  .output(PostStatsListSchema)
-  .handler(async ({ input, context }) => {
-    const published = new Set(context.getPosts().map((post) => post.slug))
-    const slugs = input.slugs.filter((slug) => published.has(slug))
-    if (slugs.length === 0) return []
-
-    return context.db.query.posts.findMany({
-      columns: { slug: true, likes: true, views: true },
-      where: { slug: { in: slugs } },
-      orderBy: { slug: 'asc' },
-    })
-  })
-
 const getPopular = publicQuery
   .input(PopularPostsInputSchema)
   .output(PopularPostsSchema)
@@ -137,7 +124,6 @@ export const postsRouter = {
   incrementView,
   likes: getLikes,
   like: likePost,
-  stats: getStats,
   popular: getPopular,
   totals: getTotals,
 }

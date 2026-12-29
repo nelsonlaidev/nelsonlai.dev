@@ -29,18 +29,13 @@ export const Route = createFileRoute('/_main/guestbook')({
     const { page, locale } = loaderData
     const pathname = '/guestbook'
 
-    return createSeoHead({
+    const metadata = {
       title: page.title,
       description: page.description,
       pathname,
       locale,
-      jsonLd: createJsonLdWebPage({
-        title: page.title,
-        description: page.description,
-        pathname,
-        locale,
-      }),
-    })
+    } as const
+    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage(metadata) })
   },
   component: RouteComponent,
 })

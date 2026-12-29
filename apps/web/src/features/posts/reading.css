@@ -3,7 +3,7 @@
 }
 
 /* The mobile reader shares the site's sticky header and drawer trigger. */
-@media (width <= 800px) and (prefers-reduced-motion: no-preference) {
+@media (width < 801px) and (prefers-reduced-motion: no-preference) {
   #site-shell > header:has(#reader-bar) {
     transition: transform 210ms var(--ease-detent);
   }
@@ -90,7 +90,7 @@
   transform: none;
 }
 
-@media (width <= 800px) {
+@media (width < 801px) {
   #reader-rail [data-tip]::after {
     left: 0;
     transform: none;
@@ -169,7 +169,7 @@
   & #reader-grid {
     padding-block: 2.6rem 20vh;
 
-    @media (width <= 800px) {
+    @media (width < 801px) {
       padding-top: 1.65rem;
     }
   }
@@ -181,7 +181,7 @@
   }
 }
 
-@media (width <= 800px) {
+@media (width < 801px) {
   #site-shell > header:has(#reader-bar[data-reading='true']) > div:first-child {
     & > a,
     & > div > button:not([data-slot='dialog-trigger']) {
@@ -324,7 +324,7 @@
     -webkit-text-size-adjust: 100%;
   }
 
-  @media (width <= 800px) {
+  @media (width < 801px) {
     & :is(h2, h3) {
       margin-top: calc(1.9 * var(--reading-size));
     }
@@ -412,7 +412,7 @@
     text-decoration: none;
   }
 
-  @media (width <= 800px) {
+  @media (width < 801px) {
     padding: 14px 0;
 
     & .line {

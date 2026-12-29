@@ -21,20 +21,14 @@ export const Route = createFileRoute('/_main/terms')({
     const { page, locale } = loaderData
     const pathname = '/terms'
 
-    return createSeoHead({
+    const metadata = {
       ogVersion: page.ogVersion,
       title: page.title,
       description: page.description,
       pathname,
       locale,
-      jsonLd: createJsonLdWebPage({
-        ogVersion: page.ogVersion,
-        title: page.title,
-        description: page.description,
-        pathname,
-        locale,
-      }),
-    })
+    } as const
+    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage(metadata) })
   },
   component: RouteComponent,
 })

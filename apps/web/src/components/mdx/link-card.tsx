@@ -2,6 +2,7 @@ import { SiGithub } from '@icons-pack/react-simple-icons'
 import { BlurImage } from '@nelsonlaidev/ui/components/blur-image'
 import { ExternalLink, ExternalLinkArrow } from '@nelsonlaidev/ui/components/external-link'
 import { ExternalLinkIcon } from 'lucide-react'
+import contentImages from 'virtual:content-artwork'
 
 type LinkCardProps = { href: string; hostname: string; title: string } | { repository: string }
 
@@ -35,6 +36,8 @@ export function LinkCard(props: LinkCardProps) {
       >
         <BlurImage
           src={`/images/website-icons/${hostname}.png`}
+          srcSet={contentImages[`/images/website-icons/${hostname}.png`]}
+          sizes='48px'
           className='shrink-0 rounded-lg'
           width={48}
           height={48}

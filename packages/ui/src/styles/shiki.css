@@ -83,7 +83,8 @@ pre.shiki .highlighted {
   filter: blur(0.095rem);
 }
 
-.shiki.has-focused:hover .line:not(.focused) {
+.shiki.has-focused:is(:hover, :focus-within) .line:not(.focused),
+[data-slot='scroll-area-viewport']:focus-visible .shiki.has-focused .line:not(.focused) {
   filter: blur(0);
   opacity: 1;
 }

@@ -1,5 +1,7 @@
 frontmost
 interruptible
 noninteractive
+pipefail
+sslmode
 timebombs
 unmute

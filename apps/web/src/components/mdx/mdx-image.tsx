@@ -2,6 +2,7 @@ import { cn } from '@nelsonlaidev/ui/cn'
 import { BlurImage } from '@nelsonlaidev/ui/components/blur-image'
 import { ImageOffIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import contentImages from 'virtual:content-artwork'
 
 import { m } from '@/paraglide/messages'
 
@@ -58,6 +59,8 @@ export function MdxImage(props: React.ComponentProps<typeof BlurImage>) {
         >
           <BlurImage
             src={src}
+            srcSet={src ? contentImages[src] : undefined}
+            sizes='(width < 801px) 92vw, 760px'
             alt={alt}
             width={width}
             height={height}

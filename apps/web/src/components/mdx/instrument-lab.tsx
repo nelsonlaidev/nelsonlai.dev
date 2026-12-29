@@ -8,18 +8,19 @@ import { useRef, useState } from 'react'
 
 import { RotaryDial } from '@/components/rotary-dial'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
+import { m } from '@/paraglide/messages'
 import { useInstrumentDisplay } from '@/routes/_main/-components/home/use-instrument-display'
 
 const { size, controls } = projection
 const { screen, knob } = controls
 const [width = 1, height = 1] = size
-const scenes = ['Terrain', 'Waves', 'Orbits']
+const scenes = [m.lab_terrain, m.lab_waves, m.lab_orbits]
 const labs = {
-  layers: '01 / Assembly',
-  lighting: '02 / Lighting',
-  projection: '03 / Registration',
-  display: '04 / Canvas',
-  dial: '05 / Input',
+  layers: m.lab_layers,
+  lighting: m.lab_lighting,
+  projection: m.lab_projection,
+  display: m.lab_display,
+  dial: m.lab_dial,
 }
 
 type Lab = keyof typeof labs
@@ -58,7 +59,7 @@ function Comparison() {
           height={810}
           className='w-full'
           src='/images/blog/blender-to-react/wire.webp'
-          alt={`${devices.nl01.code} wireframe and finished enclosure in the same camera position`}
+          alt={m.lab_compare({ code: devices.nl01.code })}
         />
         <img
           loading='lazy'
@@ -71,7 +72,7 @@ function Comparison() {
         />
         <span className='pointer-events-none absolute inset-y-0 w-px bg-[#ff6321]' style={{ left: `${split}%` }} />
       </div>
-      <Slider label='Rendered area' unit='%' value={split} onValueChange={setSplit} />
+      <Slider label={m.lab_area()} unit='%' value={split} onValueChange={setSplit} />
     </>
   )
 }
@@ -82,7 +83,7 @@ function Display(props: { index: number; mode?: 'projects' | 'clock' | 'fm' }) {
   const visible = useInView(screenRef)
   const reduced = useReducedMotion()
   const [paused, setPaused] = useState(false)
-  const title = { clock: 'Hong Kong', fm: 'Spectrum', projects: scenes[index] ?? '' }[mode]
+  const title = { clock: m.common_hong_kong(), fm: m.lab_spectrum(), projects: scenes[index]?.() ?? '' }[mode]
 
   useInstrumentDisplay({
     screenRef,
@@ -109,7 +110,7 @@ function Display(props: { index: number; mode?: 'projects' | 'clock' | 'fm' }) {
     <button
       type='button'
       className='block size-full overflow-hidden rounded-[6%] bg-[#101112] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6321]'
-      aria-label={`${paused ? 'Resume' : 'Pause'} ${title} display`}
+      aria-label={paused ? m.lab_resume({ title }) : m.lab_pause({ title })}
       onClick={() => {
         setPaused(!paused)
       }}
@@ -128,7 +129,7 @@ function ScreenLab() {
       <div className='mx-auto aspect-900/534 w-full max-w-96'>
         <Display key={index} index={0} mode={modes[index] ?? 'projects'} />
       </div>
-      <Choices labels={['Terrain', 'Spectrum', 'Clock']} active={index} choose={setIndex} />
+      <Choices labels={[m.lab_terrain(), m.lab_spectrum(), m.studio_clock()]} active={index} choose={setIndex} />
     </>
   )
 }
@@ -158,7 +159,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
             width={width}
             height={height}
             src={devices.nl01.src}
-            alt={`${devices.nl01.code} enclosure`}
+            alt={m.lab_enclosure({ code: devices.nl01.code })}
           />
           <img
             loading='lazy'
@@ -166,7 +167,7 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
             width={width}
             height={height}
             src={devices.nl01.dark}
-            alt={`${devices.nl01.code} enclosure in night lighting`}
+            alt={m.lab_night({ code: devices.nl01.code })}
           />
           {guides && (
             <>
@@ -189,10 +190,10 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
                 <Display key={index} index={index} />
               </div>
               <RotaryDial
-                label='Select a pattern'
+                label={m.lab_pattern()}
                 active={index}
                 count={scenes.length}
-                value={scenes[index] ?? ''}
+                value={scenes[index]?.() ?? ''}
                 style={{ ...placement(size, knob), position: 'absolute' }}
                 choose={choose}
                 play={() => {
@@ -210,21 +211,23 @@ function Panel(props: { lab: 'layers' | 'projection' | 'dial' }) {
           )}
         </div>
       </div>
-      {lab === 'layers' && <Choices labels={['Case', 'Corners', 'Live']} active={layer} choose={setLayer} />}
+      {lab === 'layers' && (
+        <Choices labels={[m.lab_case(), m.lab_corners(), m.lab_live()]} active={layer} choose={setLayer} />
+      )}
       {lab === 'projection' && (
         <>
-          <Choices labels={['Flat', 'Projected']} active={projected} choose={setProjected} />
+          <Choices labels={[m.lab_flat(), m.lab_projected()]} active={projected} choose={setProjected} />
           <div className='text-center font-mono text-xs text-copy'>
             matrix({(projected ? screen.matrix : [1, 0, 0, 1]).map((n) => n.toFixed(3)).join(', ')}, 0, 0)
           </div>
-          <Slider label='Panel width' min={45} max={100} unit='%' value={scale} onValueChange={setScale} />
+          <Slider label={m.lab_width()} min={45} max={100} unit='%' value={scale} onValueChange={setScale} />
         </>
       )}
       {lab === 'dial' && (
         <>
-          <Choices labels={scenes} active={index} choose={choose} />
+          <Choices labels={scenes.map((label) => label())} active={index} choose={choose} />
           <output className='text-center font-mono text-xs text-copy'>
-            Index {index} · {angle}° · {scenes[index]}
+            {m.lab_index({ index })} · {angle}° · {scenes[index]?.()}
           </output>
         </>
       )}
@@ -238,7 +241,7 @@ export default function InstrumentLab(props: { lab: Lab }) {
   return (
     <figure className='not-prose my-7 grid min-w-0 gap-4 rounded-xl border border-edge bg-panel p-4 text-foreground sm:p-6'>
       <figcaption className='flex items-center justify-between font-mono text-xs text-copy'>
-        <span>{labs[lab]}</span>
+        <span>{labs[lab]()}</span>
         <span>{devices.nl01.code}</span>
       </figcaption>
       {lab === 'lighting' && <Comparison />}

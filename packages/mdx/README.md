@@ -16,6 +16,6 @@ Place the video in `apps/web/public/videos/` and include a title and tape number
 <Video src='/videos/demo.mp4' title='React + Vite' number={2} />
 ```
 
-Use `shortTitle` to shorten the tape label or `artwork` to supply a custom cover. The build reads the duration of local videos. For remote files, set `duration` in seconds.
+Use `shortTitle` to shorten the tape label or `artwork` to supply a custom cover. Serve video files from the site's own origin. The build reads local file durations. For a same-origin URL without a local file, set `duration` in seconds.
 
 For silent clips, add `silent` and provide a text alternative in `description`. Use `native` for browser controls. See the [Video component](../../apps/web/src/components/mdx/video.tsx) for all options.

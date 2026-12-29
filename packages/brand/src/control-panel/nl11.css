@@ -7,11 +7,13 @@
 }
 [data-nl11] [data-panel-art] {
   pointer-events: none;
-  filter: drop-shadow(0 5px 4px #10111821) drop-shadow(2px 20px 16px #13131626);
+  filter: var(--nl11-filter, drop-shadow(0 5px 4px #10111821) drop-shadow(2px 20px 16px #13131626));
 }
-:root[data-theme='dark'] [data-nl11] [data-panel-art],
-[data-nl][data-theme='dark'] [data-nl11] [data-panel-art] {
-  filter: brightness(0.92) drop-shadow(1px 21px 20px #000a);
+[data-theme='light'] {
+  --nl11-filter: initial;
+}
+[data-theme='dark'] {
+  --nl11-filter: brightness(0.92) drop-shadow(1px 21px 20px #000a);
 }
 [data-nl11] [data-panel-art] img {
   width: 100%;

@@ -33,6 +33,12 @@ Use two nonempty lines of up to 18 characters each, a six-digit hex color, and a
 
 ### Delivery
 
-The localized route serves `/og/blog/{slug}/image.webp` and `image.jpg`. The legacy `?locale=` override still works. Rebuild after changing content, messages, or artwork. The build selects the required CJK font subsets and versions the image URLs. Content cards append a revision for the document or the current blog cover. Each server process caches up to 48 completed images and shares concurrent renders. Development bypasses the cache.
+The localized route serves `/og/blog/{slug}/image.webp` and `image.jpg`. Choose the locale with the URL prefix. The image route ignores `?locale=`. Rebuild after changing content, messages, or artwork. The build selects the required CJK font subsets and versions the image URLs. Content cards append a revision for the document or the current blog cover. Each server process keeps up to 128 render promises, including in-progress renders shared by concurrent requests. Development bypasses the cache.
 
 Check a published post in each supported language after changing the templates. Unknown or unpublished entries should return 404. If rendering fails, the route logs the error and returns an uncached logo image. A 200 response with `Cache-Control: no-store` in production indicates that fallback.
+
+## Homepage transfer budget
+
+Use 350 KiB gzip as the review threshold for the largest initial JavaScript entry and 425 KiB for all JavaScript transferred on a cold mobile homepage. Measure the production preview with a fresh browser profile at 390 CSS pixels, device scale 1, and the network cache disabled. Check the transfer totals before interacting. Record the build environment, including whether monitoring is enabled.
+
+Inspect the matching source map before moving code. React, routing, hydration, and initial error capture must be ready at startup. Keep syntax grammars, the code playground, command search, and account settings out of the initial request list. Verify that opening these features still works after splitting a chunk.

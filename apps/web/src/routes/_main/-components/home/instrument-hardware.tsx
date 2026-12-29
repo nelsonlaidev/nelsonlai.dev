@@ -24,6 +24,7 @@ type InstrumentHardwareProps = {
   screenRef: React.RefObject<HTMLCanvasElement | null>
   visible: boolean
   dial: Pick<React.ComponentProps<typeof RotaryDial>, 'label' | 'value' | 'active' | 'count' | 'choose' | 'play'>
+  playDisabled: boolean
   keyLabels: Record<Key, string>
   extra: ExtraChannel | null
   onExtraChange: (extra: ExtraChannel | null) => void
@@ -128,8 +129,8 @@ export function InstrumentHardware(props: InstrumentHardwareProps) {
       <img
         {...instrumentArtwork.light}
         alt=''
-        loading={dark ? 'lazy' : 'eager'}
-        fetchPriority={dark ? 'auto' : 'high'}
+        loading={hydrated && !dark ? 'eager' : 'lazy'}
+        fetchPriority={hydrated && !dark ? 'high' : 'auto'}
         width={size[0]}
         height={size[1]}
         data-hardware='light'
@@ -201,6 +202,7 @@ export function InstrumentHardware(props: InstrumentHardwareProps) {
         className='overflow-hidden rounded-[6%]'
         aria-label={keyLabels.play}
         title={keyLabels.play}
+        disabled={props.playDisabled}
         onClick={play}
       >
         <canvas className='size-full' ref={screenRef} width='900' height='534' />
@@ -219,6 +221,7 @@ export function InstrumentHardware(props: InstrumentHardwareProps) {
           type='button'
           className='rounded-[14%]'
           style={placement(size, controls[key])}
+          disabled={key === 'play' && props.playDisabled}
           aria-label={keyLabels[key]}
           title={keyLabels[key]}
           onPointerDown={(event) => {

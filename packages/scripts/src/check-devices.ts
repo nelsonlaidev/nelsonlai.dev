@@ -52,7 +52,21 @@ function checkMatrix(name: string, [a = 0, b = 0, c = 0, d = 0]: readonly number
 }
 
 function checkCorners(name: string, value: unknown, count: number) {
-  if (checkPoints(name, value, count)) checkMatrix(name, projectionMatrix(value))
+  if (!checkPoints(name, value, count)) return
+  // NL–01 lists corners clockwise. The other devices list both adjacent corners before the opposite one.
+  const [origin, right, third, fourth] = value
+  if (!origin || !right || !third) return
+  const clockwise = name.startsWith('nl01.') && fourth
+  const bottom = clockwise ? fourth : third
+  const opposite = clockwise ? third : fourth
+  checkMatrix(name, projectionMatrix([origin, right, bottom]))
+  // Render coordinates are rounded to three decimal places.
+  if (
+    opposite &&
+    origin.some((n, i) => Math.abs(n + (opposite[i] ?? 0) - (right[i] ?? 0) - (bottom[i] ?? 0)) > 0.0021)
+  ) {
+    problems.push(`${name}: inconsistent fourth corner`)
+  }
 }
 
 function checkSize(name: string, value: unknown): value is [number, number] {
@@ -244,6 +258,11 @@ function checkProjection(id: string, file: string) {
 }
 
 function checkPartImages(id: string, variant: DeviceVariant, parts: unknown) {
+  if (id === 'nl11') {
+    for (const key of ['slider', 'switch', 'key']) {
+      if (!Object.hasOwn(variant.parts ?? {}, key)) problems.push(`nl11.parts.${key}: missing panel part`)
+    }
+  }
   if (variant.parts === undefined && parts === undefined) return
   if (!checkGroup(`${id}.parts`, parts) || !checkGroup(`${variant.image} parts`, variant.parts)) return
 
@@ -252,6 +271,7 @@ function checkPartImages(id: string, variant: DeviceVariant, parts: unknown) {
   }
 
   for (const [key, file] of Object.entries(variant.parts)) {
+    if (id === 'nl11' && !file.endsWith('.webp')) problems.push(`${file}: panel parts must be WebP`)
     const rect = parts[key]
     const name = `${id}.parts.${key}`
     if (!checkTuple(name, rect, 4)) continue
@@ -273,6 +293,7 @@ function checkVariant(id: string, variant: DeviceVariant, cameraSize?: number[])
 
   // The status site owns the full NL–12 images and projections.
   if (id === 'nl12') return
+  if (id === 'nl11' && !image.endsWith('.webp')) problems.push(`${image}: panel artwork must be WebP`)
   imageChecks.push(checkImage(deviceImage(image, directories[id]), size))
 
   const layout = projection === undefined ? undefined : checkProjection(id, projection)

@@ -14,7 +14,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { use } from 'react'
 
 import { ReplyDraftContext } from '@/components/reply-drafts'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -40,7 +40,7 @@ export function DeleteComment(props: DeleteCommentProps) {
         toast.add({ type: 'success', title: m.success_comment_deleted() })
       },
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_delete_comment_failed()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_delete_comment_failed()) })
       },
     }),
   )

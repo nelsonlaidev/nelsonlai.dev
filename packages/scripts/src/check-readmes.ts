@@ -32,12 +32,21 @@ for (const file of paths) {
 function hasMarkdownHeading(file: string, anchor: string) {
   const markdown = readFileSync(path.resolve(root, file), 'utf-8')
 
+  const seen = new Set<string>()
   for (const [, heading] of markdown.matchAll(/^#+ (.+)$/gm)) {
-    const id = heading
+    const base = heading
       ?.toLowerCase()
-      .replaceAll(/[^\w -]/g, '')
+      .replaceAll(/[^\p{L}\p{N}\p{M}_ -]/gu, '')
       .replaceAll(' ', '-')
-    if (id === anchor) return true
+    if (!base) continue
+    let id = base
+    let count = 0
+    while (seen.has(id)) {
+      count += 1
+      id = `${base}-${count}`
+    }
+    seen.add(id)
+    if (id === decodeURIComponent(anchor)) return true
   }
 
   return false
@@ -47,7 +56,7 @@ const readmes = [...paths].filter((file) => /(?:^|\/)README\.md$/.test(file))
 const problems: string[] = []
 let localLinks = 0
 
-for (const file of [...readmes, 'ASSETS.md', 'NOTICE.md', 'docs/development.md']) {
+for (const file of [...readmes, 'AGENTS.md', 'ASSETS.md', 'NOTICE.md', 'docs/development.md']) {
   const body = readFileSync(path.resolve(root, file), 'utf-8').replaceAll(/^```[^\n]*\n[\s\S]*?^```/gm, '')
 
   for (const [, markdownLink, htmlLink] of body.matchAll(/\]\(([^)]+)\)|(?:src|srcset|href)="([^"]+)"/g)) {
@@ -88,10 +97,20 @@ await Promise.all(
   }),
 )
 
+await Promise.all(
+  ['comment', 'reply'].map(async (name) => {
+    const file = `${name}-notification-email.png`
+    const { info } = await sharp(path.resolve(root, '.github/images', file))
+      .raw()
+      .toBuffer({ resolveWithObject: true })
+    if (info.width !== 1320 || !info.height) problems.push(`${file} has incorrect dimensions`)
+  }),
+)
+
 if (problems.length > 0) throw new Error(problems.join('\n'))
 console.log(
   'Checked %d READMEs, %d local references and %d illustrations.',
   readmes.length,
   localLinks,
-  Object.keys(imageSizes).length,
+  Object.keys(imageSizes).length + 2,
 )

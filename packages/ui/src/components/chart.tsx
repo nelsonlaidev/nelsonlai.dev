@@ -54,6 +54,7 @@ export function ChartContainer(props: ChartContainerProps) {
   return (
     <ChartContext value={contextValue}>
       <div
+        id={id}
         data-slot='chart'
         data-chart={chartId}
         className={cn(
@@ -166,9 +167,12 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
     const [item] = payload
     const key = String(labelKey ?? item?.dataKey ?? item?.name ?? 'value')
     const itemConfig = resolveSeriesConfig(config, item, key)
-    const value = !labelKey && typeof label === 'string' ? (config[label]?.label ?? label) : itemConfig?.label
+    const value =
+      !labelKey && (typeof label === 'string' || typeof label === 'number')
+        ? (config[label]?.label ?? label)
+        : itemConfig?.label
 
-    if (!labelFormatter && !value) return null
+    if (!labelFormatter && (value === undefined || value === null)) return null
 
     return (
       <div className={cn('font-medium', labelClassName)}>{labelFormatter ? labelFormatter(value, payload) : value}</div>
@@ -207,10 +211,8 @@ export function ChartTooltipContent(props: ChartTooltipContentProps) {
                   indicator === 'dot' && 'items-center',
                 )}
               >
-                {formatter && item.value !== undefined && item.name ? (
-                  // Preserve the reference formatter payload from Recharts.
-                  // oxlint-disable-next-line typescript/no-unsafe-argument
-                  formatter(item.value, item.name, item, index, item.payload)
+                {formatter && item.value !== undefined && item.name !== undefined ? (
+                  formatter(item.value, item.name, item, index, payload)
                 ) : (
                   <>
                     <ChartTooltipIndicator
@@ -320,7 +322,7 @@ export function ChartLegendContent(props: ChartLegendContentProps) {
                   }}
                 />
               )}
-              {itemConfig?.label}
+              {itemConfig?.label ?? item.value ?? key}
             </div>
           )
         })}

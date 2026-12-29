@@ -448,6 +448,7 @@
 :root:has(
   [aria-modal='true'],
   [data-slot='dialog-overlay'],
+  [data-slot='alert-dialog-overlay'],
   [data-slot='drawer-overlay'],
   [data-slot='sheet-overlay']
 ) {

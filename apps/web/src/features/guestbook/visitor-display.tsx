@@ -59,7 +59,7 @@ export function VisitorDisplay(props: VisitorDisplayProps) {
   // Prefer a loaded message's full body over the visitor's truncated preview.
   const preview = previewId
     ? (messages.find((item) => item.id === previewId) ??
-      visitors.data?.items.find((visitor) => visitor.id === previewId))
+      visitors.data?.items.find((visitor) => visitor.messageId === previewId))
     : undefined
   let readout: string = m.guestbook_recent()
   if (preview) {
@@ -131,21 +131,21 @@ export function VisitorDisplay(props: VisitorDisplayProps) {
               aria-label={`${guestbookAuthorName(visitor.userId, visitor.name)} · ${visitor.preview}`}
               className='grid min-h-0 place-items-center rounded-[1cqw] focus-visible:outline-2! focus-visible:-outline-offset-1!'
               data-lit={preview?.userId === visitor.userId}
-              data-arrival={arrivalId && arrivalId === visitor.id}
+              data-arrival={arrivalId && arrivalId === visitor.messageId}
               onPointerEnter={() => {
-                onPreview(visitor.id)
+                onPreview(visitor.messageId)
               }}
               onPointerLeave={onClearPreview}
               onBlur={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget)) onClearPreview()
               }}
               onFocus={() => {
-                onPreview(visitor.id)
+                onPreview(visitor.messageId)
               }}
               onClick={() => {
                 onSelect({
-                  id: visitor.id,
-                  returnTo: matchMedia('(max-width:800px)').matches
+                  id: visitor.messageId,
+                  returnTo: matchMedia('(width < 801px)').matches
                     ? { page: displayedPage, userId: visitor.userId }
                     : undefined,
                 })

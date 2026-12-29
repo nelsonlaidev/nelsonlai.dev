@@ -27,46 +27,41 @@ function getRequestOptions() {
 }
 
 const getStats = publicQuery.output(GithubStatsSchema).handler(async () => {
-  const cached = await cache.github.stats.get(GITHUB_USERNAME)
-  if (cached !== null) return cached
+  return cache.github.stats.getOrLoad(GITHUB_USERNAME, async () => {
+    const [repos, { data: user }] = await Promise.all([
+      octokit.paginate(octokit.rest.repos.listForUser, {
+        username: GITHUB_USERNAME,
+        per_page: 100,
+        ...getRequestOptions(),
+      }),
+      octokit.rest.users.getByUsername({
+        username: GITHUB_USERNAME,
+        ...getRequestOptions(),
+      }),
+    ])
 
-  const [repos, { data: user }] = await Promise.all([
-    octokit.paginate(octokit.rest.repos.listForUser, {
-      username: GITHUB_USERNAME,
-      per_page: 100,
-      ...getRequestOptions(),
-    }),
-    octokit.rest.users.getByUsername({
-      username: GITHUB_USERNAME,
-      ...getRequestOptions(),
-    }),
-  ])
+    const originals = repos.filter((repo) => !repo.fork && !repo.private)
 
-  const originals = repos.filter((repo) => !repo.fork && !repo.private)
+    const result = {
+      stars: originals.reduce((total, repo) => total + (repo.stargazers_count ?? 0), 0),
+      followers: user.followers,
+      checkedAt: Date.now(),
+      repositories: originals
+        .toSorted((a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0))
+        .slice(0, 4)
+        .map((repo) => ({ name: repo.name, url: repo.html_url, stars: repo.stargazers_count ?? 0 })),
+    }
 
-  const result = {
-    stars: originals.reduce((total, repo) => total + (repo.stargazers_count ?? 0), 0),
-    followers: user.followers,
-    checkedAt: Date.now(),
-    repositories: originals
-      .toSorted((a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0))
-      .slice(0, 4)
-      .map((repo) => ({ name: repo.name, url: repo.html_url, stars: repo.stargazers_count ?? 0 })),
-  }
-
-  await cache.github.stats.set(GITHUB_USERNAME, result)
-
-  return result
+    return result
+  })
 })
 
 const contributions = publicQuery.output(ContributionsSchema.nullable()).handler(async () => {
   if (!ENV.GITHUB_TOKEN) return null
 
-  const cached = await cache.github.contributions.get(GITHUB_USERNAME)
-  if (cached !== null) return cached
-
-  const response = await octokit.graphql<unknown>(
-    `query Calendar($login:String!){
+  return cache.github.contributions.getOrLoad(GITHUB_USERNAME, async () => {
+    const response = await octokit.graphql<unknown>(
+      `query Calendar($login:String!){
     user(login:$login){
       contributionsCollection {
         contributionCalendar {
@@ -78,20 +73,19 @@ const contributions = publicQuery.output(ContributionsSchema.nullable()).handler
       }
     }
   }`,
-    { login: GITHUB_USERNAME, ...getRequestOptions() },
-  )
+      { login: GITHUB_USERNAME, ...getRequestOptions() },
+    )
 
-  const { user } = calendarSchema.parse(response)
-  if (!user) return null
+    const { user } = calendarSchema.parse(response)
+    if (!user) return null
 
-  const result = {
-    checkedAt: Date.now(),
-    weeks: user.contributionsCollection.contributionCalendar.weeks,
-  }
+    const result = {
+      checkedAt: Date.now(),
+      weeks: user.contributionsCollection.contributionCalendar.weeks,
+    }
 
-  await cache.github.contributions.set(GITHUB_USERNAME, result)
-
-  return result
+    return result
+  })
 })
 
 export const githubRouter = {

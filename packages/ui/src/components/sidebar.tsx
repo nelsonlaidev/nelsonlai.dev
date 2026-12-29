@@ -101,7 +101,7 @@ export function Sidebar(props: SidebarProps) {
   if (mobileSheet) {
     return (
       <Sheet open={openMobile} onOpenChange={setOpenMobile}>
-        <SheetContent side='left' className='w-[min(88vw,19rem)] gap-0 bg-sidebar p-0'>
+        <SheetContent side='left' className='w-[min(88vw,19rem)]! gap-0 bg-sidebar p-0'>
           <SheetHeader className='sr-only'>
             <SheetTitle>{title}</SheetTitle>
             <SheetDescription>{description}</SheetDescription>

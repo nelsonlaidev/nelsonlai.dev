@@ -28,6 +28,7 @@ export const analyticsFilter = `
 
         // Rapid redirects can queue multiple pageviews for the same final URL.
         if (type === 'event' && !payload.name) {
+          if (window.history.state?.projectPreview) return null
           if (lastPage === pathname) return null
           lastPage = pathname
         }
@@ -38,6 +39,8 @@ export const analyticsFilter = `
     }
   }
 `
+
+const pendingEvents = new Set<EventName>()
 
 export function trackEvent(name: EventName) {
   async function send() {
@@ -50,8 +53,31 @@ export function trackEvent(name: EventName) {
     }
   }
 
-  if ('umami' in globalThis) void send()
-  else document.querySelector('script[data-website-id]')?.addEventListener('load', send, { once: true })
+  if ('umami' in globalThis) {
+    void send()
+    return
+  }
+
+  const script = document.querySelector('script[data-website-id]')
+  // Deferred scripts finish before DOMContentLoaded. Bound pending work even if a blocker drops both events.
+  if (!script || document.readyState === 'complete' || pendingEvents.has(name)) return
+  pendingEvents.add(name)
+  const controller = new AbortController()
+  const { signal } = controller
+  function clear() {
+    pendingEvents.delete(name)
+    controller.abort()
+  }
+  script.addEventListener(
+    'load',
+    () => {
+      clear()
+      void send()
+    },
+    { signal },
+  )
+  script.addEventListener('error', clear, { signal })
+  globalThis.addEventListener('load', clear, { signal })
 }
 
 export function useAnalytics() {

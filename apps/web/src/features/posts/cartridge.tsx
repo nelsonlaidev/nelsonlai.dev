@@ -12,6 +12,8 @@ import { getLocale } from '@/paraglide/runtime'
 const colors = { testing: '#ff632d', design: '#b39ef9', dev: '#88bcea', notes: '#eecc61' }
 const labels = { testing: m.blog_testing, design: m.blog_design, dev: m.blog_dev, notes: m.blog_notes }
 
+const stampFormat = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Hong_Kong' })
+
 export function postEdition(post: PostSummary) {
   const { topic } = post
   const label = labels[topic]()
@@ -22,9 +24,7 @@ export function postEdition(post: PostSummary) {
       ?.slice(0, 2)
       .map((line) => line.trim())
       .filter(Boolean)
-  const stamp = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Hong_Kong' })
-    .format(new Date(post.publishedAt))
-    .replaceAll('-', '.')
+  const stamp = stampFormat.format(new Date(post.publishedAt)).replaceAll('-', '.')
   const date = new Intl.DateTimeFormat(getLocale(), {
     year: 'numeric',
     month: 'short',
@@ -37,19 +37,21 @@ export function postEdition(post: PostSummary) {
     stamp,
     date,
     label,
-    aliases: [
-      post.slug,
-      post.description,
-      post.lead,
-      post.summary,
-      post.englishTitle,
-      ...post.translatedTitles,
-      topic,
-      label,
-      ...(post.keywords ?? []),
-      post.publishedAt.slice(0, 10),
-      date,
-    ].join(' '),
+    get aliases() {
+      return [
+        post.slug,
+        post.description,
+        post.lead,
+        post.summary,
+        post.englishTitle,
+        ...post.translatedTitles,
+        topic,
+        label,
+        ...(post.keywords ?? []),
+        post.publishedAt.slice(0, 10),
+        date,
+      ].join(' ')
+    },
     summary: post.summary ?? post.description,
     lead: post.lead ?? post.description,
     color: post.cartridge.color ?? colors[topic],
@@ -153,8 +155,8 @@ function barcodePath(serial: string) {
   return path
 }
 
-export function cartridgeLabel(post: PostSummary) {
-  const { lines, color, icon, stamp } = postEdition(post)
+export function cartridgeLabel(post: PostSummary, edition = postEdition(post)) {
+  const { lines, color, icon, stamp } = edition
   const { serial } = post.cartridge
   const barcode = barcodePath(serial)
 
@@ -165,9 +167,9 @@ export function cartridgeLabel(post: PostSummary) {
   return { lines: labelLines, color, icon, stamp, serial, barcode, labelMatrix }
 }
 
-export function Cartridge(props: { post: PostSummary }) {
+export function Cartridge(props: { post: PostSummary; edition?: ReturnType<typeof postEdition> }) {
   const { post } = props
-  const { lines, color, icon, stamp, serial, barcode } = cartridgeLabel(post)
+  const { lines, color, icon, stamp, serial, barcode } = cartridgeLabel(post, props.edition)
   const [width = 1, height = 1] = projection.size
   const [x = 0, y = 0] = projection.travel
 

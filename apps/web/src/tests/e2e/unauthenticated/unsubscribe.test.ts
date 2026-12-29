@@ -1,4 +1,5 @@
 import en from '@messages/en.json' with { type: 'json' }
+import { createReplyUnsubscribeToken } from '@nelsonlaidev/api/lib/comment-notifications'
 import { comments } from '@nelsonlaidev/db/schema/comments'
 import { posts } from '@nelsonlaidev/db/schema/posts'
 import { createId } from '@paralleldrive/cuid2'
@@ -43,7 +44,7 @@ test.describe('unsubscribe', () => {
   test('unsubscribes with a valid token and preserves the result when reopening the original link', async ({
     page,
   }) => {
-    const token = await signLink(commentId, ENV.JWT_SECRET, '30d')
+    const token = await createReplyUnsubscribeToken(TEST_UNIQUE_ID, commentId)
 
     await page.goto(`/unsubscribe?${new URLSearchParams({ token })}`)
 

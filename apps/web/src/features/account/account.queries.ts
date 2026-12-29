@@ -3,9 +3,8 @@ import { toast } from '@nelsonlaidev/ui/components/toast'
 import { ORPCError } from '@orpc/client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -25,32 +24,21 @@ export function useProfileRefresh() {
   const client = useQueryClient()
   const router = useRouter()
   const { refetch, error, isRefetching } = authClient.useSession()
-  const [notice, setNotice] = useState<{ title: string; failed: boolean }>()
 
-  const shownRef = useRef<typeof notice>(undefined)
+  async function refresh(title: string) {
+    // Finish the notification even if the user switches panels during a save.
+    const [session, route, ...lists] = await Promise.allSettled([
+      refetch(),
+      router.invalidate(),
+      client.invalidateQueries({ queryKey: orpc.comments.key() }, { throwOnError: true }),
+      client.invalidateQueries({ queryKey: orpc.guestbook.key() }, { throwOnError: true }),
+      client.invalidateQueries({ queryKey: orpc.admin.key() }, { throwOnError: true }),
+    ])
 
-  const refresh = useCallback(
-    async (title: string) => {
-      // The write has already succeeded. A failed read must never trigger a second write.
-      const results = await Promise.allSettled([
-        refetch(),
-        client.invalidateQueries({ queryKey: orpc.comments.key() }),
-        client.invalidateQueries({ queryKey: orpc.guestbook.key() }),
-        client.invalidateQueries({ queryKey: orpc.admin.key() }),
-        router.invalidate(),
-      ])
-
-      setNotice({ title, failed: results.some((result) => result.status === 'rejected') })
-    },
-    [client, refetch, router],
-  )
-
-  // Better Auth reports failed session reads through the hook even when refetch resolves.
-  useEffect(() => {
-    if (!notice || isRefetching || shownRef.current === notice) return
-    shownRef.current = notice
-
-    if (error || notice.failed) {
+    // Better Auth stores read errors even when refetch resolves.
+    const current: unknown = authClient.$store.atoms.session?.get()
+    const readFailed = current && typeof current === 'object' && 'error' in current && current.error
+    if (readFailed || session.status === 'rejected' || route.status === 'rejected') {
       toast.add({
         id: 'profile-refresh',
         type: 'warning',
@@ -58,15 +46,16 @@ export function useProfileRefresh() {
         actionProps: {
           children: m.common_retry(),
           onClick: () => {
-            void refresh(notice.title)
+            void refresh(title)
           },
         },
       })
       return
     }
 
-    toast.add({ type: 'success', title: notice.title })
-  }, [error, isRefetching, notice, refresh])
+    // The query cache already supplies a retry action for failed list reads.
+    if (lists.every((result) => result.status === 'fulfilled')) toast.add({ type: 'success', title })
+  }
 
   return { refresh, sessionStale: Boolean(error) || isRefetching }
 }
@@ -78,7 +67,7 @@ export function useAvatarMutation() {
     orpc.account.updateAvatar.mutationOptions({
       onSuccess: async () => refresh(m.success_avatar_updated()),
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_update_avatar_failed()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_update_avatar_failed()) })
       },
     }),
   )

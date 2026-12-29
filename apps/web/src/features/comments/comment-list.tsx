@@ -28,7 +28,7 @@ import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -161,11 +161,11 @@ function CommentItem(props: CommentItemProps) {
   const reducedMotion = useReducedMotion()
   const mutation = useMutation(
     orpc.comments.vote.mutationOptions({
-      onSuccess: (vote, { id }) => {
-        if (session.data) updateCommentVote(queryClient, slug, session.data.user.id, id, vote)
+      onSuccess: async (vote, { id }) => {
+        if (session.data) await updateCommentVote(queryClient, slug, session.data.user.id, id, vote)
       },
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_something_went_wrong()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_something_went_wrong()) })
       },
     }),
   )

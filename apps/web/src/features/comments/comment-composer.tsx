@@ -19,7 +19,7 @@ import { LoadingStatus } from '@/components/loading-status'
 import { ReplyDraftContext } from '@/components/reply-drafts'
 import { UserAvatar } from '@/components/user-avatar'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -121,7 +121,7 @@ export function CommentComposer(props: CommentComposerProps) {
       onError: (error) => {
         toast.add({
           type: 'error',
-          title: getMutationErrorMessage(
+          title: getRequestErrorMessage(
             error,
             isReply ? m.error_create_reply_failed() : m.error_create_comment_failed(),
           ),

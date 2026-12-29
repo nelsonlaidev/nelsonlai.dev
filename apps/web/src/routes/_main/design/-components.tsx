@@ -12,14 +12,14 @@ import { RotateCcwIcon, ShuffleIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 
 import { UserAvatar } from '@/components/user-avatar'
-import { visitorColors, visitorSprites } from '@/lib/pixel-avatar'
+import { avatarSeedCount } from '@/lib/pixel-avatar'
 import { m } from '@/paraglide/messages'
 
 import { componentRow, segment } from './-design'
 import { DesignShowcase } from './-showcase'
 
 const seeds = [0, 2, 4, 1, 6]
-const avatarCount = visitorSprites.length * visitorColors.length
+
 const auxiliary = 'grid size-10 shrink-0 place-items-center rounded-[8px] hover:bg-muted'
 const line = 'flex min-h-[51px] items-center justify-between gap-3 text-compact max-[811px]:min-h-14'
 
@@ -187,7 +187,7 @@ export function DesignComponents(props: DesignComponentsProps) {
                 key={offset}
                 name=''
                 className='aspect-square h-auto rounded-[22%] max-[481px]:max-w-[10.5vw]'
-                avatarSeed={(seed + offset) % avatarCount}
+                avatarSeed={(seed + offset) % avatarSeedCount}
                 style={{ width: 32 + index * 6 }}
               />
             ))}
@@ -198,7 +198,7 @@ export function DesignComponents(props: DesignComponentsProps) {
             aria-label={m.design_panel_shuffle()}
             className={auxiliary}
             onClick={() => {
-              setSeed((current) => (current + 13) % avatarCount)
+              setSeed((current) => (current + 13) % avatarSeedCount)
             }}
           >
             <ShuffleIcon aria-hidden='true' className='size-4.5' strokeWidth={1.7} />

@@ -46,18 +46,13 @@ export const Route = createFileRoute('/_main/dashboard')({
     const { page, locale } = loaderData
     const pathname = '/dashboard'
 
-    return createSeoHead({
+    const metadata = {
       title: page.title,
       description: page.description,
       pathname,
       locale,
-      jsonLd: createJsonLdWebPage({
-        title: page.title,
-        description: page.description,
-        pathname,
-        locale,
-      }),
-    })
+    } as const
+    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage(metadata) })
   },
   component: RouteComponent,
 })
@@ -241,8 +236,6 @@ function RouteComponent() {
         : (contributions.data?.weeks.flatMap((week) =>
             week.contributionDays.map((day) => ({ date: day.date, value: day.contributionCount })),
           ) ?? []),
-    // The music API ranks tracks and artists without daily play counts.
-    music: pending ? undefined : [],
   }
 
   const heading = cn(
@@ -421,7 +414,7 @@ function RouteComponent() {
           </div>
         </section>
         <section className={infoSection}>
-          <h2 className={heading}>
+          <h2 id='music' tabIndex={-1} className={heading}>
             <SiSpotify aria-hidden='true' />
             {m.common_music()}
           </h2>

@@ -38,15 +38,37 @@ To resume development later, run `docker compose up -d --wait` and `pnpm dev`. S
 
 Use the English file under `apps/web/content/projects/en` for shared fields such as links, dates, technologies, artwork, and featured order. Each translation supplies its own title, description, update date, and optional `summary`, `card`, and `note` text. The project list, preview, and detail page use front matter. The build skips the MDX body and older `features` and `category` fields, so new projects can omit them.
 
+A minimal project needs a title, description, schema type, creation date and technology list in English. Each translation needs a title and description. Include the update date for each edition. Reuse the existing project icon and model defaults unless custom artwork is ready.
+
+For example, create `apps/web/content/projects/en/studio.mdx` with this front matter.
+
+```yaml
+---
+title: Studio
+description: A browser-based sketchbook.
+updatedAt: '2026-12-29T00:00:00.000Z'
+schemaType: SoftwareApplication
+dateCreated: '2026-12-15T00:00:00.000Z'
+techstack:
+  - TypeScript
+---
+```
+
+Use the same filename in each locale directory. Translate `title` and `description` and set `updatedAt` for that edition.
+
+## Container builds
+
+The Docker build expects a temporary repository-root `.env` supplied by the build environment. The development file in `apps/web` is excluded from the build context. Use the web schema to supply the public site URL and any enabled public analytics settings. Supply runtime credentials separately at deployment. Keep the root file out of version control, use a trusted builder and pass the optional source map token through the existing BuildKit secret.
+
 ## Verify changes
 
-Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
+Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For the full CI checks, also run `pnpm spellcheck`, `pnpm i18n:check`, `pnpm storybook:build`, and `pnpm knip`. Check the translation output for incomplete usage analysis before deleting keys. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
 
 Run `pnpm --filter @nelsonlaidev/scripts devices:check` after [syncing device metadata](../packages/brand/README.md#updating-devices), artwork or projection data. CI checks the generated registry and assets before the build. Check the affected controls in the browser as well. A new camera angle can move a control without changing the image dimensions.
 
 ### Browser tests
 
-Keep the disposable database and Redis services running. Stop the dev server to free the port in `SITE_URL` (3000 by default). Each Playwright run builds the site locally and starts its own preview server. Run one suite at a time because they share the database and sign-in state.
+Use `http://localhost:<port>` for `SITE_URL`. Seeding, resetting and browser tests require the local Compose database or a disposable loopback database ending in `_test` or `_dev`. Verify the printed target and avoid database tunnels. Reset commits schema deletion before migration and seeding, so a subsequent failure cannot restore the old data. Keep the disposable database and Redis services running. Stop the dev server to free the port in `SITE_URL` (3000 by default). Each Playwright run builds the site locally and starts its own preview server. Run one suite at a time because they share the database and sign-in state.
 
 Run `pnpm test:e2e:install` once, then `pnpm test:e2e` for Chromium, including touch interactions and visual comparisons. The OAuth tests simulate GitHub and Google consent and provider responses. They exercise the site's callback, account, and session handling without provider credentials.
 
@@ -93,3 +115,7 @@ The production tracker needs only the public URL and website ID. Leave either un
 Pageviews and custom events omit query parameters and fragments. External referrers include only the origin. No account ID is attached. The tracker respects Do Not Track.
 
 To check a production build, use a test website ID and open the homepage in a fresh browser tab. Confirm one pageview and one `github_click` after activating the source link once. Repeat with the script blocked and verify that navigation still works. A click measures interest in the code. It cannot identify who starred a repository.
+
+## Anonymous requests
+
+Production requires a trusted Cloudflare origin that replaces `CF-Connecting-IP` and blocks direct access. Missing or malformed addresses share a restrictive fallback bucket. Check the proxy configuration if unrelated users share quotas. Local previews use a temporary HTTP-only browser cookie when running without the edge. Forwarding headers supplied directly by clients are ignored.

@@ -44,8 +44,13 @@ function MenuExample() {
           <DropdownMenuGroup>
             <DropdownMenuLabel>Draft settings</DropdownMenuLabel>
             <DropdownMenuItem
-              onClick={() => {
-                setAction('Copied locally')
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(location.href)
+                  setAction('Link copied')
+                } catch {
+                  setAction('Clipboard unavailable')
+                }
               }}
             >
               Copy link<DropdownMenuShortcut>⌘ C</DropdownMenuShortcut>

@@ -1,6 +1,7 @@
 import type { UITranslations } from '@nelsonlaidev/ui/components/ui-provider'
 
 export const translations = {
+  notifications: 'Notifications',
   loading: 'Loading',
   close: 'Close',
   treeView: 'Files',

@@ -4,11 +4,14 @@ import { useCallback, useEffect, useState } from 'react'
 
 type Theme = 'system' | 'dark' | 'light'
 
+let unsavedTheme: Theme | undefined
+
 export function useSiteTheme() {
   const hydrated = useHydrated()
 
   const [theme, setTheme] = useState<Theme>(() => {
     if (import.meta.env.SSR) return 'light'
+    if (unsavedTheme) return unsavedTheme
 
     try {
       const value = localStorage.getItem('theme')
@@ -40,6 +43,7 @@ export function useSiteTheme() {
 
     function sync(event: StorageEvent) {
       if (event.key === 'theme' || event.key === null) {
+        unsavedTheme = undefined
         const value = event.newValue
         applyTheme(value === 'system' || value === 'dark' ? value : 'light')
       }
@@ -71,8 +75,9 @@ export function useSiteTheme() {
 
       try {
         localStorage.setItem('theme', choice)
+        unsavedTheme = undefined
       } catch {
-        // Keep the session's theme even if storage is blocked.
+        unsavedTheme = choice
       }
     },
     [applyTheme],

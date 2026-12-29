@@ -69,6 +69,7 @@ catalog:
     '@types/hast': 3.0.5
     '@types/mdast': 4.0.4
     '@types/mdx': 2.0.14
+    '@types/negotiator': 0.6.5
     '@types/node': 26.6.12
     '@types/pg': 8.23.1
     '@types/react': 19.3.3
@@ -107,6 +108,7 @@ catalog:
     mediabunny: 1.66.8
     merge-refs: 2.0.1
     motion: 15.0.2
+    negotiator: 1.1.0
     nitro: 3.0.261211-rc
     oxc-transform-react: 0.158.0
     oxfmt: 0.82.0
@@ -144,5 +146,3 @@ catalog:
     xmlbuilder2: 5.1.1
     yet-another-react-lightbox: 3.33.1
     zod: 4.6.7
-    negotiator: 1.1.0
-    '@types/negotiator': 0.6.5

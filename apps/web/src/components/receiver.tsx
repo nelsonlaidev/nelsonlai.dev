@@ -8,9 +8,8 @@ import { useInView } from 'motion/react'
 import { use, useEffect, useRef, useState } from 'react'
 
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
-import { infoStage } from '@/features/pages/info-layout'
+import { infoStage, pageWidth } from '@/features/pages/info-layout'
 import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { pageWidth } from '@/features/projects/catalog'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { m } from '@/paraglide/messages'
 
@@ -331,7 +330,7 @@ export function Receiver(props: { retry?: () => void }) {
               height={330}
               aria-hidden='true'
             />
-            <span className='sr-only'>{fault ? 500 : 404}</span>
+            <span className='sr-only'>{fault ? m.fault_title() : 404}</span>
           </div>
           <div
             aria-hidden='true'

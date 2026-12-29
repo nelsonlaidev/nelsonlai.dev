@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/compon
 import { createFileRoute, notFound, useHydrated, useRouterState } from '@tanstack/react-router'
 import { CpuIcon, EyeIcon, EyeOffIcon, LinkIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { use, useRef, useState } from 'react'
+import contentImages from 'virtual:content-artwork'
 
 import { SiteControlsContext } from '@/components/main-layout'
 import { deskDevices, getEquipment } from '@/features/pages/equipment'
@@ -186,7 +187,7 @@ function RouteComponent() {
           <Tooltip>
             <TooltipTrigger
               type='button'
-              aria-label={m.dashboard_markers()}
+              aria-label={m.uses_markers()}
               aria-pressed={markers}
               className='grid size-[2.8rem] shrink-0 place-items-center rounded-[11px] border bg-popover hover:bg-muted'
               onClick={() => {
@@ -201,7 +202,7 @@ function RouteComponent() {
             >
               {markers ? <EyeIcon aria-hidden='true' size={19} /> : <EyeOffIcon aria-hidden='true' size={19} />}
             </TooltipTrigger>
-            <TooltipContent side='bottom'>{m.dashboard_markers()}</TooltipContent>
+            <TooltipContent side='bottom'>{m.uses_markers()}</TooltipContent>
           </Tooltip>
           <fieldset aria-label={m.uses_light()} className='flex gap-0.5 rounded-[11px] border bg-muted p-0.75'>
             {[false, true].map((value) => (
@@ -240,6 +241,8 @@ function RouteComponent() {
         >
           <img
             src={devices.nl06.src}
+            srcSet={contentImages[devices.nl06.src]}
+            sizes='(width < 801px) 95vw, (width < 1400px) 46vw, 610px'
             alt=''
             data-visible={!night}
             className={cn(
@@ -254,6 +257,8 @@ function RouteComponent() {
           />
           <img
             src={devices.nl06.dark}
+            srcSet={contentImages[devices.nl06.dark]}
+            sizes='(width < 801px) 95vw, (width < 1400px) 46vw, 610px'
             data-visible={night}
             alt=''
             className={cn(

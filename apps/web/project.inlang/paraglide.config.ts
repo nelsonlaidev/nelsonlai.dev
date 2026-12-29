@@ -15,6 +15,8 @@ export default defineConfig({
     { match: '/health', exclude: true },
     { match: '/robots.txt', exclude: true },
     { match: '/sitemap.xml', exclude: true },
+    // A share preview's explicit base language takes precedence over browser preferences.
+    { match: `/*\\?previewLocale=${baseLocale}`, strategy: ['url'] },
     { match: '/rss.xml', strategy: ['baseLocale'] },
     { match: '/og/image.jpg', strategy: ['url'] },
     { match: '/og/:path(.*)/image.jpg', strategy: ['url'] },

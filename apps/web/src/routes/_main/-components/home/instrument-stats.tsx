@@ -27,11 +27,11 @@ export function useInstrumentStats(enabled: boolean) {
   const codingUrl = 'https://wakatime.com/@nelsonlaidev'
   const hourFormat = { style: 'unit', unit: 'hour', unitDisplay: 'narrow' } as const
   const minuteFormat = { ...hourFormat, unit: 'minute' }
-  const hours = week.data?.hours
+  const minutes = week.data ? Math.round(week.data.hours * 60) : undefined
   const weekly =
-    hours === undefined
+    minutes === undefined
       ? undefined
-      : `${Math.floor(hours).toLocaleString(locale, hourFormat)} ${Math.floor((hours * 60) % 60).toLocaleString(locale, minuteFormat)}`
+      : `${Math.floor(minutes / 60).toLocaleString(locale, hourFormat)} ${(minutes % 60).toLocaleString(locale, minuteFormat)}`
 
   const metrics = [
     {

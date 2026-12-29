@@ -32,7 +32,7 @@ import { useState } from 'react'
 import { copyText } from '@/components/clipboard'
 import { UserAvatar } from '@/components/user-avatar'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -80,7 +80,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
         toast.add({ type: 'success', title: m.admin_saved() })
       },
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_something_went_wrong()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_something_went_wrong()) })
       },
     }),
   )

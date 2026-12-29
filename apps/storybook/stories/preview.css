@@ -12,3 +12,13 @@ body.sb-show-main.sb-main-padded {
 #storybook-root {
   min-width: 0;
 }
+
+#storybook-root :lang(zh-TW) {
+  font-family: 'Geist Variable', 'Noto Sans TC Variable', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+}
+#storybook-root :lang(zh-CN) {
+  font-family: 'Geist Variable', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+#storybook-root :lang(ja) {
+  font-family: 'Geist Variable', 'Hiragino Sans', 'Yu Gothic UI', 'Noto Sans JP Variable', sans-serif;
+}

@@ -52,6 +52,7 @@ export function VisitorPass(props: VisitorPassProps) {
   }
 
   function save() {
+    if (mutation.isPending) return
     if (user) {
       mutation.mutate(
         { avatarSeed: draft },
@@ -147,6 +148,7 @@ export function VisitorPass(props: VisitorPassProps) {
                     {devices.nl07.code} · {String(selected + 1).padStart(4, '0')}
                   </span>
                   <button
+                    disabled={mutation.isPending}
                     type='button'
                     className='ml-auto flex min-h-11 items-center gap-[.42rem] text-[.88rem]'
                     onClick={() => {
@@ -159,6 +161,7 @@ export function VisitorPass(props: VisitorPassProps) {
                 </div>
 
                 <fieldset
+                  disabled={mutation.isPending}
                   className='grid grid-cols-6 gap-[.43rem] max-[401px]:gap-[.22rem]'
                   aria-label={m.account_avatar()}
                 >
@@ -183,7 +186,11 @@ export function VisitorPass(props: VisitorPassProps) {
                   })}
                 </fieldset>
 
-                <fieldset className='my-4 grid grid-cols-8' aria-label={m.account_color()}>
+                <fieldset
+                  disabled={mutation.isPending}
+                  className='my-4 grid grid-cols-8'
+                  aria-label={m.account_color()}
+                >
                   {visitorColors.map((hex, i) => (
                     <button
                       key={hex}

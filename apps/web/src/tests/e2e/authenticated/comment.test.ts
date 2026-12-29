@@ -506,6 +506,7 @@ test.describe('comment page', () => {
     await expect(page.getByText(en.success_comment_deleted, { exact: true })).toContainText(en.success_comment_deleted)
     await expect(parentBlock.getByText(en.blog_comments_this_comment_has_been_deleted, { exact: true })).toBeVisible()
     await expect(parentBlock.getByText(parentText, { exact: true })).toBeHidden()
+    await expect(parentBlock.getByText(en.common_labels_deleted_user, { exact: true })).toBeVisible()
     await expect(replyBlock.getByText(replyText, { exact: true })).toBeVisible()
     expect(await getCount(page.getByTestId('comment-count'))).toBe(initialCommentCount - 1)
 
@@ -513,6 +514,7 @@ test.describe('comment page', () => {
 
     await expect(parentBlock.getByText(en.blog_comments_this_comment_has_been_deleted, { exact: true })).toBeVisible()
     await expect(parentBlock.getByText(parentText, { exact: true })).toBeHidden()
+    await expect(parentBlock.getByText(en.common_labels_deleted_user, { exact: true })).toBeVisible()
     await expect(replyBlock.getByText(replyText, { exact: true })).toBeVisible()
     await parentBlock.getByRole('button', { name: en.blog_comments_open_menu, exact: true }).click()
     await expect(page.getByRole('menuitem', { name: en.blog_comments_copy_link })).toBeVisible()
@@ -670,6 +672,52 @@ test.describe('comment page', () => {
     }
   })
 
+  test('withdrawn posts hide discussions and reject votes but allow owner deletion', async ({ page }) => {
+    const id = createId()
+    const slug = `withdrawn-${id}`
+    await db.insert(posts).values({ slug })
+    try {
+      await db.insert(comments).values({ id, userId: TEST_UNIQUE_ID, body: 'Retained', postSlug: slug })
+      const responses = await Promise.all([
+        page.request.post('/api/rpc/comments/list', { data: { json: { slug } } }),
+        page.request.post('/api/rpc/comments/counts', { data: { json: { slug } } }),
+        page.request.post('/api/rpc/comments/vote', { data: { json: { id, isLike: true } } }),
+      ])
+      expect(responses.map((response) => response.status())).toEqual([404, 404, 404])
+      expect(await db.query.comments.findFirst({ where: { id } })).toMatchObject({ body: 'Retained' })
+      await expect(page.request.post('/api/rpc/comments/delete', { data: { json: { id } } })).resolves.toBeOK()
+    } finally {
+      await db.delete(posts).where(eq(posts.slug, slug))
+    }
+  })
+
+  test('prunes deleted ancestors only after the final reference disappears', async ({ page, savedComment }) => {
+    const { id: parentId, postSlug } = savedComment
+    const ids = [createId(), createId(), createId()]
+    await db.insert(comments).values(
+      ids.map((id, index) => ({
+        id,
+        userId: TEST_UNIQUE_ID,
+        postSlug,
+        parentId,
+        replyToId: ids[index - 1] ?? parentId,
+        body: 'Reply',
+      })),
+    )
+    // Deletion order determines which placeholders are still needed.
+    // oxlint-disable no-await-in-loop
+    for (const id of [parentId, ...ids]) {
+      const response = await page.request.post('/api/rpc/comments/delete', { data: { json: { id } } })
+      await expect(response).toBeOK()
+      const remaining = await db
+        .select()
+        .from(comments)
+        .where(inArray(comments.id, [parentId, ...ids]))
+      expect(remaining).toHaveLength(id === ids.at(-1) ? 0 : 4)
+    }
+    // oxlint-enable no-await-in-loop
+  })
+
   test.describe('pagination boundaries', () => {
     for (const sort of ['newest', 'oldest'] as const) {
       for (const { count, highlighted, limit } of [
@@ -684,7 +732,7 @@ test.describe('comment page', () => {
         { count: 11, highlighted: true, limit: 10 },
       ]) {
         test.describe(`${count} ordinary comments in ${sort} order with highlighted=${highlighted} and limit=${limit}`, () => {
-          let slug: string
+          const slug = COMMENT_REPLY_POST_SLUG
           let input: CommentListInput
           let expectedPages: Array<{
             ids: string[]
@@ -692,10 +740,10 @@ test.describe('comment page', () => {
           }>
 
           test.beforeEach(async () => {
-            slug = `pagination-${createId()}`
+            const prefix = createId()
             const createdAt = new Date('2040-01-01T00:00:00.123Z')
             const ordinary = createRange(count).map((index) => ({
-              id: `${slug}-${String(index).padStart(2, '0')}`,
+              id: `${prefix}-${String(index).padStart(2, '0')}`,
               body: `Pagination comment ${index}`,
               postSlug: slug,
               userId: TEST_UNIQUE_ID,
@@ -704,7 +752,7 @@ test.describe('comment page', () => {
 
             const highlightedComment = highlighted
               ? {
-                  id: `${slug}-highlighted`,
+                  id: `${prefix}-highlighted`,
                   body: 'Highlighted pagination comment',
                   postSlug: slug,
                   userId: TEST_UNIQUE_ID,
@@ -731,12 +779,7 @@ test.describe('comment page', () => {
               })
             }
 
-            await db.insert(posts).values({ slug })
             if (records.length > 0) await db.insert(comments).values(records)
-          })
-
-          test.afterEach(async () => {
-            await db.delete(posts).where(eq(posts.slug, slug))
           })
 
           test('returns each page once and omits the cursor on the final page', async ({ request }) => {

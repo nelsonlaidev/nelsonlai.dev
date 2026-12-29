@@ -42,16 +42,17 @@ export function createPlayer() {
     },
   ]
 
-  function unlock() {
+  async function unlock() {
     context ??= new AudioContext()
-    if (context.state === 'suspended') void context.resume()
+    if (context.state === 'suspended') await context.resume()
     return context
   }
 
-  function click(strong = false) {
+  async function click(strong = false) {
     if (!enabled) return
     try {
-      const ctx = unlock()
+      const ctx = await unlock()
+      if (ctx !== context) return
       const now = ctx.currentTime
       for (const f of strong ? [460, 184] : [1100, 730]) {
         const osc = ctx.createOscillator(),
@@ -73,10 +74,10 @@ export function createPlayer() {
   let generation = 0
   let preparing = false
 
-  async function compose(version: number, song: (typeof compositions)[number]) {
+  async function compose(ctx: AudioContext, version: number, song: (typeof compositions)[number]) {
     const rate = 32_000,
       len = Math.round(song.beat * 32 * rate),
-      buffer = unlock().createBuffer(2, len, rate)
+      buffer = ctx.createBuffer(2, len, rate)
     for (let c = 0; c < 2; c++) {
       const data = buffer.getChannelData(c)
       function tone(note: number, when: number, duration: number, level: number, attack: number) {
@@ -144,7 +145,6 @@ export function createPlayer() {
       stop(false)
       return
     }
-    const ctx = unlock()
     if (i !== track) elapsed = 0
     track = i
     generation += 1
@@ -152,8 +152,11 @@ export function createPlayer() {
     preparing = true
 
     let clip = cache[i]
+    let ctx: AudioContext
     try {
-      clip ??= (await compose(version, song)) ?? undefined
+      ctx = await unlock()
+      if (version !== generation) return
+      clip ??= (await compose(ctx, version, song)) ?? undefined
     } finally {
       if (generation === version) preparing = false
     }
@@ -183,9 +186,9 @@ export function createPlayer() {
     get clicks() {
       return enabled
     },
-    setClicks(on: boolean) {
+    async setClicks(on: boolean) {
       enabled = on
-      click(true)
+      await click(true)
     },
     dispose() {
       stop()

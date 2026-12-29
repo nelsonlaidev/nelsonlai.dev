@@ -20,7 +20,6 @@ export function InputGroup(props: InputGroupProps) {
       role='group'
       className={cn(
         'group/input-group detent-control relative flex h-10 w-full min-w-0 items-center rounded-lg border border-input shadow-none outline-offset-2 hover:border-foreground/35',
-        'in-data-[slot=combobox-content]:-outline-offset-2',
         'has-[[data-slot=input-group-control]:disabled]:border-input/50 has-[[data-slot=input-group-control]:disabled]:bg-muted',
         'has-[[data-slot=input-group-control]:focus-visible]:focus-outline',
         'has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-2',
@@ -122,6 +121,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
   return (
     <Button
       type={type}
+      size={size}
       data-size={size}
       variant={variant}
       className={cn(inputGroupButtonVariants({ size }), className)}

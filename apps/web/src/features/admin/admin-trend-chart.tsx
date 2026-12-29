@@ -47,7 +47,7 @@ export function AdminTrendChart() {
   const days = periods[periodIndex] ?? 30
   const query = useQuery(
     orpc.admin.trends.queryOptions({
-      input: { days, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      input: { days, timezone: 'Asia/Hong_Kong' },
     }),
   )
 

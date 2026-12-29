@@ -10,7 +10,7 @@ import {
 } from '@nelsonlaidev/db/schema/guestbook'
 import { checkRateLimit, guestbookLimit, memberGuestbookLimit } from '@nelsonlaidev/kv'
 import { ORPCError } from '@orpc/server'
-import { and, count, desc, eq, sql } from 'drizzle-orm'
+import { and, count, desc, eq, notExists, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import * as z from 'zod'
 
@@ -20,7 +20,7 @@ import { createTimestampPagination } from '../pagination'
 import { adminProcedure, protectedProcedure, publicProcedure, publicQuery } from '../procedures'
 import {
   CreateGuestbookMessageInputSchema,
-  DeleteGuestbookMessageInputSchema,
+  GuestbookMessageIdInputSchema,
   GuestbookMessageSchema,
   GuestbookReplySchema,
   ListGuestbookMessagesInputSchema,
@@ -111,7 +111,7 @@ const visitors = publicQuery
         lastPage: recent.lastPage,
         total: recent.total,
         visitor: {
-          id: recent.id,
+          messageId: recent.id,
           userId: recent.userId,
           name: guestbookAuthor.name,
           avatarSeed: users.avatarSeed,
@@ -155,7 +155,14 @@ const listMessages = publicQuery
           .as('batch')
         const recent = recentVisitors(tx)
 
-        const rows = await tx
+        // The smallest possible first visitor page has eight slots (15 visitors split 8/7).
+        // At most one new visitor can occur per message in the newest batch.
+        const firstPage =
+          input.sort === 'newest' &&
+          !input.cursor &&
+          !input.target &&
+          input.limit <= Math.ceil((VISITORS_PER_PAGE + 1) / 2)
+        const query = tx
           .select({
             id: guestbookMessages.id,
             body: guestbookMessages.body,
@@ -170,7 +177,7 @@ const listMessages = publicQuery
               body: guestbookReplies.body,
               createdAt: guestbookReplies.createdAt,
             },
-            visitorPage: recent.page,
+            visitorPage: firstPage ? sql<number>`0` : recent.page,
             likeCount: sql<number>`(
               select count(*) from ${guestbookLikes}
               where ${guestbookLikes.messageId} = ${guestbookMessages.id}
@@ -185,12 +192,12 @@ const listMessages = publicQuery
           })
           .from(messageIds)
           .innerJoin(guestbookMessages, eq(guestbookMessages.id, messageIds.id))
-          .innerJoin(recent, eq(authorId, recent.userId))
           .leftJoin(users, eq(guestbookMessages.userId, users.id))
           .leftJoin(guestbookReplies, eq(guestbookReplies.messageId, guestbookMessages.id))
           .leftJoin(replyAuthor, eq(replyAuthor.id, guestbookReplies.userId))
           .orderBy(...pagination.orderBy)
 
+        const rows = await (firstPage ? query : query.innerJoin(recent, eq(authorId, recent.userId)))
         const { items, nextCursor } = pagination.getPage(rows)
 
         return {
@@ -204,7 +211,7 @@ const listMessages = publicQuery
   })
 
 const like = protectedProcedure
-  .input(DeleteGuestbookMessageInputSchema.extend({ liked: z.boolean() }))
+  .input(GuestbookMessageIdInputSchema.extend({ liked: z.boolean() }))
   .output(z.object({ viewerHasLiked: z.boolean(), likeCount: z.number().int().nonnegative() }))
   .handler(async ({ context, input }) => {
     const userId = context.session.user.id
@@ -235,7 +242,7 @@ const like = protectedProcedure
   })
 
 const reply = adminProcedure
-  .input(DeleteGuestbookMessageInputSchema.extend({ body: CreateGuestbookMessageInputSchema.shape.body.nullable() }))
+  .input(GuestbookMessageIdInputSchema.extend({ body: CreateGuestbookMessageInputSchema.shape.body.nullable() }))
   .output(GuestbookReplySchema.nullable())
   .handler(async ({ context, input }) => {
     const { body, id } = input
@@ -285,7 +292,7 @@ const createMessage = publicProcedure
     if (user?.role !== 'admin') {
       const result = user
         ? await checkRateLimit(memberGuestbookLimit, user.id)
-        : await checkRateLimit(guestbookLimit, getAnonymousKey(context.headers))
+        : await checkRateLimit(guestbookLimit, getAnonymousKey(context.headers, context.localClient))
 
       if (result === 'limited') throw new ORPCError('TOO_MANY_REQUESTS')
       if (result === 'unavailable') throw new ORPCError('SERVICE_UNAVAILABLE')
@@ -315,28 +322,46 @@ const createMessage = publicProcedure
       return created
     })
 
-    const name = user?.name ?? `Visitor #${message.userId.slice('visitor:'.length).padStart(4, '0')}`
-    await sendGuestbookNotification(message.body, name, user?.image ?? null)
+    void sendGuestbookNotification()
 
     return message
   })
 
 const deleteMessage = publicProcedure
-  .input(DeleteGuestbookMessageInputSchema)
+  .input(GuestbookMessageIdInputSchema)
   .output(z.void())
   .handler(async ({ input, context }) => {
     const user = context.session?.user
     if (!user && !context.guestbookTokenHash) throw new ORPCError('UNAUTHORIZED')
-    const deleted = await context.db
-      .delete(guestbookMessages)
-      .where(
-        and(eq(guestbookMessages.id, input.id), user?.role === 'admin' ? undefined : ownsGuestbookMessage(context)),
-      )
-      .returning({ id: guestbookMessages.id })
-
-    if (deleted.length === 0) {
-      throw new ORPCError('NOT_FOUND')
-    }
+    await context.db.transaction(async (tx) => {
+      const [deleted] = await tx
+        .delete(guestbookMessages)
+        .where(
+          and(eq(guestbookMessages.id, input.id), user?.role === 'admin' ? undefined : ownsGuestbookMessage(context)),
+        )
+        .returning({ visitorId: guestbookMessages.visitorId })
+      if (!deleted) throw new ORPCError('NOT_FOUND')
+      if (deleted.visitorId === null) return
+      // Serialize with visitor creation and concurrent deletions before checking for other messages.
+      await tx
+        .select({ id: guestbookVisitors.id })
+        .from(guestbookVisitors)
+        .where(eq(guestbookVisitors.id, deleted.visitorId))
+        .for('update')
+      await tx
+        .delete(guestbookVisitors)
+        .where(
+          and(
+            eq(guestbookVisitors.id, deleted.visitorId),
+            notExists(
+              tx
+                .select({ id: guestbookMessages.id })
+                .from(guestbookMessages)
+                .where(eq(guestbookMessages.visitorId, deleted.visitorId)),
+            ),
+          ),
+        )
+    })
   })
 
 export const guestbookRouter = {

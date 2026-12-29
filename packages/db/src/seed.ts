@@ -4,6 +4,8 @@ import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { disposableDatabase } from './disposable'
+import { ENV } from './env'
 import { createDatabase } from './index'
 import { posts } from './schema/posts'
 
@@ -18,7 +20,7 @@ for (const entry of entries) {
   const [locale, ...slugParts] = relativePath.split(path.sep)
   const slug = slugParts.join('/').slice(0, -4)
 
-  if (!locale || !slug) {
+  if (!locale || !slug || slugParts.length !== 1 || slug.length > 200) {
     throw new Error(`Expected a locale and slug in post path "${relativePath}".`)
   }
 
@@ -29,6 +31,8 @@ if (slugs.size === 0) {
   throw new Error('No MDX posts found in the content directory.')
 }
 
+const target = disposableDatabase(ENV.DATABASE_URL)
+console.log(`Seeding ${target.label}`)
 const db = createDatabase()
 
 try {

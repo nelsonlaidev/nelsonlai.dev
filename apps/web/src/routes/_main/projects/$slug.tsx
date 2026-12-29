@@ -2,7 +2,7 @@ import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 
-import { pageWidth } from '@/features/projects/catalog'
+import { pageWidth } from '@/features/pages/info-layout'
 import { ProjectHeader } from '@/features/projects/project-header'
 import { projectIndexOptions } from '@/features/projects/project-index'
 import { getProject, getProjects } from '@/features/projects/projects.functions'

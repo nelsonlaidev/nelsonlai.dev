@@ -26,7 +26,6 @@ env:
 
 jobs:
   checks:
-    if: github.event_name != 'workflow_dispatch'
     name: Build, checks, and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -53,7 +52,12 @@ jobs:
         run: pnpm build
 
       - name: Check translations
-        run: pnpm i18n:check
+        run: |
+          set -o pipefail
+          pnpm i18n:check |& tee "$RUNNER_TEMP/translations.log"
+          if grep -q 'unused-message incomplete' "$RUNNER_TEMP/translations.log"; then
+            echo 'Translation usage analysis was incomplete. Review dynamic message references before deleting keys.' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Lint
         run: pnpm lint

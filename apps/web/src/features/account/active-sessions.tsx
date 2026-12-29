@@ -12,14 +12,14 @@ import { createRange } from '@nelsonlaidev/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Bowser from 'bowser'
 import { BotIcon, InfoIcon, MonitorIcon, SmartphoneIcon, TabletIcon, TvIcon } from 'lucide-react'
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { useFormatter } from 'use-intl'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { useSignOut } from '@/features/auth/use-sign-out'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -35,10 +35,21 @@ export function ActiveSessions(props: ActiveSessionsProps) {
   const { isSigningOut, signOut } = useSignOut({ reason: 'session-revoked' })
   const options = accountSessionsQueryOptions(userId)
   const query = useQuery(options)
+  const locations = useQuery(
+    orpc.account.sessionLocations.queryOptions({
+      queryKey: [
+        ...orpc.account.sessionLocations.key(),
+        { userId, sessions: query.data?.map((session) => session.id) },
+      ],
+      enabled: query.isSuccess && query.data.some((session) => session.ipAddress),
+      meta: { errorHandledLocally: true },
+      retry: false,
+    }),
+  )
   const mutation = useMutation(
     orpc.account.revokeSession.mutationOptions({
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_something_went_wrong()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_something_went_wrong()) })
       },
       onSuccess: async () => {
         toast.add({ type: 'success', title: m.success_session_revoked() })
@@ -72,7 +83,7 @@ export function ActiveSessions(props: ActiveSessionsProps) {
       ) : (
         (query.isError || mutation.isError) && (
           <div className='space-y-4'>
-            <p role='alert'>{getMutationErrorMessage(mutation.error ?? query.error, m.error_something_went_wrong())}</p>
+            <p role='alert'>{getRequestErrorMessage(mutation.error ?? query.error, m.error_something_went_wrong())}</p>
             {query.isError && (
               <Button
                 variant='outline'
@@ -105,7 +116,7 @@ export function ActiveSessions(props: ActiveSessionsProps) {
           {query.data.map((session) => (
             <SessionCard
               key={session.id}
-              session={session}
+              session={{ ...session, location: locations.data?.[session.id] ?? session.location }}
               isRevoking={
                 (isSigningOut && session.isCurrentSession) ||
                 (mutation.isPending && mutation.variables.id === session.id)
@@ -144,6 +155,7 @@ type SessionCardProps = {
 
 function SessionCard(props: SessionCardProps) {
   const { session, isRevoking, disabled, onRevoke } = props
+  const descriptionId = useId()
   const parsed = useMemo(() => (session.userAgent ? Bowser.parse(session.userAgent) : undefined), [session.userAgent])
   const PlatformIcon = PLATFORM_ICONS[parsed?.platform.type ?? 'desktop'] ?? MonitorIcon
   const format = useFormatter()
@@ -158,7 +170,7 @@ function SessionCard(props: SessionCardProps) {
           <div className='hidden size-12 shrink-0 items-center justify-center rounded-full bg-secondary md:flex'>
             <PlatformIcon aria-hidden='true' className='size-6' />
           </div>
-          <div className='min-w-0 space-y-2'>
+          <div id={descriptionId} className='min-w-0 space-y-2'>
             <div className='flex flex-wrap items-center gap-2'>
               <h3 className='text-lg font-strong'>{parsed?.os.name ?? m.common_unknown()}</h3>
               {session.isCurrentSession && <Badge>{m.account_this_device()}</Badge>}
@@ -183,7 +195,14 @@ function SessionCard(props: SessionCardProps) {
             </div>
           </div>
         </div>
-        <Button variant='destructive' size='sm' onClick={onRevoke} aria-busy={isRevoking} disabled={disabled}>
+        <Button
+          variant='destructive'
+          size='sm'
+          aria-describedby={descriptionId}
+          onClick={onRevoke}
+          aria-busy={isRevoking}
+          disabled={disabled}
+        >
           {isRevoking && <Spinner data-icon='inline-start' aria-hidden='true' />}
           {m.account_revoke_session()}
         </Button>

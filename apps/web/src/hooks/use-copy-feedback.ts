@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { copyText } from '@/components/clipboard'
 
-export function useCopyFeedback(label: string) {
+export function useCopyFeedback(label: string, beforeFallback?: () => Promise<void>) {
   const [copied, setCopied] = useState('')
   const [touch, setTouch] = useState(false)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -21,7 +21,7 @@ export function useCopyFeedback(label: string) {
   }, [])
 
   async function copy(text: string, key = 'copied') {
-    if (!(await copyText(text)) || !mountedRef.current) return
+    if (!(await copyText(text, undefined, beforeFallback)) || !mountedRef.current) return
 
     setCopied(key)
     setTouch(pointerRef.current)

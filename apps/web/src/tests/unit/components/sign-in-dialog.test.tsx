@@ -18,6 +18,7 @@ type MockLinkProps = {
 }
 
 const fixture = vi.hoisted(() => ({
+  providers: ['github', 'google'],
   signIn: vi.fn<
     () => Promise<{
       error: {
@@ -28,6 +29,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(message: ToastOptions) => void>(),
 }))
 
+vi.mock('@/features/auth/auth.functions', () => ({ getSignInProviders: () => fixture.providers }))
 vi.mock('@nelsonlaidev/auth/client', () => ({
   authClient: {
     useSession: () => ({ data: null }),
@@ -71,16 +73,24 @@ function setup() {
 }
 
 beforeEach(() => {
+  fixture.providers = ['github', 'google']
   fixture.signIn.mockReset().mockResolvedValue({ error: null })
   fixture.toast.mockReset()
 })
 
 describe('Sign-in dialog with mocked providers only', () => {
+  test('only offers configured providers', async () => {
+    fixture.providers = ['google']
+    setup()
+    expect(await screen.findByRole('button', { name: /Google/ })).toBeEnabled()
+    expect(screen.queryByRole('button', { name: /GitHub/ })).toBeNull()
+  })
+
   test('preserves providers, last-used badge and policy links', async () => {
     setup()
 
     expect(await screen.findByRole('dialog')).toHaveAttribute('data-slot', 'dialog-content')
-    expect(screen.getByRole('button', { name: /GitHub/ })).toHaveTextContent(m.auth_sign_in_last_used())
+    expect(await screen.findByRole('button', { name: /GitHub/ })).toHaveTextContent(m.auth_sign_in_last_used())
     expect(screen.getByRole('button', { name: /Google/ })).toBeEnabled()
     expect(screen.getByRole('link', { name: m.common_labels_terms() })).toHaveAttribute('href', '/terms')
     expect(screen.getByRole('link', { name: m.common_labels_privacy() })).toHaveAttribute('href', '/privacy')

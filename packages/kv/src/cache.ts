@@ -3,7 +3,26 @@ import type * as z from 'zod'
 import { redis } from './redis'
 
 export function createCache<TValue>(prefix: string, schema: z.ZodType<TValue>, ttl: number) {
+  const pending = new Map<string, Promise<TValue>>()
   return {
+    async getOrLoad(key: string, load: () => Promise<TValue>): Promise<TValue> {
+      const existing = pending.get(key)
+      if (existing) return existing
+      const request = (async () => {
+        const cached = await this.get(key)
+        if (cached !== null) return cached
+        const value = await load()
+        if (value !== null) await this.set(key, value)
+        return value
+      })()
+      pending.set(key, request)
+      try {
+        return await request
+      } finally {
+        pending.delete(key)
+      }
+    },
+
     async get(key: string): Promise<TValue | null> {
       const fullKey = `${prefix}:${key}`
 

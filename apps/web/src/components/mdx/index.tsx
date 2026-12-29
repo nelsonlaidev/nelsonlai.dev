@@ -2,7 +2,10 @@ import type { MDXComponents } from 'mdx/types'
 
 import { useMDXComponent } from '@content-collections/mdx/react'
 import { cn } from '@nelsonlaidev/ui/cn'
+import { CatchBoundary } from '@tanstack/react-router'
 import { lazy, Suspense } from 'react'
+
+import { m } from '@/paraglide/messages'
 
 import { CodeBlock } from './code-block'
 import { Heading } from './heading'
@@ -42,22 +45,32 @@ const MDX_COMPONENTS = {
   Video,
   LinkCard,
   Sandpack: (props: React.ComponentProps<typeof Sandpack>) => (
-    <Suspense
-      fallback={
-        <div className='@container my-7 rounded-panel border border-edge bg-panel'>
-          <div className='h-114 @max-[35rem]:h-172' />
-        </div>
-      }
+    <CatchBoundary
+      getResetKey={() => 'embed'}
+      errorComponent={() => <p role='alert'>{m.error_something_went_wrong()}</p>}
     >
-      <Sandpack {...props} />
-    </Suspense>
+      <Suspense
+        fallback={
+          <div className='@container my-7 rounded-panel border border-edge bg-panel'>
+            <div className='h-114 @max-[35rem]:h-172' />
+          </div>
+        }
+      >
+        <Sandpack {...props} />
+      </Suspense>
+    </CatchBoundary>
   ),
   InstrumentLab: (props: React.ComponentProps<typeof InstrumentLab>) => (
-    <Suspense
-      fallback={<div className='my-7 aspect-3/2 animate-pulse rounded-xl bg-panel motion-reduce:animate-none' />}
+    <CatchBoundary
+      getResetKey={() => 'embed'}
+      errorComponent={() => <p role='alert'>{m.error_something_went_wrong()}</p>}
     >
-      <InstrumentLab {...props} />
-    </Suspense>
+      <Suspense
+        fallback={<div className='my-7 aspect-3/2 animate-pulse rounded-xl bg-panel motion-reduce:animate-none' />}
+      >
+        <InstrumentLab {...props} />
+      </Suspense>
+    </CatchBoundary>
   ),
 }
 

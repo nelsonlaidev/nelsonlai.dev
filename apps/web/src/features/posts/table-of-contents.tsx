@@ -2,6 +2,7 @@ import type { TOC } from '@nelsonlaidev/mdx'
 
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ListIcon } from 'lucide-react'
+import { useEffect } from 'react'
 
 import { m } from '@/paraglide/messages'
 
@@ -14,6 +15,18 @@ type TableOfContentsProps = {
 
 export function TableOfContents(props: TableOfContentsProps) {
   const { toc, active, percent, onSelect } = props
+
+  useEffect(() => {
+    if (onSelect || !active) return
+    const outline = document.querySelector('#reader-outline')
+    const link = outline?.querySelector('[aria-current="location"]')
+    if (!outline || !link) return
+
+    const bounds = outline.getBoundingClientRect()
+    const item = link.getBoundingClientRect()
+    if (item.top < bounds.top) outline.scrollTop += item.top - bounds.top
+    else if (item.bottom > bounds.bottom) outline.scrollTop += item.bottom - bounds.bottom
+  }, [active, onSelect])
 
   return (
     <div>
@@ -42,6 +55,15 @@ export function TableOfContents(props: TableOfContentsProps) {
               item.depth >= 4 && 'pl-9',
             )}
             onClick={(event) => {
+              if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return
               const heading = document.querySelector<HTMLElement>(`#${CSS.escape(item.url)}`)
               if (!heading) return
 

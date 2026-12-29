@@ -230,6 +230,17 @@ export function Instrument(props: {
   }, [channel, player])
 
   useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === 'nl.clock' || event.key === null) setHour12(event.newValue === '12')
+      if (event.key === 'nl.clicks' || event.key === null) setClicks(event.newValue === 'on')
+    }
+    globalThis.addEventListener('storage', sync)
+    return () => {
+      globalThis.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  useEffect(() => {
     player.setClicksSilently(clicks)
   }, [clicks, player])
 
@@ -307,7 +318,7 @@ export function Instrument(props: {
 
   function select(next: Mode, special: typeof extra = null) {
     recordInteraction()
-    player.click(true)
+    void player.click(true)
     player.stop()
     setPlaying(false)
     setAudioError(false)
@@ -320,7 +331,7 @@ export function Instrument(props: {
     const next = channel === 'boat' ? Math.max(0, Math.min(index, 10)) : ((index % count) + count) % count
     if (next === active) return
     recordInteraction()
-    player.click()
+    void player.click()
     if (channel === 'fm' && playing) {
       player.stop()
       void toggleLoop(next)
@@ -329,8 +340,9 @@ export function Instrument(props: {
   }
 
   function play() {
+    if (channel === 'projects' && !project) return
     recordInteraction()
-    player.click(true)
+    void player.click(true)
     switch (channel) {
       case 'projects': {
         if (project) open(project)
@@ -375,6 +387,7 @@ export function Instrument(props: {
         screenRef={screenRef}
         visible={visible}
         dial={{ label: dialLabel, value: channel === 'boat' ? `${active * 10}%` : name, active, count, choose, play }}
+        playDisabled={channel === 'projects' && !project}
         keyLabels={keyLabels}
         extra={extra}
         onExtraChange={(next) => {
@@ -403,9 +416,10 @@ export function Instrument(props: {
             type='button'
             aria-label={m.studio_clicks()}
             aria-pressed={hydrated && clicks}
-            onClick={() => {
+            onClick={async () => {
               recordInteraction()
-              player.setClicks(!clicks)
+              await player.setClicks(!clicks)
+              setAudioError(!clicks && !player.clicks)
               setClicks(player.clicks)
               writePreference('nl.clicks', player.clicks ? 'on' : 'off')
             }}

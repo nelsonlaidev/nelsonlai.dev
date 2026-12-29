@@ -12,7 +12,10 @@ import {
   FieldValidationMessage,
 } from '@nelsonlaidev/ui/components/field'
 import { Input } from '@nelsonlaidev/ui/components/input'
+import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { Switch } from '@nelsonlaidev/ui/components/switch'
+import { Textarea } from '@nelsonlaidev/ui/components/textarea'
+import { useState } from 'react'
 
 import preview from '../.storybook/preview'
 
@@ -96,4 +99,39 @@ export const AutomaticAssociation = meta.story({
       <FieldValidationMessage match='valueMissing'>Enter a display name.</FieldValidationMessage>
     </Field>
   ),
+})
+
+export const FormControls = meta.story({
+  render: function FormControls() {
+    const [disabled, setDisabled] = useState(true)
+    const [language, setLanguage] = useState('ja')
+    const options = [
+      { value: 'en', label: 'English', lang: 'en' },
+      { value: 'ja', label: '日本語', lang: 'ja' },
+    ]
+    return (
+      <form className='max-w-sm space-y-4'>
+        <label>
+          <input
+            type='checkbox'
+            checked={disabled}
+            onChange={(event) => {
+              setDisabled(event.currentTarget.checked)
+            }}
+          />{' '}
+          Disable fields
+        </label>
+        <Field name='note' disabled={disabled}>
+          <FieldLabel>Note</FieldLabel>
+          <Textarea defaultValue='A local draft' />
+        </Field>
+        {(['native', 'custom'] as const).map((mode) => (
+          <Field key={mode} name={mode} disabled={disabled}>
+            <FieldLabel>Language ({mode})</FieldLabel>
+            <ResponsiveSelect mode={mode} value={language} options={options} onValueChange={setLanguage} />
+          </Field>
+        ))}
+      </form>
+    )
+  },
 })

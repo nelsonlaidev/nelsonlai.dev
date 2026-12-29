@@ -8,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { CommentMarkdown } from '@/features/comments/comment-markdown'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -115,7 +115,7 @@ export function UnsubscribeForm(props: UnsubscribeFormProps) {
           {content}
           {!isInvalid && mutation.isError && (
             <CardContent className='px-0'>
-              <p role='alert'>{getMutationErrorMessage(mutation.error, m.error_something_went_wrong())}</p>
+              <p role='alert'>{getRequestErrorMessage(mutation.error, m.error_something_went_wrong())}</p>
             </CardContent>
           )}
         </Card>

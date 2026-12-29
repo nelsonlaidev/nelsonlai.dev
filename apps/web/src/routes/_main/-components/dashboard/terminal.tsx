@@ -21,7 +21,6 @@ const channels = [
   { source: 'traffic', key: 'key0', name: m.dashboard_web, label: m.dashboard_page_views, icon: GlobeIcon },
   { source: 'coding', key: 'key1', name: m.dashboard_code, label: m.dashboard_code_time, icon: CodeXmlIcon },
   { source: 'github', key: 'key2', name: 'GitHub', label: m.dashboard_contributions, icon: SiGithub },
-  { source: 'music', key: 'key3', name: m.common_music, label: m.dashboard_plays, icon: MusicIcon },
 ] as const
 
 type Channel = (typeof channels)[number]
@@ -239,6 +238,21 @@ export function DashboardTerminal(props: DashboardTerminalProps) {
           </button>
         )
       })}
+      <button
+        type='button'
+        data-plate='key3'
+        data-part='source'
+        style={panelPosition('key3')}
+        onClick={() => {
+          const section = document.querySelector<HTMLElement>('#music')
+          section?.focus({ preventScroll: true })
+          section?.scrollIntoView({ block: 'center' })
+        }}
+      >
+        <MusicIcon aria-hidden='true' />
+        <span>{m.common_music()}</span>
+        <i />
+      </button>
       <DashboardDial index={spanIndex} span={span} onChange={setSpanIndex} />
     </fieldset>
   )
@@ -248,7 +262,7 @@ function DashboardDial(props: { index: number; span: number; onChange: (index: n
   const { index, span, onChange } = props
   const lastIndex = spans.length - 1
   const nextIndex = (index + 1) % spans.length
-  const dragRef = useRef<{ x: number; y: number; startIndex: number; moved: boolean } | null>(null)
+  const dragRef = useRef<{ x: number; y: number; startIndex: number; axis?: 'x' | 'y' } | null>(null)
 
   return (
     <div data-plate='dial' style={panelPosition('dial')}>
@@ -278,26 +292,25 @@ function DashboardDial(props: { index: number; span: number; onChange: (index: n
           event.currentTarget.focus()
 
           event.currentTarget.setPointerCapture(event.pointerId)
-          dragRef.current = { x: event.clientX, y: event.clientY, startIndex: index, moved: false }
+          dragRef.current = { x: event.clientX, y: event.clientY, startIndex: index }
         }}
         onPointerMove={(event) => {
           const drag = dragRef.current
           if (!drag || !event.currentTarget.hasPointerCapture(event.pointerId)) return
 
-          // Use the dominant axis so diagonal movement does not count twice.
+          // Lock the dominant axis once the drag clears the tap threshold.
           const dx = event.clientX - drag.x
           const dy = drag.y - event.clientY
-          const distance = Math.abs(dx) > Math.abs(dy) ? dx : dy
-          if (!drag.moved && Math.abs(distance) <= 5) return
-
-          drag.moved = true
+          if (!drag.axis && Math.max(Math.abs(dx), Math.abs(dy)) <= 5) return
+          drag.axis ??= Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+          const distance = drag.axis === 'x' ? dx : dy
           const stepWidth = Math.max(20, event.currentTarget.offsetWidth * 0.29)
           const steps = Math.round(distance / stepWidth)
           onChange(Math.max(0, Math.min(lastIndex, drag.startIndex + steps)))
         }}
         onPointerUp={(event) => {
           const drag = dragRef.current
-          if (drag && !drag.moved && event.currentTarget.hasPointerCapture(event.pointerId)) {
+          if (drag && !drag.axis && event.currentTarget.hasPointerCapture(event.pointerId)) {
             onChange(nextIndex)
           }
         }}

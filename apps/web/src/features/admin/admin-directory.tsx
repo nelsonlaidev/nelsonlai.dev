@@ -7,7 +7,7 @@ import { directoryPageSizes, directoryTabs } from '@nelsonlaidev/api/schema/admi
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Input } from '@nelsonlaidev/ui/components/input'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useHydrated, useRouter } from '@tanstack/react-router'
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
@@ -76,12 +76,11 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   }, [text])
 
   const input = { ...search, page, limit, query }
-  const accounts = useQuery(
-    orpc.admin.user.list.queryOptions({ input, placeholderData: keepPreviousData, enabled: users }),
+  const totals = useQuery(
+    (users ? orpc.admin.user.totals : orpc.admin.comment.totals).queryOptions({ staleTime: 60_000 }),
   )
-  const comments = useQuery(
-    orpc.admin.comment.list.queryOptions({ input, placeholderData: keepPreviousData, enabled: !users }),
-  )
+  const accounts = useQuery(orpc.admin.user.list.queryOptions({ input, enabled: users }))
+  const comments = useQuery(orpc.admin.comment.list.queryOptions({ input, enabled: !users }))
   const { data: posts } = useQuery({
     ...postIndexOptions(locale),
     enabled: !users,
@@ -127,8 +126,8 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   const searchLabel = users ? m.admin_user_search() : m.admin_comment_search()
   const entry = selected ?? (search.open ? accounts.data?.users.find((item) => item.id === search.open) : null)
   const author = comments.data?.author?.id === search.user ? comments.data?.author : undefined
-  const filtered = query.length > 0 || Boolean(search.user) || tab !== 'all' || scope !== 'all'
-  const maximum = Math.max(1, ...(data?.days.map((day) => day.value) ?? []))
+  const filtered = Boolean(search.open) || query.length > 0 || Boolean(search.user) || tab !== 'all' || scope !== 'all'
+  const maximum = Math.max(1, ...(totals.data?.days.map((day) => day.value) ?? []))
   const dates = useMemo(
     () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' }),
     [locale],
@@ -190,7 +189,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
               {label}
             </span>
             <span className='text-[clamp(26px,2.45vw,39px)] font-[530] tracking-heading tabular-nums max-[701px]:text-[clamp(23px,6vw,30px)]'>
-              {data?.[key].toLocaleString(locale) ?? '—'}
+              {totals.data?.[key].toLocaleString(locale) ?? '—'}
             </span>
           </button>
         ))}
@@ -199,7 +198,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
             {m.admin_days()}
           </span>
           <div className='flex h-[clamp(30px,2.8vw,42px)] w-full items-end gap-[3.5%]'>
-            {data?.days.map(({ date, value }) => {
+            {totals.data?.days.map(({ date, value }) => {
               const label = `${dates.format(new Date(date))} · ${value.toLocaleString(locale)}`
 
               return (

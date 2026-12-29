@@ -40,6 +40,8 @@ export async function cardLayout(content: CardContent, locale: Locale, fonts: Fo
   const pageSize = east ? 76 : 89
   let size = content.accent ? 72 : pageSize
   let body = east ? 27 : 30
+  let previousTitle: Awaited<ReturnType<typeof measure>> | undefined
+  let previousDescription: Awaited<ReturnType<typeof measure>> | undefined
   // Measure with the renderer's actual fonts, including mixed Latin and CJK runs.
   for (;;) {
     const title: CSSProperties = {
@@ -53,13 +55,15 @@ export async function cardLayout(content: CardContent, locale: Locale, fonts: Fo
     // Each measurement determines the next font sizes.
     // oxlint-disable-next-line no-await-in-loop
     const [heading, copy] = await Promise.all([
-      measure(<div style={title}>{content.title}</div>, { fonts, lang: locale }),
-      measure(<div style={description}>{content.description}</div>, { fonts, lang: locale }),
+      previousTitle ?? measure(<div style={title}>{content.title}</div>, { fonts, lang: locale }),
+      previousDescription ?? measure(<div style={description}>{content.description}</div>, { fonts, lang: locale }),
     ])
     const tall = heading.height + copy.height + 22 > 398
     const shrinkTitle = (heading.height > size * lineHeight * 3 + 1 || tall) && size > 38
     const shrinkDescription = (copy.height > body * 1.36 * 4 + 1 || tall) && body > 21
     if (!shrinkTitle && !shrinkDescription) return { title, description }
+    previousTitle = shrinkTitle ? undefined : heading
+    previousDescription = shrinkDescription ? undefined : copy
     if (shrinkTitle) size = Math.max(38, size - 4)
     if (shrinkDescription) body = Math.max(21, body - 2)
   }

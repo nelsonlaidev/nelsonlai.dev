@@ -34,7 +34,10 @@ function ImageExample(props: { slow?: boolean }) {
   return (
     <div className='max-w-md space-y-4'>
       {waiting ? (
-        <Skeleton className='aspect-8/5 w-full' aria-label='Waiting for image' />
+        <output>
+          <span className='sr-only'>Waiting for image</span>
+          <Skeleton className='aspect-8/5 w-full' />
+        </output>
       ) : (
         <BlurImage
           key={revision}
@@ -52,7 +55,7 @@ function ImageExample(props: { slow?: boolean }) {
           setRevision((value) => value + 1)
         }}
       >
-        {props.slow ? 'Simulate slow source' : 'Remount cached image'}
+        {props.slow ? 'Delay mounting the image' : 'Remount cached image'}
       </Button>
     </div>
   )
@@ -70,4 +73,4 @@ export const Failed = meta.story({
   args: { src: './missing-image.png', alt: 'Unavailable dial illustration' },
 })
 
-export const SlowSource = meta.story({ render: () => <ImageExample slow /> })
+export const DelayedMount = meta.story({ render: () => <ImageExample slow /> })

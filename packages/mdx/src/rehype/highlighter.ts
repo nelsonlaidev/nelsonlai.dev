@@ -1,5 +1,5 @@
 import type { Root } from 'hast'
-import type { BundledLanguage } from 'shiki'
+import type { BundledLanguage, Highlighter } from 'shiki'
 
 import { bundledLanguages, bundledLanguagesInfo, getSingletonHighlighter } from 'shiki'
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
@@ -21,7 +21,12 @@ function isBundled(value: string): value is BundledLanguage {
   return Object.hasOwn(bundledLanguages, value)
 }
 
+const prepared = new WeakMap<Root, Promise<Highlighter>>()
+
 export async function documentHighlighter(tree: Root) {
+  const existing = prepared.get(tree)
+  if (existing) return existing
+
   const languages = new Set<BundledLanguage>()
 
   visit(tree, 'element', (node, _index, parent) => {
@@ -42,9 +47,11 @@ export async function documentHighlighter(tree: Root) {
     if (language && isBundled(language)) languages.add(language)
   })
 
-  return getSingletonHighlighter({
+  const highlighter = getSingletonHighlighter({
     engine,
     themes: Object.values(INLINE_SHIKI_THEMES),
     langs: [...languages],
   })
+  prepared.set(tree, highlighter)
+  return highlighter
 }

@@ -84,8 +84,8 @@ export const FormattingAndHiddenLabels = meta.story({
 export const EmptyData = meta.story({
   render: () => (
     <div className='max-w-xl space-y-3'>
-      <ChartContainer config={config} aria-label='Empty visits chart'>
-        <BarChart data={[]} accessibilityLayer>
+      <ChartContainer config={config}>
+        <BarChart data={[]} accessibilityLayer aria-label='Empty visits chart'>
           <XAxis dataKey='month' />
           <Bar dataKey='visits' fill='var(--color-visits)' />
         </BarChart>

@@ -20,6 +20,12 @@ try {
       const url = new URL(`/__readme/${name}.html`, siteUrl).href
       const html = await readFile(new URL(`../../email/out/${name}.html`, import.meta.url), 'utf-8')
 
+      await email.route('**/*', async (route) => {
+        if (new URL(route.request().url()).origin !== siteUrl) {
+          throw new Error(`Unexpected external asset in ${name} preview`)
+        }
+        await route.continue()
+      })
       await email.route(url, async (route) =>
         route.fulfill({ body: html.replaceAll('http://localhost:3000', siteUrl), contentType: 'text/html' }),
       )

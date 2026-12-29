@@ -4,7 +4,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 import { ENV } from './src/env'
 
-const port = new URL(ENV.SITE_URL).port || '3000'
+// Static tools can discover the projects without loading the web workspace environment.
+const site = new URL(ENV.SITE_URL || 'http://localhost:3000')
+const port = site.port || '3000'
 const baseURL = `http://localhost:${port}`
 const preview = `env -u __VARLOCK_ENV NODE_OPTIONS=--import=./src/tests/e2e/oauth-provider.ts pnpm preview --host localhost --port ${port} --strictPort`
 
@@ -13,6 +15,7 @@ export const memberState = './src/tests/e2e/.auth/user.json'
 const touch = { ...devices['Pixel 7'], permissions: [], reducedMotion: 'reduce' as const }
 
 export default defineConfig({
+  globalSetup: './src/tests/e2e/global-setup.ts',
   testDir: './src/tests/e2e',
   fullyParallel: false,
   forbidOnly: ENV.CI,

@@ -1,11 +1,13 @@
 import type { SitePanel } from '@/features/account/use-site-panels'
 
-import { useSearch } from '@tanstack/react-router'
+import { toast } from '@nelsonlaidev/ui/components/toast'
+import { CatchBoundary, useSearch } from '@tanstack/react-router'
 import { createContext, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import { useSitePanels } from '@/features/account/use-site-panels'
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
 import { useSiteTheme } from '@/hooks/use-site-theme'
+import { m } from '@/paraglide/messages'
 
 import { Footer } from './footer'
 import { Header } from './header'
@@ -57,10 +59,16 @@ export function MainLayout(props: { children: React.ReactNode }) {
     document.addEventListener(
       'keydown',
       (event) => {
-        if (event.isComposing || event.altKey || (!event.metaKey && !event.ctrlKey) || event.key.toLowerCase() !== 'k')
+        if (
+          event.defaultPrevented ||
+          event.shiftKey ||
+          event.isComposing ||
+          event.altKey ||
+          (!event.metaKey && !event.ctrlKey) ||
+          event.key.toLowerCase() !== 'k'
+        )
           return
 
-        event.preventDefault()
         if (
           account ||
           event.repeat ||
@@ -68,6 +76,7 @@ export function MainLayout(props: { children: React.ReactNode }) {
         )
           return
 
+        event.preventDefault()
         const search = document.querySelector<HTMLElement>('#command-menu[data-open]')
         if (search) {
           dismissMenu(search, () => {
@@ -103,14 +112,32 @@ export function MainLayout(props: { children: React.ReactNode }) {
 
       <SignInDialog />
       {showCommands && (
-        <Suspense fallback={<NavigationSpinner />}>
-          <CommandMenu open={activePanel === 'search'} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
-        </Suspense>
+        <CatchBoundary
+          getResetKey={() => String(activePanel === 'search')}
+          errorComponent={() => null}
+          onCatch={() => {
+            setPanel(null)
+            toast.add({ type: 'error', title: m.error_something_went_wrong() })
+          }}
+        >
+          <Suspense fallback={<NavigationSpinner />}>
+            <CommandMenu open={activePanel === 'search'} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
+          </Suspense>
+        </CatchBoundary>
       )}
       {showSettings && (
-        <Suspense fallback={<NavigationSpinner />}>
-          <SettingsDialog {...settings} theme={theme} changeTheme={changeTheme} />
-        </Suspense>
+        <CatchBoundary
+          getResetKey={() => String(settings.open)}
+          errorComponent={() => null}
+          onCatch={() => {
+            settings.onClose()
+            toast.add({ type: 'error', title: m.error_something_went_wrong() })
+          }}
+        >
+          <Suspense fallback={<NavigationSpinner />}>
+            <SettingsDialog {...settings} theme={theme} changeTheme={changeTheme} />
+          </Suspense>
+        </CatchBoundary>
       )}
     </div>
   )

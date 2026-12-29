@@ -25,6 +25,7 @@ vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: vi.fn<(optio
 
 vi.mock('@/lib/orpc-client', () => ({
   orpc: {
+    admin: { key: () => ['admin'] },
     comments: {
       list: { key: () => ['comments', 'list'] },
       counts: { key: () => ['comments', 'counts'] },

@@ -8,7 +8,7 @@ import { useId } from 'react'
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { emailPreferencesQueryOptions } from '@/features/notifications/notifications.queries'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -45,7 +45,7 @@ export function NotificationSettings(props: NotificationSettingsProps) {
 
         toast.add({
           type: 'error',
-          title: getMutationErrorMessage(error, m.error_update_notification_settings_failed()),
+          title: getRequestErrorMessage(error, m.error_update_notification_settings_failed()),
         })
       },
     }),

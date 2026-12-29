@@ -136,7 +136,7 @@ export function DesignDevices(props: { panel: PanelState }) {
       </Link>
       <a href={`#${devices.nl11.hash}`} className='group'>
         <div className={deviceStyle} aria-hidden='true'>
-          <div data-nl11='' className='pointer-events-none w-[76%]'>
+          <div data-nl11='' data-phase={props.panel.phase} className='pointer-events-none w-[76%]'>
             <PanelArtwork state={props.panel} />
           </div>
         </div>

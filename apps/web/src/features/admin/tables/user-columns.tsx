@@ -16,7 +16,7 @@ export function getUserColumns(): Array<ColumnDef<typeof features, AdminUser>> {
       accessorKey: 'name',
       header: m.admin_users_table_user(),
       cell: ({ row }) => (
-        <div className='flex min-w-0 items-center gap-3.25 max-[1151px]:gap-2.5 max-[701px]:gap-3'>
+        <span className='flex min-w-0 items-center gap-3.25 max-[1151px]:gap-2.5 max-[701px]:gap-3'>
           <UserAvatar
             id={row.original.id}
             name={row.original.name}
@@ -36,7 +36,7 @@ export function getUserColumns(): Array<ColumnDef<typeof features, AdminUser>> {
               {row.original.email}
             </small>
           </span>
-        </div>
+        </span>
       ),
     },
     {

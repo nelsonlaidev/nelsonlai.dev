@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto'
 import { BlockList, isIP } from 'node:net'
 
 import { isAPIError } from '@nelsonlaidev/auth'
@@ -36,7 +37,8 @@ async function resolveSessionLocation(ip: string | null) {
   const family = isIP(ip)
   if (!family || localNetworks.check(ip, family === 6 ? 'ipv6' : 'ipv4')) return null
 
-  const cached = await cache.account.location.get(ip)
+  const key = createHmac('sha256', ENV.IP_ADDRESS_SALT).update('session-location:').update(ip).digest('base64url')
+  const cached = await cache.account.location.get(key)
   if (cached !== null) return cached || null
 
   try {
@@ -54,7 +56,7 @@ async function resolveSessionLocation(ip: string | null) {
     if (!parsed.success) return null
 
     const location = [parsed.data.region, parsed.data.country].filter(Boolean).join(', ')
-    await cache.account.location.set(ip, location)
+    await cache.account.location.set(key, location)
     return location || null
   } catch {
     return null
@@ -80,14 +82,6 @@ const listSessions = accountSessionsProcedure
   .handler(async ({ context }) => {
     const activeSessions = await context.auth.api.listSessions({ headers: context.headers })
 
-    const locations = new Map(
-      await Promise.all(
-        [...new Set(activeSessions.map((session) => session.ipAddress))].map(
-          async (ip) => [ip, await resolveSessionLocation(ip ?? null)] as const,
-        ),
-      ),
-    )
-
     return activeSessions
       .map((session) => ({
         id: session.id,
@@ -95,12 +89,31 @@ const listSessions = accountSessionsProcedure
         ipAddress: session.ipAddress === '' ? null : (session.ipAddress ?? null),
         userAgent: session.userAgent === '' ? null : (session.userAgent ?? null),
         isCurrentSession: session.id === context.session.session.id,
-        location: locations.get(session.ipAddress) ?? null,
+        location: null,
       }))
       .toSorted(
         (a, b) =>
           Number(b.isCurrentSession) - Number(a.isCurrentSession) || b.updatedAt.getTime() - a.updatedAt.getTime(),
       )
+  })
+
+const sessionLocations = accountSessionsProcedure
+  .meta(readOnly)
+  .output(z.record(z.string(), z.string().nullable()))
+  .handler(async ({ context }) => {
+    const sessions = await context.auth.api.listSessions({ headers: context.headers })
+    const addresses = [...new Set(sessions.map((session) => session.ipAddress ?? null))]
+    const locations = new Map<string | null, string | null>()
+    for (let offset = 0; offset < addresses.length; offset += 4) {
+      // Bound simultaneous requests for accounts with many devices.
+      // oxlint-disable-next-line no-await-in-loop
+      await Promise.all(
+        addresses.slice(offset, offset + 4).map(async (ip) => {
+          locations.set(ip, await resolveSessionLocation(ip))
+        }),
+      )
+    }
+    return Object.fromEntries(sessions.map((session) => [session.id, locations.get(session.ipAddress ?? null) ?? null]))
   })
 
 const revokeSession = accountSessionsProcedure
@@ -139,6 +152,7 @@ const updateAvatar = protectedProcedure
 
 export const accountRouter = {
   listSessions,
+  sessionLocations,
   revokeSession,
   updateName,
   updateAvatar,

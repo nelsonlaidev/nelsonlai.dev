@@ -1,7 +1,7 @@
-import type { PanelState } from './nl11'
+import type { PanelState, panelVariants } from './nl11'
 
 import { devices } from '../devices'
-import { panelModel, panelTransforms, sizeLabels } from './nl11'
+import { panelModel, panelSizes, panelTransforms, sizeLabels } from './nl11'
 
 const images = import.meta.glob<string>('./*.webp', { eager: true, import: 'default' })
 const { nl11 } = devices
@@ -12,7 +12,9 @@ const {
 } = panelModel
 
 // The LCD has English legends like the printed labels on the case.
-const styleLabels = ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger', 'Link'] as const
+const styleLabels = ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger', 'Link'] as const satisfies {
+  length: typeof panelVariants.length
+} & readonly string[]
 const status = { busy: 'Testing', done: 'Done' }
 const scale = Array.from({ length: 31 }, (_, i) => {
   const x = i * 16 - 240
@@ -26,7 +28,7 @@ function move([a, b]: typeof panelModel.slider, amount: number) {
 export function PanelArtwork(props: { state: PanelState }) {
   const { variant, size, icon, phase } = props.state
   const transforms = {
-    slider: move(panelModel.slider, (size - 2) / 3),
+    slider: move(panelModel.slider, (size - 2) / (panelSizes.length - 1)),
     switch: move(panelModel.switch, icon ? 0 : -1),
     key: undefined,
   }

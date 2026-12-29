@@ -14,12 +14,12 @@ import { m } from '@/paraglide/messages'
 
 const manualCopy = DialogPrimitive.createHandle<string>()
 
-export async function copyText(text: string, success?: string, beforeFallback?: () => void) {
+export async function copyText(text: string, success?: string, beforeFallback?: () => void | Promise<void>) {
   try {
     // WebKit requires the write to start during the original user gesture.
     await navigator.clipboard.writeText(text)
   } catch {
-    beforeFallback?.()
+    await beforeFallback?.()
     if (beforeFallback) await new Promise(requestAnimationFrame)
     manualCopy.openWithPayload(text)
     return false

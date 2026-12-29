@@ -1,6 +1,6 @@
 import { cn } from '@nelsonlaidev/ui/cn'
 
-import { pageWidth } from '@/features/projects/catalog'
+export const pageWidth = 'mx-auto w-[min(84%,1180px)] max-[1101px]:w-[89%] max-[921px]:w-[91%] max-[561px]:w-[89.5%]'
 
 export const infoPage = `${pageWidth} pt-(--page-inset)`
 export const infoTitle =

@@ -3,7 +3,12 @@ import type { TOC } from '@nelsonlaidev/mdx'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export function useReaderNavigation(toc: TOC[], pinned: boolean) {
-  const [header] = useState(() => (import.meta.env.SSR ? null : document.querySelector('#site-shell > header')))
+  const [header, setHeader] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    // The public shell can mount in the same commit as the reader after admin navigation.
+    // oxlint-disable-next-line @eslint-react/set-state-in-effect
+    setHeader(document.querySelector<HTMLElement>('#site-shell > header'))
+  }, [])
   const [activeHeadingId, setActiveHeadingId] = useState(toc[0]?.url)
   const [reading, setReading] = useState(false)
   const [toolbarHidden, setToolbarHidden] = useState(false)

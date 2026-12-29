@@ -1,9 +1,12 @@
 import 'varlock/auto-load'
 
+import { globSync } from 'node:fs'
+
 import { consola } from 'consola'
 import { sql } from 'drizzle-orm'
 import { execa } from 'execa'
 
+import { disposableDatabase } from './disposable'
 import { ENV } from './env'
 import { createDatabase } from './index'
 
@@ -12,33 +15,23 @@ async function main() {
     throw new Error('Database reset requires an interactive terminal.')
   }
 
-  const confirmed = await consola.prompt('Are you sure you want to reset the database? All data will be deleted.', {
-    type: 'confirm',
-    initial: false,
+  const { name, label } = disposableDatabase(ENV.DATABASE_URL)
+  const directory = new URL('../', import.meta.url)
+  if (
+    globSync('src/migrations/*/migration.sql', { cwd: directory }).length === 0 ||
+    globSync('../../apps/web/content/blog/*/*.mdx', { cwd: directory }).length === 0
+  ) {
+    throw new Error('Missing migrations or seed content. Reset canceled.')
+  }
+  const confirmed = await consola.prompt(`Reset ${label}? All data will be deleted. Type ${name} to confirm.`, {
+    type: 'text',
     cancel: 'null',
   })
-
-  if (confirmed !== true) {
+  if (confirmed !== name) {
     consola.info('Aborting...')
     return
   }
 
-  const databaseUrl = new URL(ENV.DATABASE_URL)
-
-  if (!['localhost', '127.0.0.1', '[::1]'].includes(databaseUrl.hostname)) {
-    const nonLocalConfirmed = await consola.prompt('Non-local database detected. Are you sure you want to continue?', {
-      type: 'confirm',
-      initial: false,
-      cancel: 'null',
-    })
-
-    if (nonLocalConfirmed !== true) {
-      consola.info('Aborting...')
-      return
-    }
-  }
-
-  const directory = new URL('../', import.meta.url)
   const db = createDatabase()
 
   try {

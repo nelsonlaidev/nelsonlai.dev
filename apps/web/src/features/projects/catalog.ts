@@ -20,7 +20,6 @@ export function projectCaption(project: ProjectSummary) {
   }
 }
 
-export const pageWidth = 'mx-auto w-[min(84%,1180px)] max-[1101px]:w-[89%] max-[921px]:w-[91%] max-[561px]:w-[89.5%]'
 export const displayCase =
   'relative isolate overflow-hidden rounded-[18px] border border-edge [--paper:color-mix(in_srgb,var(--card)_73%,var(--background))] bg-[radial-gradient(circle,var(--rim)_.85px,transparent_1px),linear-gradient(165deg,var(--paper),var(--card))] bg-size-[16px_16px,auto] [background-position:center_2px,0_0]'
 export const stripe =

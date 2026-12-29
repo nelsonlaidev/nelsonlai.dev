@@ -35,19 +35,16 @@ async function wakatimeRequest(path: string) {
 const getStats = publicQuery.output(WakatimeStatsSchema.nullable()).handler(async () => {
   if (!ENV.WAKATIME_API_KEY) return null
 
-  const cached = await cache.wakatime.stats.get('all-time')
-  if (cached !== null) return cached
+  return cache.wakatime.stats.getOrLoad('all-time', async () => {
+    const { data } = WakatimeAllTimeResponseSchema.parse(await wakatimeRequest('all_time_since_today'))
 
-  const { data } = WakatimeAllTimeResponseSchema.parse(await wakatimeRequest('all_time_since_today'))
+    const result = {
+      checkedAt: Date.now(),
+      hours: Math.round(data.total_seconds / 60 / 60),
+    }
 
-  const result = {
-    checkedAt: Date.now(),
-    hours: Math.round(data.total_seconds / 60 / 60),
-  }
-
-  await cache.wakatime.stats.set('all-time', result)
-
-  return result
+    return result
+  })
 })
 
 const categories = z.array(z.object({ name: z.string(), total_seconds: z.number() }))
@@ -67,23 +64,25 @@ async function getDays(range: { start: string; end: string }) {
   const query = new URLSearchParams({ ...range, timezone: 'Asia/Hong_Kong' })
   const { data } = summaries.parse(await wakatimeRequest(`summaries?${query}`))
 
-  return data
+  const days = data.toSorted((a, b) => a.range.date.localeCompare(b.range.date))
+  const start = Date.parse(range.start)
+  const count = (Date.parse(range.end) - start) / 86_400_000 + 1
+  if (days.length !== count || days.some((day, i) => Date.parse(day.range.date) !== start + i * 86_400_000)) {
+    throw new Error('Incomplete WakaTime reporting period')
+  }
+  return days
 }
 
 const week = publicQuery.output(WeekSchema.nullable()).handler(async () => {
   if (!ENV.WAKATIME_API_KEY) return null
 
   const range = dashboardRange('week')
-  const cached = await cache.wakatime.week.get(range.end)
-  if (cached !== null) return cached
+  return cache.wakatime.week.getOrLoad(range.end, async () => {
+    const days = await getDays(range)
 
-  const days = await getDays(range)
-  if (days.length === 0 || days[0]?.range.date !== range.start) throw new Error('Missing WakaTime week')
-
-  const result = { ...range, hours: days.reduce((sum, day) => sum + day.grand_total.total_seconds, 0) / 3600 }
-  await cache.wakatime.week.set(range.end, result)
-
-  return result
+    const result = { ...range, hours: days.reduce((sum, day) => sum + day.grand_total.total_seconds, 0) / 3600 }
+    return result
+  })
 })
 
 const history = publicQuery.output(CodingSchema.nullable()).handler(async () => {
@@ -92,38 +91,36 @@ const history = publicQuery.output(CodingSchema.nullable()).handler(async () => 
   const now = Date.now()
   const range = dashboardRange(180, now)
   const start = dashboardRange(30, now).start
-  const cached = await cache.wakatime.history.get(range.end)
-  if (cached !== null) return cached
+  return cache.wakatime.history.getOrLoad(range.end, async () => {
+    const days = await getDays(range)
 
-  const days = await getDays(range)
+    function totals(field: 'languages' | 'editors') {
+      const counts = new Map<string, number>()
 
-  function totals(field: 'languages' | 'editors') {
-    const counts = new Map<string, number>()
-
-    for (const day of days) {
-      if (day.range.date < start) continue
-      for (const entry of day[field]) {
-        counts.set(entry.name, (counts.get(entry.name) ?? 0) + entry.total_seconds)
+      for (const day of days) {
+        if (day.range.date < start) continue
+        for (const entry of day[field]) {
+          counts.set(entry.name, (counts.get(entry.name) ?? 0) + entry.total_seconds)
+        }
       }
+
+      const total = [...counts.values()].reduce((sum, value) => sum + value, 0)
+      if (total === 0) return []
+
+      return Array.from(counts, ([name, value]) => ({ name, value: (value / total) * 100 }))
+        .toSorted((a, b) => b.value - a.value)
+        .slice(0, 4)
     }
 
-    const total = [...counts.values()].reduce((sum, value) => sum + value, 0)
-    if (total === 0) return []
+    const result = {
+      checkedAt: Date.now(),
+      days: days.map((day) => ({ date: day.range.date, value: day.grand_total.total_seconds / 3600 })),
+      languages: totals('languages'),
+      editors: totals('editors'),
+    }
 
-    return Array.from(counts, ([name, value]) => ({ name, value: (value / total) * 100 }))
-      .toSorted((a, b) => b.value - a.value)
-      .slice(0, 4)
-  }
-
-  const result = {
-    checkedAt: Date.now(),
-    days: days.map((day) => ({ date: day.range.date, value: day.grand_total.total_seconds / 3600 })),
-    languages: totals('languages'),
-    editors: totals('editors'),
-  }
-
-  await cache.wakatime.history.set(range.end, result)
-  return result
+    return result
+  })
 })
 
 export const wakatimeRouter = { stats: getStats, week, history }

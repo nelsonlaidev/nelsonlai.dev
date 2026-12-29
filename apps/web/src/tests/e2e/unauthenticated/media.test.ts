@@ -1,3 +1,5 @@
+import type { Route } from '@playwright/test'
+
 import en from '@messages/en.json' with { type: 'json' }
 
 import { COMMENT_DELETE_AND_LIKE_POST_SLUG, COMMENT_REPLY_POST_SLUG } from '../fixtures/posts'
@@ -33,8 +35,22 @@ test('the image gallery zooms, navigates by keyboard and restores focus to its t
   await expect(first).toBeFocused()
 })
 
+test('an illustration signals loading until the requested image arrives', async ({ page }) => {
+  const pending = Promise.withResolvers<Route>()
+  await page.route('**/raycast-com-*.webp', (route) => {
+    pending.resolve(route)
+  })
+  await page.goto(`${gallery}#raycast`, { waitUntil: 'domcontentloaded' })
+  const frame = page.getByRole('button', { name: /Raycast command palette/ }).locator('[data-loading]')
+  await frame.scrollIntoViewIfNeeded()
+  const request = await pending.promise
+  await expect(frame).toHaveAttribute('data-loading', 'true')
+  await request.continue()
+  await expect(frame).toHaveAttribute('data-loading', 'false')
+})
+
 test('an unavailable illustration is omitted from the gallery', async ({ page }) => {
-  await page.route('**/raycast-com.png', async (route) => route.fulfill({ status: 404 }))
+  await page.route('**/raycast-com-*.webp', async (route) => route.fulfill({ status: 404 }))
   await page.goto(`${gallery}#raycast`)
   await expect(page.getByText(en.blog_image_unavailable)).toBeVisible()
   await expect(page.getByRole('button', { name: /Raycast command palette/ })).toHaveCount(0)

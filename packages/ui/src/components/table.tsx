@@ -1,5 +1,5 @@
 import { cn } from '@nelsonlaidev/ui/cn'
-import { useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 type TableProps = React.ComponentProps<'table'> & {
   caption?: string
@@ -8,10 +8,46 @@ type TableProps = React.ComponentProps<'table'> & {
 export function Table(props: TableProps) {
   const { caption, className, ...rest } = props
   const captionId = useId()
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [overflow, setOverflow] = useState(false)
 
+  useEffect(() => {
+    const viewport = scrollRef.current
+    const table = viewport?.querySelector('table')
+    if (!viewport || !table || typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => {
+      setOverflow(viewport.scrollWidth > viewport.clientWidth)
+    })
+    observer.observe(viewport)
+    observer.observe(table)
+    return () => {
+      observer.disconnect()
+    }
+  }, [caption])
+
+  const labelledBy = rest['aria-labelledby'] ?? (caption && !rest['aria-label'] ? captionId : undefined)
   const card = (
     <div
+      ref={scrollRef}
       data-slot='table-container'
+      tabIndex={overflow ? 0 : undefined}
+      role={overflow ? 'group' : undefined}
+      onKeyDown={(event) => {
+        if (
+          event.target !== event.currentTarget ||
+          event.defaultPrevented ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        )
+          return
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        event.currentTarget.scrollBy({ left: event.key === 'ArrowLeft' ? -40 : 40 })
+      }}
+      aria-label={overflow ? rest['aria-label'] : undefined}
+      aria-labelledby={overflow ? labelledBy : undefined}
       className='relative w-full overflow-x-auto overscroll-x-contain rounded-xl border bg-panel tabular-nums'
     >
       <table

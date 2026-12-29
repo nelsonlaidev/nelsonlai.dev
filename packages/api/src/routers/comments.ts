@@ -13,8 +13,8 @@ import { createTimestampPagination } from '../pagination'
 import { protectedProcedure, publicQuery } from '../procedures'
 import {
   CommentCountsSchema,
+  CommentIdInputSchema,
   CreateCommentInputSchema,
-  DeleteCommentInputSchema,
   ListCommentsInputSchema,
   ListCommentsOutputSchema,
   VoteCommentInputSchema,
@@ -78,6 +78,7 @@ const list = publicQuery
   .input(ListCommentsInputSchema)
   .output(ListCommentsOutputSchema)
   .handler(async ({ input, context }) => {
+    requirePublishedPost(context, input.slug)
     // When the highlight fills a one-item page, start ordinary pagination at the first row.
     const afterHighlight = input.cursor && input.cursor.id === input.highlightedCommentId
     const pagination = createTimestampPagination(comments, afterHighlight ? { ...input, cursor: undefined } : input)
@@ -158,6 +159,8 @@ const list = publicQuery
         ...comment,
         quote: target && target.parentId === comment.parentId ? { name: target.name, body: target.body } : null,
         body: comment.isDeleted ? '' : comment.body,
+        userId: comment.isDeleted ? null : comment.userId,
+        user: comment.isDeleted ? null : comment.user,
       }
     }
 
@@ -180,6 +183,7 @@ const counts = publicQuery
   .input(PostSlugInputSchema)
   .output(CommentCountsSchema)
   .handler(async ({ input, context }) => {
+    requirePublishedPost(context, input.slug)
     const [result] = await context.db
       .select({
         comments: sql<number>`count(*) filter (where ${comments.parentId} is null)`.mapWith(Number),
@@ -240,13 +244,13 @@ const create = protectedProcedure
       return created
     })
 
-    await notifyComment(context, comment, post)
+    void notifyComment(context, comment, post)
 
     return { id: comment.id }
   })
 
 const remove = protectedProcedure
-  .input(DeleteCommentInputSchema)
+  .input(CommentIdInputSchema)
   .output(z.void())
   .handler(async ({ input, context }) => {
     await context.db.transaction(async (tx) => {
@@ -320,6 +324,7 @@ const vote = protectedProcedure
     return context.db.transaction(async (tx) => {
       const [comment] = await tx.select().from(comments).where(eq(comments.id, input.id)).for('update')
       if (!comment || comment.isDeleted) throw new ORPCError('NOT_FOUND')
+      requirePublishedPost(context, comment.postSlug)
       const userId = context.session.user.id
       const write =
         input.isLike === null

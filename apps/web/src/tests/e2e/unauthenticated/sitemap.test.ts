@@ -33,6 +33,10 @@ test('serves a sitemap with every public URL and its metadata', async ({ request
       ] as const
     }),
   )
+  const brands = await Promise.all(
+    locales.map(async (locale) => request.get(getLocalizedUrl('/brand', locale), { maxRedirects: 0 })),
+  )
+  expect(brands.map((brand) => brand.status())).toEqual(locales.map(() => 200))
   const publishedPosts = allPosts.filter((post) => isPublishedPost(post))
   expect(urls).toHaveLength(locales.length * 3 + allPages.length + publishedPosts.length + allProjects.length)
   expect(entries.size).toBe(urls.length)

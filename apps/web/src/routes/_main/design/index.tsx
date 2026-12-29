@@ -1,5 +1,7 @@
+import type { PanelSettings } from '@nelsonlaidev/brand/control-panel'
+
 import { SiGithub } from '@icons-pack/react-simple-icons'
-import { initialPanel } from '@nelsonlaidev/brand/control-panel'
+import { initialPanel, panelSizes, panelVariants } from '@nelsonlaidev/brand/control-panel'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router'
 import {
@@ -27,8 +29,7 @@ import * as z from 'zod'
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
 import { copyText } from '@/components/clipboard'
 import { SiteControlsContext } from '@/components/main-layout'
-import { infoHeading } from '@/features/pages/info-layout'
-import { pageWidth } from '@/features/projects/catalog'
+import { infoHeading, pageWidth } from '@/features/pages/info-layout'
 import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
 import { createJsonLdWebPage } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
@@ -54,8 +55,16 @@ export const Route = createFileRoute('/_main/design/')({
 })
 
 const panelSettings = z.object({
-  variant: z.literal([0, 1, 2, 3, 4, 5]),
-  size: z.literal([0, 1, 2, 3]),
+  variant: z
+    .int()
+    .min(0)
+    .lt(panelVariants.length)
+    .refine((value): value is PanelSettings['variant'] => value in panelVariants),
+  size: z
+    .int()
+    .min(0)
+    .lt(panelSizes.length)
+    .refine((value): value is PanelSettings['size'] => value in panelSizes),
   icon: z.boolean(),
 })
 

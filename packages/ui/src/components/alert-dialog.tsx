@@ -183,7 +183,7 @@ export function AlertDialogCancel(props: AlertDialogCancelProps) {
   return (
     <AlertDialogPrimitive.Close
       data-slot='alert-dialog-cancel'
-      className={cn(className)}
+      className={className}
       render={<Button variant={variant} size={size} />}
       {...rest}
     />

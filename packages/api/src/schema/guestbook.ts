@@ -16,9 +16,11 @@ export const GuestbookMessageSchema = z.object({
   createdAt: z.date(),
 })
 
+const messageId = z.string().min(1).max(100)
+
 export const ListGuestbookMessagesInputSchema = InfiniteQueryInputSchema.extend({
   sort: z.enum(['newest', 'oldest']).default('newest'),
-  target: z.string().min(1).max(100).optional(),
+  target: messageId.optional(),
 })
 
 export const GuestbookReplySchema = z.object({
@@ -44,12 +46,12 @@ export const ListGuestbookMessagesOutputSchema = z.object({
   nextCursor: InfiniteQueryCursorSchema.optional(),
 })
 
-export const DeleteGuestbookMessageInputSchema = z.object({
-  id: z.string().min(1),
+export const GuestbookMessageIdInputSchema = z.object({
+  id: messageId,
 })
 
 export const VisitorsOutputSchema = z.object({
-  items: z.array(UserSummarySchema.extend({ userId: z.string(), preview: z.string() })),
+  items: z.array(UserSummarySchema.omit({ id: true }).extend({ messageId, userId: z.string(), preview: z.string() })),
   page: z.number().int().nonnegative(),
   pages: z.number().int().nonnegative(),
   total: z.number().int().nonnegative(),

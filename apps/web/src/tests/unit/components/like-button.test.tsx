@@ -130,6 +130,20 @@ describe('article Like integration with safe query fixtures', () => {
     expect(screen.getByText('15')).toBeInTheDocument()
   })
 
+  test('flushes a pending contribution on pagehide only once', async () => {
+    setup()
+    const button = requiredButton(screen.getAllByRole('button', { name: m.blog_like_this_post() }), 0)
+    await waitFor(() => {
+      expect(button).toBeEnabled()
+    })
+    fireEvent.click(button)
+    fireEvent(globalThis.window, new Event('pagehide'))
+    await waitFor(() => {
+      expect(fixture.save).toHaveBeenCalledOnce()
+    })
+    expect(fixture.save).toHaveBeenCalledWith({ slug: 'test-article', value: 1 }, expect.anything())
+  })
+
   test('rolls optimistic totals back after a failed request and permits retry', async () => {
     fixture.save.mockRejectedValue(new Error('fixture failure'))
     setup()

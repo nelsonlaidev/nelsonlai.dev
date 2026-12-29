@@ -230,7 +230,7 @@ function MobileNavigation(props: MobileNavigationProps) {
   useEffect(() => {
     if (!open) return
 
-    const desktop = globalThis.matchMedia('(width > 800px)')
+    const desktop = globalThis.matchMedia('(width >= 801px)')
 
     function closeOnDesktop() {
       if (desktop.matches) setPanel(null)

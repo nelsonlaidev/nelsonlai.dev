@@ -15,16 +15,7 @@ type FieldSetProps = React.ComponentProps<'fieldset'>
 export function FieldSet(props: FieldSetProps) {
   const { className, ...rest } = props
 
-  return (
-    <Fieldset.Root
-      data-slot='field-set'
-      className={cn(
-        'flex flex-col gap-6 has-[>[data-slot=checkbox-group]]:gap-3 has-[>[data-slot=radio-group]]:gap-3',
-        className,
-      )}
-      {...rest}
-    />
-  )
+  return <Fieldset.Root data-slot='field-set' className={cn('flex flex-col gap-6', className)} {...rest} />
 }
 
 type FieldLegendProps = {
@@ -57,7 +48,6 @@ export function FieldGroup(props: FieldGroupProps) {
       data-slot='field-group'
       className={cn(
         'group/field-group @container/field-group flex w-full flex-col gap-6',
-        'data-[slot=checkbox-group]:gap-3',
         '*:data-[slot=field-group]:gap-4',
         className,
       )}
@@ -204,7 +194,7 @@ export function FieldDescription(props: FieldDescriptionProps) {
       data-slot='field-description'
       className={cn(
         'text-start text-sm/relaxed font-normal text-muted-foreground',
-        'group-has-data-horizontal/field:text-balance',
+        'group-data-[orientation=horizontal]/field:text-balance',
         '[[data-variant=legend]+&]:-mt-1.5',
         'last:mt-0 nth-last-2:-mt-1',
         '[&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary',

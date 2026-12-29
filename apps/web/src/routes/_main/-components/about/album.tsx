@@ -144,12 +144,12 @@ export function AboutAlbum() {
     dragRef.current = { x: event.clientX, y: event.clientY }
   }
 
-  function navigate(event: React.KeyboardEvent<HTMLButtonElement>) {
+  function navigate(event: React.KeyboardEvent<HTMLButtonElement>, start = index) {
     if (event.altKey || event.metaKey || event.ctrlKey) return
 
     const keys: Record<string, number> = {
-      ArrowLeft: index - 1,
-      ArrowRight: index + 1,
+      ArrowLeft: start - 1,
+      ArrowRight: start + 1,
       Home: 0,
       End: slides.length - 1,
     }
@@ -319,7 +319,9 @@ export function AboutAlbum() {
               key={frame.year}
               aria-label={`${String(i + 1).padStart(2, '0')} · ${frame.title()}`}
               aria-pressed={index === i}
-              onKeyDown={navigate}
+              onKeyDown={(event) => {
+                navigate(event, i)
+              }}
               onClick={() => {
                 changeSlide(i)
               }}

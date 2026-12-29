@@ -15,6 +15,7 @@ import {
 } from '@nelsonlaidev/ui/components/dialog'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { toast } from '@nelsonlaidev/ui/components/toast'
+import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
@@ -24,6 +25,8 @@ import { useAvatarMutation } from '@/features/account/account.queries'
 import { VisitorPass } from '@/features/account/visitor-pass'
 import { m } from '@/paraglide/messages'
 import { getLocale, localizeUrl } from '@/paraglide/runtime'
+
+import { getSignInProviders } from './auth.functions'
 
 export const signInDialogHandle = DialogPrimitive.createHandle<unknown>()
 
@@ -37,6 +40,14 @@ const PendingAvatarSchema = z.object({
 })
 
 export function SignInDialog() {
+  const [open, setOpen] = useState(false)
+  const providers = useQuery({
+    queryKey: ['auth', 'providers'],
+    queryFn: async () => getSignInProviders(),
+    enabled: open,
+    staleTime: Infinity,
+  })
+  const available = PROVIDERS.filter((provider) => providers.data?.includes(provider))
   const [preview, setPreview] = useState<number | null>(null)
   const [pendingProvider, setPendingProvider] = useState<Provider>()
   const isPending = pendingProvider !== undefined
@@ -86,23 +97,28 @@ export function SignInDialog() {
         callbackURL: localizeUrl(new URL(globalThis.location.href), { locale: getLocale() }).href,
       })
 
-      if (error) {
-        toast.add({ type: 'error', title: m.error_sign_in_error() })
-      }
+      if (!error) return
     } catch {
-      toast.add({ type: 'error', title: m.error_sign_in_error() })
+      // Provider errors and network failures both invalidate this attempt.
     } finally {
       setPendingProvider(undefined)
     }
+
+    try {
+      sessionStorage.removeItem('pending-avatar')
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+    toast.add({ type: 'error', title: m.error_sign_in_error() })
   }
 
   return (
-    <Dialog handle={signInDialogHandle}>
+    <Dialog handle={signInDialogHandle} onOpenChange={setOpen}>
       <DialogContent
         variant='panel'
         aria-busy={isPending}
         data-passport=''
-        initialFocus={firstProviderRef}
+        initialFocus={available.length > 0 ? firstProviderRef : undefined}
         className='inset-0 m-auto block h-fit max-h-[94dvh] w-[min(93vw,27.75rem)] max-w-none! translate-none overflow-y-auto overscroll-contain rounded-dialog border bg-background p-0 text-center text-base'
       >
         <VisitorPass preview={preview} onPreview={setPreview} />
@@ -116,8 +132,10 @@ export function SignInDialog() {
             </DialogDescription>
           </DialogHeader>
           <div className='flex flex-col gap-[.7rem]'>
-            {PROVIDERS.map((provider) => {
-              const first = provider === PROVIDERS[0]
+            {providers.isPending && <Spinner aria-label={m.common_loading()} />}
+            {!providers.isPending && available.length === 0 && <output>{m.auth_sign_in_unavailable()}</output>}
+            {available.map((provider) => {
+              const first = provider === available[0]
               let icon = provider === 'github' ? <SiGithub aria-hidden='true' /> : <GoogleIcon />
 
               if (pendingProvider === provider) icon = <Spinner aria-hidden='true' />

@@ -30,9 +30,10 @@ export const TrafficSchema = historySchema.extend({
   referrers: z.array(metric),
 })
 
+const percentage = metric.extend({ value: z.number().min(0).max(100) })
 export const CodingSchema = historySchema.extend({
-  languages: z.array(metric),
-  editors: z.array(metric),
+  languages: z.array(percentage),
+  editors: z.array(percentage),
 })
 
 export const WeekSchema = z.object({ hours: z.number(), start: z.iso.date(), end: z.iso.date() })

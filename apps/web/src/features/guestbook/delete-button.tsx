@@ -17,7 +17,7 @@ import { useHydrated } from '@tanstack/react-router'
 import { use, useState } from 'react'
 
 import { ReplyDraftContext } from '@/components/reply-drafts'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
@@ -38,11 +38,12 @@ export function DeleteButton(props: DeleteButtonProps) {
       onSuccess: async () => {
         drafts?.discard(id)
         setOpen(false)
+        void queryClient.invalidateQueries({ queryKey: orpc.admin.key() })
         await queryClient.invalidateQueries({ queryKey: orpc.guestbook.key() })
         toast.add({ type: 'success', title: m.success_message_deleted() })
       },
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_delete_message_failed()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_delete_message_failed()) })
       },
     }),
   )

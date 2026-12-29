@@ -12,7 +12,22 @@ const meta = preview.meta({
   title: 'Essentials/Badge',
   component: Badge,
   argTypes: {
-    variant: { control: 'select', options: ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] },
+    variant: {
+      control: 'select',
+      options: [
+        'neutral',
+        'info',
+        'success',
+        'warning',
+        'danger',
+        'default',
+        'outline',
+        'secondary',
+        'ghost',
+        'destructive',
+        'link',
+      ],
+    },
     children: { control: 'text' },
   },
   args: { children: 'Published', variant: 'secondary' },
@@ -23,7 +38,21 @@ export const Playground = meta.story({})
 export const Variants = meta.story({
   render: () => (
     <div className='flex flex-wrap gap-3'>
-      {(['default', 'secondary', 'destructive', 'outline', 'ghost', 'link'] as const).map((variant) => (
+      {(
+        [
+          'neutral',
+          'info',
+          'success',
+          'warning',
+          'danger',
+          'default',
+          'secondary',
+          'destructive',
+          'outline',
+          'ghost',
+          'link',
+        ] as const
+      ).map((variant) => (
         <Badge key={variant} variant={variant}>
           {variant}
         </Badge>
@@ -39,7 +68,7 @@ export const Composition = meta.story({
         <CheckIcon aria-hidden='true' data-icon='inline-start' />
         Published
       </Badge>
-      <Badge render={<a href='#badge-destination' />} variant='outline'>
+      <Badge render={<a href='./dial.svg' />} variant='outline'>
         Local link
       </Badge>
       <Badge aria-invalid='true'>Invalid</Badge>

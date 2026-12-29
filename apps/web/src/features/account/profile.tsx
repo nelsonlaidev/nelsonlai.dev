@@ -7,12 +7,12 @@ import { Input } from '@nelsonlaidev/ui/components/input'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useId, useRef } from 'react'
 
 import { useSignOut } from '@/features/auth/use-sign-out'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
-import { getMutationErrorMessage } from '@/lib/get-mutation-error-message'
+import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -34,15 +34,19 @@ export function Profile(props: ProfileProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const errorId = `${inputId}-error`
   const { refresh, sessionStale } = useProfileRefresh()
+  const client = useQueryClient()
+  const mutationKey = [...orpc.account.updateName.mutationKey(), user.id]
+  const saving = useIsMutating({ mutationKey }) > 0
   const mutation = useMutation(
     orpc.account.updateName.mutationOptions({
+      mutationKey,
       onSuccess: async (_data, input) => {
         form.reset({ name: input.name.trim() })
         onStatusChange('saved')
         await refresh(m.success_name_updated())
       },
       onError: (error) => {
-        toast.add({ type: 'error', title: getMutationErrorMessage(error, m.error_update_name_failed()) })
+        toast.add({ type: 'error', title: getRequestErrorMessage(error, m.error_update_name_failed()) })
       },
     }),
   )
@@ -56,7 +60,7 @@ export function Profile(props: ProfileProps) {
       onSubmit: UpdateNameInputSchema,
     },
     onSubmit: ({ value }) => {
-      if (mutation.isPending) return
+      if (client.isMutating({ mutationKey }) > 0) return
       inputRef.current?.focus({ preventScroll: true })
 
       mutation.mutate(value)
@@ -64,17 +68,17 @@ export function Profile(props: ProfileProps) {
   })
 
   useEffect(() => {
-    if (draft === undefined && !form.state.isDirty && !mutation.isPending && form.state.values.name !== name) {
+    if (draft === undefined && !form.state.isDirty && !saving && form.state.values.name !== name) {
       form.reset({ name })
     }
-  }, [draft, form, name, mutation.isPending])
+  }, [draft, form, name, saving])
 
   return (
     <section aria-label={m.account_profile()}>
       <VisitorPass user={user} />
       <form
         noValidate
-        aria-busy={mutation.isPending}
+        aria-busy={saving}
         className='mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-[.6rem] [&_label]:text-[.92rem] [&_label]:font-[540]'
         onSubmit={async (event) => {
           event.preventDefault()
@@ -110,7 +114,7 @@ export function Profile(props: ProfileProps) {
                     }}
                     aria-invalid={isInvalid}
                     aria-describedby={isInvalid ? errorId : undefined}
-                    readOnly={mutation.isPending}
+                    readOnly={saving}
                   />
                   {isInvalid && (
                     <FieldError
@@ -132,9 +136,9 @@ export function Profile(props: ProfileProps) {
               data-press=''
               className='mb-0.5 min-h-[2.65rem] rounded-lg bg-foreground px-4 text-base text-background hover:bg-foreground/90 disabled:opacity-43 max-[801px]:min-w-[4.07rem] max-[801px]:text-compact'
               type='submit'
-              disabled={mutation.isPending || !value.trim() || value.trim() === name}
+              disabled={saving || !value.trim() || value.trim() === name}
             >
-              {mutation.isPending && <Spinner data-icon='inline-start' aria-hidden='true' />}
+              {saving && <Spinner data-icon='inline-start' aria-hidden='true' />}
               {m.common_save()}
             </Button>
           )}

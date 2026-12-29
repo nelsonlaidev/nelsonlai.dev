@@ -117,7 +117,7 @@ export function TreeViewNode(props: TreeViewNodeProps) {
           aria-label={item?.['aria-label']}
           title={item?.title}
           className={cn(
-            'relative detent-item rounded-md px-2.5 py-2 text-caption/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-[selected=true]:bg-accent data-[selected=true]:shadow-selected',
+            'relative detent-item rounded-md px-2.5 py-2 text-caption/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-selected:bg-accent data-selected:shadow-selected',
             classNames?.item,
           )}
         >

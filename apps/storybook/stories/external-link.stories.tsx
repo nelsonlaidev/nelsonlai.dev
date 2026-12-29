@@ -1,4 +1,4 @@
-import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
+import { ExternalLink, ExternalLinkArrow } from '@nelsonlaidev/ui/components/external-link'
 
 import preview from '../.storybook/preview'
 
@@ -18,7 +18,7 @@ export const Targets = meta.story({
   render: () => (
     <div className='flex flex-wrap gap-6'>
       <ExternalLink href='./dial.svg' className='text-link underline'>
-        Local image in a new tab
+        Local image in a new tab <ExternalLinkArrow className='inline size-4' />
       </ExternalLink>
       <ExternalLink href='./dial.svg' target='_self' className='text-link underline'>
         Same tab

@@ -1,6 +1,7 @@
 import { createContext, use } from 'react'
 
 export type UITranslations = {
+  notifications?: string
   loading: string
   close: string
   treeView: string
@@ -49,6 +50,8 @@ export function useUITranslation(key: keyof UITranslations, override?: string, r
   const translations = use(UITranslationsContext)
 
   if (override !== undefined || !required) return override
+  // Preserve the viewport's original default for apps without this optional label.
+  if (key === 'notifications') return translations?.notifications ?? 'Notifications'
   if (translations === undefined) {
     throw new Error(`A default UI label for "${key}" requires <UIProvider>. Provide translations or an explicit label.`)
   }

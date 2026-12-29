@@ -31,7 +31,13 @@ function documentMetadata<
   const [locale, ...slugParts] = _meta.path.split('/')
   const slug = slugParts.join('/')
 
-  if (!locale || !locales.includes(locale) || !slug) {
+  if (
+    !locale ||
+    !locales.includes(locale) ||
+    slugParts.length !== 1 ||
+    !slug ||
+    (kind === 'blog' && slug.length > 200)
+  ) {
     throw new Error(`Invalid content path: content/${kind}/${_meta.filePath}`)
   }
 
@@ -122,6 +128,9 @@ const posts = defineCollection({
   }),
   transform: async (document, context) => {
     const original = await originalDocument(document, context)
+    if (document !== original && document.publishedAt !== undefined) {
+      throw new Error(`Set publishedAt only on the original edition: ${document._meta.filePath}`)
+    }
     const { publishedAt } = original
     if (!publishedAt) throw new Error(`Missing publishedAt in ${original._meta.filePath}`)
     const availableAt = new Date(
@@ -185,7 +194,7 @@ const projectFields = z.object({
   dateCreated: z.iso.datetime(),
   techstack: z.array(text).min(1),
   tags: z.array(text).min(1).optional(),
-  featured: z.number().int().min(1).max(3).optional(),
+  featured: z.literal([1, 2, 3]).optional(),
   icon: z.enum(['radar', 'headphones', 'link', 'terminal', 'book', 'boxes', 'globe', 'layers']).default('layers'),
   model: z
     .string()

@@ -1,3 +1,4 @@
+import type { HistoryState } from '@tanstack/react-router'
 import type { ProjectTransition } from './types'
 
 export function projectSearch(search: Record<string, unknown>): {
@@ -30,7 +31,11 @@ export function previewOptions(
       shared: shared || undefined,
       searchAll: searchAll || undefined,
     }),
-    mask: { to: '/projects/$slug' as const, params: { slug } },
+    mask: {
+      to: '/projects/$slug' as const,
+      params: { slug },
+      state: (previous: HistoryState) => ({ ...previous, projectPreview: true }),
+    },
     resetScroll: false,
     viewTransition: typeof shared === 'number' && {
       types: (): string[] | false => {

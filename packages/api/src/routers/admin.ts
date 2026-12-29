@@ -13,6 +13,7 @@ import { adminProcedure, adminQuery } from '../procedures'
 import {
   DirectoryInputSchema,
   directoryTabs,
+  DirectoryTotalsSchema,
   ListCommentsOutputSchema,
   ListUsersOutputSchema,
   ModerateInputSchema,
@@ -67,6 +68,21 @@ function getSearchPattern(query = '') {
   return `%${escaped}%`
 }
 
+const commentTotals = adminQuery.output(DirectoryTotalsSchema).handler(async ({ context }) => {
+  const [[totals], days] = await Promise.all([
+    context.db
+      .select({
+        all: count(),
+        [directoryTabs.replies]: count(comments.parentId),
+        [directoryTabs.deleted]: sql<number>`count(*) filter(where ${comments.isDeleted})::int`,
+      })
+      .from(comments),
+    directoryDays(context.db, comments),
+  ])
+  if (!totals) throw new ORPCError('INTERNAL_SERVER_ERROR')
+  return { ...totals, days }
+})
+
 const listComments = adminQuery
   .input(DirectoryInputSchema)
   .output(ListCommentsOutputSchema)
@@ -99,7 +115,7 @@ const listComments = adminQuery
     )
 
     const parentId = sql`coalesce(${comments.replyToId}, ${comments.parentId})`
-    const [matchingComments, [filtered], [totals], days, [author]] = await Promise.all([
+    const [matchingComments, [filtered], [author]] = await Promise.all([
       context.db
         .select({
           ...commentColumns,
@@ -121,28 +137,38 @@ const listComments = adminQuery
         .limit(limit)
         .offset((page - 1) * limit),
       context.db.select({ count: count() }).from(comments).leftJoin(users, eq(comments.userId, users.id)).where(where),
-      context.db
-        .select({
-          all: count(),
-          [directoryTabs.replies]: count(comments.parentId),
-          [directoryTabs.deleted]: sql<number>`count(*) filter(where ${comments.isDeleted})::int`,
-        })
-        .from(comments),
-      directoryDays(context.db, comments),
+
       user ? context.db.select(activityUserColumns).from(users).where(eq(users.id, user)).limit(1) : [],
     ])
 
-    if (!totals || !filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
+    if (!filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
 
     return {
       comments: matchingComments,
       author: author ?? null,
       pageCount: Math.ceil(filtered.count / limit),
       totalCount: filtered.count,
-      ...totals,
-      days,
     }
   })
+
+const suspended = sql<boolean>`(
+      ${users.banned} is true and (${users.banExpires} is null or ${users.banExpires} > now())
+    )`
+
+const userTotals = adminQuery.output(DirectoryTotalsSchema).handler(async ({ context }) => {
+  const [[totals], days] = await Promise.all([
+    context.db
+      .select({
+        all: count(),
+        [directoryTabs.admins]: sql<number>`count(*) filter(where ${users.role}='admin')::int`,
+        [directoryTabs.suspended]: sql<number>`count(*) filter(where ${suspended})::int`,
+      })
+      .from(users),
+    directoryDays(context.db, users),
+  ])
+  if (!totals) throw new ORPCError('INTERNAL_SERVER_ERROR')
+  return { ...totals, days }
+})
 
 const listUsers = adminQuery
   .input(DirectoryInputSchema)
@@ -150,9 +176,6 @@ const listUsers = adminQuery
   .handler(async ({ input, context }) => {
     const { query, scope, tab, order, limit, page } = input
     const pattern = getSearchPattern(query)
-    const suspended = sql<boolean>`(
-      ${users.banned} is true and (${users.banExpires} is null or ${users.banExpires} > now())
-    )`
     const chronological = order === 'old' ? asc(users.createdAt) : desc(users.createdAt)
     const where = and(
       query ? or(ilike(users.name, pattern), ilike(users.email, pattern), ilike(users.id, pattern)) : undefined,
@@ -163,7 +186,7 @@ const listUsers = adminQuery
       scope === 'active' ? sql`not ${suspended}` : undefined,
     )
 
-    const [matchingUsers, [filtered], [totals], days] = await Promise.all([
+    const [matchingUsers, [filtered]] = await Promise.all([
       context.db
         .select({ ...activityUserColumns, email: users.email, createdAt: users.createdAt, banned: suspended })
         .from(users)
@@ -172,24 +195,14 @@ const listUsers = adminQuery
         .limit(limit)
         .offset((page - 1) * limit),
       context.db.select({ count: count() }).from(users).where(where),
-      context.db
-        .select({
-          all: count(),
-          [directoryTabs.admins]: sql<number>`count(*) filter(where ${users.role}='admin')::int`,
-          [directoryTabs.suspended]: sql<number>`count(*) filter(where ${suspended})::int`,
-        })
-        .from(users),
-      directoryDays(context.db, users),
     ])
 
-    if (!totals || !filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
+    if (!filtered) throw new ORPCError('INTERNAL_SERVER_ERROR')
 
     return {
       users: matchingUsers,
       pageCount: Math.ceil(filtered.count / limit),
       totalCount: filtered.count,
-      ...totals,
-      days,
     }
   })
 
@@ -339,9 +352,11 @@ const getTrends = adminQuery
 export const adminRouter = {
   moderate,
   comment: {
+    totals: commentTotals,
     list: listComments,
   },
   user: {
+    totals: userTotals,
     list: listUsers,
   },
   stats: getStats,

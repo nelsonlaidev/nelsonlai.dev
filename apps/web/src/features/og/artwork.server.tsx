@@ -335,10 +335,6 @@ async function emailsArtwork() {
   )
 }
 
-async function projectsArtwork() {
-  return projectModel(projectCover)
-}
-
 async function guestbookArtwork() {
   return (
     <Model src={await device(devices.nl03.src)} size={guestbook.size}>
@@ -476,7 +472,7 @@ export async function pageArtwork(path: string) {
       return emailsArtwork()
     }
     case 'projects': {
-      return projectsArtwork()
+      return projectModel(projectCover)
     }
     case 'guestbook': {
       return guestbookArtwork()

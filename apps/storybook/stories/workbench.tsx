@@ -3,7 +3,6 @@ import { Button } from '@nelsonlaidev/ui/components/button'
 import { Label } from '@nelsonlaidev/ui/components/label'
 import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { Switch } from '@nelsonlaidev/ui/components/switch'
-import { Tabs, TabsList, TabsTrigger } from '@nelsonlaidev/ui/components/tabs'
 import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
@@ -105,21 +104,23 @@ export function WorkbenchPanel() {
           <Slider label='Tempo' min={40} max={200} value={tempo} unit='BPM' onValueChange={setTempo} />
           <div className='flex flex-wrap items-center justify-between gap-3 border-t pt-5'>
             <span className='text-sm font-medium'>Beats per bar</span>
-            <Tabs
-              value={beats}
-              onValueChange={(value) => {
-                setBeats(Number(value))
-                setStep(0)
-              }}
-            >
-              <TabsList aria-label='Beats per bar'>
-                {[2, 3, 4, 6].map((value) => (
-                  <TabsTrigger key={value} value={value}>
-                    {value}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            <fieldset aria-label='Beats per bar' className='flex gap-1'>
+              {[2, 3, 4, 6].map((value) => (
+                <Button
+                  key={value}
+                  type='button'
+                  variant={beats === value ? 'default' : 'ghost'}
+                  size='sm'
+                  aria-pressed={beats === value}
+                  onClick={() => {
+                    setBeats(value)
+                    setStep(0)
+                  }}
+                >
+                  {value}
+                </Button>
+              ))}
+            </fieldset>
           </div>
           <div className='flex items-center justify-between gap-3 border-t pt-5'>
             <Label htmlFor='accent'>Accent first beat</Label>

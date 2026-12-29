@@ -10,7 +10,11 @@ import { selectField, selectFrame } from '../internal/field-styles'
 import { popupClassName } from '../internal/popup-styles'
 import { NativeSelect } from './native-select'
 
-export const Select = SelectPrimitive.Root
+type SelectProps<Value, Multiple extends boolean | undefined> = SelectPrimitive.Root.Props<Value, Multiple>
+
+export function Select<Value, Multiple extends boolean | undefined = false>(props: SelectProps<Value, Multiple>) {
+  return <SelectPrimitive.Root<Value, Multiple> data-slot='select' {...props} />
+}
 
 type SelectGroupProps = WithStringClassName<SelectPrimitive.Group.Props>
 
@@ -287,7 +291,7 @@ export function ResponsiveSelect(props: ResponsiveSelectProps) {
           data-slot='select-trigger'
           className={cn(selectField, 'flex items-center', startIcon && 'pl-[2.35rem]', className)}
         >
-          <SelectValue />
+          <SelectValue lang={options.find((option) => option.value === value)?.lang} />
         </SelectPrimitive.Trigger>
         <ChevronDownIcon aria-hidden='true' className='right-3' />
       </span>
