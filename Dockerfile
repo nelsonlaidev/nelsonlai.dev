@@ -64,10 +64,11 @@ RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
 FROM base AS runtime
 ENV NODE_ENV=production
 COPY --from=publish /app/apps/web/.output/ ./.output/
-COPY .env.schema ./
-COPY --from=build /app/apps/web/.env.schema ./apps/web/.env.schema
+COPY --from=build /app/apps/web/.env.schema ./.env.schema
 COPY --from=build /app/apps/web/node_modules/varlock/ ./node_modules/varlock/
-RUN ln -s /app/node_modules/varlock/bin/cli.js /usr/local/bin/varlock
+# Runtime validation needs the schema without TypeScript generation.
+RUN sed -i '/^# @generateTsTypes(/d' .env.schema \
+    && ln -s /app/node_modules/varlock/bin/cli.js /usr/local/bin/varlock
 USER node
 EXPOSE 3000
 CMD ["node", "--import", "varlock/auto-load", ".output/server/index.mjs"]
