@@ -10,9 +10,9 @@ import { InputGroup } from '@nelsonlaidev/ui/components/input-group'
 import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { CornerUpLeftIcon } from 'lucide-react'
-import { use, useId, useState } from 'react'
+import { use, useId, useRef, useState } from 'react'
 
 import { primaryStyle } from '@/components/action-styles'
 import { LoadingStatus } from '@/components/loading-status'
@@ -39,16 +39,16 @@ type CommentComposerProps = {
   parentId?: string
   replyToId?: string
   recipient?: string
-  onCancel?: () => void
 }
 
 export function CommentComposer(props: CommentComposerProps) {
-  const { slug, parentId, replyToId, recipient, onCancel } = props
+  const { slug, parentId, replyToId, recipient } = props
   const isReply = Boolean(parentId)
   const drafts = use(ReplyDraftContext)
   const draftId = replyToId ?? ''
   const [revision, setRevision] = useState(0)
   const [initialBody] = useState(() => drafts?.read(draftId) ?? '')
+  const formRef = useRef<HTMLFormElement>(null)
 
   const inputId = useId()
   const errorId = `${inputId}-error`
@@ -61,13 +61,31 @@ export function CommentComposer(props: CommentComposerProps) {
   const user = session.data?.user
   const queryClient = useQueryClient()
 
+  // A reply can be collapsed and reopened while its original composer is submitting.
+  const mutationKey = [...orpc.comments.create.mutationKey(), { slug, userId: user?.id, replyToId }]
+  const mutationFilter = { mutationKey, exact: true }
+  const submitting = useIsMutating(mutationFilter) > 0
+
+  function discardDraft() {
+    drafts?.discard(draftId)
+
+    const element = formRef.current
+    if (!replyToId || !element) return
+
+    // Disabling a focused editor can move focus to the body. Leave other controls alone.
+    if (document.activeElement === document.body || element.contains(document.activeElement)) {
+      document.querySelector<HTMLElement>(`#reply-${CSS.escape(replyToId)}`)?.focus()
+    }
+  }
+
   const form = useForm({
     defaultValues: { body: initialBody },
     validators: {
       onSubmit: CreateCommentInputSchema.pick({ body: true }),
     },
     onSubmit: ({ value }) => {
-      if (!session.data || mutation.isPending) return
+      if (!session.data || queryClient.isMutating(mutationFilter) > 0) return
+
       const notificationLocale = getLocale()
       mutation.mutate({
         slug,
@@ -82,12 +100,16 @@ export function CommentComposer(props: CommentComposerProps) {
 
   const mutation = useMutation(
     orpc.comments.create.mutationOptions({
-      onSuccess: async () => {
-        form.reset({ body: '' })
-        if (onCancel) onCancel()
-        else {
-          drafts?.discard(draftId)
-          setRevision((previous) => previous + 1)
+      mutationKey,
+      // Compare the original draft, including whitespace trimmed from the request.
+      onMutate: () => drafts?.read(draftId),
+      onSuccess: async (_result, _input, submittedDraft) => {
+        if (drafts?.read(draftId) === submittedDraft) {
+          discardDraft()
+          if (!isReply) {
+            form.reset({ body: '' })
+            setRevision((previous) => previous + 1)
+          }
         }
 
         await invalidatePostComments(queryClient, slug)
@@ -117,17 +139,18 @@ export function CommentComposer(props: CommentComposerProps) {
   }
 
   const commentHint = user ? m.blog_comment_hint() : m.blog_comment_sign_in()
-  const submitLabel = mutation.isPending ? m.common_loading() : sendLabel
+  const submitLabel = submitting ? m.common_loading() : sendLabel
 
   return (
     <form
+      ref={formRef}
       noValidate
       onSubmit={async (event) => {
         event.preventDefault()
         await form.handleSubmit()
       }}
       className='grid grid-cols-[2.4rem_minmax(0,1fr)] items-start gap-x-[.95rem] in-data-replies:grid-cols-[2rem_minmax(0,1fr)] in-data-replies:gap-x-[.78rem] max-[561px]:grid-cols-[2rem_minmax(0,1fr)] max-[561px]:gap-x-[.68rem]!'
-      aria-busy={mutation.isPending}
+      aria-busy={submitting}
     >
       {user ? (
         <UserAvatar
@@ -185,8 +208,8 @@ export function CommentComposer(props: CommentComposerProps) {
                   onSubmit={(event) => {
                     event.currentTarget.form?.requestSubmit()
                   }}
-                  onCancel={onCancel}
-                  disabled={!user || mutation.isPending}
+                  onCancel={isReply && !submitting ? discardDraft : undefined}
+                  disabled={!user || submitting}
                   isReply={isReply}
                   // Focus only the editor opened by the user's reply action.
                   // oxlint-disable-next-line jsx-a11y/no-autofocus
@@ -207,8 +230,8 @@ export function CommentComposer(props: CommentComposerProps) {
                     <button
                       type='button'
                       className='min-h-[2.2rem] text-copy underline-offset-3 hover:text-foreground hover:underline max-[561px]:min-h-[2.6rem]'
-                      disabled={mutation.isPending}
-                      onClick={onCancel}
+                      disabled={submitting}
+                      onClick={discardDraft}
                     >
                       {m.common_cancel()}
                     </button>
@@ -221,7 +244,7 @@ export function CommentComposer(props: CommentComposerProps) {
                     <Button
                       type='submit'
                       className={actionClassName}
-                      disabled={mutation.isPending || !field.state.value.trim()}
+                      disabled={submitting || !field.state.value.trim()}
                     >
                       {submitLabel}
                     </Button>

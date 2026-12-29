@@ -28,7 +28,10 @@ vi.mock('@/lib/orpc-client', () => ({
     comments: {
       list: { key: () => ['comments', 'list'] },
       counts: { key: () => ['comments', 'counts'] },
-      create: { mutationOptions: (options: object) => ({ ...options, mutationFn: fixture.create }) },
+      create: {
+        mutationKey: () => ['comments', 'create'],
+        mutationOptions: (options: object) => ({ ...options, mutationFn: fixture.create }),
+      },
     },
   },
 }))

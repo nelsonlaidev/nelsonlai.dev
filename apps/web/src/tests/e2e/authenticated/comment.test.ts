@@ -1,4 +1,5 @@
 import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@nelsonlaidev/api/schema/comments'
+import type { Page, Route } from '@playwright/test'
 import type * as z from 'zod'
 
 import en from '@messages/en.json' with { type: 'json' }
@@ -30,6 +31,29 @@ type CommentListOutput = z.infer<typeof ListCommentsOutputSchema>
 
 async function getCount(locator: Parameters<typeof getNumberFlow>[0]) {
   return Number.parseInt((await getNumberFlow(locator)) ?? '', 10)
+}
+
+async function submitPendingReply(page: Page, comment: { id: string; postSlug: string }) {
+  const pending = Promise.withResolvers<Route>()
+  await page.route(
+    '**/api/rpc/comments/create',
+    (route) => {
+      pending.resolve(route)
+    },
+    { times: 1 },
+  )
+  await page.goto(`/blog/${comment.postSlug}?comment=${comment.id}`)
+
+  const reply = page
+    .getByTestId(`comment-${comment.id}`)
+    .getByRole('button', { name: en.blog_comments_reply, exact: true })
+  const editor = page.getByRole('textbox', { name: en.blog_comments_reply_to_comment })
+  const form = page.locator('[data-replies] form')
+  await reply.click()
+  await editor.fill('Pending reply')
+  await form.getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
+
+  return { reply, editor, form, request: await pending.promise }
 }
 
 test.describe('comment page', () => {
@@ -170,11 +194,69 @@ test.describe('comment page', () => {
     await expect(editor).toHaveValue('Unsent answer')
     await editor.press('Escape')
     await expect(editor).toBeHidden()
+    await expect(reply).toBeFocused()
     await reply.click()
     await expect(editor).toHaveValue('')
     await expect(
       page.locator('[data-replies] form').getByRole('button', { name: en.blog_comments_reply, exact: true }),
     ).toBeDisabled()
+  })
+
+  test('reopening a pending reply prevents a second submission', async ({ page, savedComment }) => {
+    const { reply, editor, form, request } = await submitPendingReply(page, savedComment)
+    await reply.click()
+    await reply.click()
+
+    await expect(editor).toHaveValue('Pending reply')
+    await expect(editor).toBeDisabled()
+    await expect(form.locator('button[type=submit]')).toBeDisabled()
+    await form.evaluate((element: HTMLFormElement) => {
+      element.requestSubmit()
+    })
+    await request.continue()
+
+    await expect(toastTitle(page, 'success', en.success_reply_posted)).toBeVisible()
+    await expect(editor).toBeHidden()
+    expect(await db.$count(comments, eq(comments.parentId, savedComment.id))).toBe(1)
+    await reply.click()
+    await expect(editor).toHaveValue('')
+  })
+
+  test('a pending reply preserves the next draft and its focus on success', async ({ page, savedComment }) => {
+    const otherId = createId()
+    await db.insert(comments).values({
+      id: otherId,
+      postSlug: savedComment.postSlug,
+      parentId: savedComment.id,
+      userId: TEST_UNIQUE_ID,
+      body: 'Another reply',
+    })
+    const { editor, request } = await submitPendingReply(page, savedComment)
+    await page
+      .getByTestId(`comment-${otherId}`)
+      .getByRole('button', { name: en.blog_comments_reply, exact: true })
+      .click()
+    await editor.fill('For the other recipient')
+    await request.continue()
+
+    await expect(toastTitle(page, 'success', en.success_reply_posted)).toBeVisible()
+    await expect(editor).toHaveValue('For the other recipient')
+    await expect(editor).toBeFocused()
+  })
+
+  test('a reopened pending reply keeps its draft and allows retry after failure', async ({ page, savedComment }) => {
+    const { reply, editor, form, request } = await submitPendingReply(page, savedComment)
+    await reply.click()
+    await reply.click()
+    await expect(form).toHaveAttribute('aria-busy', 'true')
+    await request.abort()
+
+    await expect(toastTitle(page, 'error', en.error_create_reply_failed)).toBeVisible()
+    await expect(editor).toBeEditable()
+    await expect(editor).toHaveValue('Pending reply')
+    await form.getByRole('button', { name: en.blog_comments_reply, exact: true }).click()
+    await expect(toastTitle(page, 'success', en.success_reply_posted)).toBeVisible()
+    await expect(page.locator('#comments').getByText('Pending reply', { exact: true })).toBeVisible()
   })
 
   test('submits a comment', async ({ page }) => {

@@ -135,10 +135,6 @@ export function CommentList(props: CommentListProps) {
           parentId={parent.id}
           replyToId={recipient.id}
           recipient={recipient.user?.name ?? m.common_labels_deleted_user()}
-          onCancel={() => {
-            drafts?.discard(recipient.id)
-            document.querySelector<HTMLElement>(`#reply-${CSS.escape(recipient.id)}`)?.focus()
-          }}
         />
       )}
     </div>

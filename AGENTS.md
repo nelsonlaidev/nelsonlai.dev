@@ -21,7 +21,7 @@ React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
   for setup and checks specific to your changes.
 - Run `pnpm format:check`, `pnpm spellcheck`, and `pnpm lint` from the repository
   root. Run `pnpm build` before `pnpm typecheck` to generate application types.
-- Run relevant existing tests. Add automated tests only when explicitly requested.
+- Run relevant tests.
 
 ## Design
 
