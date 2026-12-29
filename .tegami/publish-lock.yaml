@@ -31,6 +31,8 @@ core:packages:
     updated: true
   - id: npm:@nelsonlaidev/utils
     updated: false
+npm:mark-latest:
+  - id: npm:@nelsonlaidev/ui
 npm:packages:
   - id: npm:nelsonlai.dev
   - id: npm:@nelsonlaidev/storybook
