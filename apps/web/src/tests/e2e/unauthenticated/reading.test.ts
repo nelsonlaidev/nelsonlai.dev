@@ -9,6 +9,18 @@ const path = `/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}` as const
 
 test.use({ clipboard: 'granted', reducedMotion: 'reduce' })
 
+test('wide article tables scroll horizontally by keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
+  await page.goto('/blog/php')
+  const container = page.getByRole('group', { name: 'Example, Description, Rules' })
+  await expect(container).toHaveAttribute('tabindex', '0')
+  await expect(container.getByRole('table')).toBeVisible()
+  await container.press('ArrowRight')
+  await expect.poll(async () => container.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0)
+  await page.setViewportSize({ width: 1280, height: 740 })
+  await expect(container).toHaveCount(0)
+})
+
 test('the outline, progress bar and Back to top follow article jumps', async ({ page }) => {
   await page.goto(path)
   const outline = page.getByRole('navigation', { name: en.blog_on_this_page })

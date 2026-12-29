@@ -15,7 +15,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'Keep wide rows inside the table scroll area. Only interactive rows highlight on hover. Use a caption and an explicit empty state.',
+          'When a table overflows, press Tab to focus the scroll area and use the left and right arrow keys to scroll. Use containerProps to customize the scroll area.',
       },
     },
   },
@@ -25,7 +25,7 @@ const meta = preview.meta({
 export const AnatomyAndOverflow = meta.story({
   render: () => (
     <div className='max-w-2xl'>
-      <Table caption='Local component inventory'>
+      <Table caption='Local component inventory' containerProps={{ role: 'region', 'aria-label': 'Inventory columns' }}>
         <TableHeader>
           <TableRow>
             <TableHead scope='col'>Component</TableHead>

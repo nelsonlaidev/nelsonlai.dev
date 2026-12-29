@@ -43,7 +43,7 @@
         "UPSTASH_REDIS_REST_URL",
         "WAKATIME_API_KEY"
       ],
-      "outputs": [".output/**", ".content-collections/generated/**"]
+      "outputs": [".output/**", ".content-collections/generated/**", "src/styles/ui.generated.css"]
     },
     "@nelsonlaidev/web#i18n:generate": {
       "inputs": ["messages/**", "project.inlang/settings.json", "project.inlang/paraglide.config.ts", "package.json"],

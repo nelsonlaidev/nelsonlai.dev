@@ -43,12 +43,10 @@ export function AdminDataTable<TData extends RowData>(props: AdminDataTableProps
   const firstColumnId = table.getVisibleLeafColumns()[0]?.id
 
   return (
-    <div
-      className='flex min-w-0 flex-col gap-4.75 **:data-[slot=table-container]:rounded-none **:data-[slot=table-container]:border-x-0 **:data-[slot=table-container]:bg-transparent min-[701px]:**:data-[slot=table-container]:border-t-0'
-      aria-busy={isFetching}
-    >
+    <div className='flex min-w-0 flex-col gap-4.75' aria-busy={isFetching}>
       <Table
         role='table'
+        containerProps={{ className: 'rounded-none border-x-0 bg-transparent min-[701px]:border-t-0' }}
         className='table-fixed leading-compact max-[1151px]:text-admin-sm max-[701px]:block'
         aria-label={label}
       >

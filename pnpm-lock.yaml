@@ -1307,9 +1307,9 @@ importers:
       cn:
         specifier: 'catalog:'
         version: 0.5.2
-      lucide-react:
+      merge-refs:
         specifier: 'catalog:'
-        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
+        version: 2.0.1(@types/react@19.3.3)
       recharts:
         specifier: 'catalog:'
         version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
@@ -1329,6 +1329,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1341,6 +1344,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
   packages/utils:
     devDependencies:

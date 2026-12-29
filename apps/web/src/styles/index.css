@@ -1,4 +1,7 @@
-@import '@nelsonlaidev/ui/globals.css';
+@import '@nelsonlaidev/ui/base.css';
+@import '@nelsonlaidev/ui/typography.css';
+@import '@nelsonlaidev/ui/shiki.css';
+@import './ui.generated.css';
 
 @source '../**/*.{ts,tsx}';
 @source not '../tests';

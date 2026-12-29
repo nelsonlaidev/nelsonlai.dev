@@ -1,14 +1,17 @@
 import { cn } from '@nelsonlaidev/ui/cn'
-import { useEffect, useId, useRef, useState } from 'react'
+import mergeRefs from 'merge-refs'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 type TableProps = React.ComponentProps<'table'> & {
   caption?: string
+  containerProps?: Omit<React.ComponentProps<'div'>, 'children' | 'dangerouslySetInnerHTML'>
 }
 
 export function Table(props: TableProps) {
-  const { caption, className, ...rest } = props
+  const { caption, className, containerProps, ...rest } = props
   const captionId = useId()
   const scrollRef = useRef<HTMLDivElement>(null)
+  const containerRef = useMemo(() => mergeRefs(scrollRef, containerProps?.ref), [containerProps?.ref])
   const [overflow, setOverflow] = useState(false)
 
   useEffect(() => {
@@ -28,11 +31,15 @@ export function Table(props: TableProps) {
   const labelledBy = rest['aria-labelledby'] ?? (caption && !rest['aria-label'] ? captionId : undefined)
   const card = (
     <div
-      ref={scrollRef}
-      data-slot='table-container'
       tabIndex={overflow ? 0 : undefined}
       role={overflow ? 'group' : undefined}
+      aria-label={overflow ? rest['aria-label'] : undefined}
+      aria-labelledby={overflow && !containerProps?.['aria-label'] ? labelledBy : undefined}
+      {...containerProps}
+      ref={containerRef}
+      data-slot='table-container'
       onKeyDown={(event) => {
+        containerProps?.onKeyDown?.(event)
         if (
           event.target !== event.currentTarget ||
           event.defaultPrevented ||
@@ -46,9 +53,10 @@ export function Table(props: TableProps) {
         event.preventDefault()
         event.currentTarget.scrollBy({ left: event.key === 'ArrowLeft' ? -40 : 40 })
       }}
-      aria-label={overflow ? rest['aria-label'] : undefined}
-      aria-labelledby={overflow ? labelledBy : undefined}
-      className='relative w-full overflow-x-auto overscroll-x-contain rounded-xl border bg-panel tabular-nums'
+      className={cn(
+        'relative w-full overflow-x-auto overscroll-x-contain rounded-xl border bg-panel tabular-nums',
+        containerProps?.className,
+      )}
     >
       <table
         data-slot='table'

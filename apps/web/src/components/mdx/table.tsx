@@ -21,7 +21,7 @@ export function Table(props: TableProps) {
   const { caption, headers, rows } = props
 
   return (
-    <UITable caption={caption} className='not-prose'>
+    <UITable caption={caption} aria-label={caption ? undefined : headers.join(', ')} className='not-prose'>
       <TableHeader>
         <TableRow>
           {headers.map((header, index) => (

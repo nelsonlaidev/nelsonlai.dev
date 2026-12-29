@@ -5,6 +5,7 @@ import path from 'node:path'
 
 import contentCollections from '@content-collections/vite'
 import { devices } from '@nelsonlaidev/brand/devices'
+import { detent } from '@nelsonlaidev/ui/vite'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
@@ -116,6 +117,7 @@ const config = defineConfig({
       },
       traceDeps: ['@takumi-rs/core*', 'sharp*'],
     }),
+    detent({ sources: ['src', '../../packages/brand/src'] }),
     tailwindcss(),
     tanstackStart(),
     viteReact({ compiler: true }),
