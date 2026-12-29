@@ -2,21 +2,36 @@
 
 ## Project
 
-`nelsonlai.dev` is a personal blog and portfolio built with TanStack Start and
-TypeScript.
+`nelsonlai.dev` is a personal blog and portfolio built with TanStack Start,
+React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
+
+- `apps/web` contains the website.
+- `apps/storybook` contains component previews.
+- `packages/` contains shared libraries and tooling, including Detent in `packages/ui`.
 
 ## Development
 
 - Before adding functionality, inspect the current implementation and reuse or
   extend existing code where practical.
-- Validate changes with formatting, linting, type checking, and builds. Add
-  automated tests only when explicitly requested.
+- Keep workspace-specific configuration in the workspace that uses it.
+  Reserve root configuration for shared settings.
+- Edit source definitions and regenerate derived files. For example, run
+  `pnpm env:generate` after changing environment schemas.
+- Use pnpm for dependencies and scripts. Follow [the development guide](docs/development.md)
+  for setup and checks specific to your changes.
+- Run `pnpm format:check`, `pnpm spellcheck`, and `pnpm lint` from the repository
+  root. Run `pnpm build` before `pnpm typecheck` to generate application types.
+- Run relevant existing tests. Add automated tests only when explicitly requested.
 
 ## Design
 
-For visual changes, check the relevant route, Detent controls and Storybook
-stories. Review both themes and responsive layouts. Use only approved rendered
-assets and matching interaction data. Keep source artwork outside this repository.
+- For visual changes, check the relevant route, Detent controls, and Storybook
+  stories. Review both themes and responsive layouts.
+- Use only approved rendered assets and matching interaction data. Keep source
+  artwork outside this repository. See [ASSETS.md](ASSETS.md).
+- For device artwork or projection changes, follow the
+  [device update guide](packages/brand/README.md#updating-devices) and run
+  `pnpm --filter @nelsonlaidev/scripts devices:check`.
 
 ## Code Style
 
@@ -34,4 +49,9 @@ assets and matching interaction data. Keep source artwork outside this repositor
 
 ## Database
 
-- Follow the existing PostgreSQL and Drizzle setup for schema changes.
+- Follow [the database guide](packages/db/README.md) for PostgreSQL schema
+  changes and Drizzle migrations.
+- Generate migrations with `pnpm db:generate` and review the SQL for data loss,
+  defaults, and constraints.
+- Verify the target database before applying migrations or seeding data.
+  Seed only disposable development databases.
