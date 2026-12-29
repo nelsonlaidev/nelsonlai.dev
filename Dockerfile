@@ -8,7 +8,6 @@ RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
 
 FROM tools AS prune
 COPY .gitignore pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-COPY patches/ ./patches/
 COPY apps/ ./apps/
 COPY packages/ ./packages/
 RUN turbo prune @nelsonlaidev/web --docker

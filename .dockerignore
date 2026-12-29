@@ -1,39 +1,44 @@
+# Only include workspace inputs needed by the web build.
 *
+!.gitignore
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
-!patches/
 !turbo.json
-!.gitignore
-!.git/
-.git/*
-!.git/HEAD
-!.git/packed-refs
-!.git/refs/
-.git/refs/*
-!.git/refs/heads/
-!.git/refs/heads/**
-!apps/
-apps/*
 !apps/web/
 !packages/
-**/node_modules
+
+# Git metadata for the Sentry release SHA
+!.git/HEAD
+!.git/packed-refs
+!.git/refs/heads/
+
+# Allow the root build environment and workspace schemas.
 **/.env*
 !.env
 !**/.env.schema
-**/.turbo
+
+# Local dependencies, caches, and generated files
+**/node_modules
 **/.DS_Store
+**/.turbo
 **/*.tsbuildinfo
 **/dist
-**/coverage
 **/src/env.ts
+
+# Web build output
 apps/web/.content-collections
 apps/web/.output
 apps/web/.tanstack
-apps/web/playwright-report
+
+# Paraglide configuration and generated translations
 apps/web/project.inlang/*
 !apps/web/project.inlang/settings.json
 !apps/web/project.inlang/paraglide.config.ts
 apps/web/src/paraglide
+
+# Test artifacts
+**/coverage
+apps/web/playwright-report
 apps/web/src/tests/e2e/.auth
 apps/web/test-results
