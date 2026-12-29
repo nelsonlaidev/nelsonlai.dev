@@ -12,3 +12,11 @@ src/env.ts
 
 # Paraglide
 project.inlang/cache
+
+# Vitest
+coverage/
+
+# Playwright
+playwright-report/
+test-results/
+src/tests/e2e/.auth/

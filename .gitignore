@@ -9,11 +9,5 @@ node_modules/
 .env.*
 !.env.schema
 
-# Test Artifacts
-coverage/
-playwright-report/
-test-results/
-apps/web/src/tests/e2e/.auth/
-
 # Miscellaneous
 .DS_Store
