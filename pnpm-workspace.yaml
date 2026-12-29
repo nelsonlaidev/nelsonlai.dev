@@ -145,7 +145,3 @@ catalog:
     zod: 4.6.7
     negotiator: 1.1.0
     '@types/negotiator': 0.6.5
-
-minimumReleaseAgeExclude:
-  - '@nelsonlaidev/oxlint-config@1.4.0'
-  - knip@6.59.0
