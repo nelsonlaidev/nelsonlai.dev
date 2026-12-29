@@ -11,9 +11,7 @@
   },
   "files": [
     "dist",
-    "src",
-    "tsconfig.json",
-    "tsdown.config.ts"
+    "src"
   ],
   "type": "module",
   "sideEffects": [
@@ -24,8 +22,6 @@
       "types": "./dist/cn.d.ts",
       "import": "./dist/cn.js"
     },
-    "./components/field-styles": null,
-    "./components/popup-styles": null,
     "./components/*": {
       "types": "./dist/components/*.d.ts",
       "import": "./dist/components/*.js"

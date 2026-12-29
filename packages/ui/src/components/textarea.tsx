@@ -1,6 +1,6 @@
 import { cn } from '@nelsonlaidev/ui/cn'
 
-import { textControl } from './field-styles'
+import { textControl } from '../internal/field-styles'
 
 type TextareaProps = React.ComponentProps<'textarea'>
 

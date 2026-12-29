@@ -1,7 +1,7 @@
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ChevronDownIcon } from 'lucide-react'
 
-import { selectField, selectFrame } from './field-styles'
+import { selectField, selectFrame } from '../internal/field-styles'
 
 type NativeSelectProps = React.ComponentProps<'select'> & {
   /** Let the parent supply the visible trigger, including its focus ring. */

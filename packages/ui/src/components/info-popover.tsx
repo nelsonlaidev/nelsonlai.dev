@@ -1,7 +1,7 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 
+import { hintPopupClassName } from '../internal/popup-styles'
 import { Popover, PopoverDescription, PopoverTrigger } from './popover'
-import { hintPopupClassName } from './popup-styles'
 
 type InfoPopoverProps = {
   children: React.ReactNode

@@ -6,9 +6,9 @@ import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 
 import { useIsMobile } from '../hooks/use-mobile'
-import { selectField, selectFrame } from './field-styles'
+import { selectField, selectFrame } from '../internal/field-styles'
+import { popupClassName } from '../internal/popup-styles'
 import { NativeSelect } from './native-select'
-import { popupClassName } from './popup-styles'
 
 export const Select = SelectPrimitive.Root
 
