@@ -1,7 +1,4 @@
----
-packages:
-  npm:@nelsonlaidev/ui: minor
----
+## @nelsonlaidev/ui@0.1.0
 
 ### Introduce Detent for React 19 and Tailwind CSS 4
 
