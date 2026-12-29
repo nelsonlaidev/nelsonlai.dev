@@ -25,7 +25,9 @@ updates:
     labels:
       - dependencies
 
-    open-pull-requests-limit: 10
+    # Restore to 10 when Dependabot can update our pnpm workspace entries.
+    # https://github.com/dependabot/dependabot-core/issues/17255
+    open-pull-requests-limit: 0
 
   - package-ecosystem: 'github-actions'
     directories:
