@@ -73,7 +73,6 @@ const imageSizes = {
   guestbook: [880, 520],
   pass: [880, 520],
   dashboard: [880, 520],
-  detent: [880, 520],
 }
 
 await Promise.all(
