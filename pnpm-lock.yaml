@@ -629,6 +629,9 @@ importers:
       tegami:
         specifier: 'catalog:'
         version: 1.5.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       turbo:
         specifier: 'catalog:'
         version: 2.11.17

@@ -28,7 +28,7 @@
     "spellcheck": "cspell lint --no-progress",
     "status:build": "turbo run build --filter=@nelsonlaidev/status",
     "status:dev": "turbo run status:dev --filter=@nelsonlaidev/status",
-    "tegami": "node scripts/tegami.ts",
+    "tegami": "tsx scripts/tegami.ts",
     "test:e2e": "pnpm --filter @nelsonlaidev/web test:e2e",
     "test:e2e:inspector": "pnpm --filter @nelsonlaidev/web test:e2e:inspector",
     "test:e2e:install": "pnpm --filter @nelsonlaidev/web test:e2e:install",
@@ -57,6 +57,7 @@
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "tegami": "catalog:",
+    "tsx": "catalog:",
     "turbo": "catalog:",
     "typescript": "catalog:"
   },

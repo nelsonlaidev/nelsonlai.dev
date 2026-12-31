@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 import manifest from '../../devices/src/manifest.json' with { type: 'json' }
-import { deviceImage } from './device-image.ts'
+import { deviceImage } from './device-image'
 
 const root = path.resolve(import.meta.dirname, '../../..')
 const output = path.join(root, 'packages/devices/src/devices.ts')

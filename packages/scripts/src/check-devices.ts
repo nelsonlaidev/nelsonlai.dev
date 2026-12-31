@@ -6,7 +6,7 @@ import { projectionMatrix } from '@nelsonlaidev/devices/projection'
 import sharp from 'sharp'
 
 import manifest from '../../devices/src/manifest.json' with { type: 'json' }
-import { deviceImage } from './device-image.ts'
+import { deviceImage } from './device-image'
 
 type DeviceVariant = {
   image: string
