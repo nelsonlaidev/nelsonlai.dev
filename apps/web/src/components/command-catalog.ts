@@ -4,6 +4,7 @@ import type { Locale } from '@/paraglide/runtime'
 import type { NavigationArtName } from './navigation-art'
 
 import { SiFacebook, SiGithub, SiInstagram, SiX } from '@icons-pack/react-simple-icons'
+import { deskDevices } from '@nelsonlaidev/devices/nl06/targets'
 import {
   BookOpenIcon,
   CircleHelpIcon,
@@ -19,7 +20,7 @@ import {
   UserIcon,
 } from 'lucide-react'
 
-import { deskDevices, getEquipment } from '@/features/pages/equipment'
+import { getEquipment } from '@/features/pages/equipment'
 import { postEdition } from '@/features/posts/cartridge'
 import { projectCaption } from '@/features/projects/catalog'
 import { devices } from '@/lib/devices'

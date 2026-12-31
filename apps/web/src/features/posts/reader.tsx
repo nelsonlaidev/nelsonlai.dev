@@ -43,16 +43,6 @@ type ArticleDetailProps = {
   reply?: string
 }
 
-const readerGrid = cn(
-  'mx-auto grid w-[min(90%,calc(var(--measure)+26.5rem))] items-start justify-center',
-  'grid-cols-[clamp(3rem,5.2vw,5.5rem)_minmax(0,var(--measure))_clamp(13rem,18.5vw,16rem)] gap-x-[clamp(1.8rem,3.9vw,4rem)]',
-  'max-[1251px]:w-[89%] max-[1041px]:grid-cols-[3rem_minmax(0,var(--measure))] max-[1041px]:gap-x-[4vw]',
-  'max-[801px]:w-[90%] max-[801px]:grid-cols-1',
-)
-
-const control =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-copy hover:bg-muted hover:text-foreground [&>svg]:size-[1.32rem]'
-
 export function ArticleDetail(props: ArticleDetailProps) {
   const { post, next, previous, comment, reply } = props
   const likes = usePostLike(post.slug)
@@ -185,7 +175,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
   const copyLabel = copied ? m.studio_copied() : m.common_copy_url()
   const copyAction = (
     <button
-      className={control}
+      className='inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-copy hover:bg-muted hover:text-foreground [&>svg]:size-[1.32rem]'
       type='button'
       data-tip={copyLabel}
       {...inputProps}
@@ -201,7 +191,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
   const focusAction = (
     <button
       className={cn(
-        control,
+        'inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-copy hover:bg-muted hover:text-foreground [&>svg]:size-[1.32rem]',
         focusMode &&
           'min-[801px]:h-[2.4rem] min-[801px]:w-auto min-[801px]:gap-2 min-[801px]:border min-[801px]:border-edge min-[801px]:bg-panel min-[801px]:px-[.8rem] min-[801px]:text-detail min-[801px]:font-medium min-[801px]:tracking-label min-[801px]:[&>svg]:size-[1.12rem]',
       )}
@@ -226,7 +216,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
   )
   const preferences = (
     <button
-      className={cn(control, 'text-[1.05rem] font-emphasis tracking-tight')}
+      className='inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[1.05rem] font-emphasis tracking-tight text-copy hover:bg-muted hover:text-foreground [&>svg]:size-[1.32rem]'
       type='button'
       data-tip={m.blog_preferences()}
       aria-haspopup='dialog'
@@ -283,7 +273,12 @@ export function ArticleDetail(props: ArticleDetailProps) {
       <div
         id='reader-grid'
         data-wide={wide}
-        className={cn(readerGrid, 'pt-[clamp(2.75rem,4.15vw,4rem)] max-[801px]:pt-[.8rem]')}
+        className={cn(
+          'mx-auto grid w-[min(90%,calc(var(--measure)+26.5rem))] items-start justify-center',
+          'grid-cols-[clamp(3rem,5.2vw,5.5rem)_minmax(0,var(--measure))_clamp(13rem,18.5vw,16rem)] gap-x-[clamp(1.8rem,3.9vw,4rem)]',
+          'pt-[clamp(2.75rem,4.15vw,4rem)] max-[1251px]:w-[89%] max-[1041px]:grid-cols-[3rem_minmax(0,var(--measure))] max-[1041px]:gap-x-[4vw]',
+          'max-[801px]:w-[90%] max-[801px]:grid-cols-1 max-[801px]:pt-[.8rem]',
+        )}
       >
         <aside
           id='reader-rail'
@@ -293,7 +288,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
           <LikeButton state={likes} />
           <a
             href='#comments'
-            className={control}
+            className='inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-copy hover:bg-muted hover:text-foreground [&>svg]:size-[1.32rem]'
             data-tip={m.common_labels_comments()}
             aria-label={m.common_labels_comments()}
           >
@@ -303,7 +298,7 @@ export function ArticleDetail(props: ArticleDetailProps) {
           <span className='my-[.55rem] h-px w-[1.4rem] bg-edge max-[801px]:hidden' />
           <button
             type='button'
-            className={cn(control, 'ml-auto min-[801px]:hidden')}
+            className='ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-copy hover:bg-muted hover:text-foreground min-[801px]:hidden [&>svg]:size-[1.32rem]'
             aria-label={m.blog_outline()}
             aria-haspopup='dialog'
             data-tip={m.blog_outline()}
@@ -329,7 +324,16 @@ export function ArticleDetail(props: ArticleDetailProps) {
         </aside>
       </div>
 
-      <div id='reader-ending' data-wide={wide} className={readerGrid}>
+      <div
+        id='reader-ending'
+        data-wide={wide}
+        className={cn(
+          'mx-auto grid w-[min(90%,calc(var(--measure)+26.5rem))] items-start justify-center',
+          'grid-cols-[clamp(3rem,5.2vw,5.5rem)_minmax(0,var(--measure))_clamp(13rem,18.5vw,16rem)] gap-x-[clamp(1.8rem,3.9vw,4rem)]',
+          'max-[1251px]:w-[89%] max-[1041px]:grid-cols-[3rem_minmax(0,var(--measure))] max-[1041px]:gap-x-[4vw]',
+          'max-[801px]:w-[90%] max-[801px]:grid-cols-1',
+        )}
+      >
         <div className='col-start-2 min-w-0 pb-20 max-[801px]:col-start-1 max-[801px]:pb-14'>
           <BlogFooter
             post={post}

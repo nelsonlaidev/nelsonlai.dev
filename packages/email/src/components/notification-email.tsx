@@ -4,7 +4,7 @@
 import type { CSSProperties } from 'react'
 import type { Kind, Language } from '../notification-copy'
 
-import { devices } from '@nelsonlaidev/brand/devices'
+import { Printer } from '@nelsonlaidev/devices/nl10'
 
 import { copy, excerpt, notificationLocale } from '../notification-copy'
 
@@ -167,13 +167,7 @@ export function NotificationEmail(props: NotificationProps) {
                         </div>
                       </td>
                       <td className='unit' width='150' align='right' style={{ verticalAlign: 'middle' }}>
-                        <img
-                          src={asset(isReply ? devices.nl10.reply : devices.nl10.src)}
-                          alt=''
-                          width='150'
-                          height='150'
-                          style={{ display: 'block' }}
-                        />
+                        <Printer reply={isReply} siteUrl={siteUrl} />
                       </td>
                     </tr>
                   </tbody>

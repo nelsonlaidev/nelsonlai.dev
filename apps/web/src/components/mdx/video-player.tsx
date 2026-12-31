@@ -24,19 +24,6 @@ import { m } from '@/paraglide/messages'
 import { useFullscreenFallback } from './use-fullscreen-fallback'
 import { VideoCover } from './video-cover'
 
-const focusClassName =
-  '[&:is(:focus-visible,:has(:focus-visible))]:outline-2 [&:is(:focus-visible,:has(:focus-visible))]:-outline-offset-3 [&:is(:focus-visible,:has(:focus-visible))]:outline-[#ff8c58]'
-
-const controlClassName = cn(
-  'relative grid h-11 min-w-11 place-items-center rounded-lg text-white pointer-fine:hover:bg-[#ffffff20] [&>svg]:size-[1.28rem]',
-  focusClassName,
-)
-
-const noticeClassName = cn(
-  'pointer-events-none absolute bottom-[18%] left-1/2 transform-[translateX(-50%)] rounded-[6px] bg-[#19191ce3] px-4 py-[.63rem] text-detail whitespace-nowrap text-white',
-  '@max-[455px]:bottom-[4%] @max-[455px]:text-[.8rem]',
-)
-
 type PlayerProps = {
   media: React.ComponentProps<'video'>
   cover: VideoCoverDetails
@@ -159,7 +146,12 @@ function VideoSkin(props: PlayerProps) {
                   '@max-[455px]:gap-0 @max-[455px]:bg-[linear-gradient(transparent,#101013e8_36%,#101013)] @max-[455px]:px-0.75 @max-[455px]:pt-3.25 @max-[455px]:pb-0 @max-[455px]:text-xs/none',
                 )}
               >
-                <PlayButton ref={transportRef} className={controlClassName} label={playback} title={playback}>
+                <PlayButton
+                  ref={transportRef}
+                  className='relative grid h-11 min-w-11 place-items-center rounded-lg text-white pointer-fine:hover:bg-[#ffffff20] [:focus-visible,:has(:focus-visible)]:outline-2 [:focus-visible,:has(:focus-visible)]:-outline-offset-3 [:focus-visible,:has(:focus-visible)]:outline-[#ff8c58] [&>svg]:size-[1.28rem]'
+                  label={playback}
+                  title={playback}
+                >
                   {ended ? (
                     <RotateCcwIcon aria-hidden='true' />
                   ) : (
@@ -167,17 +159,18 @@ function VideoSkin(props: PlayerProps) {
                   )}
                 </PlayButton>
                 {!silent && (
-                  <MuteButton className={controlClassName} label={sound} title={sound}>
+                  <MuteButton
+                    className='relative grid h-11 min-w-11 place-items-center rounded-lg text-white pointer-fine:hover:bg-[#ffffff20] [:focus-visible,:has(:focus-visible)]:outline-2 [:focus-visible,:has(:focus-visible)]:-outline-offset-3 [:focus-visible,:has(:focus-visible)]:outline-[#ff8c58] [&>svg]:size-[1.28rem]'
+                    label={sound}
+                    title={sound}
+                  >
                     {muted ? <VolumeXIcon aria-hidden='true' /> : <Volume2Icon aria-hidden='true' />}
                   </MuteButton>
                 )}
 
                 {ended ? <span>{durationLabel}</span> : <Time.Value type='current' />}
                 <TimeSlider.Root
-                  className={cn(
-                    'group/rail relative mx-3 flex h-11 min-w-0 flex-1 cursor-pointer touch-pan-y items-center @max-[455px]:mx-2.25',
-                    focusClassName,
-                  )}
+                  className='group/rail relative mx-3 flex h-11 min-w-0 flex-1 cursor-pointer touch-pan-y items-center @max-[455px]:mx-2.25 [:focus-visible,:has(:focus-visible)]:outline-2 [:focus-visible,:has(:focus-visible)]:-outline-offset-3 [:focus-visible,:has(:focus-visible)]:outline-[#ff8c58]'
                   label={m.video_seek()}
                   step={1}
                   pauseOnDrag
@@ -192,7 +185,7 @@ function VideoSkin(props: PlayerProps) {
                 <span className='@max-[345px]:hidden'>{durationLabel}</span>
 
                 {speed && (
-                  <label className={cn(controlClassName, 'ml-1 @max-[455px]:ml-0')}>
+                  <label className='relative ml-1 grid h-11 min-w-11 place-items-center rounded-lg text-white @max-[455px]:ml-0 pointer-fine:hover:bg-[#ffffff20] [:focus-visible,:has(:focus-visible)]:outline-2 [:focus-visible,:has(:focus-visible)]:-outline-offset-3 [:focus-visible,:has(:focus-visible)]:outline-[#ff8c58] [&>svg]:size-[1.28rem]'>
                     <span>{speed.rate}×</span>
                     <NativeSelect
                       bare
@@ -215,7 +208,7 @@ function VideoSkin(props: PlayerProps) {
                 <button
                   ref={fullscreenButtonRef}
                   type='button'
-                  className={controlClassName}
+                  className='relative grid h-11 min-w-11 place-items-center rounded-lg text-white pointer-fine:hover:bg-[#ffffff20] [:focus-visible,:has(:focus-visible)]:outline-2 [:focus-visible,:has(:focus-visible)]:-outline-offset-3 [:focus-visible,:has(:focus-visible)]:outline-[#ff8c58] [&>svg]:size-[1.28rem]'
                   aria-label={fullscreenLabel}
                   title={fullscreenLabel}
                   onClick={toggleFullscreen}
@@ -227,7 +220,7 @@ function VideoSkin(props: PlayerProps) {
           </Controls.Root>
           <BufferingIndicator
             delay={350}
-            className={cn(noticeClassName, 'hidden data-visible:block')}
+            className='pointer-events-none absolute bottom-[18%] left-1/2 hidden transform-[translateX(-50%)] rounded-[6px] bg-[#19191ce3] px-4 py-[.63rem] text-detail whitespace-nowrap text-white data-visible:block @max-[455px]:bottom-[4%] @max-[455px]:text-[.8rem]'
             render={<output />}
           >
             {m.video_loading()}
@@ -236,7 +229,11 @@ function VideoSkin(props: PlayerProps) {
       ) : (
         <>
           <VideoCover {...cover} duration={durationLabel} />
-          {error && <output className={noticeClassName}>{m.video_failure()}</output>}
+          {error && (
+            <output className='pointer-events-none absolute bottom-[18%] left-1/2 transform-[translateX(-50%)] rounded-[6px] bg-[#19191ce3] px-4 py-[.63rem] text-detail whitespace-nowrap text-white @max-[455px]:bottom-[4%] @max-[455px]:text-[.8rem]'>
+              {m.video_failure()}
+            </output>
+          )}
         </>
       )}
     </Container>

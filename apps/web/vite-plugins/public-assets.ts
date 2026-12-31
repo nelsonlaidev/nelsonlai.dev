@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
 import sharp from 'sharp'
 
 import { projectImages } from './og-artwork.ts'
@@ -41,7 +41,7 @@ type PublicAsset = { data: Buffer; type: string }
 async function buildArtwork(assets: Map<string, PublicAsset>, images: typeof sources) {
   const entries = await Promise.all(
     images.map(async ({ src, widths }) => {
-      const image = sharp(await readFile(path.join(publicDir, src)))
+      const image = sharp(assets.get(src)?.data ?? (await readFile(path.join(publicDir, src))))
       const { width } = await image.metadata()
       const candidates = await Promise.all(
         widths
@@ -69,8 +69,14 @@ export function publicAssetsPlugin(): Plugin {
         type: 'font/woff2',
       },
     ],
-    ['/mark.svg', { data: readFileSync(resolveFile('@nelsonlaidev/brand/mark.svg')), type: 'image/svg+xml' }],
+    ['/mark.svg', { data: readFileSync(resolveFile('@nelsonlaidev/ui/mark.svg')), type: 'image/svg+xml' }],
   ])
+  const deviceDir = path.dirname(resolveFile('@nelsonlaidev/devices'))
+  for (const file of globSync('images/**/*.{png,webp,svg}', { cwd: deviceDir })) {
+    const type = file.endsWith('.svg') ? 'image/svg+xml' : `image/${path.extname(file).slice(1)}`
+    assets.set(`/${file.split(path.sep).join('/')}`, { data: readFileSync(path.join(deviceDir, file)), type })
+  }
+
   const artwork = new Map<string, Promise<string>>()
 
   return {

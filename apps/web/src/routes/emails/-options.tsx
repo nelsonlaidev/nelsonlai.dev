@@ -1,7 +1,7 @@
 import type * as z from 'zod'
 import type { getEmailPreview, selection } from './-preview.functions'
 
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'

@@ -6,6 +6,7 @@
 React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
 
 - `apps/web` contains the website.
+- `packages/devices` contains the shared NL series, rendered images, and projections.
 - `apps/storybook` contains component previews.
 - `packages/` contains shared libraries and tooling, including Detent in `packages/ui`.
 
@@ -30,7 +31,7 @@ React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
 - Use only approved rendered assets and matching interaction data. Keep source
   artwork outside this repository. See [ASSETS.md](ASSETS.md).
 - For device artwork or projection changes, follow the
-  [device update guide](packages/brand/README.md#updating-devices) and run
+  [device update guide](packages/devices/README.md#updating-devices) and run
   `pnpm --filter @nelsonlaidev/scripts devices:check`.
 
 ## Code Style

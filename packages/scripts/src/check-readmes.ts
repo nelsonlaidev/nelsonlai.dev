@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { dirname, join } from 'node:path/posix'
 
@@ -7,7 +7,7 @@ import sharp from 'sharp'
 
 const root = path.resolve(import.meta.dirname, '../../..')
 
-// Include new documentation before it has been staged, but skip ignored build output.
+// Include new files and exclude deleted files even before changes are staged.
 const paths = new Set(
   // Resolve the developer's Git installation rather than assuming a platform-specific path.
   // oxlint-disable-next-line sonarjs/no-os-command-from-path
@@ -16,7 +16,7 @@ const paths = new Set(
     encoding: 'utf-8',
   })
     .split('\0')
-    .filter(Boolean),
+    .filter((file) => file && existsSync(path.resolve(root, file))),
 )
 
 const targets = new Set(paths)

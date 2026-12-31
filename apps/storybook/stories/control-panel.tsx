@@ -1,6 +1,6 @@
-import type { PanelControls, PanelLabels } from '@nelsonlaidev/brand/control-panel'
+import type { PanelControls, PanelLabels } from '@nelsonlaidev/devices/nl11'
 
-import { ControlPanel, initialPanel, PanelButton } from '@nelsonlaidev/brand/control-panel'
+import { ControlPanel, initialPanel, PanelButton } from '@nelsonlaidev/devices/nl11'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { RotateCcwIcon } from 'lucide-react'
 import { useRef, useState } from 'react'

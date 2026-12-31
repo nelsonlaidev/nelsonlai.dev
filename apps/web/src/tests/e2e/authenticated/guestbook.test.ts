@@ -137,7 +137,7 @@ test.describe('guestbook page', () => {
     const windowMs = 10 * 60_000
     await expect.poll(() => windowMs - (Date.now() % windowMs), { timeout: 12_000 }).toBeGreaterThan(10_000)
     const posts = await Promise.all(
-      Array.from({ length: 10 }, async (_, index) =>
+      createRange(10).map(async (index) =>
         page.request.post('/api/rpc/guestbook/create', { data: { json: { body: `Note ${index}` } } }),
       ),
     )
@@ -311,7 +311,7 @@ test.describe('guestbook page', () => {
   })
 
   test('recent visitors link to their newest message and support paging and message sorting', async ({ page }) => {
-    const accounts = Array.from({ length: 16 }, (_, i) => ({
+    const accounts = createRange(16).map((i) => ({
       id: createId(),
       name: `Guest reader ${i}`,
       email: `${createId()}@example.invalid`,

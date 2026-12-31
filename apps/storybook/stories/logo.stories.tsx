@@ -1,4 +1,4 @@
-import { Logo } from '@nelsonlaidev/brand/logo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 
 import preview from '../.storybook/preview'
 

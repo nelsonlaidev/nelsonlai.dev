@@ -1,7 +1,7 @@
-import type { PanelSettings } from '@nelsonlaidev/brand/control-panel'
+import type { PanelSettings } from '@nelsonlaidev/devices/nl11'
 
 import { SiGithub } from '@icons-pack/react-simple-icons'
-import { initialPanel, panelSizes, panelVariants } from '@nelsonlaidev/brand/control-panel'
+import { initialPanel, panelSizes, panelVariants } from '@nelsonlaidev/devices/nl11'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router'
 import {
@@ -139,9 +139,21 @@ const icons = {
   github: SiGithub,
   mail: MailIcon,
 }
-const heading =
-  'mb-[1.8rem] flex flex-wrap items-center justify-between gap-4 max-[761px]:gap-[.6rem] max-[761px]:mb-[1.35rem]'
-const actions = 'flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5'
+type SectionHeadingProps = {
+  title: string
+  children?: React.ReactNode
+}
+
+function SectionHeading(props: SectionHeadingProps) {
+  const { title, children } = props
+
+  return (
+    <div className='mb-[1.8rem] flex flex-wrap items-center justify-between gap-4 max-[761px]:mb-[1.35rem] max-[761px]:gap-[.6rem]'>
+      <h2 className={infoHeading}>{title}</h2>
+      {children}
+    </div>
+  )
+}
 
 function DesignPage() {
   const controls = use(SiteControlsContext)
@@ -230,12 +242,7 @@ function DesignPage() {
           <p className='mt-[1.2rem] mb-8 max-w-[24em] text-[clamp(1.05rem,1.42vw,1.25rem)] text-pretty text-copy max-[761px]:mt-4 max-[761px]:mb-[1.45rem]'>
             {m.design_intro()}
           </p>
-          <div
-            className={cn(
-              actions,
-              'max-[441px]:*:min-h-11 max-[376px]:gap-1.5 max-[376px]:*:px-[.64rem] max-[376px]:*:text-[.82rem] max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:grid max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:grid-cols-1 max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:gap-[.55rem]',
-            )}
-          >
+          <div className='flex flex-wrap items-center gap-[.82rem] max-[921px]:gap-2.5 max-[441px]:*:min-h-11 max-[376px]:gap-1.5 max-[376px]:*:px-[.64rem] max-[376px]:*:text-[.82rem] max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:grid max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:grid-cols-1 max-[441px]:[:lang(es),:lang(pt),:lang(ja)]:gap-[.55rem]'>
             <button
               disabled={Object.keys(values).length === 0}
               type='button'
@@ -335,10 +342,9 @@ function DesignPage() {
         </div>
       </div>
       <section tabIndex={-1} id='color'>
-        <div className={heading}>
-          <h2 className={infoHeading}>{sections.color()}</h2>
+        <SectionHeading title={sections.color()}>
           <p className='text-body text-muted-foreground max-[761px]:w-full'>{m.design_copy()}</p>
-        </div>
+        </SectionHeading>
         <div className='grid grid-cols-7 gap-[clamp(.7rem,1.35vw,1.4rem)] max-[971px]:grid-cols-4 max-[971px]:gap-y-[1.4rem] max-[761px]:grid-cols-3'>
           {palette.map(({ key, variable, label }) => (
             <button
@@ -367,15 +373,11 @@ function DesignPage() {
         </div>
       </section>
       <section tabIndex={-1} id='type'>
-        <div className={heading}>
-          <h2 className={infoHeading}>{sections.type()}</h2>
-        </div>
+        <SectionHeading title={sections.type()} />
         <TypeSpecimen />
       </section>
       <section id='components' tabIndex={-1}>
-        <div className={heading}>
-          <h2 className={infoHeading}>{sections.components()}</h2>
-        </div>
+        <SectionHeading title={sections.components()} />
         <DesignComponents initial={initial ?? undefined} state={panel} onChange={setPanel} />
         <div className={componentRow}>
           <div>
@@ -426,13 +428,12 @@ function DesignPage() {
         </div>
       </section>
       <section tabIndex={-1} id='motion'>
-        <div className={heading}>
-          <h2 className={infoHeading}>{sections.motion()}</h2>
+        <SectionHeading title={sections.motion()}>
           <button className={actionStyle} type='button' onClick={replayMotion}>
             <ChartColumnIcon aria-hidden='true' />
             {m.design_replay()}
           </button>
-        </div>
+        </SectionHeading>
         <div ref={pathsRef}>
           {timing.map((key) => (
             <div
@@ -453,9 +454,7 @@ function DesignPage() {
         </div>
       </section>
       <section tabIndex={-1} id='devices'>
-        <div className={heading}>
-          <h2 className={infoHeading}>{sections.devices()}</h2>
-        </div>
+        <SectionHeading title={sections.devices()} />
         <DesignDevices panel={hydrated ? panel : initialPanel} />
       </section>
     </div>

@@ -27,9 +27,6 @@ import { getUserColumns } from './tables/user-columns'
 
 type Search = z.infer<typeof DirectorySearchSchema>
 
-const directorySelect =
-  'h-10.25 rounded-control bg-background shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent min-[701px]:max-w-[26%] max-[361px]:[&>svg]:right-1.25 max-[361px]:[&_select]:pr-5.5 max-[361px]:[&_select]:pl-2'
-
 export function AdminDirectory(props: { users: boolean; search: Search }) {
   const { users, search } = props
   const hydrated = useHydrated()
@@ -240,7 +237,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           />
         </div>
         <ResponsiveSelect
-          containerClassName={directorySelect}
+          containerClassName='h-10.25 rounded-control bg-background shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent min-[701px]:max-w-[26%] max-[361px]:[&>svg]:right-1.25 max-[361px]:[&_select]:pr-5.5 max-[361px]:[&_select]:pl-2'
           aria-label={m.admin_filter()}
           value={scope}
           options={[
@@ -257,7 +254,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           }}
         />
         <ResponsiveSelect
-          containerClassName={directorySelect}
+          containerClassName='h-10.25 rounded-control bg-background shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent min-[701px]:max-w-[26%] max-[361px]:[&>svg]:right-1.25 max-[361px]:[&_select]:pr-5.5 max-[361px]:[&_select]:pl-2'
           aria-label={m.admin_sort()}
           value={order}
           options={[

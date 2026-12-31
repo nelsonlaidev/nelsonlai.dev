@@ -2,11 +2,11 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import manifest from '../../brand/src/manifest.json' with { type: 'json' }
+import manifest from '../../devices/src/manifest.json' with { type: 'json' }
 import { deviceImage } from './device-image.ts'
 
 const root = path.resolve(import.meta.dirname, '../../..')
-const output = path.join(root, 'packages/brand/src/devices.ts')
+const output = path.join(root, 'packages/devices/src/devices.ts')
 const mode = process.argv[2]
 
 // The workshop supplies the proposed catalog before it replaces any destination files.
@@ -82,7 +82,7 @@ const devices = {
     reply: deviceImage(nl10.variants.reply.image, 'email'),
     replySize: nl10.variants.reply.size,
   },
-  // The panel layers are bundled by Vite from the brand package.
+  // The panel layers are bundled by Vite from the devices package.
   nl11: { code: nl11.code, body: nl11.variants.body.image, parts: nl11.variants.body.parts },
   nl12: { code: nl12.code, src: deviceImage(nl12.variants.compact.thumbnail, 'navigation') },
 } satisfies Record<keyof typeof manifest, unknown>

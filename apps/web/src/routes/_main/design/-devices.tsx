@@ -1,7 +1,9 @@
-import type { PanelState } from '@nelsonlaidev/brand/control-panel'
+import type { PanelState } from '@nelsonlaidev/devices/nl11'
 
 import { authClient } from '@nelsonlaidev/auth/client'
-import { PanelArtwork } from '@nelsonlaidev/brand/control-panel'
+import { Printer } from '@nelsonlaidev/devices/nl10'
+import { PanelArtwork } from '@nelsonlaidev/devices/nl11'
+import { SignalMonitorPreview } from '@nelsonlaidev/devices/nl12/preview'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Link } from '@tanstack/react-router'
@@ -18,12 +20,42 @@ import { localizeHref } from '@/paraglide/runtime'
 const navigationDevices = HEADER_LINKS.filter((link) => link.art !== 'projects').toSorted((a, b) =>
   a.art.localeCompare(b.art),
 )
-const deviceStyle = cn(
-  '@container grid aspect-[1.52] place-items-center overflow-hidden rounded-panel border bg-[radial-gradient(ellipse_at_40%_0%,var(--background),var(--card))] max-[761px]:aspect-[1.28]',
-  'motion-safe:*:transition-transform motion-safe:*:duration-(--surface-duration) motion-safe:*:ease-(--motion-out) motion-safe:group-hover:*:-translate-y-1',
-)
-const caption =
-  'flex flex-wrap items-center gap-[.6rem] pt-4 font-[530] [&_code]:whitespace-nowrap [&_svg]:ml-auto [&_svg]:w-4.25 [&_svg]:h-[1.2rem] [&_svg]:text-muted-foreground max-[761px]:text-detail max-[761px]:gap-[.2rem] max-[761px]:[&_code]:w-full'
+
+type DeviceFrameProps = {
+  'aria-hidden'?: boolean
+  children: React.ReactNode
+}
+
+function DeviceFrame(props: DeviceFrameProps) {
+  const { children, 'aria-hidden': ariaHidden } = props
+
+  return (
+    <span
+      aria-hidden={ariaHidden}
+      className='@container grid aspect-[1.52] place-items-center overflow-hidden rounded-panel border bg-[radial-gradient(ellipse_at_40%_0%,var(--background),var(--card))] motion-safe:*:transition-transform motion-safe:*:duration-(--surface-duration) motion-safe:*:ease-(--motion-out) motion-safe:group-hover:*:-translate-y-1 max-[761px]:aspect-[1.28]'
+    >
+      {children}
+    </span>
+  )
+}
+
+type DeviceCaptionProps = {
+  code: string
+  children: React.ReactNode
+  hideArrow?: boolean
+}
+
+function DeviceCaption(props: DeviceCaptionProps) {
+  const { code, children, hideArrow } = props
+
+  return (
+    <span className='flex flex-wrap items-center gap-[.6rem] pt-4 font-[530] max-[761px]:gap-[.2rem] max-[761px]:text-detail [&_code]:whitespace-nowrap max-[761px]:[&_code]:w-full [&_svg]:ml-auto [&_svg]:h-[1.2rem] [&_svg]:w-4.25 [&_svg]:text-muted-foreground'>
+      <code>{code}</code>
+      {children}
+      <ArrowUpRightIcon aria-hidden='true' className={cn(hideArrow && 'invisible')} />
+    </span>
+  )
+}
 
 export function DesignDevices(props: { panel: PanelState }) {
   const controls = use(SiteControlsContext)
@@ -33,7 +65,7 @@ export function DesignDevices(props: { panel: PanelState }) {
 
   const consolePreview = (
     <>
-      <div className={deviceStyle} aria-hidden='true'>
+      <DeviceFrame aria-hidden>
         <div className='relative w-[84%]'>
           <img className='block w-full' loading='lazy' src={devices.nl09.src} alt='' />
           <svg
@@ -52,12 +84,10 @@ export function DesignDevices(props: { panel: PanelState }) {
           </svg>
           <i className='absolute top-[33%] left-[86%] h-[9%] w-[.5%] rotate-[-24deg] rounded-xs bg-orange' />
         </div>
-      </div>
-      <p className={caption}>
-        <code>{devices.nl09.code}</code>
+      </DeviceFrame>
+      <DeviceCaption code={devices.nl09.code} hideArrow={!isAdmin}>
         {devices.nl09.label()}
-        <ArrowUpRightIcon aria-hidden='true' className={cn(!isAdmin && 'invisible')} />
-      </p>
+      </DeviceCaption>
     </>
   )
 
@@ -67,16 +97,12 @@ export function DesignDevices(props: { panel: PanelState }) {
         const { art } = link
         return (
           <Link key={art} to={link.to} className='group'>
-            <div className={deviceStyle}>
+            <DeviceFrame>
               <span className='grid w-[89%] place-items-center *:w-[70%]'>
                 <NavigationArt art={link.art} dark={dark} thumbnail />
               </span>
-            </div>
-            <p className={caption}>
-              <code>{devices[art].code}</code>
-              {link.label()}
-              <ArrowUpRightIcon aria-hidden='true' />
-            </p>
+            </DeviceFrame>
+            <DeviceCaption code={devices[art].code}>{link.label()}</DeviceCaption>
           </Link>
         )
       })}
@@ -88,7 +114,7 @@ export function DesignDevices(props: { panel: PanelState }) {
           else signInDialogHandle.open(null)
         }}
       >
-        <span className={deviceStyle}>
+        <DeviceFrame>
           <span
             aria-hidden='true'
             className='relative flex aspect-[1.6] w-[60cqw] -rotate-12 items-end justify-between rounded-[3cqw] bg-linear-[120deg,#eee,#c7c7c7] p-[4cqw] text-[#222] shadow-[0_1cqw_0_#777,0_4cqw_6cqw_#0003] before:absolute before:inset-x-[42%] before:top-[4cqw] before:h-[2.3cqw] before:rounded-[1.2cqw] before:bg-[#333]'
@@ -96,21 +122,14 @@ export function DesignDevices(props: { panel: PanelState }) {
             <img alt='' src={devices.nl07.src} className='w-[24%]' />
             <b className='font-mono text-[4cqw] leading-[normal] font-emphasis'>{devices.nl07.code}</b>
           </span>
-        </span>
-        <span className={caption}>
-          <code>{devices.nl07.code}</code>
-          {devices.nl07.label()}
-          <ArrowUpRightIcon aria-hidden='true' />
-        </span>
+        </DeviceFrame>
+        <DeviceCaption code={devices.nl07.code}>{devices.nl07.label()}</DeviceCaption>
       </button>
       <a href={localizeHref(devices.nl08.to)} className='group'>
-        <div className={deviceStyle}>
+        <DeviceFrame>
           <img src={devices.nl08.src} className='w-[62%] drop-shadow-[0_8px_7px_#0003]' loading='lazy' alt='' />
-        </div>
-        <p className={caption}>
-          <code>{devices.nl08.code}</code>404
-          <ArrowUpRightIcon aria-hidden='true' />
-        </p>
+        </DeviceFrame>
+        <DeviceCaption code={devices.nl08.code}>404</DeviceCaption>
       </a>
       {isAdmin ? (
         <Link to={devices.nl09.to} className='group' preload={false}>
@@ -120,51 +139,24 @@ export function DesignDevices(props: { panel: PanelState }) {
         <div>{consolePreview}</div>
       )}
       <Link to={devices.nl10.to} className='group'>
-        <div className={deviceStyle}>
-          <img
-            src={devices.nl10.src}
-            className='h-[85%] w-[54%] object-contain drop-shadow-[0_8px_7px_#0003]'
-            loading='lazy'
-            alt=''
-          />
-        </div>
-        <p className={caption}>
-          <code>{devices.nl10.code}</code>
-          {devices.nl10.label()}
-          <ArrowUpRightIcon aria-hidden='true' />
-        </p>
+        <DeviceFrame>
+          <Printer className='h-[85%] w-[54%] object-contain drop-shadow-[0_8px_7px_#0003]' />
+        </DeviceFrame>
+        <DeviceCaption code={devices.nl10.code}>{devices.nl10.label()}</DeviceCaption>
       </Link>
       <a href={`#${devices.nl11.hash}`} className='group'>
-        <div className={deviceStyle} aria-hidden='true'>
+        <DeviceFrame aria-hidden>
           <div data-nl11='' data-phase={props.panel.phase} className='pointer-events-none w-[76%]'>
             <PanelArtwork state={props.panel} />
           </div>
-        </div>
-        <p className={caption}>
-          <code>{devices.nl11.code}</code>
-          {devices.nl11.label()}
-          <ArrowUpRightIcon aria-hidden='true' />
-        </p>
+        </DeviceFrame>
+        <DeviceCaption code={devices.nl11.code}>{devices.nl11.label()}</DeviceCaption>
       </a>
       <ExternalLink href={devices.nl12.href} className='group'>
-        <div className={deviceStyle} aria-hidden='true'>
-          <div className='relative w-[58%] drop-shadow-[0_8px_7px_#0003]'>
-            <img src={devices.nl12.src} loading='lazy' alt='' className='w-full' width={160} height={136} />
-            <svg viewBox='0 0 1360 1152' className='absolute inset-0 size-full fill-none' strokeLinejoin='round'>
-              <path
-                stroke='#ff7236'
-                strokeWidth='21'
-                d='M160 492l100-40 60 24 87-178 78 229 78-88 80 15 104-210 93 224 75-62 55 60 106-105 125 42'
-              />
-              <path stroke='#181818' strokeWidth='23' d='M883 877l-45 45 45 45m230-90 45 45-45 45' />
-            </svg>
-          </div>
-        </div>
-        <p className={caption}>
-          <code>{devices.nl12.code}</code>
-          {devices.nl12.label()}
-          <ArrowUpRightIcon aria-hidden='true' />
-        </p>
+        <DeviceFrame aria-hidden>
+          <SignalMonitorPreview />
+        </DeviceFrame>
+        <DeviceCaption code={devices.nl12.code}>{devices.nl12.label()}</DeviceCaption>
       </ExternalLink>
     </div>
   )

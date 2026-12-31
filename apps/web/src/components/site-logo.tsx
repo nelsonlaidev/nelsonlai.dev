@@ -1,4 +1,4 @@
-import { Logo } from '@nelsonlaidev/brand/logo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 
 export function SiteLogo() {
   return <Logo aria-hidden='true' className='aspect-44/24 h-auto w-[2.78rem] max-[801px]:w-9.75' />

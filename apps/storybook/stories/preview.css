@@ -1,11 +1,11 @@
 @import 'tailwindcss' source(none);
 @import '@nelsonlaidev/ui/base.css';
 @import '@nelsonlaidev/ui/components.css';
+@import '@nelsonlaidev/devices/nl11.css';
 @import '@nelsonlaidev/ui/typography.css';
 @import '@nelsonlaidev/ui/shiki.css';
 
 @source './**/*.tsx';
-@source '../../../packages/brand/src/**/*.{ts,tsx}';
 
 .sb-show-main {
   min-width: 0;

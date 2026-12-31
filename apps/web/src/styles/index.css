@@ -1,12 +1,23 @@
 @import 'tailwindcss' source(none);
 @import '@nelsonlaidev/ui/base.css';
+@import '@nelsonlaidev/devices/nl01.css';
+@import '@nelsonlaidev/devices/nl02.css';
+@import '@nelsonlaidev/devices/nl03.css';
+@import '@nelsonlaidev/devices/nl04.css';
+@import '@nelsonlaidev/devices/nl05.css';
+@import '@nelsonlaidev/devices/nl06.css';
+@import '@nelsonlaidev/devices/nl07.css';
+@import '@nelsonlaidev/devices/nl08.css';
+@import '@nelsonlaidev/devices/nl09.css';
+@import '@nelsonlaidev/devices/nl10.css';
+@import '@nelsonlaidev/devices/nl11.css';
+@import '@nelsonlaidev/devices/nl12-preview.css';
 @import '@nelsonlaidev/ui/typography.css';
 @import '@nelsonlaidev/ui/shiki.css';
 @import './ui.generated.css';
 
 @source '../**/*.{ts,tsx}';
 @source not '../tests';
-@source '../../../../packages/brand/src/**/*.{ts,tsx}';
 
 @custom-variant compact-tree {
   @media (pointer: coarse), (width <= 700px) {

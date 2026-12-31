@@ -1,11 +1,11 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { devices } from '@nelsonlaidev/brand/devices'
-import { projectionMatrix } from '@nelsonlaidev/brand/projection'
+import { devices } from '@nelsonlaidev/devices'
+import { projectionMatrix } from '@nelsonlaidev/devices/projection'
 import sharp from 'sharp'
 
-import manifest from '../../brand/src/manifest.json' with { type: 'json' }
+import manifest from '../../devices/src/manifest.json' with { type: 'json' }
 import { deviceImage } from './device-image.ts'
 
 type DeviceVariant = {
@@ -17,10 +17,9 @@ type DeviceVariant = {
   parts?: Record<string, string>
 }
 
-const brand = path.resolve(import.meta.dirname, '../../brand/src')
-const publicDir = path.resolve(import.meta.dirname, '../../../apps/web/public')
-const projections = path.join(brand, 'projections')
-const directories: Record<string, 'email' | 'control-panel'> = { nl10: 'email', nl11: 'control-panel' }
+const deviceDir = path.resolve(import.meta.dirname, '../../devices/src')
+const projections = path.join(deviceDir, 'projections')
+const directories: Record<string, 'email' | 'nl11' | 'nl12'> = { nl10: 'email', nl11: 'nl11', nl12: 'nl12' }
 const unreferencedProjections = new Set(readdirSync(projections).filter((file) => file.endsWith('.json')))
 const checkedLayouts = new Map<string, Record<string, unknown>>()
 const problems: string[] = []
@@ -148,9 +147,10 @@ function checkDesk(value: unknown) {
 }
 
 async function checkImage(src: string, size?: readonly number[]) {
-  const base = src === '/mark.svg' || src.startsWith('/control-panel/') ? brand : publicDir
+  const file =
+    src === '/mark.svg' ? path.resolve(import.meta.dirname, '../../ui/src/mark.svg') : path.join(deviceDir, src)
   try {
-    const { width, height } = await sharp(path.join(base, src)).metadata()
+    const { width, height } = await sharp(file).metadata()
     if (!size) return
     if (width !== size[0] || height !== size[1]) {
       problems.push(`${src}: expected ${size.join(' × ')}, received ${width} × ${height}`)
@@ -249,6 +249,18 @@ function checkProjection(id: string, file: string) {
       for (const key of ['screen', 'dial', 'line', 'bar']) checkRect(`${name}.${key}`, data[key], 100)
       break
     }
+    case 'nl12': {
+      for (const key of ['screen', 'previous', 'next']) {
+        const rect = data[key]
+        if (!checkGroup(`${name}.${key}`, rect)) continue
+        const bounds = ['left', 'top', 'width', 'height'].map((field) => {
+          const value = rect[field]
+          return typeof value === 'string' && /^\d+(?:\.\d+)?%$/u.test(value) ? Number.parseFloat(value) : Number.NaN
+        })
+        checkRect(`${name}.${key}`, bounds, 100)
+      }
+      break
+    }
     case 'nl11': {
       checkPanel(data)
       break
@@ -291,15 +303,13 @@ function checkVariant(id: string, variant: DeviceVariant, cameraSize?: number[])
     imageChecks.push(checkImage(deviceImage(thumbnail, 'navigation'), thumbnailSize))
   }
 
-  // The status site owns the full NL–12 images and projections.
-  if (id === 'nl12') return
   if (id === 'nl11' && !image.endsWith('.webp')) problems.push(`${image}: panel artwork must be WebP`)
   imageChecks.push(checkImage(deviceImage(image, directories[id]), size))
 
   const layout = projection === undefined ? undefined : checkProjection(id, projection)
 
-  // NL–09 uses percentages. NL–11 uses camera coordinates before resizing the body.
-  if (layout && id !== 'nl09' && checkSize(`${image} projection`, layout.size)) {
+  // NL–09 and NL–12 use percentages. NL–11 uses camera coordinates before resizing the body.
+  if (layout && id !== 'nl09' && id !== 'nl12' && checkSize(`${image} projection`, layout.size)) {
     const expected = cameraSize ?? size
     if (layout.size[0] !== expected[0] || layout.size[1] !== expected[1]) {
       problems.push(`${image}: expected projection ${expected.join(' × ')}, received ${layout.size.join(' × ')}`)

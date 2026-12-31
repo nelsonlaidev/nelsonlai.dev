@@ -1,4 +1,4 @@
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import {

@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@nelsonlaidev/api": "workspace:*",
-    "@nelsonlaidev/brand": "workspace:*",
+    "@nelsonlaidev/devices": "workspace:*",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@total-typescript/ts-reset": "catalog:",
     "@types/node": "catalog:",

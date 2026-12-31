@@ -1,5 +1,6 @@
 import type { PostDetail } from './types'
 
+import { Cartridge } from '@nelsonlaidev/devices/nl02'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarIcon, ClockIcon, EyeIcon, HeartIcon, HistoryIcon } from 'lucide-react'
@@ -10,7 +11,7 @@ import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-import { Cartridge, postEdition } from './cartridge'
+import { postEdition } from './cartridge'
 import { invalidatePostStats } from './posts.queries'
 
 type BlogHeaderProps = {

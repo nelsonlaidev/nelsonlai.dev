@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@nelsonlaidev/brand": "workspace:*",
+    "@nelsonlaidev/devices": "workspace:*",
     "@nelsonlaidev/ui": "workspace:*",
     "@nelsonlaidev/utils": "workspace:*",
     "lucide-react": "catalog:",

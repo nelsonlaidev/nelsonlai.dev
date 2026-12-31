@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@nelsonlaidev/brand": "workspace:*",
+    "@nelsonlaidev/devices": "workspace:*",
     "@nelsonlaidev/utils": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",

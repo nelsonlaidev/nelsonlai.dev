@@ -66,7 +66,7 @@ The Docker build expects a temporary repository-root `.env` supplied by the buil
 
 Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For the full CI checks, also run `pnpm spellcheck`, `pnpm i18n:check`, `pnpm storybook:build`, and `pnpm knip`. Check the translation output for incomplete usage analysis before deleting keys. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
 
-Run `pnpm --filter @nelsonlaidev/scripts devices:check` after [syncing device metadata](../packages/brand/README.md#updating-devices), artwork or projection data. CI checks the generated registry and assets before the build. Check the affected controls in the browser as well. A new camera angle can move a control without changing the image dimensions.
+Run `pnpm --filter @nelsonlaidev/scripts devices:check` after [syncing device metadata](../packages/devices/README.md#updating-devices), artwork or projection data. CI checks the generated registry and assets before the build. Check the affected controls in the browser as well. A new camera angle can move a control without changing the image dimensions.
 
 ### Browser tests
 
@@ -89,7 +89,7 @@ Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Revie
 
 Use `pnpm --filter @nelsonlaidev/ui pack --pack-destination /tmp` from the workspace root. The workspace and the tarball use the same ESM files and type declarations in `packages/ui/dist`. The prepack step runs a clean tsdown build. pnpm expands catalog versions when packing. Import Tailwind and Detent’s `base.css` in each app. Storybook scans all components through `components.css`, while the website uses the Detent Vite plugin to load styles for the components it uses.
 
-Install the tarball in a separate React 19 project and follow the [Detent setup](../packages/ui/README.md). Check the production build, server rendering, and both themes. The website and Storybook share the logo, NL–11 artwork and device metadata through the [private brand package](../packages/brand/). Keep those assets outside the UI tarball.
+Install the tarball in a separate React 19 project and follow the [Detent setup](../packages/ui/README.md). Check the production build, server rendering, and both themes. The website and Storybook share the logo, NL–11 artwork and device metadata through the [private brand package](../packages/devices/). Keep those assets outside the UI tarball.
 
 ## Optional integrations
 

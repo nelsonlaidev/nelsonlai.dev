@@ -70,7 +70,6 @@ const theme: SandpackTheme = {
 }
 
 const darkTheme = { ...theme, colors: { ...theme.colors, surface1: '#101011' } }
-const tool = 'size-11 sm:size-8.5 aria-pressed:bg-muted aria-pressed:text-signal-ink'
 const minimumEditorShare = 35
 const maximumEditorShare = 65
 
@@ -211,7 +210,7 @@ function SandboxPanels() {
                   <Button
                     aria-label={m.blog_wrap_code()}
                     aria-pressed={wrapped}
-                    className={tool}
+                    className='size-11 aria-pressed:bg-muted aria-pressed:text-signal-ink sm:size-8.5'
                     size='icon-sm'
                     variant='ghost'
                     onClick={() => {
@@ -229,7 +228,7 @@ function SandboxPanels() {
                 render={
                   <Button
                     aria-label={copyLabel}
-                    className={tool}
+                    className='size-11 aria-pressed:bg-muted aria-pressed:text-signal-ink sm:size-8.5'
                     size='icon-sm'
                     variant='ghost'
                     {...inputProps}
@@ -260,7 +259,7 @@ function SandboxPanels() {
                 render={
                   <Button
                     aria-label={m.blog_sandbox_reload()}
-                    className={tool}
+                    className='size-11 aria-pressed:bg-muted aria-pressed:text-signal-ink sm:size-8.5'
                     size='icon-sm'
                     variant='ghost'
                     disabled={sandpack.status !== 'running'}
@@ -280,7 +279,7 @@ function SandboxPanels() {
                   <Button
                     ref={fullscreenButtonRef}
                     aria-label={fullscreenLabel}
-                    className={tool}
+                    className='size-11 aria-pressed:bg-muted aria-pressed:text-signal-ink sm:size-8.5'
                     size='icon-sm'
                     variant='ghost'
                     onClick={toggleFullscreen}
@@ -295,7 +294,10 @@ function SandboxPanels() {
               <TooltipTrigger render={<span className='inline-flex' />}>
                 <UnstyledOpenInCodeSandboxButton
                   aria-label={m.blog_sandbox_open()}
-                  className={cn(buttonVariants({ size: 'icon-sm', variant: 'ghost' }), tool)}
+                  className={cn(
+                    buttonVariants({ size: 'icon-sm', variant: 'ghost' }),
+                    'size-11 aria-pressed:bg-muted aria-pressed:text-signal-ink sm:size-8.5',
+                  )}
                   title=''
                 >
                   <ExternalLinkIcon aria-hidden='true' />

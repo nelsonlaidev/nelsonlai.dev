@@ -1,14 +1,15 @@
 import type { HEADER_LINKS } from '@/lib/navigation'
 
-import { devices } from '@nelsonlaidev/brand/devices'
-import { projectionMatrix } from '@nelsonlaidev/brand/projection'
-import instrument from '@nelsonlaidev/brand/projections/nl01.json'
-import album from '@nelsonlaidev/brand/projections/nl05.json'
+import { devices } from '@nelsonlaidev/devices'
+import { slideCounter } from '@nelsonlaidev/devices/nl05/slide-counter'
+import { projectionMatrix } from '@nelsonlaidev/devices/projection'
+import instrument from '@nelsonlaidev/devices/projections/nl01.json'
+import album from '@nelsonlaidev/devices/projections/nl05.json'
 import { cn } from '@nelsonlaidev/ui/cn'
+import { createRange } from '@nelsonlaidev/utils'
 import { useEffect, useState } from 'react'
 
 import { ProjectArt, projectCover } from '@/features/projects/project-art'
-import { slideCounter } from '@/lib/devices'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
@@ -116,7 +117,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
             <text x='45' y='333' fontSize='222' letterSpacing='-13'>
               {time}
             </text>
-            {Array.from({ length: 41 }, (_, index) => (
+            {createRange(41).map((index) => (
               <rect key={56 + 17.5 * index} x={56 + 17.5 * index} y='393' width='5' height={index % 5 ? 21 : 46} />
             ))}
           </g>

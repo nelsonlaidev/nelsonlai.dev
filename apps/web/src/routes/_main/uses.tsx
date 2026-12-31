@@ -1,5 +1,5 @@
-import { devices } from '@nelsonlaidev/brand/devices'
-import projection from '@nelsonlaidev/brand/projections/nl06.json'
+import { Desk } from '@nelsonlaidev/devices/nl06'
+import { deskDevices, deskTargetsFor } from '@nelsonlaidev/devices/nl06/targets'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
@@ -9,12 +9,11 @@ import { use, useRef, useState } from 'react'
 import contentImages from 'virtual:content-artwork'
 
 import { SiteControlsContext } from '@/components/main-layout'
-import { deskDevices, getEquipment } from '@/features/pages/equipment'
+import { getEquipment } from '@/features/pages/equipment'
 import { EquipmentIcon } from '@/features/pages/equipment-icon'
 import { deviceTitle, infoHeading, infoIntro, infoPage, infoSection, infoStage } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
 import { useDeviceChoice } from '@/features/pages/use-device-choice'
-import { useDeviceEntry } from '@/features/pages/use-device-entry'
 import { createJsonLdWebPage } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
@@ -46,7 +45,6 @@ export const Route = createFileRoute('/_main/uses')({
   component: RouteComponent,
 })
 
-const [width = 1, height = 1] = projection.size
 const markerPreference = 'nl.uses.markers'
 const pinStep: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
 const sourceLink = cn(
@@ -64,30 +62,11 @@ const text = cn(
 function RouteComponent() {
   const gear = getEquipment()
   const desk = gear.filter((item) => item.group === 'setup')
-  // Keep hit areas below all pins, and the active label above both layers.
-  const deskTargets = desk.flatMap((item) => {
-    const device = deskDevices.get(item.id)
-    if (!device) return []
-
-    const shape = device.shape.map(([x = 0, y = 0]) => `${(x * 100) / width}% ${(y * 100) / height}%`).join(',')
-    const [x = 0, y = 0] = device.pin
-    const left = (x * 100) / width
-    const position = { left: `${left}%`, top: `${(y * 100) / height}%` }
-
-    return [
-      {
-        item,
-        clipPath: `polygon(${shape})`,
-        position,
-        labelTransform: `translateX(clamp(-${left}cqw,-50%,calc(${100 - left}cqw - 100%)))`,
-      },
-    ]
-  })
+  const deskTargets = deskTargetsFor(desk)
 
   const hash = useRouterState({ select: (state) => state.location.hash })
   const navigate = Route.useNavigate()
   const stageRef = useRef<HTMLFieldSetElement>(null)
-  useDeviceEntry(stageRef, 'desk')
 
   const [manual, setManual] = useDeviceChoice<boolean | undefined>('desk', undefined, [true, false])
   const hydrated = useHydrated()
@@ -105,7 +84,6 @@ function RouteComponent() {
   const [hover, setHover] = useState<string>()
   const selected = hydrated && deskDevices.has(hash) ? hash : undefined
   const active = hover ?? selected
-  const activeTarget = deskTargets.find(({ item }) => item.id === active)
   const night = manual ?? (hydrated && dark)
   const groups = [
     { key: 'hardware', id: 'pc-build', title: m.uses_build() },
@@ -225,90 +203,18 @@ function RouteComponent() {
         className='grid grid-cols-[62%_minmax(0,1fr)] items-start gap-[5%] pb-[clamp(3.8rem,6vw,6rem)] max-[1101px]:grid-cols-[57%_minmax(0,1fr)] max-[1101px]:gap-[4.5%] max-[801px]:block max-[801px]:pb-[2.6rem]'
         aria-label={m.uses_setup()}
       >
-        <fieldset
-          ref={stageRef}
-          id='nl06'
-          aria-label={devices.nl06.code}
-          className={cn(
-            infoStage,
-            'group @container sticky! top-[calc(var(--bar)+1.8rem)] mt-[1.4%] ml-[-3%] w-[106%] select-none before:inset-y-[-1%] before:-z-2 after:pointer-events-none after:absolute after:inset-[64%_6%_9%_10%] after:-z-1 after:transform-[skewY(-10deg)_skewX(18deg)] after:rounded-[14%] after:bg-[#1b15144d] after:blur-[22px] max-[1101px]:mt-[6%] max-[801px]:relative! max-[801px]:top-0 max-[801px]:mt-0 max-[801px]:mb-[1.45rem] [@media(height<=540px)]:relative! [@media(height<=540px)]:top-0',
-          )}
-        >
-          <img
-            src={devices.nl06.src}
-            srcSet={contentImages[devices.nl06.src]}
-            sizes='(width < 801px) 95vw, (width < 1400px) 46vw, 610px'
-            alt=''
-            data-visible={!night}
-            className={cn(
-              'pointer-events-none w-full drop-shadow-[0_8px_6px_#0f06041a]',
-              manual !== undefined && 'motion-safe:transition-opacity motion-safe:duration-420 motion-safe:ease-[ease]',
-              night && 'opacity-0',
-            )}
-            width={width}
-            height={height}
-            draggable={false}
-            fetchPriority='high'
-          />
-          <img
-            src={devices.nl06.dark}
-            srcSet={contentImages[devices.nl06.dark]}
-            sizes='(width < 801px) 95vw, (width < 1400px) 46vw, 610px'
-            data-visible={night}
-            alt=''
-            className={cn(
-              'pointer-events-none absolute inset-0 w-full drop-shadow-[0_8px_6px_#0f06041a]',
-              manual !== undefined && 'motion-safe:transition-opacity motion-safe:duration-420 motion-safe:ease-[ease]',
-              !night && 'opacity-0',
-            )}
-            width={width}
-            height={height}
-            draggable={false}
-          />
-          {deskTargets.map(({ item, clipPath }) => (
-            <button
-              type='button'
-              aria-hidden='true'
-              tabIndex={-1}
-              key={item.id}
-              style={{ clipPath }}
-              className='absolute inset-0'
-              {...deskButtonProps(item.id, 'shape')}
-            />
-          ))}
-          {deskTargets.map(({ item, position }) => (
-            <button
-              key={item.id}
-              data-pin={item.id}
-              type='button'
-              className='absolute grid size-9 -translate-1/2 place-items-center rounded-full focus-visible:**:opacity-100 max-[801px]:size-[clamp(26px,8.5vw,36px)]'
-              style={position}
-              aria-label={item.name}
-              aria-pressed={item.id === selected}
-              {...deskButtonProps(item.id, 'pin')}
-            >
-              <span
-                className={cn(
-                  'pointer-events-none size-3.25 rounded-full border-[2.5px] border-white bg-orange shadow-[0_1px_5px_#0007,0_0_0_5px_#ffffff30] motion-safe:transition-[scale,box-shadow] motion-safe:duration-180 motion-safe:ease-[ease] max-[801px]:size-2.75 max-[801px]:border-2',
-                  active !== item.id && 'max-[801px]:shadow-[0_1px_3px_#0006,0_0_0_3px_#ffffff30]',
-                  active === item.id
-                    ? 'scale-[1.28] shadow-[0_0_0_4px_#ff531f66,0_0_0_9px_#ff5e243b,0_1px_6px_#0006]'
-                    : !markers && 'opacity-0 group-hover:opacity-100',
-                )}
-              />
-            </button>
-          ))}
-          {activeTarget && (
-            <span
-              key={activeTarget.item.id}
-              aria-hidden='true'
-              style={{ ...activeTarget.position, transform: activeTarget.labelTransform }}
-              className='pointer-events-none absolute -translate-y-[calc(100%+1.55rem)] rounded-[7px] bg-[#191919] px-[.74rem] py-[.43rem] text-detail font-[510] tracking-[-.01em] whitespace-nowrap text-white shadow-[0_4px_14px_#0002] motion-safe:transition-[margin-top,opacity] motion-safe:duration-(--small) motion-safe:ease-(--motion-out) max-[561px]:text-[.83rem] starting:motion-safe:mt-0.75 starting:motion-safe:opacity-0'
-            >
-              {activeTarget.item.name}
-            </span>
-          )}
-        </fieldset>
+        <Desk
+          stageRef={stageRef}
+          infoStage={infoStage}
+          night={night}
+          manual={manual}
+          markers={markers}
+          active={active}
+          selected={selected}
+          deskTargets={deskTargets}
+          deskButtonProps={deskButtonProps}
+          contentImages={contentImages}
+        />
         <ul>
           {desk.map((item) => (
             <li

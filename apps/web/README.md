@@ -8,15 +8,15 @@ Follow the [local setup](../../docs/development.md), then run `pnpm dev` from th
 
 - Start in [routes](src/routes/) for loaders, metadata and page composition.
 - Follow imports into [features](src/features/) for domain behavior and [components](src/components/) for shared controls.
-- Import Detent components from `@nelsonlaidev/ui/components/*`. The [Vite plugin](vite.config.ts) scans the app and brand sources and writes `src/styles/ui.generated.css` for [Tailwind](src/styles/index.css).
-- For a change to NL–01, inspect the [instrument](src/routes/_main/-components/home/instrument.tsx) alongside the [projection data](../../packages/brand/src/projections/nl01.json). Check pointer and keyboard input in both themes.
+- Import Detent components from `@nelsonlaidev/ui/components/*`. The [Vite plugin](vite.config.ts) scans the app and device sources and writes `src/styles/ui.generated.css` for [Tailwind](src/styles/index.css).
+- For a change to NL–01, inspect the [instrument](src/routes/_main/-components/home/instrument.tsx) alongside the [projection data](../../packages/devices/src/projections/nl01.json). Check pointer and keyboard input in both themes.
 - For a post, follow the [publishing instructions](#publishing-a-post) and check its [video cover](src/components/mdx/video-cover.tsx) at phone width.
 
 Run `pnpm --filter @nelsonlaidev/web typecheck` and `pnpm --filter @nelsonlaidev/web test:unit` before reviewing the change in a browser.
 
 ## Sharing images
 
-Open `/brand` to check an image, switch languages, or download a JPEG. The preview uses the same 1200 × 630 WebP URL as social metadata. The server renders cards with Takumi, local fonts, and the site's device artwork. The home scene in `src/features/og/home.webp` is a text-free render.
+Open `/brand` to check an image, switch languages, or download the image. The preview and download use the same 1200 × 630 WebP URL as social metadata. The server renders cards with Takumi, local fonts, and the site's device artwork. The home scene in `src/features/og/home.webp` is a text-free render.
 
 ### Publishing a post
 
@@ -34,9 +34,9 @@ Use two nonempty lines of up to 18 characters each, a six-digit hex color, and a
 
 ### Delivery
 
-The localized route serves `/og/blog/{slug}/image.webp` and `image.jpg`. Choose the locale with the URL prefix. The image route ignores `?locale=`. Rebuild after changing content, messages, or artwork. The build selects the required CJK font subsets and versions the image URLs. Content cards append a revision for the document or the current blog cover. Each server process keeps up to 128 render promises, including in-progress renders shared by concurrent requests. Development bypasses the cache.
+The localized route serves `/og/blog/{slug}/image.webp`. Choose the locale with the URL prefix. The image route ignores `?locale=`. Rebuild after changing content, messages, or artwork. The build selects the required CJK font subsets and versions the image URLs. Content cards append a revision for the document or the current blog cover. Each server process keeps up to 128 render promises, including in-progress renders shared by concurrent requests. Development bypasses the cache.
 
-Check a published post in each supported language after changing the templates. Unknown or unpublished entries should return 404. If rendering fails, the route logs the error and returns an uncached logo image. A 200 response with `Cache-Control: no-store` in production indicates that fallback.
+Check a published post in each supported language after changing the templates. Unknown or unpublished entries should return 404.
 
 ## Homepage transfer budget
 

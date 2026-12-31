@@ -2,10 +2,12 @@ import type { SitePanel } from '@/features/account/use-site-panels'
 import type { Command } from './command-catalog'
 
 import { authClient } from '@nelsonlaidev/auth/client'
-import { devices } from '@nelsonlaidev/brand/devices'
-import projection from '@nelsonlaidev/brand/projections/nl06.json'
+import { devices } from '@nelsonlaidev/devices'
+import { Cartridge } from '@nelsonlaidev/devices/nl02'
+import projection from '@nelsonlaidev/devices/projections/nl06.json'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogContent } from '@nelsonlaidev/ui/components/dialog'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useQuery } from '@tanstack/react-query'
 import { useMatch, useRouter, useSearch } from '@tanstack/react-router'
@@ -24,7 +26,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { copyText } from '@/components/clipboard'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
-import { Cartridge } from '@/features/posts/cartridge'
+import { postEdition } from '@/features/posts/cartridge'
 import { postIndexOptions } from '@/features/posts/post-index'
 import { ProjectArt, projectCover, ProjectIcon } from '@/features/projects/project-art'
 import { ProjectPreview } from '@/features/projects/project-header'
@@ -239,7 +241,7 @@ export function CommandMenu(props: CommandMenuProps) {
     </>
   ) : (
     <>
-      <img src='/mark.svg' alt='' className='size-[1.55rem] object-contain dark:invert' />
+      <Logo className='size-[1.55rem]' />
       {SITE.author}
     </>
   )
@@ -526,7 +528,7 @@ function CommandPreview(props: { active: Command | undefined; dark: boolean }) {
             )}
             {active.kind === 'post' && (
               <div className='w-[86%]'>
-                <Cartridge post={active.post} />
+                <Cartridge post={active.post} edition={postEdition(active.post)} />
               </div>
             )}
             {active.pin && device ? (

@@ -1,7 +1,7 @@
-import type { DeviceId } from '@nelsonlaidev/brand/devices'
+import type { DeviceId } from '@nelsonlaidev/devices'
 import type { SitePanel } from '@/features/account/use-site-panels'
 
-import { devices as artwork } from '@nelsonlaidev/brand/devices'
+import { devices as artwork } from '@nelsonlaidev/devices'
 
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
@@ -23,8 +23,4 @@ export const devices = {
   nl12: { ...artwork.nl12, href: SITE.status, label: m.design_signal_monitor },
 } as const satisfies {
   [Id in DeviceId]: (typeof artwork)[Id] & { label: () => string } & DeviceDestination
-}
-
-export function slideCounter(index: number) {
-  return `${String(index + 1).padStart(2, '0')} / ${String(artwork.nl05.slides.length).padStart(2, '0')}`
 }

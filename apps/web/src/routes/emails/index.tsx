@@ -5,6 +5,7 @@ import type { EmailSettings } from './-options'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router'
 import { LinkIcon, MonitorIcon, MoonIcon, SlidersHorizontalIcon, SmartphoneIcon, SunIcon, XIcon } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
@@ -63,7 +64,7 @@ export const Route = createFileRoute('/emails/')({
     createSeoHead({
       title: m.email_title(),
       description: m.email_description(),
-      noindex: true,
+      robots: { index: false, follow: false },
       pathname: '/emails',
       locale: getLocale(),
     }),
@@ -126,7 +127,7 @@ function EmailPreviewPage() {
       <header className='sticky top-0 z-4 flex h-(--top) items-center border-b bg-white'>
         <div className='flex w-(--rail) shrink-0 items-center gap-4.5 pl-(--sub) max-[901px]:gap-3.25 max-[390px]:gap-2.25 max-[351px]:gap-1.5'>
           <Link to='/' aria-label={SITE.author} className='flex h-11 items-center'>
-            <img src='/mark.svg' alt='' width={35} height={25} className='h-6.25 w-8.75 max-[901px]:w-7.5' />
+            <Logo variant='light' width={35} height={25} className='h-6.25 w-8.75 max-[901px]:w-7.5' />
           </Link>
           <i className='h-5.25 w-px skew-x-[-16deg] bg-[#d0d0d3] max-[351px]:hidden' />
           <h1 className='text-[1.125rem] font-strong tracking-[-.034em] max-[561px]:text-[1rem] max-[351px]:text-sm/[inherit]'>

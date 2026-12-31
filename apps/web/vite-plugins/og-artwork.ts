@@ -3,7 +3,7 @@ import type { Plugin } from 'vite'
 import { globSync } from 'node:fs'
 import path from 'node:path'
 
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
 
 const moduleId = 'virtual:og-artwork'
 
@@ -37,7 +37,8 @@ export const ogArtworkPlugin: Plugin = {
   load(id) {
     if (id !== `\0${moduleId}`) return
     const entries = images.map((src) => {
-      const file = src.startsWith('/') ? `/public${src}?inline` : `@nelsonlaidev/brand/control-panel/${src}?inline`
+      const devicePath = src.startsWith('/') ? src : `/nl11/${src}`
+      const file = projectImages.includes(src) ? `/public${src}?inline` : `@nelsonlaidev/devices${devicePath}?inline`
       return `${JSON.stringify(src)}: () => import(${JSON.stringify(file)}).then(m => m.default)`
     })
     return `export default {${entries.join(',')}}`

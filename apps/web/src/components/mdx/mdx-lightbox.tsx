@@ -4,12 +4,12 @@ import '@/styles/mdx-lightbox.css'
 import type { KeyboardEvent } from 'react'
 import type { GalleryImage } from './mdx-gallery'
 
+import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useRef } from 'react'
 import Lightbox, { useController } from 'yet-another-react-lightbox'
 import Zoom from 'yet-another-react-lightbox/plugins/zoom'
 
-import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { m } from '@/paraglide/messages'
 
 type MdxLightboxProps = {

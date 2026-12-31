@@ -1,4 +1,4 @@
-import { panelVariants } from '@nelsonlaidev/brand/control-panel'
+import { panelVariants } from '@nelsonlaidev/devices/nl11'
 import { Avatar, AvatarFallback } from '@nelsonlaidev/ui/components/avatar'
 import { Badge } from '@nelsonlaidev/ui/components/badge'
 import { Button } from '@nelsonlaidev/ui/components/button'

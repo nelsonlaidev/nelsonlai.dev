@@ -1,9 +1,14 @@
-import './instrument.css'
+import '@nelsonlaidev/devices/nl01/instrument.css'
 
+import type { ExtraChannel } from '@nelsonlaidev/devices/nl01'
 import type { ProjectSummary } from '@/features/projects/types'
-import type { ExtraChannel } from './instrument-hardware'
 
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
+import { InstrumentHardware } from '@nelsonlaidev/devices/nl01'
+import { useInstrumentDisplay } from '@nelsonlaidev/devices/nl01/display'
+import { createPlayer } from '@nelsonlaidev/devices/nl01/sound'
+import { useDeviceEntry } from '@nelsonlaidev/devices/use-device-entry'
+import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
@@ -11,21 +16,18 @@ import { useQuery } from '@tanstack/react-query'
 import { useHydrated } from '@tanstack/react-router'
 import { ChartColumnIcon, ClockIcon, LayersIcon, MusicIcon, Volume2Icon, VolumeXIcon, XIcon } from 'lucide-react'
 import { useInView } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { use, useEffect, useMemo, useRef, useState } from 'react'
 
+import { SiteControlsContext } from '@/components/main-layout'
 import { infoHeading } from '@/features/pages/info-layout'
-import { useDeviceEntry } from '@/features/pages/use-device-entry'
-import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { trackEvent } from '@/lib/analytics'
 import { getSpotifyStatus } from '@/lib/get-spotify-status'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-import { InstrumentHardware } from './instrument-hardware'
+import { instrumentArtwork } from './instrument-artwork'
 import { getMetricText, InstrumentReport, useInstrumentStats } from './instrument-stats'
-import { createPlayer } from './sound'
-import { useInstrumentDisplay } from './use-instrument-display'
 
 function useClockFormatter(locale: string, zone: string, hour12: boolean) {
   return useMemo(
@@ -86,6 +88,7 @@ export function Instrument(props: {
   const [hour12, setHour12] = useState(() => readPreference('nl.clock', '12'))
   const [paused, setPaused] = useState(false)
   const [clicks, setClicks] = useState(() => readPreference('nl.clicks', 'on'))
+  const dark = use(SiteControlsContext)?.dark
   const hydrated = useHydrated()
   const [playing, setPlaying] = useState(false)
   const [audioError, setAudioError] = useState(false)
@@ -241,7 +244,7 @@ export function Instrument(props: {
   }, [])
 
   useEffect(() => {
-    player.setClicksSilently(clicks)
+    player.setClicks(clicks)
   }, [clicks, player])
 
   useEffect(() => {
@@ -253,6 +256,11 @@ export function Instrument(props: {
   useInstrumentDisplay({
     screenRef,
     display: {
+      locale: getLocale(),
+      soundError: m.studio_sound_error(),
+      period: m.common_period(),
+      boat: m.studio_boat(),
+      firstWebsite: m.studio_first_website(),
       mode: boot ? 'clock' : channel,
       active: boot ? 0 : active,
       count,
@@ -383,6 +391,11 @@ export function Instrument(props: {
         <b />
       </div>
       <InstrumentHardware
+        artwork={instrumentArtwork}
+        hydrated={hydrated}
+        dark={dark}
+        boat={m.studio_boat()}
+        close={m.common_labels_close()}
         machineRef={machineRef}
         screenRef={screenRef}
         visible={visible}
@@ -418,10 +431,13 @@ export function Instrument(props: {
             aria-pressed={hydrated && clicks}
             onClick={async () => {
               recordInteraction()
-              await player.setClicks(!clicks)
-              setAudioError(!clicks && !player.clicks)
-              setClicks(player.clicks)
-              writePreference('nl.clicks', player.clicks ? 'on' : 'off')
+              const enabled = !clicks
+              setClicks(enabled)
+              writePreference('nl.clicks', enabled ? 'on' : 'off')
+              setAudioError(false)
+
+              player.setClicks(enabled)
+              if (enabled && (await player.click(true)) === false) setAudioError(true)
             }}
           >
             {hydrated && clicks ? <Volume2Icon aria-hidden='true' /> : <VolumeXIcon aria-hidden='true' />}

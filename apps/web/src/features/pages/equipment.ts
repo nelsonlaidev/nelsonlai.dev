@@ -1,11 +1,4 @@
-import projection from '@nelsonlaidev/brand/projections/nl06.json'
-
 import { m } from '@/paraglide/messages'
-
-// Stable fragments connect the projected desk, equipment inventory and command menu.
-export const deskDevices = new Map<string, (typeof projection.devices)[keyof typeof projection.devices]>(
-  Object.entries(projection.devices).map(([key, item]) => [`gear-${key}`, item] as const),
-)
 
 export function getEquipment() {
   return [

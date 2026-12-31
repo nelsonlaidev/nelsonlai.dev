@@ -17,12 +17,12 @@ The enclosure is a Blender render. The screen is a canvas, and the controls are 
 
 ![Exploded view of the NL–01 display, dial and three keys above the enclosure](.github/images/assembly.webp)
 
-| Part      | Where to look                                                                                                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Enclosure | [Rendered plates](apps/web/public/images/devices/) ship with the site.                                                                                                                                              |
-| Alignment | [Projected coordinates](packages/brand/src/projections/nl01.json) keep the screen and buttons aligned as the image scales.                                                                                          |
-| Display   | [Canvas drawing](apps/web/src/routes/_main/-components/home/display.ts) turns project data, music and time into a live display.                                                                                     |
-| Controls  | [Rotary dial](apps/web/src/components/rotary-dial.tsx) handles dragging and keyboard input. The [instrument](apps/web/src/routes/_main/-components/home/instrument.tsx) connects it to the selected mode and sound. |
+| Part      | Where to look                                                                                                                                                                                                    |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Enclosure | [Rendered plates](packages/devices/src/images/devices/) ship with the site.                                                                                                                                      |
+| Alignment | [Projected coordinates](packages/devices/src/projections/nl01.json) keep the screen and buttons aligned as the image scales.                                                                                     |
+| Display   | [Canvas drawing](packages/devices/src/nl01/display.ts) turns project data, music and time into a live display.                                                                                                   |
+| Controls  | [Rotary dial](packages/devices/src/rotary-dial.tsx) handles dragging and keyboard input. The [instrument](apps/web/src/routes/_main/-components/home/instrument.tsx) connects it to the selected mode and sound. |
 
 ## The collection
 
@@ -42,15 +42,15 @@ The animated preview, visitor pass and dashboard use sample data.
 
 ## Codebase
 
-| Area                         | Implementation                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| [Web](apps/web/)             | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
-| [Detent](packages/ui/)       | Base UI and Tailwind CSS, with a [Storybook catalog](apps/storybook/)           |
-| [Brand](packages/brand/)     | Logo, NL–11 control panel and device metadata for the website and Storybook     |
-| [Content](packages/mdx/)     | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images) |
-| [API](packages/api/)         | oRPC, [Better Auth](packages/auth/) and [React Email](packages/email/)          |
-| [Storage](packages/db/)      | PostgreSQL with Drizzle ORM and [Redis](packages/kv/)                           |
-| [Tooling](packages/scripts/) | pnpm, Turborepo, Vite, Vitest and Playwright                                    |
+| Area                                                                                                                                                                                                                | Implementation                                                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [Web](apps/web/)                                                                                                                                                                                                    | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
+| I named my design system [Detent](packages/ui/) after the little click you feel as a dial settles into place. On NL–01, each step selects one project or one city, whether you drag the dial or use the arrow keys. |
+| [Devices](packages/devices/)                                                                                                                                                                                        | NL–01 through NL–12, device controls, artwork and projection data               |
+| [Content](packages/mdx/)                                                                                                                                                                                            | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images) |
+| [API](packages/api/)                                                                                                                                                                                                | oRPC, [Better Auth](packages/auth/) and [React Email](packages/email/)          |
+| [Storage](packages/db/)                                                                                                                                                                                             | PostgreSQL with Drizzle ORM and [Redis](packages/kv/)                           |
+| [Tooling](packages/scripts/)                                                                                                                                                                                        | pnpm, Turborepo, Vite, Vitest and Playwright                                    |
 
 ## License and support
 

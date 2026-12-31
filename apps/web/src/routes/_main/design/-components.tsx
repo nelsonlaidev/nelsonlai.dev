@@ -1,9 +1,9 @@
 import './-components.css'
 
-import type { PanelControls, PanelLabels, PanelSettings, PanelState } from '@nelsonlaidev/brand/control-panel'
+import type { PanelControls, PanelLabels, PanelSettings, PanelState } from '@nelsonlaidev/devices/nl11'
 
-import { ControlPanel, PanelButton, sizeLabels } from '@nelsonlaidev/brand/control-panel'
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
+import { ControlPanel, PanelButton, sizeLabels } from '@nelsonlaidev/devices/nl11'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Badge } from '@nelsonlaidev/ui/components/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nelsonlaidev/ui/components/select'
@@ -20,9 +20,6 @@ import { DesignShowcase } from './-showcase'
 
 const seeds = [0, 2, 4, 1, 6]
 
-const auxiliary = 'grid size-10 shrink-0 place-items-center rounded-[8px] hover:bg-muted'
-const line = 'flex min-h-[51px] items-center justify-between gap-3 text-compact max-[811px]:min-h-14'
-
 type DesignComponentsProps = {
   initial?: PanelSettings
   state: PanelState
@@ -35,6 +32,7 @@ export function DesignComponents(props: DesignComponentsProps) {
   const [seed, setSeed] = useState(0)
   const styleId = useId()
   const iconId = useId()
+  const title = `${devices.nl11.code} · ${m.design_panel_panel()}`
 
   const labels: PanelLabels = {
     dial: m.design_panel_style(),
@@ -63,22 +61,20 @@ export function DesignComponents(props: DesignComponentsProps) {
           className='m-auto max-w-140 max-[811px]:max-w-107.5'
           controlsRef={controlsRef}
           labels={labels}
-          title={m.design_panel_panel()}
+          title={title}
           initial={initial}
           onChange={onChange}
           state={state}
         />
 
         <div className='min-w-0 max-[811px]:m-auto max-[811px]:w-[min(100%,520px)]'>
-          <div className={line}>
-            <h3 className='text-[1.25rem] font-[560] tracking-subheading'>
-              {devices.nl11.code} · {m.design_panel_panel()}
-            </h3>
+          <div className='flex min-h-12.75 items-center justify-between gap-3 text-compact max-[811px]:min-h-14'>
+            <h3 className='text-[1.25rem] font-[560] tracking-subheading'>{title}</h3>
             <button
               type='button'
               title={m.common_reset()}
               aria-label={m.common_reset()}
-              className={auxiliary}
+              className='grid size-10 shrink-0 place-items-center rounded-[8px] hover:bg-muted'
               onClick={() => controlsRef.current?.reset()}
             >
               <RotateCcwIcon aria-hidden='true' className='size-4.5' strokeWidth={1.7} />
@@ -96,7 +92,7 @@ export function DesignComponents(props: DesignComponentsProps) {
             />
           </div>
 
-          <div className={line}>
+          <div className='flex min-h-12.75 items-center justify-between gap-3 text-compact max-[811px]:min-h-14'>
             <label htmlFor={styleId}>{labels.dial}</label>
             <Select
               value={state.variant}
@@ -124,7 +120,7 @@ export function DesignComponents(props: DesignComponentsProps) {
             </Select>
           </div>
 
-          <div className={cn(line, 'border-t')}>
+          <div className='flex min-h-12.75 items-center justify-between gap-3 border-t text-compact max-[811px]:min-h-14'>
             <span>{labels.slider}</span>
             <fieldset
               aria-label={labels.slider}
@@ -144,7 +140,10 @@ export function DesignComponents(props: DesignComponentsProps) {
             </fieldset>
           </div>
 
-          <label htmlFor={iconId} className={cn(line, 'border-t')}>
+          <label
+            htmlFor={iconId}
+            className='flex min-h-12.75 items-center justify-between gap-3 border-t text-compact max-[811px]:min-h-14'
+          >
             {labels.switch}
             <Switch id={iconId} checked={state.icon} onCheckedChange={(icon) => controlsRef.current?.set({ icon })} />
           </label>
@@ -196,7 +195,7 @@ export function DesignComponents(props: DesignComponentsProps) {
             type='button'
             title={m.design_panel_shuffle()}
             aria-label={m.design_panel_shuffle()}
-            className={auxiliary}
+            className='grid size-10 shrink-0 place-items-center rounded-[8px] hover:bg-muted'
             onClick={() => {
               setSeed((current) => (current + 13) % avatarSeedCount)
             }}

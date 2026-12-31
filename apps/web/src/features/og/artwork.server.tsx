@@ -2,22 +2,24 @@ import type { ReactNode } from 'react'
 import type { PostSummary } from '@/features/posts/types'
 import type { ProjectArtwork } from '@/features/projects/types'
 
-import { panelModel, panelTransforms } from '@nelsonlaidev/brand/control-panel'
-import { devices } from '@nelsonlaidev/brand/devices'
-import { Logo } from '@nelsonlaidev/brand/logo'
-import { placement } from '@nelsonlaidev/brand/projection'
-import cartridge from '@nelsonlaidev/brand/projections/nl02.json'
-import guestbook from '@nelsonlaidev/brand/projections/nl03.json'
-import dashboard from '@nelsonlaidev/brand/projections/nl04.json'
-import album from '@nelsonlaidev/brand/projections/nl05.json'
-import desk from '@nelsonlaidev/brand/projections/nl06.json'
-import receiver from '@nelsonlaidev/brand/projections/nl08.json'
+import { devices } from '@nelsonlaidev/devices'
+import { cartridgeLabel, PostIcon } from '@nelsonlaidev/devices/nl02'
+import { slideCounter } from '@nelsonlaidev/devices/nl05/slide-counter'
+import { panelModel, panelTransforms } from '@nelsonlaidev/devices/nl11'
+import { placement } from '@nelsonlaidev/devices/projection'
+import cartridge from '@nelsonlaidev/devices/projections/nl02.json'
+import guestbook from '@nelsonlaidev/devices/projections/nl03.json'
+import dashboard from '@nelsonlaidev/devices/projections/nl04.json'
+import album from '@nelsonlaidev/devices/projections/nl05.json'
+import desk from '@nelsonlaidev/devices/projections/nl06.json'
+import receiver from '@nelsonlaidev/devices/projections/nl08.json'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
+import { createRange } from '@nelsonlaidev/utils'
 import { renderToStaticMarkup } from 'react-dom/server'
 import artwork from 'virtual:og-artwork'
 
-import { cartridgeLabel, PostIcon } from '@/features/posts/cartridge'
+import { postEdition } from '@/features/posts/cartridge'
 import { KeycapPrint, projectCover, RadarPrint } from '@/features/projects/project-art'
-import { slideCounter } from '@/lib/devices'
 import { visitorPath } from '@/lib/pixel-avatar'
 
 async function device(name: string) {
@@ -54,7 +56,7 @@ function Model(props: { src: string; size: number[]; children?: ReactNode; proje
 
 export async function articleArtwork(post: PostSummary) {
   const [src, lever] = await Promise.all([device(devices.nl02.src), device(devices.nl02.switch)])
-  const { icon, color, lines, stamp, serial, barcode, labelMatrix } = cartridgeLabel(post)
+  const { icon, color, lines, stamp, serial, barcode, labelMatrix } = cartridgeLabel(post, postEdition(post))
   const [width, height] = cartridge.size
   return {
     accent: color,
@@ -263,7 +265,7 @@ async function designArtwork() {
         >
           <g transform={panelTransforms.screen}>
             <rect x='-241' y='-57' width='18' height='18' rx='3' fill='#ff652b' />
-            {Array.from({ length: 31 }, (_, i) => (
+            {createRange(31).map((i) => (
               <path key={i} d={`M${i * 16 - 240} 65v-${i % 6 ? 11 : 21}`} stroke='#bdbdc1' strokeWidth='4' />
             ))}
             <path stroke='#ff652b' strokeWidth='10' d='M-240 32v37' />

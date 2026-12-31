@@ -1,4 +1,5 @@
 import { MAX_POST_LIKES } from '@nelsonlaidev/api/schema/posts'
+import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { ORPCError } from '@orpc/client'
@@ -7,7 +8,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useDebouncedCallback } from 'use-debounce'
 
 import { QueryErrorMessage } from '@/components/query-error-message'
-import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'

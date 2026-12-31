@@ -67,7 +67,7 @@ const config = defineConfig({
       },
       traceDeps: ['@takumi-rs/core*'],
     }),
-    detent({ sources: ['src', '../../packages/brand/src'] }),
+    detent({ sources: ['src', '../../packages/devices/src'] }),
     tailwindcss(),
     tanstackStart(),
     viteReact({ compiler: true }),

@@ -1,4 +1,4 @@
-import { createRouter as createTanStackRouter } from '@tanstack/react-router'
+import { createRouter } from '@tanstack/react-router'
 import { setupRouterSsrQueryIntegration } from '@tanstack/react-router-ssr-query'
 
 import { Receiver } from '@/components/receiver'
@@ -41,7 +41,7 @@ export function getRouter() {
 
   let postTransition: { slug: string; cartridge: boolean; clear?: () => void } | undefined
 
-  const router = createTanStackRouter({
+  const router = createRouter({
     defaultViewTransition: {
       types: ({ fromLocation, toLocation }) => {
         postTransition?.clear?.()

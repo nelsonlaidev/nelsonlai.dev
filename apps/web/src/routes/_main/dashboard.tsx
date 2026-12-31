@@ -1,6 +1,8 @@
 import { SiGithub, SiSpotify } from '@icons-pack/react-simple-icons'
+import { DashboardTerminal } from '@nelsonlaidev/devices/nl04'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
+import { createRange } from '@nelsonlaidev/utils'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
@@ -18,7 +20,6 @@ import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
 import { dashboardQueryOptions, DashboardStats } from './-components/dashboard/stats'
-import { DashboardTerminal } from './-components/dashboard/terminal'
 
 export const Route = createFileRoute('/_main/dashboard')({
   validateSearch: (search): { preview?: string } => ({
@@ -57,9 +58,6 @@ export const Route = createFileRoute('/_main/dashboard')({
   component: RouteComponent,
 })
 
-const row =
-  'flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
-const musicRow = cn(row, 'min-h-[4.6rem] gap-[.95rem] py-2')
 const chartColors = ['#ff5b21', '#f2b548', '#a798ed', '#70a3dc', '#93bfa5']
 const heat = {
   NONE: 'bg-muted',
@@ -105,8 +103,15 @@ function Ranking(props: { pending: boolean; artwork?: boolean; empty?: string; c
   return (
     <div aria-busy='true'>
       <LoadingStatus />
-      {[0, 1, 2, 3].map((index) => (
-        <div key={index} className={props.artwork ? musicRow : row} aria-hidden='true'>
+      {createRange(4).map((index) => (
+        <div
+          key={index}
+          className={cn(
+            'flex items-center wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4',
+            props.artwork ? 'min-h-[4.6rem] gap-[.95rem] py-2' : 'min-h-[3.2rem] gap-[.7rem] py-[.68rem]',
+          )}
+          aria-hidden='true'
+        >
           {props.artwork ? (
             <>
               <span data-metric-loading='' className='size-12 shrink-0' />
@@ -135,8 +140,12 @@ function Distribution(props: {
       <div aria-busy='true'>
         <LoadingStatus />
         <div data-metric-loading='' className='mt-6 mb-[.86rem] h-[.63rem] w-full' aria-hidden='true' />
-        {[0, 1, 2, 3].map((index) => (
-          <div key={index} className={row} aria-hidden='true'>
+        {createRange(4).map((index) => (
+          <div
+            key={index}
+            className='flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+            aria-hidden='true'
+          >
             <span data-metric-loading='' className='size-[.56rem] shrink-0' />
             <span data-metric-loading='' className={index % 2 ? 'h-[.92em] w-[42%]' : 'h-[.92em] w-[30%]'} />
             <span data-metric-loading='' className='ml-auto h-[.95em] w-10' />
@@ -180,7 +189,10 @@ function Distribution(props: {
       </div>
       <ul>
         {segments.map((item) => (
-          <li className={row} key={item.key}>
+          <li
+            className='flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+            key={item.key}
+          >
             <i className='size-[.56rem] shrink-0 rounded-xs' style={{ background: item.color }} />
             {item.name || '—'}
             <b>{counts ? item.value.toLocaleString(getLocale()) : `${Math.round(item.value)}%`}</b>
@@ -276,7 +288,25 @@ function RouteComponent() {
         )}
       </div>
 
-      <DashboardTerminal series={terminalSeries} />
+      <DashboardTerminal
+        labels={{
+          loading: m.common_loading(),
+          music: m.common_music(),
+          code: m.dashboard_code(),
+          codeTime: m.dashboard_code_time(),
+          comparison: m.dashboard_comparison,
+          contributions: m.dashboard_contributions(),
+          dialHelp: m.dashboard_dial_help(),
+          graph: m.dashboard_graph(),
+          noSignal: m.dashboard_no_signal(),
+          pageViews: m.dashboard_page_views(),
+          timeSpan: m.dashboard_time_span,
+          unavailable: m.dashboard_unavailable(),
+          web: m.dashboard_web(),
+        }}
+        locale={getLocale()}
+        series={terminalSeries}
+      />
       <DashboardStats pending={pending} />
 
       <div
@@ -304,7 +334,12 @@ function RouteComponent() {
                 {Boolean(popular.data?.length) && (
                   <div>
                     {popular.data?.map((post) => (
-                      <Link key={post.slug} to='/blog/$slug' params={{ slug: post.slug }} className={row}>
+                      <Link
+                        key={post.slug}
+                        to='/blog/$slug'
+                        params={{ slug: post.slug }}
+                        className='flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+                      >
                         <span data-metric-ready=''>{post.title}</span>
                         <b data-metric-ready=''>{post.views.toLocaleString(locale)}</b>
                       </Link>
@@ -401,7 +436,11 @@ function RouteComponent() {
                 {Boolean(github.data?.repositories.length) && (
                   <div>
                     {github.data?.repositories.map((repo) => (
-                      <ExternalLink key={repo.url} href={repo.url} className={row}>
+                      <ExternalLink
+                        key={repo.url}
+                        href={repo.url}
+                        className='flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+                      >
                         <SiGithub aria-hidden='true' className='size-[1.2rem] shrink-0' />
                         <span data-metric-ready=''>{repo.name}</span>
                         <b data-metric-ready=''>{repo.stars.toLocaleString(locale)}</b>
@@ -432,7 +471,11 @@ function RouteComponent() {
                 {Boolean(tracks.data?.length) && (
                   <div>
                     {tracks.data?.map((track) => (
-                      <ExternalLink key={track.songUrl} href={track.songUrl} className={musicRow}>
+                      <ExternalLink
+                        key={track.songUrl}
+                        href={track.songUrl}
+                        className='flex min-h-[4.6rem] items-center gap-[.95rem] py-2 wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+                      >
                         <SpotifyArtwork src={track.imageUrl} />
                         <span data-metric-ready='' className='min-w-0 wrap-anywhere'>
                           <strong className='block font-[540]'>{track.title}</strong>
@@ -456,7 +499,11 @@ function RouteComponent() {
                 {Boolean(artists.data?.length) && (
                   <div>
                     {artists.data?.map((artist, index) => (
-                      <ExternalLink key={artist.url} href={artist.url} className={musicRow}>
+                      <ExternalLink
+                        key={artist.url}
+                        href={artist.url}
+                        className='flex min-h-[4.6rem] items-center gap-[.95rem] py-2 wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'
+                      >
                         <SpotifyArtwork src={artist.imageUrl} />
                         <span data-metric-ready='' className='min-w-0'>
                           {artist.name}

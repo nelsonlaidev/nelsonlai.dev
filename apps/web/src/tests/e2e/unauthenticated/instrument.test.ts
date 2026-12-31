@@ -74,6 +74,23 @@ test('the mechanical click preference persists independently of the active mode'
   expect(await page.evaluate(() => localStorage.getItem('nl.clicks'))).toBe('off')
 })
 
+test('mechanical clicks can be enabled and disabled while audio startup is pending', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperties(AudioContext.prototype, {
+      state: { value: 'suspended' },
+      resume: { value: async () => Promise.withResolvers<never>().promise },
+    })
+  })
+  await page.goto('/')
+  const sound = page.getByRole('button', { name: en.studio_clicks })
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('nl.clicks'))).toBe('on')
+  await sound.click()
+  await expect(sound).toHaveAttribute('aria-pressed', 'false')
+  expect(await page.evaluate(() => localStorage.getItem('nl.clicks'))).toBe('off')
+})
+
 test('the hidden ferry clamps at both ends and returns to the selected channel', async ({ page }) => {
   await page.goto('/')
   const machine = page.locator('[data-machine]')
@@ -126,6 +143,12 @@ test('unavailable audio announces the failure and leaves the controls usable', a
   await expect(page.locator('[data-instrument] output')).toHaveText(en.studio_sound_error)
   await page.locator('[data-channels]').getByRole('button', { name: en.nav_projects }).click()
   await expect(page.locator('[data-instrument] output')).toHaveText('Scoutly')
+
+  const sound = page.getByRole('button', { name: en.studio_clicks })
+  await sound.click()
+  await expect(page.locator('[data-instrument] output')).toHaveText(en.studio_sound_error)
+  await expect(sound).toHaveAttribute('aria-pressed', 'true')
+  expect(await page.evaluate(() => localStorage.getItem('nl.clicks'))).toBe('on')
 })
 
 test('music distinguishes an idle player from an empty ranking', async ({ page }) => {

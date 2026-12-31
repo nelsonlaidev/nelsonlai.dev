@@ -1,4 +1,5 @@
 import { avatarSeedCount, visitorColors, visitorSprites } from '@nelsonlaidev/api/schema/avatar'
+import { createRange } from '@nelsonlaidev/utils'
 
 export { avatarSeedCount, visitorColors, visitorSprites } from '@nelsonlaidev/api/schema/avatar'
 
@@ -29,6 +30,10 @@ export function avatarSeed(sprite: number, color: number) {
 
 export function visitorPath(index: number) {
   return visitorSprites[index]
-    ?.map((bits, y) => Array.from({ length: 11 }, (_, x) => (bits & (1024 >> x) ? `M${x} ${y}h1v1h-1z` : '')).join(''))
+    ?.map((bits, y) =>
+      createRange(11)
+        .map((x) => (bits & (1024 >> x) ? `M${x} ${y}h1v1h-1z` : ''))
+        .join(''),
+    )
     .join('')
 }

@@ -2,6 +2,8 @@ import type { APIResponse } from '@playwright/test'
 
 import { randomBytes } from 'node:crypto'
 
+import { createRange } from '@nelsonlaidev/utils'
+
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
 
@@ -12,7 +14,7 @@ async function reachLimit(send: () => Promise<APIResponse>) {
   for (let batch = 0; batch < 12 && !limited; batch += 1) {
     // Each batch depends on whether the previous one reached the limit.
     // oxlint-disable-next-line no-await-in-loop
-    const responses = await Promise.all(Array.from({ length: 10 }, send))
+    const responses = await Promise.all(createRange(10).map(async () => send()))
     for (const response of responses) expect(response.ok() || response.status() === 429).toBe(true)
 
     limited = responses.some((response) => response.status() === 429)

@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Font } from 'takumi-js'
 import type { Locale } from '@/paraglide/runtime'
 
-import { Logo } from '@nelsonlaidev/brand/logo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
+import { createRange } from '@nelsonlaidev/utils'
 import { measure } from 'takumi-js'
 
 import { SITE } from '@/lib/site'
@@ -100,7 +101,7 @@ export function Card(props: {
         {accent && (
           <g>
             <rect width={34} height={630} fill={accent} />
-            {Array.from({ length: 33 }, (_, i) => (
+            {createRange(33).map((i) => (
               <path key={i} d={`M8 ${27 + i * 18}h${i % 4 ? 8 : 18}`} stroke='#111' strokeWidth={2} />
             ))}
           </g>
@@ -116,7 +117,7 @@ export function Card(props: {
         {id !== 'brand' && id !== 'design' && id !== 'emails' && (
           <ellipse cx='922' cy='468' rx='235' ry='46' fill='url(#shadow)' />
         )}
-        {Array.from({ length: 40 }, (_, i) => (
+        {createRange(40).map((i) => (
           <rect
             key={i}
             x={966 + i * 4.4}

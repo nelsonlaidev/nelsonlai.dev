@@ -26,9 +26,6 @@ import { dismissMenu, menuOverlayClassName, menuPanelClassName } from './menu-mo
 import { NavigationArt } from './navigation-art'
 import { SiteLogo } from './site-logo'
 
-const iconButton =
-  'flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
-
 type HeaderProps = {
   panel: SitePanel
   setPanel: (panel: SitePanel) => void
@@ -131,10 +128,7 @@ export function Header(props: HeaderProps) {
             <Tooltip>
               <TooltipTrigger
                 type='button'
-                className={cn(
-                  iconButton,
-                  'gap-[.52rem] max-[801px]:size-11! min-[1250px]:mr-[.32rem] min-[1250px]:w-auto min-[1250px]:px-[.6rem]',
-                )}
+                className='flex size-10 shrink-0 items-center justify-center gap-[.52rem] rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] max-[801px]:size-11! min-[1250px]:mr-[.32rem] min-[1250px]:w-auto min-[1250px]:px-[.6rem] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
                 aria-haspopup='dialog'
                 aria-keyshortcuts='Meta+k Control+k'
                 onPointerEnter={prefetchSearch}
@@ -158,7 +152,7 @@ export function Header(props: HeaderProps) {
             <Tooltip>
               <TooltipTrigger
                 type='button'
-                className={cn(iconButton, 'max-[801px]:hidden')}
+                className='flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] max-[801px]:hidden [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
                 aria-label={m.nav_theme()}
                 aria-pressed={dark}
                 onClick={toggleTheme}
@@ -176,7 +170,7 @@ export function Header(props: HeaderProps) {
             <Tooltip>
               <TooltipTrigger
                 id='settings-trigger'
-                className={cn(iconButton, 'max-[801px]:hidden')}
+                className='flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] max-[801px]:hidden [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
                 aria-label={m.common_labels_settings()}
                 aria-haspopup='dialog'
                 render={<button type='button' disabled={!hydrated} />}
@@ -273,7 +267,7 @@ function MobileNavigation(props: MobileNavigationProps) {
       }}
     >
       <DialogTrigger
-        className={cn(iconButton, 'ml-0.5 size-11! min-[801px]:hidden')}
+        className='ml-0.5 flex size-11! shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] min-[801px]:hidden [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
         aria-label={m.nav_toggle()}
         disabled={!hydrated}
       >
@@ -342,7 +336,10 @@ function MobileNavigation(props: MobileNavigationProps) {
             <SearchIcon aria-hidden='true' />
             <span>{m.command_search()}</span>
           </button>
-          <DialogClose className={cn(iconButton, 'size-11 rounded-full bg-muted')} aria-label={m.common_labels_close()}>
+          <DialogClose
+            className='flex size-11 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
+            aria-label={m.common_labels_close()}
+          >
             <XIcon aria-hidden='true' />
           </DialogClose>
         </div>
@@ -425,7 +422,7 @@ function MobileNavigation(props: MobileNavigationProps) {
 
           <button
             type='button'
-            className={cn(iconButton, 'size-11 rounded-[10px] border border-rim bg-muted')}
+            className='flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-rim bg-muted hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
             aria-label={m.common_labels_settings()}
             aria-haspopup='dialog'
             onClick={() => {

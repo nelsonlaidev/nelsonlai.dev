@@ -1,15 +1,16 @@
-import { devices } from '@nelsonlaidev/brand/devices'
-import { placement } from '@nelsonlaidev/brand/projection'
-import projection from '@nelsonlaidev/brand/projections/nl01.json'
+import { devices } from '@nelsonlaidev/devices'
+import { useInstrumentDisplay } from '@nelsonlaidev/devices/nl01/display'
+import { placement } from '@nelsonlaidev/devices/projection'
+import projection from '@nelsonlaidev/devices/projections/nl01.json'
+import { RotaryDial } from '@nelsonlaidev/devices/rotary-dial'
+import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { useInView } from 'motion/react'
 import { useRef, useState } from 'react'
 
-import { RotaryDial } from '@/components/rotary-dial'
-import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { m } from '@/paraglide/messages'
-import { useInstrumentDisplay } from '@/routes/_main/-components/home/use-instrument-display'
+import { getLocale } from '@/paraglide/runtime'
 
 const { size, controls } = projection
 const { screen, knob } = controls
@@ -91,6 +92,11 @@ function Display(props: { index: number; mode?: 'projects' | 'clock' | 'fm' }) {
     paused,
     still: reduced,
     display: {
+      locale: getLocale(),
+      soundError: m.studio_sound_error(),
+      period: m.common_period(),
+      boat: m.studio_boat(),
+      firstWebsite: m.studio_first_website(),
       mode,
       active: index,
       count: scenes.length,

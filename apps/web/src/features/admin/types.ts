@@ -5,4 +5,3 @@ export type AdminComment = Outputs['admin']['comment']['list']['comments'][numbe
 export type DirectoryEntry = AdminUser | AdminComment
 
 export type AdminRecentActivityOutput = Outputs['admin']['recentActivity']
-export type AdminTrendsOutput = Outputs['admin']['trends']

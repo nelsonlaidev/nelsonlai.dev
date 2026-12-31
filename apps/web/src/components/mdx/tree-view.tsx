@@ -12,25 +12,15 @@ import { m } from '@/paraglide/messages'
 
 import { mediaFigure } from './figure-styles'
 
-const focusClassName =
-  'focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-muted'
-
-const rowClassName = cn(
-  'flex min-h-(--tree-height) cursor-pointer items-center gap-(--tree-gap) rounded-[6px] py-[.25em] pr-[.64em] text-[length:inherit] leading-[inherit] select-none [-webkit-tap-highlight-color:transparent]',
-  focusClassName,
-)
-
 const treeClassNames = {
-  branchControl: cn(rowClassName, 'justify-start pl-[.48em] font-[550]'),
+  branchControl:
+    'flex min-h-(--tree-height) cursor-pointer items-center justify-start gap-(--tree-gap) rounded-[6px] py-[.25em] pr-[.64em] pl-[.48em] text-[length:inherit] leading-[inherit] font-[550] select-none [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-muted',
   branchText:
     'items-center [&>svg]:mt-0 gap-(--tree-gap) [&>svg]:size-[1.32em] [&>svg]:fill-signal [&>svg]:text-signal-ink',
   branchIndicator:
     'order-first [&>svg]:h-[1.22em] [&>svg]:w-[.91em] [&>svg]:text-muted-foreground [&>svg]:[transition:rotate_140ms] motion-reduce:[&>svg]:transition-none',
   branchContent: 'ms-(--tree-indent) animate-none! overflow-visible ps-0',
-  item: cn(
-    rowClassName,
-    'group/file pl-[calc(.48em+var(--tree-indent))] text-[color-mix(in_srgb,var(--foreground)_82%,var(--background))] [--elbow:var(--tree-elbow)] pointer-fine:hover:text-foreground',
-  ),
+  item: 'group/file flex min-h-(--tree-height) cursor-pointer items-center gap-(--tree-gap) rounded-[6px] py-[.25em] pr-[.64em] pl-[calc(.48em+var(--tree-indent))] text-[length:inherit] leading-[inherit] text-[color-mix(in_srgb,var(--foreground)_82%,var(--background))] select-none [--elbow:var(--tree-elbow)] [-webkit-tap-highlight-color:transparent] focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-muted pointer-fine:hover:text-foreground',
 }
 
 type TreeViewProps = {
@@ -80,10 +70,7 @@ export function TreeView(props: TreeViewProps) {
         {folders.length > 0 && (
           <button
             type='button'
-            className={cn(
-              'ml-auto grid size-(--tree-height) shrink-0 place-items-center rounded-[7px] text-copy hover:bg-border [&>svg]:size-[1.22em]',
-              focusClassName,
-            )}
+            className='ml-auto grid size-(--tree-height) shrink-0 place-items-center rounded-[7px] text-copy hover:bg-border focus-visible:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:bg-muted [&>svg]:size-[1.22em]'
             title={toggleLabel}
             aria-label={toggleLabel}
             onClick={() => {

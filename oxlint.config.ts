@@ -5,7 +5,7 @@ export default defineConfig({
     react(),
     tailwindcss({
       files: [
-        'packages/brand/src/**/*.{ts,tsx}',
+        'packages/devices/src/**/*.{ts,tsx}',
         'packages/ui/src/**/*.{ts,tsx}',
         'apps/web/src/**/*.{ts,tsx}',
         'apps/storybook/stories/**/*.tsx',

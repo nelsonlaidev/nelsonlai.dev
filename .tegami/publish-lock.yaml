@@ -13,7 +13,7 @@ core:packages:
     updated: false
   - id: npm:@nelsonlaidev/auth
     updated: false
-  - id: npm:@nelsonlaidev/brand
+  - id: npm:@nelsonlaidev/devices
     updated: false
   - id: npm:@nelsonlaidev/db
     updated: false
@@ -39,7 +39,7 @@ npm:packages:
   - id: npm:@nelsonlaidev/web
   - id: npm:@nelsonlaidev/api
   - id: npm:@nelsonlaidev/auth
-  - id: npm:@nelsonlaidev/brand
+  - id: npm:@nelsonlaidev/devices
   - id: npm:@nelsonlaidev/db
   - id: npm:@nelsonlaidev/email
   - id: npm:@nelsonlaidev/kv

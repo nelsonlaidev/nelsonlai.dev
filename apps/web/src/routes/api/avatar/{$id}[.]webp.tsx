@@ -1,5 +1,6 @@
 import { checkAvatarRateLimit, getAvatarVersion } from '@nelsonlaidev/api/lib/avatar'
 import { users } from '@nelsonlaidev/db/schema/auth'
+import { createRange } from '@nelsonlaidev/utils'
 import { createFileRoute } from '@tanstack/react-router'
 import { eq } from 'drizzle-orm'
 import { render } from 'takumi-js'
@@ -35,7 +36,7 @@ async function renderAvatar(seed: number, author: boolean, size: number) {
         </svg>
       ) : (
         sprite?.map((bits, y) =>
-          Array.from({ length: 11 }, (_, x) =>
+          createRange(11).map((x) =>
             bits & (1024 >> x) ? (
               <div
                 key={`${String(x)}-${String(y)}-${String(bits)}`}

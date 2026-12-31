@@ -1,0 +1,53 @@
+{
+  "name": "@nelsonlaidev/devices",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/devices.ts",
+    "./*.css": "./src/styles/*.css",
+    "./images/*": "./src/images/*",
+    "./nl01": "./src/nl01/instrument-hardware.tsx",
+    "./nl01/display": "./src/nl01/use-instrument-display.ts",
+    "./nl01/instrument.css": "./src/nl01/instrument.css",
+    "./nl01/sound": "./src/nl01/sound.ts",
+    "./nl02": "./src/nl02/cartridge.tsx",
+    "./nl03": "./src/nl03/visitor-display.tsx",
+    "./nl04": "./src/nl04/terminal.tsx",
+    "./nl05": "./src/nl05/album.tsx",
+    "./nl05/slide-counter": "./src/nl05/slide-counter.ts",
+    "./nl06": "./src/nl06/desk.tsx",
+    "./nl06/targets": "./src/nl06/targets.ts",
+    "./nl07": "./src/nl07/visitor-pass.tsx",
+    "./nl08": "./src/nl08/receiver.tsx",
+    "./nl09": "./src/nl09/admin-trend-chart.tsx",
+    "./nl10": "./src/nl10/printer.tsx",
+    "./nl11": "./src/nl11/control-panel.tsx",
+    "./nl11/*.webp": "./src/nl11/*.webp",
+    "./nl11/nl11.css": "./src/nl11/nl11.css",
+    "./nl12/*.webp": "./src/nl12/*.webp",
+    "./nl12/preview": "./src/nl12/preview.tsx",
+    "./projection": "./src/projection.ts",
+    "./projections/*.json": "./src/projections/*.json",
+    "./rotary-dial": "./src/rotary-dial.tsx",
+    "./use-device-entry": "./src/use-device-entry.ts",
+    "./use-reduced-motion": "./src/use-reduced-motion.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@icons-pack/react-simple-icons": "catalog:",
+    "@nelsonlaidev/ui": "workspace:*",
+    "@nelsonlaidev/utils": "workspace:*",
+    "lucide-react": "catalog:",
+    "motion": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@nelsonlaidev/typescript-config": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

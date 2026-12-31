@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "types": ["vite/client", "@nelsonlaidev/typescript-config/react"]
+  },
+  "extends": "@nelsonlaidev/typescript-config/react-library.json",
+  "include": ["**/*.ts", "**/*.tsx"]
+}

@@ -1,4 +1,4 @@
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
 import srcSets from 'virtual:home-artwork'
 
 // Match the hero's landscape, stacked and two-column layouts in both the preload and the image.

@@ -1,9 +1,10 @@
 import en from '@messages/en.json' with { type: 'json' }
+import { createRange } from '@nelsonlaidev/utils'
 
 import { expect, test } from '../fixtures/test'
 import { fulfillRpc, rejectRpc } from '../utils/rpc'
 
-const days = Array.from({ length: 180 }, (_, index) => ({
+const days = createRange(180).map((index) => ({
   date: new Date(Date.UTC(2026, 0, index + 1)).toISOString().slice(0, 10),
   value: index < 150 ? 1 : 2,
 }))

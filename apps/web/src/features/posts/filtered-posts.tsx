@@ -2,7 +2,9 @@ import './blog.css'
 
 import type { PostSummary } from './types'
 
-import { devices } from '@nelsonlaidev/brand/devices'
+import { devices } from '@nelsonlaidev/devices'
+import { Cartridge, PostIcon } from '@nelsonlaidev/devices/nl02'
+import { useDeviceEntry } from '@nelsonlaidev/devices/use-device-entry'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Link, useHydrated } from '@tanstack/react-router'
 import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, SearchIcon } from 'lucide-react'
@@ -12,11 +14,10 @@ import * as z from 'zod'
 import { primaryActionStyle } from '@/components/action-styles'
 import { catalogIcon, catalogSearch, stepControls } from '@/features/pages/info-layout'
 import { useCatalogSearch } from '@/features/pages/use-catalog-search'
-import { useDeviceEntry } from '@/features/pages/use-device-entry'
 import { indexSearchItem, searchScore } from '@/lib/search'
 import { m } from '@/paraglide/messages'
 
-import { Cartridge, postEdition, PostIcon } from './cartridge'
+import { postEdition } from './cartridge'
 
 const archive = z.object({
   slug: z.string().optional(),

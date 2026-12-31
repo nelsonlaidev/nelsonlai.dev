@@ -5,6 +5,7 @@ import { sessions, users } from '@nelsonlaidev/db/schema/auth'
 import { comments } from '@nelsonlaidev/db/schema/comments'
 import { guestbookMessages } from '@nelsonlaidev/db/schema/guestbook'
 import { moderationLogs } from '@nelsonlaidev/db/schema/moderation'
+import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray } from 'drizzle-orm'
 
@@ -132,7 +133,7 @@ test('user search keeps private text out of the URL and clears an empty filter',
 
 test('sorted member pages have no overlap and changing page size resets pagination', async ({ page }) => {
   const prefix = createId()
-  const accounts = Array.from({ length: 12 }, (_, i) => ({
+  const accounts = createRange(12).map((i) => ({
     id: createId(),
     name: `${prefix} ${String(12 - i).padStart(2, '0')}`,
     role: 'user',
