@@ -1,5 +1,5 @@
 import type { Session } from '@nelsonlaidev/auth'
-import type { useSiteTheme } from '@/hooks/use-site-theme'
+import type { ThemePreference } from '@nelsonlaidev/ui/components/theme-provider'
 
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
@@ -88,7 +88,9 @@ const account = [
 
 export type SettingsSection = (typeof preferences | typeof account)[number]['name']
 
-type SettingsDialogProps = Pick<ReturnType<typeof useSiteTheme>, 'theme' | 'changeTheme'> & {
+type SettingsDialogProps = {
+  theme: ThemePreference
+  changeTheme: (theme: ThemePreference) => void
   open: boolean
   section: SettingsSection | null
   onSectionChange: (section: SettingsSection | null) => void

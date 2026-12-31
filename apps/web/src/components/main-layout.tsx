@@ -1,12 +1,13 @@
+import type { ThemePreference } from '@nelsonlaidev/ui/components/theme-provider'
 import type { SitePanel } from '@/features/account/use-site-panels'
 
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { CatchBoundary, useSearch } from '@tanstack/react-router'
 import { createContext, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 
 import { useSitePanels } from '@/features/account/use-site-panels'
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
-import { useSiteTheme } from '@/hooks/use-site-theme'
 import { m } from '@/paraglide/messages'
 
 import { Footer } from './footer'
@@ -33,7 +34,7 @@ function useHasOpened(open: boolean) {
 
 export const SiteControlsContext = createContext<{
   dark: boolean
-  changeTheme: ReturnType<typeof useSiteTheme>['changeTheme']
+  changeTheme: (theme: ThemePreference) => void
   toggleTheme: () => void
   setPanel: (panel: SitePanel) => void
 } | null>(null)
@@ -42,7 +43,8 @@ SiteControlsContext.displayName = 'SiteControlsContext'
 export function MainLayout(props: { children: React.ReactNode }) {
   const { children } = props
   const { activePanel, setPanel, account, settings } = useSitePanels()
-  const { dark, theme, changeTheme, toggleTheme } = useSiteTheme()
+  const { theme, resolvedTheme, setTheme: changeTheme, toggleTheme } = useTheme()
+  const dark = resolvedTheme === 'dark'
   const searchAll = useSearch({ strict: false, select: (search) => search.searchAll })
   const showCommands = useHasOpened(activePanel === 'search' || !!searchAll)
   const showSettings = useHasOpened(settings.open)

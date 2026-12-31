@@ -11,6 +11,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@nelsonlaidev/ui/components/sidebar'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   CheckIcon,
@@ -25,7 +26,6 @@ import {
 import { SettingsDialog } from '@/features/account/settings-dialog'
 import { useSitePanels } from '@/features/account/use-site-panels'
 import { UserMenu } from '@/features/auth/user-menu'
-import { useSiteTheme } from '@/hooks/use-site-theme'
 import { changeLocale, SHORT_LOCALE_LABELS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
 import { getLocale, locales } from '@/paraglide/runtime'
@@ -42,7 +42,8 @@ const ADMIN_LINKS = [
 export function AdminSidebar() {
   const locale = getLocale()
   const { settings, setPanel } = useSitePanels()
-  const { dark, theme, changeTheme, toggleTheme } = useSiteTheme()
+  const { theme, resolvedTheme, setTheme: changeTheme, toggleTheme } = useTheme()
+  const dark = resolvedTheme === 'dark'
   const { data: session } = authClient.useSession()
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { openMobile, setOpenMobile } = useSidebar()

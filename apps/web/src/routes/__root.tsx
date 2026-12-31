@@ -9,6 +9,7 @@ import geistLatinFont from '@fontsource-variable/geist/files/geist-latin-wght-no
 import geistMonoLatinFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
 import notoSansSC from '@fontsource-variable/noto-sans-sc/wght.css?url'
 import notoSansTC from '@fontsource-variable/noto-sans-tc/wght.css?url'
+import { getThemeScript, ThemeProvider } from '@nelsonlaidev/ui/components/theme-provider'
 import { Toaster } from '@nelsonlaidev/ui/components/toast'
 import { TooltipProvider } from '@nelsonlaidev/ui/components/tooltip'
 import { detentThemeProps, UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
@@ -139,13 +140,7 @@ function RootDocument(props: RootDocumentProps) {
       suppressHydrationWarning
     >
       <head>
-        <script>{`
-          try {
-            const theme = localStorage.getItem('theme')
-            const useDark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-            document.documentElement.dataset.theme = useDark ? 'dark' : 'light'
-          } catch {}
-        `}</script>
+        <script>{getThemeScript({ defaultTheme: 'light' })}</script>
         <HeadContent />
         {import.meta.env.PROD && ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID ? (
           <>
@@ -163,15 +158,17 @@ function RootDocument(props: RootDocumentProps) {
         ) : null}
       </head>
       <body>
-        <UIProvider translations={translations}>
-          <IntlProvider locale={locale} formats={INTL_FORMATS}>
-            <TooltipProvider>{children}</TooltipProvider>
-            {pendingHref && <NavigationSpinner key={pendingHref} />}
-            <ManualCopyDialog />
-            <Toaster timeout={4000} limit={3} />
-            <SignOutNotice />
-          </IntlProvider>
-        </UIProvider>
+        <ThemeProvider defaultTheme='light'>
+          <UIProvider translations={translations}>
+            <IntlProvider locale={locale} formats={INTL_FORMATS}>
+              <TooltipProvider>{children}</TooltipProvider>
+              {pendingHref && <NavigationSpinner key={pendingHref} />}
+              <ManualCopyDialog />
+              <Toaster timeout={4000} limit={3} />
+              <SignOutNotice />
+            </IntlProvider>
+          </UIProvider>
+        </ThemeProvider>
         <TanStackDevtools
           config={{ position: 'bottom-right' }}
           plugins={[
