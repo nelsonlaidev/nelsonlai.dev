@@ -20,7 +20,7 @@ export function Switch(props: SwitchProps) {
         'aria-invalid:ring-2',
         'data-[size=default]:h-5 data-[size=default]:w-9 data-[size=sm]:h-4 data-[size=sm]:w-7',
         'aria-invalid:border-destructive/50 aria-invalid:ring-destructive/40',
-        'data-checked:bg-primary data-unchecked:bg-muted-foreground/75',
+        'data-checked:bg-signal data-unchecked:bg-muted-foreground/75',
         'data-disabled:cursor-not-allowed data-disabled:opacity-50',
         className,
       )}

@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { brotliCompressSync, constants } from 'node:zlib'
 
 import { detent } from '@nelsonlaidev/ui/vite'
@@ -19,7 +18,19 @@ test('Detent scans runtime imports and their dependencies without including the 
   mkdirSync(path.join(root, 'src/tests'), { recursive: true })
   mkdirSync(path.join(root, 'shared'))
   const selectedCss = path.join(root, 'src/index.css')
-  writeFileSync(selectedCss, "@import '@nelsonlaidev/ui/base.css';\n@import './styles/ui.generated.css';")
+  const fullCss = path.join(root, 'src/full.css')
+  const articleCss = path.join(root, 'src/article.css')
+  const base = "@import 'tailwindcss' source(none);\n@import '@nelsonlaidev/ui/base.css';"
+  writeFileSync(selectedCss, `${base}\n@import './styles/ui.generated.css';`)
+  writeFileSync(fullCss, `${base}\n@import '@nelsonlaidev/ui/components.css';`)
+  writeFileSync(
+    articleCss,
+    `${base}
+    @import '@nelsonlaidev/ui/styles/input.css';
+    @import '@nelsonlaidev/ui/typography.css';
+    @import '@nelsonlaidev/ui/shiki.css';
+    @source inline('prose prose-lg prose-a:font-semibold');`,
+  )
   writeFileSync(
     path.join(root, 'src/app.tsx'),
     `
@@ -45,7 +56,8 @@ test('Detent scans runtime imports and their dependencies without including the 
       rolldownOptions: {
         input: {
           selected: selectedCss,
-          full: fileURLToPath(import.meta.resolve('@nelsonlaidev/ui/globals.css')),
+          full: fullCss,
+          article: articleCss,
         },
         output: { assetFileNames: '[name][extname]' },
       },
@@ -58,14 +70,28 @@ test('Detent scans runtime imports and their dependencies without including the 
   assert('output' in result)
   const selected = result.output.find((file) => file.fileName === 'selected.css')
   const full = result.output.find((file) => file.fileName === 'full.css')
+  const article = result.output.find((file) => file.fileName === 'article.css')
+  assert(article?.type === 'asset')
   assert(selected?.type === 'asset' && full?.type === 'asset')
 
   // Toast uses Spinner and Button, which gets its variants from button-styles.
   expect(selected.source).toContain('.animate-spin{')
   expect(selected.source).toContain('.shadow-key{')
   expect(selected.source).toContain(':read-only{')
-  for (const selector of ['.caption-bottom{', '.prose{', 'pre.shiki']) {
-    expect(full.source).toContain(selector)
+  expect(full.source).toContain('.caption-bottom{')
+  expect(selected.source).not.toContain('.caption-bottom{')
+  expect(article.source).toContain(':read-only{')
+  expect(article.source).not.toContain('.caption-bottom{')
+  // Tailwind sorts utilities by property, so the theme must follow the plugin defaults.
+  expect(
+    article.source
+      .toString()
+      .match(/--tw-prose-body:[^;}]+/g)
+      ?.at(-1),
+  ).toBe('--tw-prose-body:var(--copy)')
+  for (const selector of ['.prose{', '.prose-lg', '.prose-a\\:font-semibold', 'pre.shiki']) {
+    expect(article.source).toContain(selector)
+    expect(full.source).not.toContain(selector)
     expect(selected.source).not.toContain(selector)
   }
 

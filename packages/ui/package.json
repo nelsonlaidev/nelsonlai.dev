@@ -10,6 +10,7 @@
     "directory": "packages/ui"
   },
   "files": [
+    "ARTWORK.md",
     "dist",
     "src"
   ],
@@ -30,8 +31,9 @@
       "types": "./dist/vite.d.ts",
       "import": "./dist/vite.js"
     },
-    "./globals.css": "./src/styles/globals.css",
+    "./mark.svg": "./src/mark.svg",
     "./base.css": "./src/styles/base.css",
+    "./components.css": "./src/styles/components.css",
     "./styles/*.css": "./dist/styles/*.css",
     "./typography.css": "./src/styles/typography.css",
     "./shiki.css": "./src/styles/shiki.css"
@@ -48,9 +50,11 @@
   "dependencies": {
     "@ark-ui/react": "catalog:",
     "@base-ui/react": "catalog:",
+    "@tailwindcss/typography": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "merge-refs": "catalog:",
+    "react-dropzone": "catalog:",
     "recharts": "catalog:",
     "tailwindcss": "catalog:"
   },

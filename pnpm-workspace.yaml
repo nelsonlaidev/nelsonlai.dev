@@ -52,6 +52,7 @@ catalog:
     '@shikijs/transformers': 4.6.1
     '@storybook/addon-docs': 11.0.4
     '@storybook/react-vite': 11.0.4
+    '@tailwindcss/typography': 0.5.20
     '@tailwindcss/vite': 4.3.5
     '@tanstack/devtools-vite': 0.8.7
     '@tanstack/react-devtools': 0.10.15
@@ -115,6 +116,7 @@ catalog:
     pg: 8.23.1
     playwright: 1.66.0
     react-dom: 19.3.1
+    react-dropzone: 20.2.3
     react-email: 6.11.20
     react: 19.3.1
     recharts: 3.11.3

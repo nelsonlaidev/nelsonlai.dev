@@ -1,7 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["node"],
-    "paths": { "@nelsonlaidev/ui/cn": ["./src/cn.ts"] }
+    "types": ["node", "vite/client"]
   },
   "extends": "@nelsonlaidev/typescript-config/react-library.json",
   "include": ["src", "tsdown.config.ts"]

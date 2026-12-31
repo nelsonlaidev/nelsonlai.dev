@@ -7,6 +7,7 @@ export default defineConfig({
   entry: ['src/cn.ts', 'src/vite.ts', 'src/components/*.tsx', 'src/components/button-styles.ts'],
   format: 'esm',
   platform: 'neutral',
+  loader: { '.svg': 'text' },
   deps: { neverBundle: [/^node:/] },
   target: 'es2022',
   unbundle: true,

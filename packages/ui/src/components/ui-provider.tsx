@@ -1,4 +1,4 @@
-import { createContext, use } from 'react'
+import { createContext, use, useMemo } from 'react'
 
 export type UITranslations = {
   notifications?: string
@@ -10,7 +10,17 @@ export type UITranslations = {
   toggleSidebar: string
 }
 
-const UITranslationsContext = createContext<UITranslations | undefined>(undefined)
+const defaultTranslations: Required<UITranslations> = {
+  notifications: 'Notifications',
+  loading: 'Loading',
+  close: 'Close',
+  treeView: 'Files',
+  sidebarTitle: 'Navigation',
+  sidebarDescription: 'Browse pages.',
+  toggleSidebar: 'Toggle sidebar',
+}
+
+const UITranslationsContext = createContext<Partial<UITranslations>>({})
 UITranslationsContext.displayName = 'UITranslationsContext'
 
 export type DetentTheme = 'light' | 'dark'
@@ -37,24 +47,21 @@ export function UITheme(props: React.ComponentProps<'div'> & { theme: DetentThem
 
 type UIProviderProps = {
   children: React.ReactNode
-  translations: UITranslations
+  translations: Partial<UITranslations>
 }
 
 export function UIProvider(props: UIProviderProps) {
   const { children, translations } = props
 
-  return <UITranslationsContext value={translations}>{children}</UITranslationsContext>
+  const parent = use(UITranslationsContext)
+  const labels = useMemo(() => ({ ...parent, ...translations }), [parent, translations])
+
+  return <UITranslationsContext value={labels}>{children}</UITranslationsContext>
 }
 
 export function useUITranslation(key: keyof UITranslations, override?: string, required = true) {
   const translations = use(UITranslationsContext)
 
   if (override !== undefined || !required) return override
-  // Preserve the viewport's original default for apps without this optional label.
-  if (key === 'notifications') return translations?.notifications ?? 'Notifications'
-  if (translations === undefined) {
-    throw new Error(`A default UI label for "${key}" requires <UIProvider>. Provide translations or an explicit label.`)
-  }
-
-  return translations[key]
+  return translations[key] ?? defaultTranslations[key]
 }

@@ -61,7 +61,7 @@ export function TreeViewNode(props: TreeViewNodeProps) {
         <TreeViewPrimitive.Branch>
           <TreeViewPrimitive.BranchControl
             className={cn(
-              'group flex detent-item items-center justify-between rounded-md px-2.5 py-2 text-caption/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2',
+              'group flex detent-item items-center justify-between rounded-md px-2.5 py-2 text-caption/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-selected:bg-accent',
               classNames?.branchControl,
             )}
           >
@@ -75,7 +75,7 @@ export function TreeViewNode(props: TreeViewNodeProps) {
             </TreeViewPrimitive.BranchIndicator>
             <TreeViewPrimitive.BranchText
               className={cn(
-                'flex min-w-0 items-start gap-2 [&>svg]:mt-0.5 [&>svg]:text-muted-foreground',
+                'flex min-w-0 items-start gap-2 [&>svg]:mt-0.5 [&>svg]:text-muted-foreground group-data-selected:[&>svg]:text-signal-ink',
                 classNames?.branchText,
               )}
             >
@@ -95,6 +95,7 @@ export function TreeViewNode(props: TreeViewNodeProps) {
               // The indent guide is the first child. Draw an elbow for each row and continue the line between siblings.
               '*:not-first:relative *:not-first:before:pointer-events-none *:not-first:before:absolute *:not-first:before:top-0 *:not-first:before:left-(--tree-guide,-.25rem)',
               '*:not-first:before:h-[calc(var(--tree-height,2.25rem)/2)] *:not-first:before:w-(--elbow,.84em) *:not-first:before:rounded-bl-[6px] *:not-first:before:border-b *:not-first:before:border-l *:not-first:before:border-(--tree-line,var(--border))',
+              '*:not-first:data-selected:before:w-1',
               '*:not-first:not-last:after:pointer-events-none *:not-first:not-last:after:absolute *:not-first:not-last:after:top-[calc(var(--tree-height,2.25rem)/2-6px)] *:not-first:not-last:after:bottom-0 *:not-first:not-last:after:left-(--tree-guide,-.25rem) *:not-first:not-last:after:border-l *:not-first:not-last:after:border-(--tree-line,var(--border))',
               classNames?.branchContent,
             )}
@@ -117,12 +118,12 @@ export function TreeViewNode(props: TreeViewNodeProps) {
           aria-label={item?.['aria-label']}
           title={item?.title}
           className={cn(
-            'relative detent-item rounded-md px-2.5 py-2 text-caption/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-selected:bg-accent data-selected:shadow-selected',
+            'relative detent-item rounded-md px-2.5 py-2 text-caption/5 wrap-anywhere hover:bg-accent hover:text-accent-foreground focus-visible:-outline-offset-2 data-selected:bg-accent',
             classNames?.item,
           )}
         >
           {item?.children ?? (
-            <TreeViewPrimitive.ItemText className='flex min-w-0 items-start gap-2 [&>svg]:text-muted-foreground'>
+            <TreeViewPrimitive.ItemText className='flex min-w-0 items-start gap-2 [&>svg]:text-muted-foreground data-selected:[&>svg]:text-signal-ink'>
               <FileIcon aria-hidden='true' className='mt-0.5 size-4 shrink-0' />
               <span className='min-w-0 wrap-anywhere'>{node.name}</span>
             </TreeViewPrimitive.ItemText>

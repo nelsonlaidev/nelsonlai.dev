@@ -1,3 +1,4 @@
+@import 'tailwindcss' source(none);
 @import '@nelsonlaidev/ui/base.css';
 @import '@nelsonlaidev/ui/typography.css';
 @import '@nelsonlaidev/ui/shiki.css';
@@ -6,6 +7,45 @@
 @source '../**/*.{ts,tsx}';
 @source not '../tests';
 @source '../../../../packages/brand/src/**/*.{ts,tsx}';
+
+@custom-variant compact-tree {
+  @media (pointer: coarse), (width <= 700px) {
+    @slot;
+  }
+}
+
+@custom-variant short-phone {
+  @media (width <= 540px) and (500px < height <= 720px) {
+    @slot;
+  }
+}
+
+@custom-variant short-screen {
+  @media (height <= 500px) {
+    @slot;
+  }
+}
+
+@custom-variant phone-landscape {
+  @media (640px <= width <= 940px) and (height <= 500px) {
+    @slot;
+  }
+}
+
+@theme {
+  --text-admin-xs: 12px;
+  --text-admin-sm: 13px;
+  --text-admin-md: 14px;
+  --text-admin-lg: 15px;
+
+  --animate-like-settle: like-settle 0.6s ease-out both;
+  --animate-like-bubble: like-bubble 0.65s ease-out;
+  --animate-like-ripple: like-ripple 0.65s ease-out both;
+}
+
+@theme inline {
+  --shadow-locale-menu: 0 7px 28px #0002, 0 1px 3px #0001;
+}
 
 /* CJK text uses normal spacing unless the element has its own tracking. */
 @layer base {
@@ -111,23 +151,33 @@
   --control-height: 3rem;
 }
 
-@keyframes popup-in {
+@keyframes like-settle {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 
-@keyframes popup-out {
+@keyframes like-bubble {
+  15% {
+    opacity: 0.8;
+  }
   to {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(-17px);
   }
 }
 
-@media (width <= 840px), (pointer: coarse) {
-  input[type='search'] {
-    font-size: 16px;
+@keyframes like-ripple {
+  from {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
   }
 }
 
@@ -143,34 +193,13 @@
 
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
-    [data-slot='dialog-content'][data-variant='panel']:not([data-shared])[data-open] {
-      animation: var(--dialog-enter, surface-in var(--surface-duration) var(--motion-out));
-    }
-    [data-slot='dialog-content'][data-variant='panel']:not([data-shared], #mobile-navigation)[data-closed] {
-      pointer-events: none;
-      animation: popup-out var(--small) ease-in forwards;
+    #mobile-navigation[data-closed] {
+      pointer-events: auto;
+      animation: none;
     }
     #mobile-navigation:not([data-dragging], [data-closing]) {
       transition: translate var(--small) var(--motion-out);
     }
-    [data-slot='dialog-overlay']:has(~ [data-variant='panel']:not([data-shared]))[data-open] {
-      animation: surface-fade var(--small) ease-out;
-    }
-    [data-slot='dialog-overlay']:has(~ [data-variant='panel']:not([data-shared]))[data-closed] {
-      animation: surface-fade var(--small) ease-out reverse forwards;
-    }
-  }
-}
-
-@keyframes surface-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes surface-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.987);
   }
 }
 

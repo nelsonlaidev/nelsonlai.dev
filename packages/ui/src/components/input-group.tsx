@@ -146,15 +146,21 @@ export function InputGroupText(props: InputGroupTextProps) {
   )
 }
 
-const inputGroupControl =
-  'flex-1 rounded-none border-0 bg-transparent shadow-none outline-none disabled:bg-transparent aria-invalid:ring-0'
-
 type InputGroupInputProps = React.ComponentProps<'input'>
 
 export function InputGroupInput(props: InputGroupInputProps) {
   const { className, ...rest } = props
 
-  return <Input data-slot='input-group-control' className={cn(inputGroupControl, className)} {...rest} />
+  return (
+    <Input
+      data-slot='input-group-control'
+      className={cn(
+        'flex-1 rounded-none border-0 bg-transparent shadow-none outline-none disabled:bg-transparent aria-invalid:ring-0',
+        className,
+      )}
+      {...rest}
+    />
+  )
 }
 
 type InputGroupTextareaProps = React.ComponentProps<'textarea'>
@@ -163,6 +169,13 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
   const { className, ...rest } = props
 
   return (
-    <Textarea data-slot='input-group-control' className={cn(inputGroupControl, 'resize-none', className)} {...rest} />
+    <Textarea
+      data-slot='input-group-control'
+      className={cn(
+        'flex-1 resize-none rounded-none border-0 bg-transparent shadow-none outline-none disabled:bg-transparent aria-invalid:ring-0',
+        className,
+      )}
+      {...rest}
+    />
   )
 }

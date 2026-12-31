@@ -170,8 +170,24 @@ const choiceItemClassName = cn(
   '[&_svg]:pointer-events-none [&_svg]:shrink-0',
   "[&_svg:not([class*='size-'])]:size-4",
 )
-const choiceIndicatorClassName =
-  'pointer-events-none absolute right-2 flex size-4 items-center justify-center text-signal-ink'
+
+type ChoiceIndicatorProps = {
+  'data-slot': string
+  children: React.ReactNode
+}
+
+function ChoiceIndicator(props: ChoiceIndicatorProps) {
+  const { 'data-slot': dataSlot, children } = props
+
+  return (
+    <span
+      className='pointer-events-none absolute right-2 flex size-4 items-center justify-center text-signal-ink'
+      data-slot={dataSlot}
+    >
+      {children}
+    </span>
+  )
+}
 
 type DropdownMenuCheckboxItemProps = {
   inset?: boolean
@@ -188,11 +204,11 @@ export function DropdownMenuCheckboxItem(props: DropdownMenuCheckboxItemProps) {
       checked={checked}
       {...rest}
     >
-      <span className={choiceIndicatorClassName} data-slot='dropdown-menu-checkbox-item-indicator'>
+      <ChoiceIndicator data-slot='dropdown-menu-checkbox-item-indicator'>
         <MenuPrimitive.CheckboxItemIndicator>
           <CheckIcon aria-hidden='true' />
         </MenuPrimitive.CheckboxItemIndicator>
-      </span>
+      </ChoiceIndicator>
       {children}
     </MenuPrimitive.CheckboxItem>
   )
@@ -219,7 +235,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
       className={cn(choiceItemClassName, className)}
       {...rest}
     >
-      <span className={choiceIndicatorClassName} data-slot='dropdown-menu-radio-item-indicator'>
+      <ChoiceIndicator data-slot='dropdown-menu-radio-item-indicator'>
         <MenuPrimitive.RadioItemIndicator>
           {indicator === 'dot' ? (
             <span className='block size-1.75 rounded-full bg-signal forced-colors:bg-[Highlight]' />
@@ -227,7 +243,7 @@ export function DropdownMenuRadioItem(props: DropdownMenuRadioItemProps) {
             <CheckIcon aria-hidden='true' />
           )}
         </MenuPrimitive.RadioItemIndicator>
-      </span>
+      </ChoiceIndicator>
       {children}
     </MenuPrimitive.RadioItem>
   )

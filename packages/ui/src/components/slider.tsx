@@ -23,7 +23,7 @@ export function Slider(props: SliderProps) {
       </div>
       <Primitive.Control className='flex h-11 w-full touch-none items-center group-data-disabled/slider:cursor-not-allowed'>
         <Primitive.Track className='relative h-1 w-full rounded-full bg-input'>
-          <Primitive.Indicator className='rounded-full bg-foreground' />
+          <Primitive.Indicator className='rounded-full bg-signal' />
           <Primitive.Thumb
             getAriaValueText={unit ? (formatted) => `${formatted} ${unit}` : undefined}
             className='size-5 rounded-full border border-input bg-panel shadow-key has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring dark:border-foreground/65 dark:bg-foreground'

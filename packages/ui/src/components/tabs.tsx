@@ -67,7 +67,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
         'relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-3 py-1 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,color,opacity]',
         'group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start',
         'disabled:pointer-events-none disabled:opacity-50',
-        'has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5',
+        'has-data-[icon=inline-end]:pe-2.5 has-data-[icon=inline-start]:ps-2.5',
         'aria-disabled:pointer-events-none aria-disabled:opacity-50',
         'text-muted-foreground hover:text-foreground',
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",

@@ -57,8 +57,8 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
         data-slot='alert-dialog-content'
         data-size={size}
         className={cn(
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full -translate-1/2 gap-6 overflow-y-auto overscroll-contain rounded-2xl bg-popover p-5 text-popover-foreground shadow-dialog duration-(--control) ease-detent outline-none sm:p-6',
-          'max-w-xs',
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xs -translate-1/2 gap-6',
+          'overflow-y-auto overscroll-contain rounded-2xl bg-popover p-5 wrap-anywhere text-popover-foreground shadow-dialog duration-(--control) ease-detent outline-none sm:p-6',
           'sm:data-[size=default]:max-w-lg',
           'data-open:animate-enter data-open:[--enter-scale:.98]',
           'data-closed:animate-exit data-closed:[--exit-scale:.98]',
@@ -79,10 +79,9 @@ export function AlertDialogHeader(props: AlertDialogHeaderProps) {
     <div
       data-slot='alert-dialog-header'
       className={cn(
-        'grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center',
-        'has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6',
-        'sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left',
-        'sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]',
+        'grid grid-cols-1 place-items-center gap-x-6 gap-y-1.5 text-center',
+        'sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-start',
+        'sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-cols-[auto_minmax(0,1fr)]',
         className,
       )}
       {...rest}
@@ -136,11 +135,7 @@ export function AlertDialogTitle(props: AlertDialogTitleProps) {
   return (
     <AlertDialogPrimitive.Title
       data-slot='alert-dialog-title'
-      className={cn(
-        'font-sans text-lg font-semibold tracking-tight text-balance',
-        'sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
-        className,
-      )}
+      className={cn('font-sans text-lg font-semibold tracking-tight text-balance', className)}
       {...rest}
     />
   )

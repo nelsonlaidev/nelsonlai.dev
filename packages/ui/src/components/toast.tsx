@@ -207,7 +207,7 @@ function ToastIcon(props: ToastIconProps) {
   )
 }
 
-function ToastList(props: { timeout?: number }) {
+function ToastList() {
   const { toasts, close } = ToastPrimitive.useToastManager()
 
   // Base UI hides overflow temporarily. Retire it so old notices cannot reappear.
@@ -217,34 +217,19 @@ function ToastList(props: { timeout?: number }) {
     }
   }, [toasts, close])
 
-  return toasts.map((toastItem) => {
-    const compact =
-      toastItem.type === 'success' &&
-      !toastItem.description &&
-      !toastItem.actionProps &&
-      (toastItem.timeout ?? props.timeout) !== 0
-    return (
-      <Toast
-        className={cn(
-          compact &&
-            'border-transparent bg-foreground text-background **:data-[slot=toast-title]:font-medium **:data-[slot=toast-icon]:[&_svg]:text-current',
-        )}
-        key={toastItem.id}
-        toast={toastItem}
-        swipeDirection={['left', 'right']}
-      >
-        <ToastContent>
-          <ToastIcon type={toastItem.type} />
-          <div className='flex min-w-0 flex-1 flex-col gap-1'>
-            <ToastTitle />
-            <ToastDescription />
-          </div>
-          <ToastAction />
-          {!compact && <ToastClose />}
-        </ToastContent>
-      </Toast>
-    )
-  })
+  return toasts.map((toastItem) => (
+    <Toast key={toastItem.id} toast={toastItem} swipeDirection={['left', 'right']}>
+      <ToastContent>
+        <ToastIcon type={toastItem.type} />
+        <div className='flex min-w-0 flex-1 flex-col gap-1'>
+          <ToastTitle />
+          <ToastDescription />
+        </div>
+        <ToastAction />
+        <ToastClose />
+      </ToastContent>
+    </Toast>
+  ))
 }
 
 type ToasterProps = ToastPrimitive.Provider.Props
@@ -258,7 +243,7 @@ export function Toaster(props: ToasterProps) {
       {children}
       <ToastPortal>
         <ToastViewport aria-label={label}>
-          <ToastList timeout={rest.timeout} />
+          <ToastList />
         </ToastViewport>
       </ToastPortal>
     </ToastProvider>
