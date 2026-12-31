@@ -1,4 +1,5 @@
 export const SITE = {
+  themeColor: { light: '#fcfcfc', dark: '#101011' },
   name: 'Nelson Lai',
   domain: 'nelsonlai.dev',
   author: 'Nelson Lai',

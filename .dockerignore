@@ -8,7 +8,7 @@
 !apps/web/
 !packages/
 
-# Git metadata for the Sentry release SHA
+# Git metadata for the build SHA (exclude object history)
 !.git/HEAD
 !.git/packed-refs
 !.git/refs/heads/

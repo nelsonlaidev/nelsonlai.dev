@@ -1,7 +1,7 @@
 import type { Locale } from '@/paraglide/runtime'
 
-import { Logo } from '@nelsonlaidev/brand/logo'
 import { cn } from '@nelsonlaidev/ui/cn'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ExternalLinkIcon } from 'lucide-react'
@@ -54,7 +54,7 @@ export const Route = createFileRoute('/_main/brand')({
       pathname: '/brand',
       locale: getLocale(),
     } as const
-    return createSeoHead({ ...page, jsonLd: createJsonLdWebPage(page) })
+    return createSeoHead({ ...page, jsonLd: createJsonLdWebPage })
   },
   component: BrandPage,
 })
@@ -103,7 +103,7 @@ function BrandPage() {
   const current = pages[index]
   if (!current) return null
   const { id, path, socialTitle: previewTitle, description, ogVersion } = current
-  const url = getOgImagePath(path, locale, 'webp', ogVersion)
+  const url = getOgImagePath(path, locale, ogVersion)
   const image = <img src={url} width={1200} height={630} alt={previewTitle} className='w-full' />
 
   function change(part: Selection) {
@@ -247,8 +247,8 @@ function BrandPage() {
             </div>
           </fieldset>
           <a
-            href={getOgImagePath(path, locale, 'jpg', ogVersion)}
-            download={`nelson-lai-${id}-${locale}.jpg`}
+            href={url}
+            download={`nelson-lai-${id}-${locale}.webp`}
             className={cn(primaryActionStyle, 'mt-[.36rem] max-[901px]:h-12 max-[901px]:self-end')}
           >
             <DownloadIcon aria-hidden='true' />

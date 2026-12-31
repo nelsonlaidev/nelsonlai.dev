@@ -40,12 +40,7 @@ export const Route = createFileRoute('/_main/uses')({
       description: page.description,
       pathname,
       locale,
-      jsonLd: createJsonLdWebPage({
-        title: page.title,
-        description: page.description,
-        pathname,
-        locale,
-      }),
+      jsonLd: createJsonLdWebPage,
     })
   },
   component: RouteComponent,

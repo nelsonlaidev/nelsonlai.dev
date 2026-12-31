@@ -9,6 +9,7 @@ import geistLatinFont from '@fontsource-variable/geist/files/geist-latin-wght-no
 import geistMonoLatinFont from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url'
 import notoSansSC from '@fontsource-variable/noto-sans-sc/wght.css?url'
 import notoSansTC from '@fontsource-variable/noto-sans-tc/wght.css?url'
+import { createIconLinks } from '@nelsonlaidev/seo'
 import { getThemeScript, ThemeProvider } from '@nelsonlaidev/ui/components/theme-provider'
 import { Toaster } from '@nelsonlaidev/ui/components/toast'
 import { TooltipProvider } from '@nelsonlaidev/ui/components/tooltip'
@@ -27,6 +28,7 @@ import { Receiver } from '@/components/receiver'
 import { ENV } from '@/env'
 import { SignOutNotice } from '@/features/auth/use-sign-out'
 import { analyticsFilter, useAnalytics } from '@/lib/analytics'
+import { alternateLocaleMeta, themeMeta } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 import { getLocalizedUrl } from '@/lib/url'
 
@@ -68,14 +70,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         { rel: 'stylesheet', href: appCss },
         ...(loadBothChineseFonts || locale === 'zh-TW' ? [{ rel: 'stylesheet', href: notoSansTC }] : []),
         ...(loadBothChineseFonts || locale === 'zh-CN' ? [{ rel: 'stylesheet', href: notoSansSC }] : []),
-        { rel: 'icon', href: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
-        { rel: 'icon', href: '/favicon-64x64.png', sizes: '64x64', type: 'image/png' },
-        { rel: 'icon', href: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
-        { rel: 'icon', href: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-        { rel: 'icon', href: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-        { rel: 'icon', href: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
-        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
-        { rel: 'manifest', href: '/site.webmanifest' },
+        ...createIconLinks(),
         {
           rel: 'alternate',
           type: 'application/rss+xml',
@@ -125,6 +120,10 @@ function RootDocument(props: RootDocumentProps) {
 
   useAnalytics()
 
+  const alternateLocales = useRouterState({
+    select: (state) => alternateLocaleMeta(state.matches.flatMap((match) => match.links ?? [])),
+  })
+
   const pendingHref = useRouterState({
     select: (state) =>
       state.status === 'pending' && state.resolvedLocation && state.location.href !== state.resolvedLocation.href
@@ -142,6 +141,13 @@ function RootDocument(props: RootDocumentProps) {
       <head>
         <script>{getThemeScript({ defaultTheme: 'light' })}</script>
         <HeadContent />
+        {/* Route metadata deduplicates tags by name, including theme colors with different media queries. */}
+        {alternateLocales.map((meta) => (
+          <meta key={meta.content} {...meta} />
+        ))}
+        {themeMeta.map((meta) => (
+          <meta key={meta.media} {...meta} />
+        ))}
         {import.meta.env.PROD && ENV.UMAMI_URL && ENV.UMAMI_WEBSITE_ID ? (
           <>
             <script>{analyticsFilter}</script>
@@ -150,9 +156,6 @@ function RootDocument(props: RootDocumentProps) {
               defer
               data-website-id={ENV.UMAMI_WEBSITE_ID}
               data-before-send='umamiBeforeSend'
-              data-do-not-track='true'
-              data-exclude-search='true'
-              data-exclude-hash='true'
             />
           </>
         ) : null}

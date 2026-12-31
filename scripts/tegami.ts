@@ -8,8 +8,7 @@ const paper = tegami({
       repo: 'nelsonlaidev/nelsonlai.dev',
       versionPr: {
         create() {
-          const version = this.graph.get('npm:@nelsonlaidev/ui')?.version
-          return { title: version ? `chore: release ${version}` : 'chore: release' }
+          return { title: 'chore: release packages' }
         },
         commit({ type }) {
           return { title: type === 'version-packages' ? 'chore: version package' : 'chore: update publish lockfile' }

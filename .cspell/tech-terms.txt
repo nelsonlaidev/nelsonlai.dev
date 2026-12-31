@@ -21,6 +21,7 @@ oklch
 prefs
 tanstackstart
 techstack
+tmpfs
 unstub
 valuenow
 valuetext

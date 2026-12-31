@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  GIT_COMMIT_SHA: ${{ github.sha }}
   SITE_URL: http://localhost:3000
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/nelsonlaidev
   UPSTASH_REDIS_REST_URL: http://localhost:8079

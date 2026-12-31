@@ -49,7 +49,7 @@ export const Route = createFileRoute('/_main/design/')({
       pathname: '/design',
       locale: getLocale(),
     } as const
-    return createSeoHead({ ...page, jsonLd: createJsonLdWebPage(page) })
+    return createSeoHead({ ...page, jsonLd: createJsonLdWebPage })
   },
   component: DesignPage,
 })

@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_main/privacy')({
       pathname,
       locale,
     } as const
-    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage(metadata) })
+    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage })
   },
   component: RouteComponent,
 })

@@ -1,0 +1,67 @@
+{
+  "name": "@nelsonlaidev/seo",
+  "version": "0.0.0",
+  "description": "SEO metadata, JSON-LD, sitemaps, robots.txt, and web manifests for multilingual sites.",
+  "license": "MIT",
+  "author": "Nelson Lai <me@nelsonlai.dev>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nelsonlaidev/nelsonlai.dev.git",
+    "directory": "packages/seo"
+  },
+  "files": [
+    "ARTWORK.md",
+    "dist",
+    "icons"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./json-ld": {
+      "types": "./dist/json-ld.d.ts",
+      "import": "./dist/json-ld.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch --no-clean",
+    "prepack": "pnpm run build",
+    "test:unit": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "schema-dts": "catalog:",
+    "sitemap": "catalog:"
+  },
+  "devDependencies": {
+    "@nelsonlaidev/typescript-config": "catalog:",
+    "@total-typescript/ts-reset": "catalog:",
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": "^8.4.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  }
+}

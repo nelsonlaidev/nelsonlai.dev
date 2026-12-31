@@ -1,4 +1,5 @@
 import { SiGithub } from '@icons-pack/react-simple-icons'
+import { createCollectionPage } from '@nelsonlaidev/seo/json-ld'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
@@ -15,7 +16,7 @@ import { displayCase, projectCaption } from '@/features/projects/catalog'
 import { ProjectCard } from '@/features/projects/project-card'
 import { ProjectPreview } from '@/features/projects/project-header'
 import { projectIndexOptions } from '@/features/projects/project-index'
-import { createJsonLdCollectionPage } from '@/lib/json-ld'
+import { webSite } from '@/lib/json-ld'
 import { indexSearchItem, searchScore } from '@/lib/search'
 import { createSeoHead } from '@/lib/seo'
 import { SITE } from '@/lib/site'
@@ -46,21 +47,21 @@ export const Route = createFileRoute('/_main/projects/')({
       description: page.description,
       pathname,
       locale,
-      jsonLd: createJsonLdCollectionPage({
-        title: page.title,
-        description: page.description,
-        pathname,
-        locale,
-        items: projects.map((project) => ({
-          item: {
-            '@type': project.schemaType,
-            name: project.title,
-            description: project.description,
-            url: getLocalizedUrl(`/projects/${project.slug}`, locale),
-            dateCreated: project.dateCreated,
-          },
-        })),
-      }),
+      jsonLd: (metadata) =>
+        createCollectionPage({
+          ...metadata,
+          '@id': metadata.url,
+          isPartOf: webSite,
+          items: projects.map((project) => ({
+            item: {
+              '@type': project.schemaType,
+              name: project.title,
+              description: project.description,
+              url: getLocalizedUrl(`/projects/${project.slug}`, locale),
+              dateCreated: project.dateCreated,
+            },
+          })),
+        }),
     })
   },
   component: RouteComponent,

@@ -18,8 +18,6 @@ export default defineConfig({
     // A share preview's explicit base language takes precedence over browser preferences.
     { match: `/*\\?previewLocale=${baseLocale}`, strategy: ['url'] },
     { match: '/rss.xml', strategy: ['baseLocale'] },
-    { match: '/og/image.jpg', strategy: ['url'] },
-    { match: '/og/:path(.*)/image.jpg', strategy: ['url'] },
     { match: '/og/image.webp', strategy: ['url'] },
     { match: '/og/:path(.*)/image.webp', strategy: ['url'] },
     {

@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "types": ["@total-typescript/ts-reset"],
+    "tsBuildInfoFile": "./node_modules/.cache/tsconfig.tsbuildinfo"
+  },
+  "extends": "@nelsonlaidev/typescript-config/library.json",
+  "include": ["src", "tsdown.config.ts"]
+}

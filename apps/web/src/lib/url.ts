@@ -11,5 +11,5 @@ export function getLocalizedUrl(pathname: `/${string}`, locale: Locale) {
 }
 
 export function getOgImageUrl(pathname: `/${string}`, locale: Locale, revision?: string) {
-  return new URL(getOgImagePath(pathname, locale, 'webp', revision), ENV.SITE_URL).href
+  return new URL(getOgImagePath(pathname, locale, revision), ENV.SITE_URL).href
 }

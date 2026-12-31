@@ -39,13 +39,13 @@ test('share images serve supported formats and reject missing pages', async ({ r
   expect(image.headers()['content-type']).toBe('image/webp')
   const bytes = await image.body()
   expect(bytes.toString('ascii', 8, 12)).toBe('WEBP')
-  const missingPage = await request.get('/og/missing-page/image.jpg')
+  const missingPage = await request.get('/og/missing-page/image.webp')
   expect(missingPage.status()).toBe(404)
-  const invalidFormat = await request.get('/og/about/image.png')
+  const invalidFormat = await request.get('/og/about/image.jpg')
   expect(invalidFormat.status()).toBe(404)
 })
 
-test('article share cards render both versioned formats without a logo fallback', async ({ page, request }) => {
+test('article share cards serve versioned WebP images', async ({ page, request }) => {
   await page.goto('/blog/php')
   const image = await page
     .locator('meta[property="og:image"]')
@@ -54,12 +54,9 @@ test('article share cards render both versioned formats without a logo fallback'
   const url = new URL(image)
   expect(url.pathname).toBe('/og/blog/php/image.webp')
   expect(url.searchParams.get('v')).toBeTruthy()
-  const [webp, jpg] = await Promise.all([request.get(image), request.get(image.replace('image.webp', 'image.jpg'))])
-  for (const response of [webp, jpg]) {
-    expect(response.status()).toBe(200)
-    expect(response.headers()['cache-control']).toContain('s-maxage=604800')
-  }
-  const [webpBytes, jpgBytes] = await Promise.all([webp.body(), jpg.body()])
-  expect(webpBytes.toString('ascii', 8, 12)).toBe('WEBP')
-  expect(jpgBytes.subarray(0, 3)).toEqual(Buffer.from([255, 216, 255]))
+  const response = await request.get(image)
+  await expect(response).toBeOK()
+  expect(response.headers()['cache-control']).toContain('s-maxage=604800')
+  const bytes = await response.body()
+  expect(bytes.toString('ascii', 8, 12)).toBe('WEBP')
 })

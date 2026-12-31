@@ -58,6 +58,8 @@ Use the same filename in each locale directory. Translate `title` and `descripti
 
 ## Container builds
 
+Docker and local builds use `git rev-parse --verify HEAD` unless you supply a full `GIT_COMMIT_SHA` as a build argument or environment variable. Docker only needs HEAD and refs from the checkout. Sentry and source map uploads use the full SHA. Open Graph image URLs use the first 12 characters. Without a SHA, image URLs omit the version and source map uploads require an explicit SHA.
+
 The Docker build expects a temporary repository-root `.env` supplied by the build environment. The development file in `apps/web` is excluded from the build context. Use the web schema to supply the public site URL and any enabled public analytics settings. Supply runtime credentials separately at deployment. Keep the root file out of version control, use a trusted builder and pass the optional source map token through the existing BuildKit secret.
 
 ## Verify changes

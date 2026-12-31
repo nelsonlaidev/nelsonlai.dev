@@ -1,10 +1,6 @@
-import type { SitemapItemLoose } from 'sitemap'
-
-import { Readable } from 'node:stream'
-
+import { createSitemapResponse, EnumChangefreq } from '@nelsonlaidev/seo/server'
 import { createFileRoute } from '@tanstack/react-router'
 import { allPages, allProjects } from 'content-collections'
-import { EnumChangefreq, ErrorLevel, SitemapStream, streamToPromise } from 'sitemap'
 
 import { postFeedCacheControl, publishedPosts } from '@/features/posts/posts.server'
 import { getLocalizedUrl } from '@/lib/url'
@@ -67,34 +63,7 @@ export const Route = createFileRoute('/sitemap.xml')({
           ].map((entry) => ({ ...entry, locale, url: getLocalizedUrl(entry.pathname, locale) }))
         })
 
-        const alternatives = new Map<string, Array<{ lang: string; url: string }>>()
-        for (const { pathname, locale, url } of entries) {
-          const links = alternatives.get(pathname) ?? []
-          links.push({ lang: locale, url })
-          alternatives.set(pathname, links)
-        }
-
-        const urls: SitemapItemLoose[] = entries.map(({ url, updatedAt, frequency, priority, pathname }) => ({
-          url,
-          lastmod: updatedAt && Number.isFinite(Date.parse(updatedAt)) ? updatedAt : undefined,
-          changefreq: frequency,
-          priority,
-          links: alternatives.get(pathname),
-        }))
-
-        const stream = new SitemapStream({
-          level: ErrorLevel.THROW,
-          xmlns: { news: false, video: false, xhtml: true, image: false },
-        })
-
-        const xml = await streamToPromise(Readable.from(urls).pipe(stream))
-
-        return new Response(xml.toString(), {
-          headers: {
-            'Content-Type': 'application/xml; charset=utf-8',
-            'Cache-Control': postFeedCacheControl(),
-          },
-        })
+        return createSitemapResponse(entries, postFeedCacheControl())
       },
     },
   },

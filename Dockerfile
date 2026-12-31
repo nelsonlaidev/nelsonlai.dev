@@ -13,33 +13,32 @@ COPY packages/ ./packages/
 RUN turbo prune @nelsonlaidev/web --docker
 
 FROM tools AS build
+RUN apt-get update && apt-get install -y --no-install-recommends git \
+    && rm -rf /var/lib/apt/lists/*
 COPY --from=prune /app/out/json/ ./
 RUN --mount=type=cache,id=nelsonlaidev-pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir=/pnpm/store
 COPY --from=prune /app/out/full/ ./
 
 ARG TARGETARCH
-ARG SENTRY_RELEASE
-RUN --mount=type=bind,source=.,target=/build-context \
+ARG GIT_COMMIT_SHA
+# Git needs an objects directory to resolve HEAD, even when only refs are used.
+RUN --mount=type=tmpfs,target=/tmp/revision \
+    --mount=type=bind,source=.,target=/build-context \
     --mount=type=bind,source=.env,target=/app/apps/web/.env \
     --mount=type=cache,id=nelsonlaidev-turbo-${TARGETARCH},target=/app/.turbo/cache \
     set -eu; \
-    if [ -z "${SENTRY_RELEASE:-}" ]; then \
-      head="$(cat /build-context/.git/HEAD 2>/dev/null || true)"; \
-      if [ "${head#ref: refs/heads/}" != "$head" ]; then \
-        ref="${head#ref: }"; \
-        SENTRY_RELEASE="$(cat "/build-context/.git/$ref" 2>/dev/null || \
-          awk -v ref="$ref" '$2 == ref { print $1; exit }' /build-context/.git/packed-refs 2>/dev/null || true)"; \
-      else \
-        SENTRY_RELEASE="$head"; \
-      fi; \
+    if [ -z "${GIT_COMMIT_SHA:-}" ] && [ -f /build-context/.git/HEAD ]; then \
+      mkdir -p /tmp/revision/objects /tmp/revision/refs; \
+      cp -R /build-context/.git/. /tmp/revision/; \
+      GIT_COMMIT_SHA="$(git --git-dir=/tmp/revision rev-parse --verify --quiet HEAD || true)"; \
     fi; \
-    if [ -n "$SENTRY_RELEASE" ] && ! printf '%s\n' "$SENTRY_RELEASE" | grep -Eq '^[0-9a-f]{40}([0-9a-f]{24})?$'; then \
-      echo "Invalid Sentry release: expected a Git commit SHA." >&2; exit 1; \
+    if [ -n "${GIT_COMMIT_SHA:-}" ] && ! printf '%s\n' "$GIT_COMMIT_SHA" | grep -Eq '^[0-9a-f]{40}([0-9a-f]{24})?$'; then \
+      echo "Invalid Git commit SHA." >&2; exit 1; \
     fi; \
-    printf '%s' "$SENTRY_RELEASE" > /app/.sentry-release; \
-    export SENTRY_RELEASE; \
-    echo "Sentry release: ${SENTRY_RELEASE:-not configured}"; \
+    printf '%s' "${GIT_COMMIT_SHA:-}" > /app/.git-commit-sha; \
+    export GIT_COMMIT_SHA; \
+    echo "Git commit: ${GIT_COMMIT_SHA:-not configured}"; \
     pnpm exec turbo run build --filter=@nelsonlaidev/web
 
 FROM build AS publish
@@ -50,11 +49,11 @@ ARG SENTRY_UPLOAD_CACHE_BUST=0
 RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
     : "$SENTRY_UPLOAD_CACHE_BUST"; \
     if [ -s /run/secrets/SENTRY_AUTH_TOKEN ]; then \
-      SENTRY_RELEASE="$(cat /app/.sentry-release)"; \
+      GIT_COMMIT_SHA="$(cat /app/.git-commit-sha)"; \
       : "${SENTRY_URL:?Missing SENTRY_URL}" "${SENTRY_ORG:?Missing SENTRY_ORG}" \
-        "${SENTRY_PROJECT:?Missing SENTRY_PROJECT}" "${SENTRY_RELEASE:?Missing SENTRY_RELEASE}"; \
+        "${SENTRY_PROJECT:?Missing SENTRY_PROJECT}" "${GIT_COMMIT_SHA:?Missing GIT_COMMIT_SHA}"; \
       export SENTRY_AUTH_TOKEN="$(cat /run/secrets/SENTRY_AUTH_TOKEN)"; \
-      pnpm --filter @nelsonlaidev/web run sourcemaps:upload --release "$SENTRY_RELEASE"; \
+      pnpm --filter @nelsonlaidev/web run sourcemaps:upload --release "$GIT_COMMIT_SHA"; \
     else \
       echo "No source map upload secret; skipping upload."; \
     fi && \

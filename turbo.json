@@ -15,11 +15,11 @@
         "AUTHOR_EMAIL",
         "BETTER_AUTH_URL",
         "CI",
+        "GIT_COMMIT_SHA",
         "GITHUB_CLIENT_ID",
         "GOOGLE_CLIENT_ID",
         "RESEND_FROM_EMAIL",
         "SENTRY_DSN",
-        "SENTRY_RELEASE",
         "SITE_URL",
         "SPOTIFY_CLIENT_ID",
         "UMAMI_URL",
@@ -53,6 +53,9 @@
       "dependsOn": ["^typecheck", "build"]
     },
     "@nelsonlaidev/mdx#build": {
+      "outputs": ["dist/**"]
+    },
+    "@nelsonlaidev/seo#build": {
       "outputs": ["dist/**"]
     },
     "@nelsonlaidev/ui#build": {
@@ -122,7 +125,7 @@
     },
     "@nelsonlaidev/web#dev": {
       "cache": false,
-      "dependsOn": ["@nelsonlaidev/mdx#build", "env:generate"],
+      "dependsOn": ["@nelsonlaidev/mdx#build", "@nelsonlaidev/seo#build", "env:generate"],
       "inputs": ["package.json"],
       "persistent": true,
       "interruptible": true,

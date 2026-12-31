@@ -2,14 +2,14 @@ import type { PostSummary } from '@/features/posts/types'
 import type { Locale } from '@/paraglide/runtime'
 import type { CardContent } from './card.server'
 
-import { Logo } from '@nelsonlaidev/brand/logo'
+import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@nelsonlaidev/seo'
+import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { render } from 'takumi-js'
 
 import { findPage } from '@/features/pages/pages.server'
 import { findPost, listPosts } from '@/features/posts/posts.server'
 import { findProject } from '@/features/projects/projects.server'
 import { devices } from '@/lib/devices'
-import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@/lib/og'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 
@@ -71,11 +71,12 @@ async function shareContent(
   }
 }
 
-async function renderShareImage(path: string, locale: Locale, format: 'webp' | 'jpeg', article?: PostSummary) {
+async function renderShareImage(path: string, locale: Locale, article?: PostSummary) {
   const options = {
     width: OG_IMAGE_WIDTH,
     height: OG_IMAGE_HEIGHT,
-    ...(format === 'jpeg' ? { format, quality: 91 } : { format, quality: 90 }),
+    format: 'webp',
+    quality: 90,
     lang: locale,
     emoji: 'from-font',
   } as const
@@ -157,12 +158,12 @@ async function renderShareImage(path: string, locale: Locale, format: 'webp' | '
 // or failed renders. Published content and templates are fixed for this build.
 const images = new Map<string, ReturnType<typeof renderShareImage>>()
 
-export async function getShareImage(path: string, locale: Locale, format: 'webp' | 'jpeg') {
+export async function getShareImage(path: string, locale: Locale) {
   // A scheduled article can become the cover without another deployment.
   const article = path === 'blog' ? listPosts(locale, 1)[0] : undefined
-  if (import.meta.env.DEV) return renderShareImage(path, locale, format, article)
+  if (import.meta.env.DEV) return renderShareImage(path, locale, article)
 
-  const key = JSON.stringify([path, locale, format, article?.ogVersion])
+  const key = JSON.stringify([path, locale, article?.ogVersion])
   const cached = images.get(key)
   if (cached) {
     images.delete(key)
@@ -170,7 +171,7 @@ export async function getShareImage(path: string, locale: Locale, format: 'webp'
     return cached
   }
 
-  const pending = renderShareImage(path, locale, format, article)
+  const pending = renderShareImage(path, locale, article)
   images.set(key, pending)
   if (images.size > 128) {
     const oldest = images.keys().next().value

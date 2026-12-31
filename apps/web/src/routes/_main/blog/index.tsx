@@ -1,3 +1,4 @@
+import { createCollectionPage } from '@nelsonlaidev/seo/json-ld'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { RssIcon } from 'lucide-react'
@@ -7,7 +8,7 @@ import { infoPage, infoTitle } from '@/features/pages/info-layout'
 import { getPage } from '@/features/pages/pages.functions'
 import { FilteredPosts } from '@/features/posts/filtered-posts'
 import { postIndexOptions } from '@/features/posts/post-index'
-import { createJsonLdCollectionPage } from '@/lib/json-ld'
+import { webSite } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
 import { getLocalizedUrl } from '@/lib/url'
 import { m } from '@/paraglide/messages'
@@ -37,22 +38,21 @@ export const Route = createFileRoute('/_main/blog/')({
       description: page.description,
       pathname,
       locale,
-      jsonLd: createJsonLdCollectionPage({
-        ogVersion: posts[0]?.ogVersion,
-        title: page.title,
-        description: page.description,
-        pathname,
-        locale,
-        items: posts.map((post) => ({
-          item: {
-            '@type': 'BlogPosting',
-            headline: post.title,
-            url: getLocalizedUrl(`/blog/${post.slug}`, locale),
-            datePublished: post.publishedAt,
-            dateModified: post.updatedAt,
-          },
-        })),
-      }),
+      jsonLd: (metadata) =>
+        createCollectionPage({
+          ...metadata,
+          '@id': metadata.url,
+          isPartOf: webSite,
+          items: posts.map((post) => ({
+            item: {
+              '@type': 'BlogPosting',
+              headline: post.title,
+              url: getLocalizedUrl(`/blog/${post.slug}`, locale),
+              datePublished: post.publishedAt,
+              dateModified: post.updatedAt,
+            },
+          })),
+        }),
     })
   },
   component: RouteComponent,

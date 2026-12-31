@@ -38,10 +38,7 @@ export const Route = createFileRoute('/_main/')({
       description,
       pathname,
       locale,
-      jsonLd: createJsonLdWebSite({
-        description,
-        locale,
-      }),
+      jsonLd: createJsonLdWebSite,
     })
 
     // Preload only the visible theme before hydration.

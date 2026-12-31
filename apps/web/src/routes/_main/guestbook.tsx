@@ -35,7 +35,7 @@ export const Route = createFileRoute('/_main/guestbook')({
       pathname,
       locale,
     } as const
-    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage(metadata) })
+    return createSeoHead({ ...metadata, jsonLd: createJsonLdWebPage })
   },
   component: RouteComponent,
 })

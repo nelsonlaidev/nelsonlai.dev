@@ -1,10 +1,11 @@
+import { createBlogPosting } from '@nelsonlaidev/seo/json-ld'
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import * as z from 'zod'
 
 import { postIndexOptions } from '@/features/posts/post-index'
 import { getPost, getPosts } from '@/features/posts/posts.functions'
 import { ArticleDetail } from '@/features/posts/reader'
-import { createJsonLdBlogPosting } from '@/lib/json-ld'
+import { author } from '@/lib/json-ld'
 import { createSeoHead } from '@/lib/seo'
 import { getLocale } from '@/paraglide/runtime'
 
@@ -50,17 +51,18 @@ export const Route = createFileRoute('/_main/blog/$slug')({
       type: 'article',
       publishedAt: post.publishedAt,
       updatedAt: post.updatedAt,
-      jsonLd: createJsonLdBlogPosting({
-        ogVersion: post.ogVersion,
-        headline: post.title,
-        description: post.description,
-        pathname,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
-        locale,
-      }),
+      robots: locale === loaderData.locale ? undefined : { index: false, follow: true },
+      jsonLd: ({ url, name, ...metadata }) =>
+        createBlogPosting({
+          ...metadata,
+          headline: name,
+          mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          author,
+          publisher: author,
+        }),
     })
-    if (locale !== loaderData.locale) head.meta.push({ name: 'robots', content: 'noindex, follow' })
     return { ...head, meta: [...head.meta, { name: 'format-detection', content: 'telephone=no,email=no,address=no' }] }
   },
   component: RouteComponent,

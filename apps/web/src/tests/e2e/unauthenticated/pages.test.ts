@@ -37,11 +37,11 @@ test.describe('brand', () => {
     await expect(image).toHaveJSProperty('naturalWidth', 1200)
     await expect(image).toHaveJSProperty('naturalHeight', 630)
     const download = page.getByRole('link', { name: en.brand_download })
-    await expect(download).toHaveAttribute('href', /^\/zh-TW\/og\/projects\/scoutly\/image\.jpg\?v=.+/)
+    await expect(download).toHaveAttribute('href', /^\/zh-TW\/og\/projects\/scoutly\/image\.webp\?v=.+/)
     const waiting = page.waitForEvent('download')
     await download.click()
     const result = await waiting
-    expect(result.suggestedFilename()).toBe('nelson-lai-project-scoutly-zh-TW.jpg')
+    expect(result.suggestedFilename()).toBe('nelson-lai-project-scoutly-zh-TW.webp')
     expect(await result.failure()).toBeNull()
   })
 
