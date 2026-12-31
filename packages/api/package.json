@@ -18,6 +18,7 @@
     "@nelsonlaidev/db": "workspace:*",
     "@nelsonlaidev/email": "workspace:*",
     "@nelsonlaidev/kv": "workspace:*",
+    "@nelsonlaidev/utils": "workspace:*",
     "@octokit/rest": "catalog:",
     "@orpc/server": "catalog:",
     "drizzle-orm": "catalog:",
