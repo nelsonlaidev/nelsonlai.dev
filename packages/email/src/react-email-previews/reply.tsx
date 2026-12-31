@@ -1,6 +1,6 @@
-import type { ReplyEmailTemplateProps } from '../templates/reply'
+import type { ReplyEmailTemplateProps } from '../notification-email'
 
-import ReplyEmailTemplate from '../templates/reply'
+import { ReplyEmailTemplate } from '../notification-email'
 
 // The export CLI renders with empty props. The preview server can supply overrides.
 export default function ReplyEmailPreview(props: Partial<ReplyEmailTemplateProps>) {

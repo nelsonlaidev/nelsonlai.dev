@@ -1,10 +1,9 @@
-import type { Kind, Locale } from './notification-copy'
+import type { Kind, Locale } from './i18n'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { excerpt, notificationDate, notificationSubject } from './notification-copy'
-import CommentEmailTemplate from './templates/comment'
-import ReplyEmailTemplate from './templates/reply'
+import { excerpt, notificationDate, notificationSubject } from './i18n'
+import { CommentEmailTemplate, ReplyEmailTemplate } from './notification-email'
 
 // cspell:language en-US,es,pt-br
 const samples = {

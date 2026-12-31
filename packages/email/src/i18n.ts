@@ -1,7 +1,7 @@
 // cspell:language en-US,es,pt-br
 import { graphemeSegmenter } from '@nelsonlaidev/utils'
 
-export const copy = {
+export const translations = {
   en: {
     comment: 'New comment',
     reply: 'New reply',
@@ -82,12 +82,12 @@ export const copy = {
   },
 } as const
 
-export type Locale = keyof typeof copy
+export type Locale = keyof typeof translations
 export type Kind = 'comment' | 'reply'
 export type Language = string | null | undefined
 
 function supported(value: Language): value is Locale {
-  return typeof value === 'string' && Object.hasOwn(copy, value)
+  return typeof value === 'string' && Object.hasOwn(translations, value)
 }
 
 export function notificationLocale(recipient?: Language, article?: Language): Locale {
@@ -105,7 +105,7 @@ export function excerpt(text: string, limit = 145) {
 }
 
 export function notificationSubject(kind: Kind, locale: Locale, actor: string, title: string) {
-  const template = copy[locale][kind === 'reply' ? 'replied' : 'commented']
+  const template = translations[locale][kind === 'reply' ? 'replied' : 'commented']
   return template.replaceAll(/\{actor\}|\{title\}/g, (key) =>
     key === '{actor}' ? excerpt(actor, 64) : excerpt(title, 150),
   )

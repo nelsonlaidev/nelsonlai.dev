@@ -1,6 +1,6 @@
-import type { CommentEmailTemplateProps } from '../templates/comment'
+import type { CommentEmailTemplateProps } from '../notification-email'
 
-import CommentEmailTemplate from '../templates/comment'
+import { CommentEmailTemplate } from '../notification-email'
 
 // The export CLI renders with empty props. The preview server can supply overrides.
 export default function CommentEmailPreview(props: Partial<CommentEmailTemplateProps>) {

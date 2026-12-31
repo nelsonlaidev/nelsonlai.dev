@@ -2,7 +2,7 @@
 
 This package renders blog comment and reply notifications with React Email and sends them through Resend.
 
-Use `CommentEmailTemplate` or `ReplyEmailTemplate` to render a notification and `sendEmail` for delivery. Set `SITE_URL`, `RESEND_FROM_EMAIL`, and `RESEND_API_KEY` for delivery. Run `pnpm --filter @nelsonlaidev/email email:dev` to inspect templates locally.
+Use `CommentEmailTemplate` or `ReplyEmailTemplate` to render a notification and `sendEmail` for delivery. Set `SITE_URL`, `RESEND_FROM_EMAIL`, and `RESEND_API_KEY` for delivery.
 
 ## Delivery
 
@@ -16,8 +16,13 @@ Check the variables selected by [.env.schema](.env.schema) with `pnpm --filter @
 
 ## Notification previews
 
+Both previews use the [same templates](src/notification-email.tsx) and [localized text and formatting](src/i18n.ts) as delivery.
+
+- The website's `/emails` page uses [web-preview.tsx](src/web-preview.tsx) to render sample conversations in six languages with inactive links.
+- Run `pnpm email:dev` to inspect the [React Email previews](src/react-email-previews/) locally. Run `pnpm email:export` to generate HTML for the README screenshots.
+
 | New comment                                                                  | Reply                                                                    |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | ![Comment notification](../../.github/images/comment-notification-email.png) | ![Reply notification](../../.github/images/reply-notification-email.png) |
 
-Check the [templates](src/) with long names, blocked images and plain text. Use preview data for screenshots. Refresh both images with [the screenshot tool](../scripts/README.md) after changing the layout.
+Check the [templates](src/notification-email.tsx) with long names, blocked images and plain text. Use preview data for screenshots. Refresh both images with [the screenshot tool](../scripts/README.md) after changing the layout.

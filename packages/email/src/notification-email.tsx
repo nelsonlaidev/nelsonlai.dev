@@ -1,30 +1,46 @@
 // Presentation tables keep the layout intact in email clients without modern CSS layout support.
 /* oxlint-disable sonarjs/no-table-as-layout */
 
-import type { Kind, Language } from '../notification-copy'
+import type { Language } from './i18n'
 
 import { Printer } from '@nelsonlaidev/devices/nl10'
 
-import { copy, excerpt, notificationLocale } from '../notification-copy'
+import { excerpt, notificationLocale, translations } from './i18n'
 
-export type CommonProps = {
+type CommonProps = {
   siteUrl: string
   postUrl: string
   postTitle: string
+  comment: string
   date: string
   recipientLocale?: Language
   articleLocale?: Language
   avatarUrl?: string
 }
 
-type NotificationProps = CommonProps & {
-  kind: Kind
-  actor: string
-  message: string
-  actionUrl: string
-  original?: string
-  settingsUrl?: string
-  unsubscribeUrl?: string
+export type CommentEmailTemplateProps = CommonProps & {
+  commenterName: string
+  commentUrl: string
+}
+
+export type ReplyEmailTemplateProps = CommonProps & {
+  reply: string
+  replierName: string
+  replyUrl: string
+  settingsUrl: string
+  unsubscribeUrl: string
+}
+
+type NotificationProps =
+  | ({ kind: 'comment' } & CommentEmailTemplateProps)
+  | ({ kind: 'reply' } & ReplyEmailTemplateProps)
+
+export function CommentEmailTemplate(props: CommentEmailTemplateProps) {
+  return <NotificationEmail {...props} kind='comment' />
+}
+
+export function ReplyEmailTemplate(props: ReplyEmailTemplateProps) {
+  return <NotificationEmail {...props} kind='reply' />
 }
 
 const ink = '#18181b'
@@ -43,16 +59,18 @@ const dark = `
   .action{background:#ff713b!important;color:#141414!important;border-color:#e55822!important}
 `
 
-export function NotificationEmail(props: NotificationProps) {
+function NotificationEmail(props: NotificationProps) {
   // This server-only email is rendered once per delivery and never hydrated.
   // oxlint-disable-next-line @eslint-react/purity
   const currentYear = new Date().getUTCFullYear()
 
-  const { kind, siteUrl, postTitle, postUrl, actor, date, message, actionUrl, original, unsubscribeUrl, avatarUrl } =
-    props
-  const locale = notificationLocale(props.recipientLocale, props.articleLocale)
-  const t = copy[locale]
+  const { kind, siteUrl, postTitle, postUrl, date, avatarUrl } = props
   const isReply = kind === 'reply'
+  const actor = isReply ? props.replierName : props.commenterName
+  const message = isReply ? props.reply : props.comment
+  const actionUrl = isReply ? props.replyUrl : props.commentUrl
+  const locale = notificationLocale(props.recipientLocale, props.articleLocale)
+  const t = translations[locale]
   const asset = (path: string) => new URL(path, siteUrl).href
   const font = asset('/fonts/geist-latin-wght-normal.woff2')
   const fontFamily = 'Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'
@@ -175,14 +193,14 @@ export function NotificationEmail(props: NotificationProps) {
                   className='divider'
                   style={{ margin: '23px 0 26px', borderTop: `1px solid ${subtle}`, fontSize: 1, lineHeight: '1px' }}
                 ></div>
-                {isReply && original && (
+                {isReply && props.comment && (
                   <div
                     className='secondary quote'
                     style={{ borderLeft: '2px solid #d4d4d9', paddingLeft: 16, marginBottom: 24, color: muted }}
                   >
                     <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '19px', marginBottom: 4 }}>{t.quote}</div>
                     <div style={{ fontSize: 15, lineHeight: '23px', ...safeWrap }} dir='auto'>
-                      {excerpt(original, 200)}
+                      {excerpt(props.comment, 200)}
                     </div>
                   </div>
                 )}
@@ -288,10 +306,10 @@ export function NotificationEmail(props: NotificationProps) {
                         >
                           {t.manage}
                         </a>{' '}
-                        {unsubscribeUrl && (
+                        {props.unsubscribeUrl && (
                           <a
                             className='prefs'
-                            href={unsubscribeUrl}
+                            href={props.unsubscribeUrl}
                             style={{ ...link, display: 'inline-block', lineHeight: '26px' }}
                           >
                             {t.unsubscribe}

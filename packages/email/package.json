@@ -5,11 +5,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./preview": "./src/preview.tsx"
+    "./preview": "./src/web-preview.tsx"
   },
   "scripts": {
-    "email:dev": "varlock run -- email dev --port 3001 --dir ./src/previews",
-    "email:export": "varlock run -- email export --dir ./src/previews",
+    "email:dev": "varlock run -- email dev --port 3001 --dir ./src/react-email-previews",
+    "email:export": "varlock run -- email export --dir ./src/react-email-previews",
     "env:check": "varlock load",
     "env:generate": "varlock codegen",
     "typecheck": "tsc --noEmit"
