@@ -49,10 +49,7 @@ const getLikes = publicQuery
       .from(posts)
       .leftJoin(
         postLikes,
-        and(
-          eq(postLikes.postSlug, posts.slug),
-          eq(postLikes.anonKey, getAnonymousKey(context.headers, context.localClient)),
-        ),
+        and(eq(postLikes.postSlug, posts.slug), eq(postLikes.anonKey, getAnonymousKey(context.headers))),
       )
       .where(eq(posts.slug, input.slug))
 
@@ -65,7 +62,7 @@ const likePost = publicProcedure
   .handler(async ({ input, context }) => {
     requirePublishedPost(context, input.slug)
 
-    const anonKey = getAnonymousKey(context.headers, context.localClient)
+    const anonKey = getAnonymousKey(context.headers)
 
     return context.db.transaction(async (tx) => {
       await ensurePostRow(tx, input.slug)

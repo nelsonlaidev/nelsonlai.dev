@@ -34,9 +34,6 @@ test('accepts IPv6 and trims surrounding whitespace', () => {
   expect(key).toBe(getAnonymousKey(new Headers({ 'cf-connecting-ip': ' 2001:db8::1 ' })))
 })
 
-test('separates local preview clients and gives the edge address precedence', () => {
-  const headers = new Headers()
-  expect(getAnonymousKey(headers, 'first')).not.toBe(getAnonymousKey(headers, 'second'))
-  headers.set('cf-connecting-ip', '198.51.100.24')
-  expect(getAnonymousKey(headers, 'first')).toBe(getAnonymousKey(headers, 'second'))
+test('falls back to 0.0.0.0 when the Cloudflare IP is missing', () => {
+  expect(getAnonymousKey(new Headers())).toBe(getAnonymousKey(new Headers({ 'cf-connecting-ip': '0.0.0.0' })))
 })

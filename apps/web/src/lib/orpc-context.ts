@@ -28,14 +28,6 @@ export async function getSession(request: Request) {
 }
 
 export async function createORPCContext(request: Request, group?: string): Promise<Context> {
-  // Local previews have no trusted edge. Never let a client-supplied identifier replace production IP quotas.
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(ENV.SITE_URL).hostname)
-  let localClient = local ? getCookie('nl.local') : undefined
-  if (local && !localClient && !request.headers.has('cf-connecting-ip') && request.method === 'POST') {
-    localClient = randomBytes(24).toString('base64url')
-    setCookie('nl.local', localClient, { httpOnly: true, sameSite: 'lax', path: '/' })
-  }
-
   const anonymous = group && ['github', 'spotify', 'umami', 'wakatime', 'posts'].includes(group)
   const session = anonymous ? null : await getSession(request)
 
@@ -65,7 +57,6 @@ export async function createORPCContext(request: Request, group?: string): Promi
     db,
     session,
     guestbookTokenHash,
-    localClient,
     headers: request.headers,
     getPosts: publishedPosts,
     getLocalizedUrl,

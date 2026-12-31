@@ -292,7 +292,7 @@ const createMessage = publicProcedure
     if (user?.role !== 'admin') {
       const result = user
         ? await checkRateLimit(memberGuestbookLimit, user.id)
-        : await checkRateLimit(guestbookLimit, getAnonymousKey(context.headers, context.localClient))
+        : await checkRateLimit(guestbookLimit, getAnonymousKey(context.headers))
 
       if (result === 'limited') throw new ORPCError('TOO_MANY_REQUESTS')
       if (result === 'unavailable') throw new ORPCError('SERVICE_UNAVAILABLE')

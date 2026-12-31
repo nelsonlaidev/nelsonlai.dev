@@ -9,7 +9,7 @@ const o = os.$context<Context>()
 const [setReadOnly, isReadOnly] = defineMeta('readOnly', (enabled: boolean) => enabled)
 
 const rateLimitMiddleware = o.middleware(async ({ path, context, procedure, next }) => {
-  const key = getAnonymousKey(context.headers, context.localClient)
+  const key = getAnonymousKey(context.headers)
   const result = await checkRateLimit(ratelimit, `${path.join(':')}:${key}`)
 
   if (result === 'limited') throw new ORPCError('TOO_MANY_REQUESTS')

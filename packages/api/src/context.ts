@@ -8,7 +8,6 @@ export type Context = {
   db: Database
   headers: Headers
   guestbookTokenHash?: string
-  localClient?: string
   getLocalizedUrl: (pathname: `/${string}`, locale: (typeof locales)[number]) => string
   // Published editions, newest first, with ties ordered by slug.
   getPosts: () => ReadonlyArray<{
