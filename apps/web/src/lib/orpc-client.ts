@@ -43,7 +43,9 @@ const getORPCClient = createIsomorphicFn()
             }
             return await options.next()
           } catch (error) {
-            if (error instanceof MalformedResponseError) reportUnexpectedError(error, 'browser', options.path)
+            if (error instanceof MalformedResponseError) {
+              reportUnexpectedError(error, 'browser', { path: options.path, signal: options.signal })
+            }
             throw error
           }
         },

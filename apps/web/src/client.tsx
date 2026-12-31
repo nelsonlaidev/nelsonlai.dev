@@ -13,17 +13,17 @@ startTransition(() => {
       <StartClient />
     </StrictMode>,
     {
-      onUncaughtError: (error) => {
+      onUncaughtError: (error, info) => {
         console.error(error)
-        reportUnexpectedError(error, 'browser')
+        reportUnexpectedError(error, 'browser', { react: 'uncaught', componentStack: info.componentStack })
       },
-      onCaughtError: (error) => {
+      onCaughtError: (error, info) => {
         console.error(error)
-        reportUnexpectedError(error, 'browser')
+        reportUnexpectedError(error, 'browser', { react: 'caught', componentStack: info.componentStack })
       },
-      onRecoverableError: (error) => {
+      onRecoverableError: (error, info) => {
         console.error(error)
-        reportUnexpectedError(error, 'browser')
+        reportUnexpectedError(error, 'browser', { react: 'recoverable', componentStack: info.componentStack })
       },
     },
   )

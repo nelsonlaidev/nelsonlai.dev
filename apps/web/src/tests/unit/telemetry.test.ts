@@ -1,9 +1,18 @@
 import { runInNewContext } from 'node:vm'
 
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { analyticsFilter } from '@/lib/analytics'
-import { errorMonitoringOptions } from '@/lib/error-monitoring'
+import { errorMonitoringOptions, reportUnexpectedError } from '@/lib/error-monitoring'
+
+const captureException = vi.hoisted(() => vi.fn<(error: unknown, options: { tags: Record<string, string> }) => void>())
+
+vi.mock('@sentry/tanstackstart-react', () => ({ getClient: () => ({}), captureException }))
+vi.mock('@tanstack/react-start', () => ({
+  getRouterInstance: () => ({
+    state: { matches: [{ routeId: '/_main' }, { routeId: '/_main/blog/$slug', pathname: '/blog/private' }] },
+  }),
+}))
 
 test('analytics excludes private pages and masked previews and strips sensitive URL parts', () => {
   const location = { pathname: '/projects', origin: 'https://example.org' }
@@ -63,4 +72,34 @@ test.each(['browser', 'server'] as const)('%s diagnostics discard personal conte
       { originalException: Object.assign(new Error('Request canceled'), { name: 'AbortError' }) },
     ),
   ).toBeNull()
+})
+
+test('React diagnostics retain the route template and component names without locations', () => {
+  const error = new Error('Minified React error #418')
+  reportUnexpectedError(error, 'browser', {
+    react: 'recoverable',
+    componentStack:
+      '\n    at span (<anonymous>)\n    at Post (https://example.org/private?token=secret:2:4)\n    at /private\n    at Layout',
+  })
+
+  expect(captureException).toHaveBeenLastCalledWith(error, {
+    tags: {
+      'route.id': '/_main/blog/$slug',
+      'react.error_type': 'recoverable',
+      'react.component_stack': 'span > Post > Layout',
+    },
+  })
+})
+
+test.each([
+  [AbortSignal.abort('private'), 'true'],
+  [new AbortController().signal, 'false'],
+  [undefined, 'unknown'],
+] as const)('RPC diagnostics report cancellation without the signal or its reason (%s)', (signal, aborted) => {
+  const error = new Error('Malformed oRPC Response')
+  reportUnexpectedError(error, 'browser', { path: ['spotify', 'nowPlaying'], signal })
+
+  expect(captureException).toHaveBeenLastCalledWith(error, {
+    tags: { 'route.id': '/_main/blog/$slug', 'rpc.procedure': 'spotify.nowPlaying', 'rpc.aborted': aborted },
+  })
 })

@@ -2,6 +2,7 @@ import type { ErrorEvent, EventHint } from '@sentry/tanstackstart-react'
 
 import { COMMON_ERROR_STATUSES, MalformedResponseError, ORPCError } from '@orpc/client'
 import * as Sentry from '@sentry/tanstackstart-react'
+import { getRouterInstance } from '@tanstack/react-start'
 
 declare const __SENTRY_RELEASE__: string
 
@@ -66,7 +67,12 @@ export function isUnexpectedError(error: unknown) {
 export function reportUnexpectedError(
   error: unknown,
   runtime: 'browser' | 'server' = 'server',
-  path?: readonly string[],
+  details?:
+    | { path: readonly string[]; signal: AbortSignal | undefined }
+    | {
+        react: 'caught' | 'uncaught' | 'recoverable'
+        componentStack: string | null | undefined
+      },
 ) {
   if (!Sentry.getClient() || !isUnexpectedError(error)) return
 
@@ -78,13 +84,35 @@ export function reportUnexpectedError(
     reported.add(error)
   }
 
-  // Only use procedure identifiers from the typed client, never the request URL or input.
-  if (path?.length === 2 && path.every((part) => /^[a-z][a-z0-9]*$/i.test(part))) {
-    Sentry.captureException(error, { tags: { 'rpc.procedure': path.join('.') } })
-    return
+  const tags: Record<string, string> = {}
+  if (runtime === 'browser' && typeof window !== 'undefined') {
+    // The client router is synchronous and may not exist during startup.
+    const router = getRouterInstance() as ReturnType<typeof getRouterInstance> | undefined
+    const match = router && 'state' in router ? router.state.matches.at(-1) : undefined
+    if (match) tags['route.id'] = match.routeId
   }
 
-  Sentry.captureException(error)
+  if (details && 'path' in details) {
+    const { path, signal } = details
+    if (path.length === 2 && path.every((part) => /^[a-z][a-z0-9]*$/i.test(part))) {
+      tags['rpc.procedure'] = path.join('.')
+    }
+    tags['rpc.aborted'] = signal ? String(signal.aborted) : 'unknown'
+  }
+
+  if (details && 'react' in details) {
+    tags['react.error_type'] = details.react
+    // Keep only component names. Source locations can contain URLs and query strings.
+    const names: string[] = []
+    for (const line of details.componentStack?.split('\n', 32) ?? []) {
+      const name = /^\s*at ([\w$]{1,64})(?: \(.*\))?\s*$/.exec(line)?.[1]
+      if (name) names.push(name)
+      if (names.length === 12) break
+    }
+    if (names.length > 0) tags['react.component_stack'] = names.join(' > ').slice(0, 200)
+  }
+
+  Sentry.captureException(error, { tags })
 }
 
 export function errorMonitoringOptions(runtime: 'browser' | 'server', siteUrl: string) {
