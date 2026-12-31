@@ -4,7 +4,16 @@ import config, { memberState } from './playwright.config'
 
 const profiles = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'], forcedColors: 'active' } },
-  { name: 'firefox', use: devices['Desktop Firefox'] },
+  {
+    name: 'firefox',
+    use: {
+      ...devices['Desktop Firefox'],
+      launchOptions: {
+        // Firefox opens WebP downloads in a new tab without emitting Playwright's download event.
+        firefoxUserPrefs: { 'browser.download.viewableInternally.enabledTypes': 'xml,svg,avif,jxl' },
+      },
+    },
+  },
   { name: 'webkit', use: devices['Desktop Safari'] },
   { name: 'iphone', use: { ...devices['iPhone 13'], colorScheme: 'dark' } },
   { name: 'android', use: { ...devices['Pixel 7'], reducedMotion: 'reduce' } },
