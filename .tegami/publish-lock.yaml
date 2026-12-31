@@ -1,49 +1,66 @@
 core:changelogs:
-  - content: "---\npackages:\n  npm:@nelsonlaidev/ui:\n    type: minor\n---\n\n### Introduce Detent for React 19 and Tailwind CSS 4\n\nImport components from `@nelsonlaidev/ui/components/*` and load `@nelsonlaidev/ui/globals.css` for light and dark themes. The package includes TypeScript declarations and the source files Tailwind scans for classes.\n"
-    filename: initial-release.md
+  - content: "---\npackages:\n  npm:@nelsonlaidev/seo:\n    type: minor\n---\n\n### Introduce SEO tools for multilingual sites\n\nUse `createSeo` from `@nelsonlaidev/seo` to configure page metadata, alternate languages, and social images. Import structured data builders from `@nelsonlaidev/seo/json-ld`, sitemap and robots.txt responses from `@nelsonlaidev/seo/server`, and the web manifest plugin from `@nelsonlaidev/seo/vite`.\n"
+    filename: seo.md
+    v: 0.0.0
+  - content: "---\npackages:\n  npm:@nelsonlaidev/ui:\n    type: minor\n---\n\n### Add automatic component style detection\n\nReplace `@nelsonlaidev/ui/globals.css` with imports for `tailwindcss`, `@nelsonlaidev/ui/base.css`, and `@nelsonlaidev/ui/components.css`, in that order. Applications using `base.css` must now import Tailwind themselves. Import `@nelsonlaidev/ui/typography.css` and `@nelsonlaidev/ui/shiki.css` separately if needed.\n\nThe optional typography stylesheet registers Tailwind Typography with Detent styles and supports size and element modifiers.\n\nUse the new Detent Vite plugin from `@nelsonlaidev/ui/vite` to load styles for imported components and their dependencies. Individual CSS entry points are also available for manual imports.\n\n`Table` now supports `containerProps` for customizing its scroll container.\n\n`lucide-react` is now a peer dependency so applications can share a single installation with Detent. Install `lucide-react@^1.90.0` alongside Detent.\n"
+    filename: component-styles.md
+    v: 0.0.0
+  - content: "---\npackages:\n  npm:@nelsonlaidev/ui:\n    type: patch\n---\n\n### Fix component behavior and accessibility\n\nImprove form controls, chart formatting, keyboard navigation, toast accessibility, and responsive layouts.\n"
+    filename: fix-component-behavior.md
+    v: 0.0.0
+  - content: "---\npackages:\n  npm:@nelsonlaidev/ui:\n    type: minor\n---\n\n### Add controls for file, color, and number input\n\nUse `FileDrop`, `ColorField`, and `NumberField` for input, `Checkbox` for tasks, and `Progress` and `Meter` for completion and live measurements. Each component has its own import and stylesheet.\n\nImport `Logo` from `@nelsonlaidev/ui/components/logo` or use `@nelsonlaidev/ui/mark.svg`. The Nelson Lai mark retains its separate artwork terms in `ARTWORK.md`.\n"
+    filename: tool-controls.md
     v: 0.0.0
 core:packages:
   - id: npm:nelsonlai.dev
     updated: false
-  - id: npm:@nelsonlaidev/storybook
+  - id: npm:@nelsonlaidev/docs
     updated: false
-  - id: npm:@nelsonlaidev/web
+  - id: npm:@nelsonlaidev/status
     updated: false
   - id: npm:@nelsonlaidev/api
     updated: false
-  - id: npm:@nelsonlaidev/auth
+  - id: npm:@nelsonlaidev/web
     updated: false
-  - id: npm:@nelsonlaidev/devices
+  - id: npm:@nelsonlaidev/auth
     updated: false
   - id: npm:@nelsonlaidev/db
     updated: false
+  - id: npm:@nelsonlaidev/devices
+    updated: false
   - id: npm:@nelsonlaidev/email
+    updated: false
+  - id: npm:@nelsonlaidev/scripts
     updated: false
   - id: npm:@nelsonlaidev/kv
     updated: false
   - id: npm:@nelsonlaidev/mdx
     updated: false
-  - id: npm:@nelsonlaidev/scripts
-    updated: false
   - changelogIds:
-      - initial-release.md
+      - seo.md
+    id: npm:@nelsonlaidev/seo
+    updated: true
+  - changelogIds:
+      - component-styles.md
+      - fix-component-behavior.md
+      - tool-controls.md
     id: npm:@nelsonlaidev/ui
     updated: true
   - id: npm:@nelsonlaidev/utils
     updated: false
-npm:mark-latest:
-  - id: npm:@nelsonlaidev/ui
 npm:packages:
   - id: npm:nelsonlai.dev
-  - id: npm:@nelsonlaidev/storybook
-  - id: npm:@nelsonlaidev/web
+  - id: npm:@nelsonlaidev/docs
+  - id: npm:@nelsonlaidev/status
   - id: npm:@nelsonlaidev/api
+  - id: npm:@nelsonlaidev/web
   - id: npm:@nelsonlaidev/auth
-  - id: npm:@nelsonlaidev/devices
   - id: npm:@nelsonlaidev/db
+  - id: npm:@nelsonlaidev/devices
   - id: npm:@nelsonlaidev/email
+  - id: npm:@nelsonlaidev/scripts
   - id: npm:@nelsonlaidev/kv
   - id: npm:@nelsonlaidev/mdx
-  - id: npm:@nelsonlaidev/scripts
+  - id: npm:@nelsonlaidev/seo
   - id: npm:@nelsonlaidev/ui
   - id: npm:@nelsonlaidev/utils
