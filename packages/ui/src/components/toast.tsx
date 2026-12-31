@@ -1,10 +1,10 @@
 import type { WithStringClassName } from '../types'
 
 import { Toast as ToastPrimitive } from '@base-ui/react/toast'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { CircleCheckIcon, InfoIcon, OctagonXIcon, TriangleAlertIcon, XIcon } from 'lucide-react'
 import { useEffect } from 'react'
 
+import { cn } from '../cn'
 import { Button } from './button'
 import { Spinner } from './spinner'
 import { useUITranslation } from './ui-provider'

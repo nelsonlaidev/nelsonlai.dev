@@ -1,4 +1,4 @@
-import { cn } from '@nelsonlaidev/ui/cn'
+import { cn } from '../cn'
 
 export const textControl = cn(
   'detent-control w-full rounded-lg border border-input bg-panel px-3 text-base shadow-none hover:border-foreground/35 md:text-sm',

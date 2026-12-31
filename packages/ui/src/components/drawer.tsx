@@ -1,8 +1,9 @@
 import type { WithStringClassName } from '../types'
 
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { createContext, use, useMemo } from 'react'
+
+import { cn } from '../cn'
 
 type DrawerContextProps = {
   hasSnapPoints: boolean

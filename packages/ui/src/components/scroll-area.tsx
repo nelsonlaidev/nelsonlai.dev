@@ -1,7 +1,8 @@
 import type { WithStringClassName } from '../types'
 
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area'
-import { cn } from '@nelsonlaidev/ui/cn'
+
+import { cn } from '../cn'
 
 type ScrollAreaProps = WithStringClassName<ScrollAreaPrimitive.Root.Props>
 

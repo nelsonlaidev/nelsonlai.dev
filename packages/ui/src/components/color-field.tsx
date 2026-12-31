@@ -1,6 +1,6 @@
-import { cn } from '@nelsonlaidev/ui/cn'
 import { useId, useState } from 'react'
 
+import { cn } from '../cn'
 import { Input } from './input'
 import { Label } from './label'
 

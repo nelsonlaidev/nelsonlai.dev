@@ -1,10 +1,10 @@
 import type { WithStringClassName } from '../types'
 
 import { Select as SelectPrimitive } from '@base-ui/react/select'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { useCallback, useRef } from 'react'
 
+import { cn } from '../cn'
 import { useIsMobile } from '../hooks/use-mobile'
 import { selectField, selectFrame } from '../internal/field-styles'
 import { popupClassName } from '../internal/popup-styles'

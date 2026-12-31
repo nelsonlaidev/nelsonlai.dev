@@ -1,8 +1,8 @@
 import type { WithStringClassName } from '../types'
 
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
-import { cn } from '@nelsonlaidev/ui/cn'
 
+import { cn } from '../cn'
 import { Button } from './button'
 
 type AlertDialogProps = AlertDialogPrimitive.Root.Props

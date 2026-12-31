@@ -1,6 +1,6 @@
-import { cn } from '@nelsonlaidev/ui/cn'
 import { useLayoutEffect, useRef, useState } from 'react'
 
+import { cn } from '../cn'
 import { Skeleton } from './skeleton'
 
 type BlurImageProps = React.ComponentProps<'img'> & {

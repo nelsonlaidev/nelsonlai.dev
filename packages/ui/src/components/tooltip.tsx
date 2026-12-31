@@ -1,8 +1,8 @@
 import type { WithStringClassName } from '../types'
 
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
-import { cn } from '@nelsonlaidev/ui/cn'
 
+import { cn } from '../cn'
 import { hintPopupClassName } from '../internal/popup-styles'
 
 type TooltipProviderProps = TooltipPrimitive.Provider.Props

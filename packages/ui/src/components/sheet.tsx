@@ -1,9 +1,9 @@
 import type { WithStringClassName } from '../types'
 
 import { Dialog as SheetPrimitive } from '@base-ui/react/dialog'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { XIcon } from 'lucide-react'
 
+import { cn } from '../cn'
 import { Button } from './button'
 import { useUITranslation } from './ui-provider'
 

@@ -2,8 +2,8 @@ import type { VariantProps } from 'class-variance-authority'
 import type { WithStringClassName } from '../types'
 
 import { Button as ButtonPrimitive } from '@base-ui/react/button'
-import { cn } from '@nelsonlaidev/ui/cn'
 
+import { cn } from '../cn'
 import { buttonVariants } from './button-styles'
 
 type ButtonProps = WithStringClassName<ButtonPrimitive.Props> & VariantProps<typeof buttonVariants>

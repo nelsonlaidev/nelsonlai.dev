@@ -1,7 +1,7 @@
 import { Field as FieldPrimitive } from '@base-ui/react/field'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { ChevronDownIcon } from 'lucide-react'
 
+import { cn } from '../cn'
 import { selectField, selectFrame } from '../internal/field-styles'
 
 type NativeSelectProps = React.ComponentProps<'select'> & {

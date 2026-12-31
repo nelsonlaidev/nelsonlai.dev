@@ -3,10 +3,10 @@ import type { WithStringClassName } from '../types'
 
 import { Field as FieldPrimitive } from '@base-ui/react/field'
 import { Fieldset } from '@base-ui/react/fieldset'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { cva } from 'class-variance-authority'
 import { createContext, use, useMemo } from 'react'
 
+import { cn } from '../cn'
 import { Label } from './label'
 import { Separator } from './separator'
 

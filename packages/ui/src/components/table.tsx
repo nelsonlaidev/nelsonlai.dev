@@ -1,6 +1,7 @@
-import { cn } from '@nelsonlaidev/ui/cn'
 import mergeRefs from 'merge-refs'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+
+import { cn } from '../cn'
 
 type TableProps = React.ComponentProps<'table'> & {
   caption?: string

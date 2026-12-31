@@ -1,4 +1,4 @@
-import { cn } from '@nelsonlaidev/ui/cn'
+import { cn } from '../cn'
 
 type SkeletonProps = React.ComponentProps<'span'>
 

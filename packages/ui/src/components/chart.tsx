@@ -1,8 +1,9 @@
 import type { TooltipValueType } from 'recharts'
 
-import { cn } from '@nelsonlaidev/ui/cn'
 import { createContext, use, useId, useMemo } from 'react'
 import * as RechartsPrimitive from 'recharts'
+
+import { cn } from '../cn'
 
 const INITIAL_DIMENSION = { width: 320, height: 200 } as const
 

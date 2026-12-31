@@ -1,9 +1,9 @@
 import type { WithStringClassName } from '../types'
 
 import { Menu as MenuPrimitive } from '@base-ui/react/menu'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { CheckIcon, ChevronRightIcon } from 'lucide-react'
 
+import { cn } from '../cn'
 import { popupClassName } from '../internal/popup-styles'
 
 type DropdownMenuProps = MenuPrimitive.Root.Props

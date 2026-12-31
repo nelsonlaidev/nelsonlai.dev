@@ -1,4 +1,4 @@
-import { cn } from '@nelsonlaidev/ui/cn'
+import { cn } from '../cn'
 
 export const popupClassName = cn(
   'max-h-(--available-height) max-w-(--available-width) origin-(--transform-origin) rounded-xl bg-popover text-popover-foreground shadow-popup duration-(--control) ease-detent',

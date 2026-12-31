@@ -1,9 +1,10 @@
 import type { DropzoneOptions } from 'react-dropzone'
 
-import { cn } from '@nelsonlaidev/ui/cn'
 import { UploadIcon } from 'lucide-react'
 import { useId } from 'react'
 import { useDropzone } from 'react-dropzone'
+
+import { cn } from '../cn'
 
 type FileDropProps = Pick<
   DropzoneOptions,

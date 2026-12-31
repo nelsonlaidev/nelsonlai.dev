@@ -1,6 +1,6 @@
-import { cn } from '@nelsonlaidev/ui/cn'
 import { LoaderCircleIcon } from 'lucide-react'
 
+import { cn } from '../cn'
 import { useUITranslation } from './ui-provider'
 
 type SpinnerProps = React.ComponentProps<'svg'>

@@ -1,7 +1,7 @@
 import { TreeView as TreeViewPrimitive } from '@ark-ui/react/tree-view'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from 'lucide-react'
 
+import { cn } from '../cn'
 import { useUITranslation } from './ui-provider'
 
 type Node = {

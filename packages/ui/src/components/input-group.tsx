@@ -1,8 +1,8 @@
 import type { VariantProps } from 'class-variance-authority'
 
-import { cn } from '@nelsonlaidev/ui/cn'
 import { cva } from 'class-variance-authority'
 
+import { cn } from '../cn'
 import { Button } from './button'
 import { Input } from './input'
 import { Textarea } from './textarea'

@@ -1,6 +1,6 @@
 import { Input as InputPrimitive } from '@base-ui/react/input'
-import { cn } from '@nelsonlaidev/ui/cn'
 
+import { cn } from '../cn'
 import { textControl } from '../internal/field-styles'
 
 type InputProps = React.ComponentProps<'input'>

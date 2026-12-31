@@ -1,8 +1,9 @@
 import type { WithStringClassName } from '../types'
 
 import { Checkbox as Primitive } from '@base-ui/react/checkbox'
-import { cn } from '@nelsonlaidev/ui/cn'
 import { CheckIcon, MinusIcon } from 'lucide-react'
+
+import { cn } from '../cn'
 
 type CheckboxProps = Omit<WithStringClassName<Primitive.Root.Props>, 'children'>
 

@@ -1,5 +1,6 @@
-import { cn } from '@nelsonlaidev/ui/cn'
 import { ArrowRightIcon } from 'lucide-react'
+
+import { cn } from '../cn'
 
 type ExternalLinkProps = React.ComponentProps<'a'> & {
   href: string
