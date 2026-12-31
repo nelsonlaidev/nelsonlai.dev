@@ -1,7 +1,7 @@
 import type { RouterClient } from '@orpc/server'
 
 import { router } from '@nelsonlaidev/api/routers'
-import { createORPCClient, MalformedResponseError, onError } from '@orpc/client'
+import { createORPCClient, MalformedResponseError, onError, ORPCError } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 import { createRouterClient } from '@orpc/server'
 import { createTanstackQueryUtils } from '@orpc/tanstack-query'
@@ -44,6 +44,11 @@ const getORPCClient = createIsomorphicFn()
             return await options.next()
           } catch (error) {
             if (error instanceof MalformedResponseError) {
+              // A transport can return 499 without the JSON envelope sent by our RPC route.
+              if (error.response.status === 499 && !error.response.headers['content-type']) {
+                throw new ORPCError('CLIENT_CLOSED_REQUEST', { cause: error })
+              }
+
               reportUnexpectedError(error, 'browser', { path: options.path, signal: options.signal })
             }
             throw error
