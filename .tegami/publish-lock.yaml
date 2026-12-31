@@ -48,6 +48,8 @@ core:packages:
     updated: true
   - id: npm:@nelsonlaidev/utils
     updated: false
+npm:mark-latest:
+  - id: npm:@nelsonlaidev/seo
 npm:packages:
   - id: npm:nelsonlai.dev
   - id: npm:@nelsonlaidev/docs
