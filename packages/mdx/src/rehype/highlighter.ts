@@ -5,7 +5,7 @@ import { bundledLanguages, bundledLanguagesInfo, getSingletonHighlighter } from 
 import { createOnigurumaEngine } from 'shiki/engine/oniguruma'
 import { visit } from 'unist-util-visit'
 
-import { INLINE_SHIKI_THEMES } from '../theme'
+import { CODE_THEMES } from '../theme'
 
 export const inlineShikiRegex = /^(.*?)\{:(.*)\}$/
 export const languageNames = new Map<string, string>()
@@ -49,7 +49,7 @@ export async function documentHighlighter(tree: Root) {
 
   const highlighter = getSingletonHighlighter({
     engine,
-    themes: Object.values(INLINE_SHIKI_THEMES),
+    themes: Object.values(CODE_THEMES),
     langs: [...languages],
   })
   prepared.set(tree, highlighter)

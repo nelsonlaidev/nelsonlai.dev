@@ -12,7 +12,7 @@ import type { Highlighter } from 'shiki'
 
 import { visit } from 'unist-util-visit'
 
-import { INLINE_SHIKI_THEMES } from '../theme'
+import { CODE_THEMES } from '../theme'
 import { documentHighlighter, inlineShikiRegex } from './highlighter'
 
 function getScopeColor(highlighter: Highlighter, theme: string, scope: string): string {
@@ -50,7 +50,7 @@ async function transformer(tree: Root) {
       return
 
     const hast = highlighter.codeToHast(code, {
-      themes: INLINE_SHIKI_THEMES,
+      themes: CODE_THEMES,
       defaultColor: false,
       lang: isLang ? lang : 'plaintext',
     })
@@ -71,7 +71,7 @@ async function transformer(tree: Root) {
       if (spanNode?.type !== 'element') return
       if (spanNode.tagName !== 'span') return
 
-      spanNode.properties.style = Object.entries(INLINE_SHIKI_THEMES)
+      spanNode.properties.style = Object.entries(CODE_THEMES)
         .map(([mode, theme]) => `--shiki-${mode}:${getScopeColor(highlighter, theme, lang.slice(1))}`)
         .join(';')
     }

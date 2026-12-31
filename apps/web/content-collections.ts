@@ -8,7 +8,7 @@ import { defineCollection, defineConfig } from '@content-collections/core'
 import { compileMDX } from '@content-collections/mdx'
 import { baseLocale, locales as supportedLocales } from '@nelsonlaidev/api/locales'
 import { getDocumentStats, rehypePlugins, remarkPlugins } from '@nelsonlaidev/mdx'
-import { INLINE_SHIKI_THEMES } from '@nelsonlaidev/mdx/theme'
+import { CODE_THEMES } from '@nelsonlaidev/mdx/theme'
 import * as z from 'zod'
 
 import { baseLocale as defaultLocale, locales } from './project.inlang/settings.json'
@@ -57,7 +57,7 @@ async function compileDocument<T extends { _meta: Meta; content: string }>(
   // Include both inline themes in the cache key. Fenced code uses the same dark theme.
   const cache: CollectionContext['cache'] = async (input, compute, options) =>
     context.cache(input, compute, {
-      key: `compile-v1:${options?.key ?? 'mdx'}:${Object.values(INLINE_SHIKI_THEMES).join(':')}`,
+      key: `compile-v1:${options?.key ?? 'mdx'}:${Object.values(CODE_THEMES).join(':')}`,
     })
 
   const [code, { toc, minutes }] = await Promise.all([
