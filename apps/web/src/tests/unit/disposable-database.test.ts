@@ -1,4 +1,4 @@
-import { disposableDatabase } from '@nelsonlaidev/db/disposable'
+import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/disposable'
 import { expect, test } from 'vitest'
 
 test.each([
@@ -8,11 +8,11 @@ test.each([
   'https://localhost/site_dev',
   'postgres://localhost/%2F_site_test',
 ])('rejects an unsafe target %s', (url) => {
-  expect(() => disposableDatabase(url)).toThrow('Use the local Compose database')
+  expect(() => validateLocalDatabaseUrl(url)).toThrow('Use the local Compose database')
 })
 
 test('reports the target without credentials', () => {
-  expect(disposableDatabase('postgres://user:password@localhost:5433/site_test')).toEqual({
+  expect(validateLocalDatabaseUrl('postgres://user:password@localhost:5433/site_test')).toEqual({
     name: 'site_test',
     label: 'localhost:5433/site_test',
   })

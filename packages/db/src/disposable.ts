@@ -1,5 +1,5 @@
 // Keep destructive development commands and browser fixtures on the same local targets.
-export function disposableDatabase(url: string) {
+export function validateLocalDatabaseUrl(url: string) {
   const target = new URL(url)
   const name = target.pathname.slice(1)
   const host = target.hostname

@@ -6,7 +6,7 @@ import { consola } from 'consola'
 import { sql } from 'drizzle-orm'
 import { execa } from 'execa'
 
-import { disposableDatabase } from './disposable'
+import { validateLocalDatabaseUrl } from './disposable'
 import { ENV } from './env'
 import { createDatabase } from './index'
 
@@ -15,7 +15,7 @@ async function main() {
     throw new Error('Database reset requires an interactive terminal.')
   }
 
-  const { name, label } = disposableDatabase(ENV.DATABASE_URL)
+  const { name, label } = validateLocalDatabaseUrl(ENV.DATABASE_URL)
   const directory = new URL('../', import.meta.url)
   if (
     globSync('src/migrations/*/migration.sql', { cwd: directory }).length === 0 ||

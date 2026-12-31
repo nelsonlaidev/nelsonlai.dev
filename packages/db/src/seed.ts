@@ -4,7 +4,7 @@ import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { disposableDatabase } from './disposable'
+import { validateLocalDatabaseUrl } from './disposable'
 import { ENV } from './env'
 import { createDatabase } from './index'
 import { posts } from './schema/posts'
@@ -31,7 +31,7 @@ if (slugs.size === 0) {
   throw new Error('No MDX posts found in the content directory.')
 }
 
-const target = disposableDatabase(ENV.DATABASE_URL)
+const target = validateLocalDatabaseUrl(ENV.DATABASE_URL)
 console.log(`Seeding ${target.label}`)
 const db = createDatabase()
 
