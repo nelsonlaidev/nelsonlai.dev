@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+@import '@nelsonlaidev/ui/base.css';
+@import '@nelsonlaidev/devices/nl12.css';
+
+@custom-variant narrow (@media (width <= 940px));
+
+/* Keep the projected controls in sync with the compact image in SignalMonitor. */
+@custom-variant compact (@media (width <= 700px));
+
+@theme {
+  --font-sans: 'Geist Variable', Arial, sans-serif;
+
+  --background-image-grid:
+    linear-gradient(#ffffff16 1px, transparent 1px), linear-gradient(90deg, #ffffff16 1px, transparent 1px);
+
+  --device-filter: drop-shadow(0 3px 2px #12121425) drop-shadow(0 13px 10px #15151824);
+}
+
+[data-theme='dark'] {
+  --device-filter: brightness(0.92) drop-shadow(0 13px 10px #000b);
+}
+
+@layer base {
+  body {
+    @apply tracking-interface;
+  }
+
+  :focus-visible {
+    @apply outline-offset-3 outline-signal-ink;
+  }
+}

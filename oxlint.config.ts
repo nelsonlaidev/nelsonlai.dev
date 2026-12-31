@@ -24,6 +24,13 @@ export default defineConfig({
         ],
       },
     }),
+    tailwindcss({
+      files: ['apps/status/src/**/*.{ts,tsx}', 'packages/devices/src/nl12/signal-monitor.tsx'],
+      rules: {
+        'better-tailwindcss/enforce-consistent-class-order': ['error', { cwd: './apps/status' }],
+        'better-tailwindcss/no-unknown-classes': ['error', { cwd: './apps/status' }],
+      },
+    }),
     playwright({
       files: ['apps/web/src/tests/e2e/**/*.test.{ts,tsx}'],
       rules: {
@@ -31,7 +38,11 @@ export default defineConfig({
       },
     }),
     vitest({
-      files: ['apps/web/src/tests/unit/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
+      files: [
+        'apps/status/src/**/*.test.ts',
+        'apps/web/src/tests/unit/**/*.test.{ts,tsx}',
+        'packages/**/*.test.{ts,tsx}',
+      ],
     }),
     paraglide(),
   ],

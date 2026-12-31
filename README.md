@@ -44,6 +44,7 @@ The animated preview, visitor pass and dashboard use sample data.
 
 | Area                         | Implementation                                                                  |
 | ---------------------------- | ------------------------------------------------------------------------------- |
+| [Status](apps/status/)       | Uptime Kuma dashboard and NL–12 Signal Monitor                                  |
 | [Web](apps/web/)             | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
 | [Detent](packages/ui/)       | Base UI and Tailwind CSS with [interactive docs](apps/docs/)                    |
 | [Devices](packages/devices/) | NL–01 through NL–12, device controls, artwork and projection data               |

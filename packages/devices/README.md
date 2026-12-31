@@ -1,8 +1,8 @@
 # @nelsonlaidev/devices
 
-Private workspace package for the Nelson Lai website, [Detent docs](../../apps/docs/), and notification emails.
+Private workspace package for the Nelson Lai website, [Detent docs](../../apps/docs/), [Status](../../apps/status/), and notification emails.
 
-Import the device you render by model number, such as `@nelsonlaidev/devices/nl02` for `Cartridge` or `@nelsonlaidev/devices/nl12/preview` for `SignalMonitorPreview`. Each model directory owns its rendering and device controls. Applications provide data, navigation and localized content. The web asset plugin serves [shared images](src/images/) at their original public URLs. NL–11 and NL–12 bundle their plates directly.
+Import the device you render by model number, such as `@nelsonlaidev/devices/nl02` for `Cartridge` or `@nelsonlaidev/devices/nl12` for `SignalMonitor`. Each model directory owns its rendering and device controls. Applications provide data, navigation and localized content. The web asset plugin serves [shared images](src/images/) at their original public URLs. NL–11 and NL–12 bundle their plates directly.
 
 - Import `Logo` from `@nelsonlaidev/ui/components/logo`. The website also serves [the same SVG](../ui/src/mark.svg) at `/mark.svg`.
 - Import `ControlPanel`, `PanelArtwork`, and the panel state and controls from `@nelsonlaidev/devices/nl11`.

@@ -8,6 +8,19 @@
     "build": {
       "dependsOn": ["^build"]
     },
+    "@nelsonlaidev/status#build": {
+      "dependsOn": ["^build", "env:generate"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["SITE_URL", "KUMA_URL"],
+      "outputs": [".output/**"]
+    },
+    "status:dev": {
+      "with": ["@nelsonlaidev/ui#dev"],
+      "dependsOn": ["@nelsonlaidev/seo#build", "env:generate"],
+      "passThroughEnv": ["SITE_URL", "KUMA_URL"],
+      "cache": false,
+      "persistent": true
+    },
     "@nelsonlaidev/docs#build": {
       "dependsOn": ["^build", "env:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],

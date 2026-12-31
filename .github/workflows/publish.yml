@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: http://localhost:3000
+  KUMA_URL: https://kuma.example.com/status/default
   DATABASE_URL: postgres://postgres:postgres@localhost:5432/nelsonlaidev
   UPSTASH_REDIS_REST_URL: http://localhost:8079
   UPSTASH_REDIS_REST_TOKEN: local-uprest-token-7f3c9a2e6b1d4f80

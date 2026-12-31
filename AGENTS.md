@@ -6,6 +6,7 @@
 React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
 
 - `apps/web` contains the website.
+- `apps/status` contains the Uptime Kuma status site.
 - `packages/devices` contains the shared NL series, rendered images, and projections.
 - `apps/docs` contains Detent documentation and interactive component previews.
 - `packages/` contains shared libraries and tooling, including Detent in `packages/ui`.

@@ -24,6 +24,7 @@
   "tailwindCSS.classFunctions": ["cva", "cn"],
   "tailwindCSS.experimental.configFile": {
     "apps/docs/src/styles/index.css": ["apps/docs/src/**", "packages/devices/src/nl11/**", "packages/ui/src/**"],
+    "apps/status/src/styles/index.css": ["apps/status/src/**", "packages/devices/src/nl12/signal-monitor.tsx"],
     "apps/web/src/styles/index.css": ["apps/web/src/**", "packages/devices/src/**"]
   },
 

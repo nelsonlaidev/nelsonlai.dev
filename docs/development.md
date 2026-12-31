@@ -16,6 +16,8 @@ JWT_SECRET=""
 RESEND_FROM_EMAIL="Local Development <noreply@example.com>"
 ```
 
+Set `KUMA_URL` in `apps/status/.env.local` to the full Uptime Kuma page URL, including `/status/<slug>`. For offline builds and tests, use `KUMA_URL=https://kuma.example.com/status/default`. Set this before running workspace-wide environment checks or builds.
+
 ## Start the site
 
 The [Compose file](../docker-compose.yaml) starts PostgreSQL, Redis, and a Redis REST endpoint on ports 5432, 6379, and 8079. Use a disposable local database. Check that your shell does not override `DATABASE_URL` before running migrations or seeding posts.
@@ -33,6 +35,10 @@ pnpm dev
 Open [localhost:3000](http://localhost:3000). The root `pnpm dev` command starts the website and watches the UI package. Run `pnpm --filter @nelsonlaidev/ui dev` to watch only the UI package. For other commands, see [`package.json`](../package.json).
 
 To resume development later, run `docker compose up -d --wait` and `pnpm dev`. Stop the dev server with Ctrl+C and run `docker compose down` to stop the services and keep their data.
+
+## Run the status site
+
+Run `pnpm status:dev` and open [localhost:3002](http://localhost:3002). See [Status](../apps/status/) for independent builds and deployment.
 
 ## Run the Detent docs
 
