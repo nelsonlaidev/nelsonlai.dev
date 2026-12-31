@@ -21,7 +21,8 @@
   "dependencies": {
     "@paralleldrive/cuid2": "catalog:",
     "drizzle-orm": "catalog:",
-    "pg": "catalog:"
+    "pg": "catalog:",
+    "varlock": "catalog:"
   },
   "devDependencies": {
     "@nelsonlaidev/typescript-config": "catalog:",
@@ -31,7 +32,6 @@
     "drizzle-kit": "catalog:",
     "execa": "catalog:",
     "tsx": "catalog:",
-    "typescript": "catalog:",
-    "varlock": "catalog:"
+    "typescript": "catalog:"
   }
 }

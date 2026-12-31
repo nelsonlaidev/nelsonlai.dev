@@ -71,6 +71,7 @@
     "takumi-js": "catalog:",
     "use-debounce": "catalog:",
     "use-intl": "catalog:",
+    "varlock": "catalog:",
     "xmlbuilder2": "catalog:",
     "yet-another-react-lightbox": "catalog:",
     "zod": "catalog:"
@@ -108,7 +109,6 @@
     "schema-dts": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "varlock": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }

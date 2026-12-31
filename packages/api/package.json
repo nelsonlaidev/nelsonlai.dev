@@ -23,6 +23,7 @@
     "drizzle-orm": "catalog:",
     "jose": "catalog:",
     "react": "catalog:",
+    "varlock": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -31,7 +32,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "typescript": "catalog:",
-    "varlock": "catalog:",
     "vitest": "catalog:"
   }
 }
