@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto'
-import { BlockList, isIP } from 'node:net'
+import { isIP } from 'node:net'
 
 import { isAPIError } from '@nelsonlaidev/auth'
 import { UpdateNameInputSchema } from '@nelsonlaidev/auth/schema'
@@ -13,29 +13,8 @@ import { ENV } from '../env'
 import { protectedProcedure, readOnly } from '../procedures'
 import { AccountSessionsSchema, RevokeSessionInputSchema, UpdateAvatarInputSchema } from '../schema/account'
 
-// These ranges are excluded from outgoing requests and never used as endpoints.
-/* oxlint-disable sonarjs/no-hardcoded-ip */
-const localNetworks = new BlockList()
-localNetworks.addSubnet('0.0.0.0', 8)
-localNetworks.addSubnet('10.0.0.0', 8)
-localNetworks.addSubnet('100.64.0.0', 10)
-localNetworks.addSubnet('127.0.0.0', 8)
-localNetworks.addSubnet('169.254.0.0', 16)
-localNetworks.addSubnet('172.16.0.0', 12)
-localNetworks.addSubnet('192.168.0.0', 16)
-localNetworks.addSubnet('224.0.0.0', 3)
-localNetworks.addAddress('::', 'ipv6')
-localNetworks.addAddress('::1', 'ipv6')
-localNetworks.addSubnet('fc00::', 7, 'ipv6')
-localNetworks.addSubnet('fe80::', 10, 'ipv6')
-localNetworks.addSubnet('ff00::', 8, 'ipv6')
-/* oxlint-enable sonarjs/no-hardcoded-ip */
-
 async function resolveSessionLocation(ip: string | null) {
-  if (!ip) return null
-
-  const family = isIP(ip)
-  if (!family || localNetworks.check(ip, family === 6 ? 'ipv6' : 'ipv4')) return null
+  if (!ip || !isIP(ip)) return null
 
   const key = createHmac('sha256', ENV.IP_ADDRESS_SALT).update('session-location:').update(ip).digest('base64url')
   const cached = await cache.account.location.get(key)
