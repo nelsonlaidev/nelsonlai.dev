@@ -1,0 +1,14 @@
+---
+title: Color field
+description: Pick a color from the system palette or type a hexadecimal value. The swatch and text share one color.
+---
+
+<include meta='title="color-field/preview.tsx"'>../../../src/components/mdx/examples/color-field/preview.tsx</include>
+
+## Edit a color
+
+Set the `value` of `ColorField` to a six-digit hex string such as `#ff561c`. The field accepts three or six digits with or without the leading `#`. Typing `f80` calls `onChange` with `#ff8800`. An incomplete edit remains visible until blur, when the field returns to the last valid color.
+
+## Labels and forms
+
+Use `label` for the text input and `pickerLabel` for the native color picker. Supply `name` to submit the selected color once. Set `disabled` to lock both controls.

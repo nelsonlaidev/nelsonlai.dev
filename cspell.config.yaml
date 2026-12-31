@@ -17,7 +17,7 @@ ignorePaths:
   - '**/.git/**'
   - '.cspell/*.txt'
   - pnpm-lock.yaml
-  - apps/web/src/routeTree.gen.ts
+  - apps/*/src/routeTree.gen.ts
   - 'packages/db/src/migrations/**/{migration.sql,snapshot.json}'
 
 files:

@@ -1,0 +1,25 @@
+---
+title: Textarea
+description: Give longer notes and replies room to wrap across multiple lines.
+---
+
+<include meta='title="textarea/preview.tsx"'>../../../src/components/mdx/examples/textarea/preview.tsx</include>
+
+## Limits
+
+Keep the remaining character count close to the editor. Use `maxLength` to enforce the same limit for typing and pasting.
+
+## States
+
+Use `readOnly` for text people may want to copy. Use `disabled` when editing is unavailable. For a required reply, explain the error and clear it once the draft contains text.
+
+<include meta='title="textarea/states.tsx"'>../../../src/components/mdx/examples/textarea/states.tsx</include>
+
+## Accessibility
+
+Keep a visible label above the editor. Connect a character count or error to the textarea with `aria-describedby`. Preserve the draft when validation fails.
+
+## API
+
+- `Textarea` accepts native textarea props, including `rows`, `maxLength`, and `required`.
+- Use `defaultValue` for an initial draft or `value` with `onChange` to track edits.

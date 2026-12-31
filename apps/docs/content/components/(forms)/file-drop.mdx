@@ -1,0 +1,16 @@
+---
+title: File drop
+description: Choose local files with a button or drag them onto a drop target. Selected files stay in the browser until your app processes them.
+---
+
+<include meta='title="file-drop/preview.tsx"'>../../../src/components/mdx/examples/file-drop/preview.tsx</include>
+
+## Choose files
+
+Give `FileDrop` a visible `label` and an `onFiles` callback. Press Space or Enter to open the file picker. The default accepts a single file. Set `multiple` to receive a batch of accepted files and use `maxFiles` to limit each selection.
+
+## Handle rejections
+
+Map MIME types to extensions in `accept` and set `maxSize` in bytes. Describe the limits in `hint` and explain how to recover in `rejectionMessage`. Use `onDropRejected` for individual rejection details. An accepted file and a rejected file can arrive in the same batch.
+
+Disable the control while processing files. This example only displays names.

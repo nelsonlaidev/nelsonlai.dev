@@ -1,0 +1,19 @@
+---
+title: Slider
+description: Adjust one numeric value within a range and see the result beside its label.
+---
+
+<include meta='title="slider/preview.tsx"'>../../../src/components/mdx/examples/slider/preview.tsx</include>
+
+## Range and steps
+
+Choose a step that matches the precision people need. The volume changes by five percentage points at a time. Mute disables the slider without losing its value. This example has no effect on device audio.
+
+## Accessibility
+
+Focus the thumb and use the arrow keys to adjust the value. Press Home or End to reach a limit. Supply a short `label` and a `unit` so the number makes sense when announced.
+
+## API
+
+- `min`, `max`, and `step` define the range and increment. Set `disabled` to prevent adjustments.
+- Use `defaultValue` for the starting number or `value` with `onValueChange` to control it.

@@ -1,0 +1,18 @@
+---
+title: Progress
+description: Show how much of a task has finished. Use the same unit for the completed work and the total.
+---
+
+<include meta='title="progress/preview.tsx"'>../../../src/components/mdx/examples/progress/preview.tsx</include>
+
+## Known and unknown totals
+
+Supply `value` and a positive `max` for measurable work. The default maximum is 1. Omit `value` for an indeterminate operation. Passing zero means the task has a known start.
+
+```tsx
+<Progress aria-label='Preparing export' />
+```
+
+## Labels
+
+Include a visible task label and keep the count readable outside the bar. For a value that can rise or fall independently of task completion, use a [meter](/components/meter).

@@ -1,0 +1,21 @@
+---
+title: Switch
+description: Turn a setting on or off and apply the change immediately.
+---
+
+<include meta='title="switch/preview.tsx"'>../../../src/components/mdx/examples/switch/preview.tsx</include>
+
+## Sizes and states
+
+Use the small switch for compact settings. Keep the current state visible when a setting is disabled. If a setting blocks another action, explain which change will resolve the problem.
+
+<include meta='title="switch/states.tsx"'>../../../src/components/mdx/examples/switch/states.tsx</include>
+
+## Accessibility
+
+Keep the label stable as the setting changes. Click the label or focus the switch and press Space to toggle it. The thumb position conveys the current state alongside the color.
+
+## API
+
+- `size` accepts `default` or `sm`. Use `disabled` to prevent changes.
+- Set `defaultChecked` for an initial state. Pair `checked` with `onCheckedChange` to control the setting.

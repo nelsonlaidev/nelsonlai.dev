@@ -1,0 +1,21 @@
+---
+title: Spinner
+description: Show that an operation is in progress when its completion time is unknown.
+---
+
+<include meta='title="spinner/preview.tsx"'>../../../src/components/mdx/examples/spinner/preview.tsx</include>
+
+## Pending action
+
+Press Save draft to simulate a short wait. Keep the button wide enough for both labels and disable it until the action finishes.
+
+<include meta='title="spinner/button.tsx"'>../../../src/components/mdx/examples/spinner/button.tsx</include>
+
+## Accessibility
+
+Give a standalone spinner a name that describes the operation. If nearby text already conveys progress, use `aria-hidden="true"` on the icon to avoid repeating the announcement. The icon stops rotating when the user prefers reduced motion.
+
+## API
+
+- The default accessible name is “Loading”. Use `aria-label` or `aria-labelledby` to provide a more specific name.
+- The default size is `size-4`. Set `className` to change the icon size.

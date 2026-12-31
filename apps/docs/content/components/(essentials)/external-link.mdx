@@ -1,0 +1,18 @@
+---
+title: External link
+description: Link to a destination outside the current page and choose where it opens.
+---
+
+<include meta='title="external-link/preview.tsx"'>
+  ../../../src/components/mdx/examples/external-link/preview.tsx
+</include>
+
+## Accessibility
+
+Describe the destination in the link text. Tell readers when a link opens in a new tab. The optional `ExternalLinkArrow` is decorative and hidden from assistive technology.
+
+## API
+
+- `ExternalLink` requires `href` and forwards anchor attributes.
+- `target` defaults to `_blank`. Use `_self` to stay in the current tab.
+- For `_blank`, the component adds `noopener` to `rel` and keeps any values you supply.

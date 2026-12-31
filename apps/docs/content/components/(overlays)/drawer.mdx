@@ -1,0 +1,32 @@
+---
+title: Drawer
+description: Reveal a panel from the edge of the screen and let people swipe it away.
+---
+
+<include meta='title="drawer/preview.tsx"'>../../../src/components/mdx/examples/drawer/preview.tsx</include>
+
+## Direction and focus
+
+Choose the direction of the closing gesture. A drawer that swipes down opens from the bottom. Turn off **Modal** before opening a drawer to let people interact with the rest of the page.
+
+## Snap points
+
+Let readers expand a short preview into a longer list. Keep a close button near the handle so it stays within reach at the first stop.
+
+<include meta='title="drawer/snap-points.tsx"'>../../../src/components/mdx/examples/drawer/snap-points.tsx</include>
+
+## Nested drawers
+
+Place the second drawer inside the first when it shows details about the same item. Open the revision history, then close it to return to the draft.
+
+<include meta='title="drawer/nested.tsx"'>../../../src/components/mdx/examples/drawer/nested.tsx</include>
+
+## Accessibility
+
+Name each panel with `DrawerTitle`. Pair the swipe handle with a visible `DrawerClose` button. Try pressing Escape twice in the nested example to dismiss one layer at a time.
+
+## API
+
+- `Drawer` defaults to `modal={true}` and `swipeDirection="down"`. Other directions are `up`, `left`, and `right`.
+- Set `showSwipeHandle` on the root to display the handle. Pass `snapPoints` to define stops along the drag path.
+- Put the heading, body, and footer inside `DrawerContent`. Give a long body its own scroll area.

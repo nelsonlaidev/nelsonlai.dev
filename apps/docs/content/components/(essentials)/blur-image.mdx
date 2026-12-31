@@ -1,0 +1,26 @@
+---
+title: Blur image
+description: Reserve space for an image and soften its appearance while it loads.
+---
+
+<include meta='title="blur-image/preview.tsx"'>../../../src/components/mdx/examples/blur-image/preview.tsx</include>
+
+## Loading
+
+A cached image can appear immediately. Select **Delay 1.5 s** to see how a separate placeholder fills the same space before the image mounts. Once mounted, `BlurImage` handles its own pending state.
+
+## Eager loading and errors
+
+Use `lazy={false}` for a high-priority image near the top of a page. This skips the pending effect. Try an invalid image source below, then retry with the original file.
+
+<include meta='title="blur-image/retry.tsx"'>../../../src/components/mdx/examples/blur-image/retry.tsx</include>
+
+## Accessibility
+
+Describe the image's purpose in `alt`. Use an empty string for a decorative image. Keep the error message and retry control visible if loading fails.
+
+## API
+
+- `src` and `alt` are required. Supply `width` and `height` to set the aspect ratio.
+- `lazy` defaults to `true`. Explicit `loading` and `fetchPriority` values override the defaults.
+- `className` styles the frame. `imageClassName`, `onLoad`, and `onError` apply to the image.

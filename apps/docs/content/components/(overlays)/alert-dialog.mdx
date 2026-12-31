@@ -1,0 +1,20 @@
+---
+title: Alert dialog
+description: Ask for confirmation before an action that could cost someone their work.
+---
+
+<include meta='title="alert-dialog/preview.tsx"'>../../../src/components/mdx/examples/alert-dialog/preview.tsx</include>
+
+## Confirming a change
+
+Name the object and the consequence in the prompt. Use distinct verbs for the safe option and the destructive action. Each time you open this example, you start with a fresh sample draft.
+
+## Accessibility
+
+Include an `AlertDialogTitle` and `AlertDialogDescription` even when the header has a warning icon. Keep the safe choice first in the tab order. Verify that Escape cancels the action and returns focus to the trigger.
+
+## API
+
+- `AlertDialog` accepts `open` and `onOpenChange` for controlled state.
+- `AlertDialogContent` accepts `size="default"` or `size="sm"`. Use the compact layout for a brief question and short labels.
+- `AlertDialogCancel` dismisses the prompt. `AlertDialogAction` is a button, so close the dialog in your handler once the action succeeds.

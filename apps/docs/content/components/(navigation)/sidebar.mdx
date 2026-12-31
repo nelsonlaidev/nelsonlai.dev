@@ -1,0 +1,22 @@
+---
+title: Sidebar
+description: Keep workspace navigation visible on desktop and open it in a sheet on mobile.
+---
+
+<include meta='title="sidebar/preview.tsx"'>../../../src/components/mdx/examples/sidebar/preview.tsx</include>
+
+## Responsive navigation
+
+Use the sidebar trigger to switch between labels and icons. Below 768px the same trigger opens a sheet. Selecting a section closes the sheet without changing the desktop preference.
+
+Toggle **Loading** to replace the menu with placeholders. On mobile, reopen the sheet to see the loading state.
+
+## Accessibility
+
+Keep text in each `SidebarMenuButton` so it retains a name when collapsed. Set `isActive` on the current destination to expose `aria-current="page"`. The trigger and mobile sheet include English labels. You can translate them with `UIProvider`.
+
+## API
+
+- `SidebarProvider` accepts `defaultOpen` for the initial desktop state or `open` and `onOpenChange` for controlled state. Set `mobileQuery` to customize the breakpoint.
+- `Sidebar` defaults to `collapsible="icon"`. Use `"none"` for a permanently visible sidebar.
+- `SidebarTrigger` toggles the appropriate layout. Call `useSidebar()` within the provider to access `setOpenMobile` and `setOpen` separately.

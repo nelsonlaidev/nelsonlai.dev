@@ -1,0 +1,19 @@
+---
+title: Scroll area
+description: Keep a long or wide section scrollable within a fixed space.
+---
+
+<include meta='title="scroll-area/preview.tsx"'>../../../src/components/mdx/examples/scroll-area/preview.tsx</include>
+
+## Both axes
+
+Set a height on `ScrollArea` for vertical scrolling. The example keeps each export on one line by giving the list a minimum amount of space. Scroll right to see the status.
+
+## Accessibility
+
+Give a distinct region a short name with `aria-label` or `aria-labelledby`. Tab to the viewport and use the arrow keys to reach content on either axis.
+
+## API
+
+- `className` and other root attributes apply to the outer container.
+- The viewport fills the container. `ScrollArea` already includes horizontal and vertical scrollbars.

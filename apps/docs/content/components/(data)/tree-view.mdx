@@ -1,0 +1,26 @@
+---
+title: Tree view
+description: Explore nested files and indicate which item is selected.
+---
+
+<include meta='title="tree-view/preview.tsx"'>../../../src/components/mdx/examples/tree-view/preview.tsx</include>
+
+## Selection
+
+Give each node a stable ID and a human-readable name. The example stores selected IDs separately from expanded folders. Long names wrap to keep file extensions visible on narrow screens.
+
+## Empty folders
+
+When the root has no children, replace the empty tree with a message that explains why there are no items.
+
+<include meta='title="tree-view/empty.tsx"'>../../../src/components/mdx/examples/tree-view/empty.tsx</include>
+
+## Accessibility
+
+Supply a descriptive `label`. Tab to the tree and use the up and down arrow keys to move between visible items. Use the right and left arrow keys to expand and collapse folders.
+
+## API
+
+- Use `createTreeCollection<Node>` to build the `collection` for `TreeView`. A node with `children` represents a folder.
+- Pair `selectedValue` with `onSelectionChange` to control selection. Initialize open folders with `defaultExpandedValue`.
+- Set `showOpenFolder` to change the icon when a folder expands. Use `getItemProps` for custom file labels or content.

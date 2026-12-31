@@ -1,0 +1,28 @@
+---
+title: Dropdown menu
+description: Group actions and settings behind a single trigger.
+---
+
+<include meta='title="dropdown-menu/preview.tsx"'>
+  ../../../src/components/mdx/examples/dropdown-menu/preview.tsx
+</include>
+
+## Actions and choices
+
+Use a regular item for a command, a checkbox for a toggle, and radio items for mutually exclusive choices. Open **Density** to change the selection. **Copy page link** copies the current URL. The draft and its settings are local examples.
+
+## Narrow layouts
+
+Align the menu with the end of the trigger when it sits near the right edge. Give long labels room to wrap while keeping the selection mark visible.
+
+<include meta='title="dropdown-menu/narrow.tsx"'>../../../src/components/mdx/examples/dropdown-menu/narrow.tsx</include>
+
+## Accessibility
+
+Use the up and down arrow keys to move between items. In a left-to-right layout, press Right to open a submenu and Left to return. Press Enter to activate the focused item or Escape to leave the menu.
+
+## API
+
+- `DropdownMenuContent` opens below the trigger with `align="start"` by default.
+- `DropdownMenuCheckboxItem` accepts `checked` and `onCheckedChange`. `DropdownMenuRadioGroup` pairs `value` with `onValueChange`.
+- `DropdownMenuShortcut` displays a key combination. Register any custom keyboard handler separately.

@@ -23,8 +23,8 @@
 
   "tailwindCSS.classFunctions": ["cva", "cn"],
   "tailwindCSS.experimental.configFile": {
-    "apps/web/src/styles/index.css": "apps/web/src/**",
-    "apps/storybook/stories/preview.css": ["packages/devices/src/**", "packages/ui/src/**", "apps/storybook/**"]
+    "apps/docs/src/styles/index.css": ["apps/docs/src/**", "packages/devices/src/nl11/**", "packages/ui/src/**"],
+    "apps/web/src/styles/index.css": ["apps/web/src/**", "packages/devices/src/**"]
   },
 
   "js/ts.tsdk.promptToUseWorkspaceVersion": true,

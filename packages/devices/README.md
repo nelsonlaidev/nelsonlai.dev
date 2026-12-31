@@ -1,6 +1,6 @@
 # @nelsonlaidev/devices
 
-Private workspace package for the Nelson Lai website, [Storybook](../../apps/storybook/), and notification emails.
+Private workspace package for the Nelson Lai website, [Detent docs](../../apps/docs/), and notification emails.
 
 Import the device you render by model number, such as `@nelsonlaidev/devices/nl02` for `Cartridge` or `@nelsonlaidev/devices/nl12/preview` for `SignalMonitorPreview`. Each model directory owns its rendering and device controls. Applications provide data, navigation and localized content. The web asset plugin serves [shared images](src/images/) at their original public URLs. NL–11 and NL–12 bundle their plates directly.
 
@@ -20,6 +20,6 @@ Use the registry's thumbnail fields directly. NL–05 slides follow the years in
 
 NL–09 carries separate wide and compact dimensions. NL–10 supplies both notification images. NL–11 stores filenames relative to the control panel directory so Vite can bundle the same layers for the live panel and share cards.
 
-To regenerate locally, run `pnpm --filter @nelsonlaidev/scripts devices:generate` from the workspace root. Verify changes with `pnpm --filter @nelsonlaidev/scripts devices:check`, `pnpm --filter @nelsonlaidev/devices typecheck` and `pnpm storybook:build`.
+To regenerate locally, run `pnpm --filter @nelsonlaidev/scripts devices:generate` from the workspace root. Verify changes with `pnpm --filter @nelsonlaidev/scripts devices:check`, `pnpm --filter @nelsonlaidev/devices typecheck` and `pnpm docs:build`.
 
 The [MIT License](../../LICENSE) covers first-party code. The mark and artwork retain their [separate terms](../../ASSETS.md).

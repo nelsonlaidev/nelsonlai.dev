@@ -34,6 +34,10 @@ Open [localhost:3000](http://localhost:3000). The root `pnpm dev` command starts
 
 To resume development later, run `docker compose up -d --wait` and `pnpm dev`. Stop the dev server with Ctrl+C and run `docker compose down` to stop the services and keep their data.
 
+## Run the Detent docs
+
+Run `pnpm docs:dev` from the repository root and open [localhost:3001](http://localhost:3001). This starts the docs and watches the UI package. The docs do not need the website database or its environment variables. See the [docs workspace](../apps/docs/) for the production build, preview, and page conventions.
+
 ## Edit a project
 
 Use the English file under `apps/web/content/projects/en` for shared fields such as links, dates, technologies, artwork, and featured order. Each translation supplies its own title, description, update date, and optional `summary`, `card`, and `note` text. The project list, preview, and detail page use front matter. The build skips the MDX body and older `features` and `category` fields, so new projects can omit them.
@@ -64,7 +68,7 @@ The Docker build expects a temporary repository-root `.env` supplied by the buil
 
 ## Verify changes
 
-Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For the full CI checks, also run `pnpm spellcheck`, `pnpm i18n:check`, `pnpm storybook:build`, and `pnpm knip`. Check the translation output for incomplete usage analysis before deleting keys. For component previews, run `pnpm storybook` and open [localhost:6006](http://localhost:6006).
+Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For the full CI checks, also run `pnpm spellcheck`, `pnpm i18n:check`, and `pnpm knip`. Check the translation output for incomplete usage analysis before deleting keys.
 
 Run `pnpm --filter @nelsonlaidev/scripts devices:check` after [syncing device metadata](../packages/devices/README.md#updating-devices), artwork or projection data. CI checks the generated registry and assets before the build. Check the affected controls in the browser as well. A new camera angle can move a control without changing the image dimensions.
 
@@ -87,9 +91,9 @@ Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Revie
 
 ## Check the UI package
 
-Use `pnpm --filter @nelsonlaidev/ui pack --pack-destination /tmp` from the workspace root. The workspace and the tarball use the same ESM files and type declarations in `packages/ui/dist`. The prepack step runs a clean tsdown build. pnpm expands catalog versions when packing. Import Tailwind and Detent’s `base.css` in each app. Storybook scans all components through `components.css`, while the website uses the Detent Vite plugin to load styles for the components it uses.
+Use `pnpm --filter @nelsonlaidev/ui pack --pack-destination /tmp` from the workspace root. The workspace and the tarball use the same ESM files and type declarations in `packages/ui/dist`. The prepack step runs a clean tsdown build. pnpm expands catalog versions when packing. Each app imports Tailwind and Detent’s `base.css`. The docs register all components through `components.css`, while the website uses the Detent Vite plugin to generate imports for the components it uses. Typography and Shiki styles are separate imports.
 
-Install the tarball in a separate React 19 project and follow the [Detent setup](../packages/ui/README.md). Check the production build, server rendering, and both themes. The website and Storybook share the logo, NL–11 artwork and device metadata through the [private brand package](../packages/devices/). Keep those assets outside the UI tarball.
+Install the tarball in a separate React 19 project and follow the [Detent setup](../packages/ui/README.md). Check the production build, server rendering, and both themes. Check that the UI tarball includes the [logo artwork notice](../packages/ui/ARTWORK.md) and `src/mark.svg`. Keep device artwork and metadata in the [private devices package](../packages/devices/).
 
 ## Optional integrations
 
@@ -114,7 +118,7 @@ The production tracker needs only the public URL and website ID. Leave either un
 | `project_open`           | Open a project preview, change the previewed project or visit a project detail page.        |
 | `design_visit`           | Enter the design page, including a direct visit.                                            |
 
-Pageviews and custom events omit query parameters and fragments. External referrers include only the origin. No account ID is attached. The tracker respects Do Not Track.
+Pageviews and custom events omit query parameters and fragments. External referrers include only the origin. No account ID is attached.
 
 To check a production build, use a test website ID and open the homepage in a fresh browser tab. Confirm one pageview and one `github_click` after activating the source link once. Repeat with the script blocked and verify that navigation still works. A click measures interest in the code. It cannot identify who starred a repository.
 

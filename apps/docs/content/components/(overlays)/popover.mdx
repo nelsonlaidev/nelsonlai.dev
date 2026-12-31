@@ -1,0 +1,20 @@
+---
+title: Popover
+description: Place a small set of interactive controls next to the button that opens them.
+---
+
+<include meta='title="popover/preview.tsx"'>../../../src/components/mdx/examples/popover/preview.tsx</include>
+
+## Placement
+
+Each button requests a different side. Near a viewport edge, the popup can shift or flip to stay visible. Change the width in one popup, then open another to see how they share a value.
+
+## Accessibility
+
+Use `PopoverTitle` to name the popup and `PopoverDescription` to explain what a change affects. Give each input its own label. Press Escape from the input to dismiss the popup and return to the trigger.
+
+## API
+
+- `PopoverTrigger` accepts a `render` element for the button.
+- `PopoverContent` defaults to `side="bottom"` and `align="center"`. Use `sideOffset` to adjust the gap from the trigger.
+- `collisionPadding` reserves space between the popup and the viewport edge.

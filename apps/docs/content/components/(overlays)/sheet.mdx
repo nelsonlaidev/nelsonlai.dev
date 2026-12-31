@@ -1,0 +1,20 @@
+---
+title: Sheet
+description: Open a secondary task along one edge of the screen.
+---
+
+<include meta='title="sheet/preview.tsx"'>../../../src/components/mdx/examples/sheet/preview.tsx</include>
+
+## Choosing an edge
+
+Use a side sheet for a stack of settings. A top or bottom sheet works well for a short task that benefits from more horizontal space. Change the byline in one sheet, then open another to see the same setting.
+
+## Accessibility
+
+Give the panel a `SheetTitle` and explain what the controls affect with `SheetDescription`. When hiding the close icon, keep a visible dismissal button in the footer. Check that Tab stays in the panel and Escape returns focus to the trigger.
+
+## API
+
+- `SheetContent` defaults to `side="right"`. Other values are `left`, `top`, and `bottom`.
+- `showCloseButton` defaults to `true`. Use `closeLabel` to override the default accessible name, “Close”.
+- `SheetTrigger` and `SheetClose` accept a `render` element for the underlying control.

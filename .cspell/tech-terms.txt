@@ -12,13 +12,16 @@ isready
 keycap
 libvips
 lightbox
+llms
 logentry
 maxage
 mediabunny
 nonnulls
 nosniff
+oklab
 oklch
 prefs
+prerender
 tanstackstart
 techstack
 tmpfs

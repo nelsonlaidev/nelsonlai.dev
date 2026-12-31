@@ -1,0 +1,39 @@
+---
+title: Dialog
+description: Pause the current task for a decision or a short edit.
+---
+
+<include meta='title="dialog/preview.tsx"'>../../../src/components/mdx/examples/dialog/preview.tsx</include>
+
+## Controlled dialog
+
+Keep the draft separate from the saved title. Try renaming the draft above. Choose **Save changes** to update the title in the preview or press Escape to discard the edit.
+
+## Without a close icon
+
+When the footer already offers a clear way out, hide the corner icon with `showCloseButton={false}`. Keep a visible dismissal action within reach.
+
+<include meta='title="dialog/footer.tsx"'>../../../src/components/mdx/examples/dialog/footer.tsx</include>
+
+## Scrolling content
+
+`DialogContent` scrolls when its contents exceed the available height. Include a close action at each end so readers can exit without scrolling back.
+
+<include meta='title="dialog/scrolling.tsx"'>../../../src/components/mdx/examples/dialog/scrolling.tsx</include>
+
+## Detached trigger
+
+Use a shared handle when the trigger and dialog live in different parts of the component tree. Here the button sits outside the dialog root.
+
+<include meta='title="dialog/detached.tsx"'>../../../src/components/mdx/examples/dialog/detached.tsx</include>
+
+## Accessibility
+
+Give every dialog a `DialogTitle`. Add a short `DialogDescription` when the title alone leaves the effect of an action unclear. Check that Tab and Shift+Tab stay inside the open dialog and Escape returns focus to its trigger.
+
+## API
+
+- `Dialog` accepts `open` and `onOpenChange` for controlled state. Omit both to let the dialog manage its own state.
+- `DialogTrigger` and `DialogClose` accept a `render` element. Put the label on the trigger or close component.
+- `DialogContent` shows a close icon by default. `DialogFooter` adds a text button only when you set `showCloseButton`.
+- Both controls default to “Close”. Set `closeLabel` on either component to override it.

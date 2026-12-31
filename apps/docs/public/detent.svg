@@ -1,0 +1,9 @@
+<svg id="detent" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>Detent</title>
+  <mask id="detent-gap">
+    <rect width="32" height="32" fill="white"/>
+    <path d="M18 12 28 2" stroke="black" stroke-width="6"/>
+  </mask>
+  <path d="M2 3h12a13 13 0 0 1 0 26H2V3Zm7 6v14h5a7 7 0 0 0 0-14Z" fill="currentColor" mask="url(#detent-gap)" fill-rule="evenodd"/>
+  <path d="M19 11 28 2" stroke="#ff561c" stroke-width="4"/>
+</svg>

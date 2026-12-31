@@ -42,15 +42,15 @@ The animated preview, visitor pass and dashboard use sample data.
 
 ## Codebase
 
-| Area                                                                                                                                                                                                                | Implementation                                                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| [Web](apps/web/)                                                                                                                                                                                                    | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
-| I named my design system [Detent](packages/ui/) after the little click you feel as a dial settles into place. On NL–01, each step selects one project or one city, whether you drag the dial or use the arrow keys. |
-| [Devices](packages/devices/)                                                                                                                                                                                        | NL–01 through NL–12, device controls, artwork and projection data               |
-| [Content](packages/mdx/)                                                                                                                                                                                            | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images) |
-| [API](packages/api/)                                                                                                                                                                                                | oRPC, [Better Auth](packages/auth/) and [React Email](packages/email/)          |
-| [Storage](packages/db/)                                                                                                                                                                                             | PostgreSQL with Drizzle ORM and [Redis](packages/kv/)                           |
-| [Tooling](packages/scripts/)                                                                                                                                                                                        | pnpm, Turborepo, Vite, Vitest and Playwright                                    |
+| Area                         | Implementation                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| [Web](apps/web/)             | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
+| [Detent](packages/ui/)       | Base UI and Tailwind CSS with [interactive docs](apps/docs/)                    |
+| [Devices](packages/devices/) | NL–01 through NL–12, device controls, artwork and projection data               |
+| [Content](packages/mdx/)     | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images) |
+| [API](packages/api/)         | oRPC, [Better Auth](packages/auth/) and [React Email](packages/email/)          |
+| [Storage](packages/db/)      | PostgreSQL with Drizzle ORM and [Redis](packages/kv/)                           |
+| [Tooling](packages/scripts/) | pnpm, Turborepo, Vite, Vitest and Playwright                                    |
 
 ## License and support
 

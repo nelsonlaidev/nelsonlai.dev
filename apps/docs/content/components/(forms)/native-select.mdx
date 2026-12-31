@@ -1,0 +1,24 @@
+---
+title: Native select
+description: Let people choose an option with the browser's built-in picker.
+---
+
+<include meta='title="native-select/preview.tsx"'>
+  ../../../src/components/mdx/examples/native-select/preview.tsx
+</include>
+
+## Disabled and invalid
+
+Disable a picker when its value cannot change. If a choice is required, give the prompt an empty value and clear the error when the user picks a format.
+
+<include meta='title="native-select/states.tsx"'>../../../src/components/mdx/examples/native-select/states.tsx</include>
+
+## Accessibility
+
+Keep a visible label above the control. Hide decorative icons with `aria-hidden`. The browser handles keyboard navigation and the device's selection menu.
+
+## API
+
+- `NativeSelect` accepts native select props and `option` or `optgroup` children.
+- Use `value` with `onChange` for a controlled picker. Read the choice from `event.currentTarget.value`.
+- `startIcon` places an icon before the value. Use `bare` only when the parent provides the frame and focus indicator.

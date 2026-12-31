@@ -8,6 +8,19 @@
     "build": {
       "dependsOn": ["^build"]
     },
+    "@nelsonlaidev/docs#build": {
+      "dependsOn": ["^build", "env:generate"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["GIT_COMMIT_SHA", "SITE_URL", "UMAMI_URL", "UMAMI_WEBSITE_ID"],
+      "outputs": [".output/**"]
+    },
+    "docs:dev": {
+      "dependsOn": ["@nelsonlaidev/seo#build", "env:generate"],
+      "passThroughEnv": ["SITE_URL", "UMAMI_URL", "UMAMI_WEBSITE_ID"],
+      "with": ["@nelsonlaidev/ui#dev"],
+      "cache": false,
+      "persistent": true
+    },
     "@nelsonlaidev/web#build": {
       "dependsOn": ["^build", "env:generate", "i18n:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "!project.inlang/.gitignore", "!src/paraglide/**"],
@@ -15,8 +28,8 @@
         "AUTHOR_EMAIL",
         "BETTER_AUTH_URL",
         "CI",
-        "GIT_COMMIT_SHA",
         "GITHUB_CLIENT_ID",
+        "GIT_COMMIT_SHA",
         "GOOGLE_CLIENT_ID",
         "RESEND_FROM_EMAIL",
         "SENTRY_DSN",
@@ -63,15 +76,6 @@
     },
     "@nelsonlaidev/ui#typecheck": {
       "dependsOn": ["build"]
-    },
-    "storybook": {
-      "with": ["@nelsonlaidev/ui#dev"],
-      "cache": false,
-      "persistent": true
-    },
-    "storybook:build": {
-      "dependsOn": ["^build"],
-      "outputs": ["storybook-static/**"]
     },
     "test:unit": {},
     "@nelsonlaidev/web#test:unit": {

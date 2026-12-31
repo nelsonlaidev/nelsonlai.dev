@@ -4,18 +4,23 @@ export default defineConfig({
   overrides: [
     react(),
     tailwindcss({
-      files: [
-        'packages/devices/src/**/*.{ts,tsx}',
-        'packages/ui/src/**/*.{ts,tsx}',
-        'apps/web/src/**/*.{ts,tsx}',
-        'apps/storybook/stories/**/*.tsx',
-      ],
+      files: ['packages/devices/src/**/*.{ts,tsx}', 'packages/ui/src/**/*.{ts,tsx}', 'apps/web/src/**/*.{ts,tsx}'],
       rules: {
         'better-tailwindcss/no-unknown-classes': [
           'error',
           {
             ignore: ['prose', 'not-prose', 'shiki', 'detent-control', 'studio-action', 'mdx-lightbox', 'yarl__button'],
           },
+        ],
+      },
+    }),
+    tailwindcss({
+      files: ['apps/docs/src/**/*.{ts,tsx}'],
+      rules: {
+        'better-tailwindcss/enforce-consistent-class-order': ['error', { cwd: './apps/docs' }],
+        'better-tailwindcss/no-unknown-classes': [
+          'error',
+          { cwd: './apps/docs', ignore: ['prose', 'not-prose', 'detent-control'] },
         ],
       },
     }),

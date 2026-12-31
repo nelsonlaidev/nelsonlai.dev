@@ -1,0 +1,26 @@
+---
+title: Tabs
+description: Switch between related views while keeping the surrounding page in place.
+---
+
+<include meta='title="tabs/preview.tsx"'>../../../src/components/mdx/examples/tabs/preview.tsx</include>
+
+## Choosing a style
+
+Use the segmented list for a compact view switcher. The line variant marks the active section with a short underline. Keep the same label and position for a temporarily disabled view.
+
+## Vertical tabs
+
+Stack the triggers beside the content when the labels are short and the panel has room to wrap.
+
+<include meta='title="tabs/vertical.tsx"'>../../../src/components/mdx/examples/tabs/vertical.tsx</include>
+
+## Accessibility
+
+Name each `TabsList` with `aria-label` or `aria-labelledby`. Use the left and right arrow keys in a horizontal list, or up and down in a vertical list. Press Enter or Space to activate the focused tab.
+
+## API
+
+- `Tabs` accepts `defaultValue` for the initial tab or `value` and `onValueChange` for a controlled selection. Its `orientation` defaults to `horizontal`.
+- `TabsList` accepts `variant="default"` or `variant="line"`.
+- Give each `TabsTrigger` and its matching `TabsContent` the same `value`. Use `keepMounted` on a panel to preserve local state between visits.

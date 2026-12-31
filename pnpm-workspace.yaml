@@ -50,8 +50,6 @@ catalog:
     '@sentry/tanstackstart-react': 11.27.0
     '@shikijs/rehype': 4.6.1
     '@shikijs/transformers': 4.6.1
-    '@storybook/addon-docs': 11.0.4
-    '@storybook/react-vite': 11.0.4
     '@tailwindcss/typography': 0.5.20
     '@tailwindcss/vite': 4.3.5
     '@tanstack/devtools-vite': 0.8.7
@@ -95,6 +93,9 @@ catalog:
     eslint-plugin-react-hooks: 7.1.1
     execa: 10.2.1
     fast-xml-validator: 1.4.4
+    fumadocs-core: 17.0.7
+    fumadocs-mdx: 16.1.7
+    fumadocs-ui: 17.0.7
     github-slugger: 2.0.0
     jose: 6.3.1
     jsdom: 31.2.0
@@ -128,7 +129,6 @@ catalog:
     sharp: 0.35.6
     shiki: 4.6.1
     sitemap: 10.0.0
-    storybook: 11.0.4
     tailwindcss: 4.3.5
     takumi-js: 2.22.1
     tegami: 1.5.0

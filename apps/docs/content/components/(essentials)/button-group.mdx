@@ -1,0 +1,20 @@
+---
+title: Button Group
+description: Join related actions in a row with shared borders and rounded outer corners.
+---
+
+<include meta='title="button-group/preview.tsx"'>../../../src/components/mdx/examples/button-group/preview.tsx</include>
+
+## Composition
+
+Use the minus and plus buttons to change the zoom level. Press the percentage to reset it to 100%.
+
+Place [buttons](/components/button) or links styled with `buttonVariants` directly inside the group. Choose matching heights, such as `sm` and `icon-sm`. Wrapping a control in an extra element prevents the group from styling its edges.
+
+## Accessibility
+
+Name the group with `aria-label` or `aria-labelledby`. Give each icon-only button its own accessible name. Tab moves through the controls in order. Each button or link keeps its native keyboard behavior.
+
+## API
+
+Import `ButtonGroup` from `@nelsonlaidev/ui/components/button-group`. It accepts native `fieldset` props. The `disabled` attribute disables the form controls in the group. Links remain active.

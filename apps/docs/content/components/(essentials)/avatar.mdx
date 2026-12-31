@@ -1,0 +1,22 @@
+---
+title: Avatar
+description: Show a person or team with a photo, a mark, or initials.
+---
+
+<include meta='title="avatar/preview.tsx"'>../../../src/components/mdx/examples/avatar/preview.tsx</include>
+
+## Groups
+
+Use the same size for each member. Set the overflow count to the number of people you left out.
+
+<include meta='title="avatar/group.tsx"'>../../../src/components/mdx/examples/avatar/group.tsx</include>
+
+## Accessibility
+
+Use the person's name as the image alt text when the avatar stands alone. If you already show the name next to the image, use empty alt text and hide redundant initials from assistive technology.
+
+## API
+
+- `Avatar` accepts `size="sm"`, `"default"`, or `"lg"`.
+- `AvatarFallback` occupies the same space while `AvatarImage` loads or if the image fails.
+- `AvatarBadge` hides its icon at the smallest size. Include a text equivalent for a meaningful status.

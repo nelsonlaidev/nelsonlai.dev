@@ -1,0 +1,19 @@
+---
+title: Info popover
+description: Explain a label or value with a short note that opens on hover or tap.
+---
+
+<include meta='title="info-popover/preview.tsx"'>../../../src/components/mdx/examples/info-popover/preview.tsx</include>
+
+## Placement
+
+Place `InfoPopover` beside the term it explains. Keep instructions that everyone needs visible in the form. Use a full `Popover` when the content needs inputs or other controls.
+
+## Accessibility
+
+Give the trigger a specific label such as “About storage usage” and hide the decorative icon from assistive technology. Use Tab to reach the trigger, Enter to open the note, and Escape to return focus.
+
+## API
+
+- `label` names both the trigger and the popup.
+- `content` supplies the explanation. Pass the trigger icon as children. The component already renders a button.

@@ -1,0 +1,19 @@
+---
+title: Label
+description: Give a form control a visible name and a larger click target.
+---
+
+<include meta='title="label/preview.tsx"'>../../../src/components/mdx/examples/label/preview.tsx</include>
+
+## Association
+
+Click Display name to focus the input. Use React's `useId` to generate a unique ID when the same form can appear more than once.
+
+## Accessibility
+
+Keep the label visible after someone starts typing. Put hints and errors outside the label and connect them to the control with `aria-describedby`.
+
+## API
+
+- `Label` accepts native label props. Set `htmlFor` to the control's `id`.
+- Inside a `Field`, use `FieldLabel` for automatic association with its control.

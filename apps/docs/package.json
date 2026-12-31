@@ -1,0 +1,53 @@
+{
+  "name": "@nelsonlaidev/docs",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "docs:dev": "vite --port 3001",
+    "env:check": "varlock load",
+    "env:generate": "varlock codegen",
+    "preview": "vite preview --port 3001",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/geist-mono": "catalog:",
+    "@icons-pack/react-simple-icons": "catalog:",
+    "@nelsonlaidev/devices": "workspace:*",
+    "@nelsonlaidev/seo": "workspace:*",
+    "@nelsonlaidev/ui": "workspace:*",
+    "@nelsonlaidev/utils": "workspace:*",
+    "@tanstack/react-devtools": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-router-devtools": "catalog:",
+    "@tanstack/react-start": "catalog:",
+    "@varlock/vite-integration": "catalog:",
+    "fumadocs-core": "catalog:",
+    "fumadocs-mdx": "catalog:",
+    "fumadocs-ui": "catalog:",
+    "lucide-react": "catalog:",
+    "nitro": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "recharts": "catalog:",
+    "takumi-js": "catalog:",
+    "varlock": "catalog:"
+  },
+  "devDependencies": {
+    "@nelsonlaidev/mdx": "workspace:*",
+    "@nelsonlaidev/typescript-config": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/devtools-vite": "catalog:",
+    "@total-typescript/ts-reset": "catalog:",
+    "@types/mdx": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

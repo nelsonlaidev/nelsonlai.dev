@@ -1,0 +1,26 @@
+---
+title: Toast
+description: Report a result without interrupting the current task.
+---
+
+<include meta='title="toast/preview.tsx"'>../../../src/components/mdx/examples/toast/preview.tsx</include>
+
+## Choosing a message
+
+Use a short success title for a routine confirmation. A description gives people a next step when a request fails. Try **With action** to undo a sample change. All messages here use sample data.
+
+`Toaster` gives every message a close button. The toast grows to fit its title, description, and action.
+
+## Updating a toast
+
+Choose **Start preview**, then **Complete**. Store the ID returned by `add` and pass it to `update` when the operation finishes. Set `timeout: 0` while waiting, then supply a timeout for the result.
+
+## Accessibility
+
+Leave focus on the current control when showing a message. Keep important errors and recovery actions available on the page after the toast disappears. Hover over the stack to inspect messages or swipe a toast sideways to dismiss it.
+
+## API
+
+- Mount `Toaster` once for the default `toast` manager. Pass `limit` to cap the stack and `timeout` to set its duration in milliseconds.
+- `toast.add` accepts a `title`, optional `description`, `type`, and `actionProps`. Use `toast.close(id)` to dismiss one notice or `toast.close()` to dismiss all.
+- For an isolated stack, create a manager with `createToastManager()` and pass it to `Toaster` as `toastManager`. The switch above resets the preview when changing managers.

@@ -1,0 +1,31 @@
+---
+title: Input
+description: Collect a single line of text with a persistent label.
+---
+
+<include meta='title="input/preview.tsx"'>../../../src/components/mdx/examples/input/preview.tsx</include>
+
+## Editable and locked values
+
+Use `readOnly` when people need to select or copy a value. Use `disabled` when the field is unavailable and should be left out of form submission.
+
+## Validation
+
+Use the browser's validity state to check an email address. Keep the value intact and clear the error as soon as the address passes the check.
+
+<include meta='title="input/validation.tsx"'>../../../src/components/mdx/examples/input/validation.tsx</include>
+
+## Input types
+
+Set the type to match the data. The browser supplies the search, number, and file controls. Choosing a file in this example never uploads it.
+
+<include meta='title="input/types.tsx"'>../../../src/components/mdx/examples/input/types.tsx</include>
+
+## Accessibility
+
+Pair `Label` with the input's `id`. Use a placeholder for an example value. Set `aria-invalid` when validation fails and point `aria-describedby` at the message.
+
+## API
+
+- `Input` accepts native input props such as `type`, `name`, `required`, and `minLength`.
+- Use `defaultValue` for an initial value or `value` with `onChange` to keep the value in React state.

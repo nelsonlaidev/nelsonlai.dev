@@ -1,0 +1,26 @@
+---
+title: Foundations
+description: See how Detent uses color, type, spacing, and motion across controls.
+---
+
+## Palette
+
+Use semantic colors for surfaces, text, and feedback. Reserve the orange signal for a single point of emphasis. Switch themes to see the same tokens on a dark surface.
+
+<include meta='title="foundations/colors.tsx"'>../../src/components/mdx/examples/foundations/colors.tsx</include>
+
+## Typography
+
+Use Geist for interface copy and Geist Mono for code, measurements, and readouts. Keep labels at a stable weight when the selection changes.
+
+<include meta='title="foundations/type.tsx"'>../../src/components/mdx/examples/foundations/type.tsx</include>
+
+## Geometry
+
+Start with a 9px corner radius for controls. Use tighter corners for nested elements and larger ones for floating surfaces. Space adjacent controls in multiples of 4px.
+
+<include meta='title="foundations/geometry.tsx"'>../../src/components/mdx/examples/foundations/geometry.tsx</include>
+
+## Focus and motion
+
+Use Tab to check focus outlines, arrow keys to move within a [menu](/components/dropdown-menu), and Escape to dismiss a [dialog](/components/dialog). Focus should return to its trigger. Test with reduced motion enabled and verify each control still communicates its state.

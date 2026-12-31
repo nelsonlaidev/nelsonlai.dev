@@ -1,0 +1,56 @@
+---
+title: Installation
+description: Set up Detent in a React 19 project with Tailwind CSS 4 and Lucide icons.
+---
+
+## Install dependencies
+
+```sh
+pnpm add @nelsonlaidev/ui tailwindcss@4 lucide-react@^1.90.0
+```
+
+## Load styles
+
+Import Tailwind once in your application stylesheet, then load Detent's base styles and register the components you use. This example includes all components.
+
+```css
+@import 'tailwindcss';
+@import '@nelsonlaidev/ui/base.css';
+@import '@nelsonlaidev/ui/components.css';
+```
+
+`base.css` defines Detent's theme, variants, utilities, animations, and base styles. Your application controls Preflight and source detection through its Tailwind import. If you use `source(none)`, register your application files with `@source` relative to the stylesheet.
+
+For a smaller stylesheet, replace `components.css` with individual imports such as `@nelsonlaidev/ui/styles/button.css`. Each entry includes the component's dependencies. The [Detent Vite plugin](https://github.com/nelsonlaidev/nelsonlai.dev/tree/main/packages/ui#detect-components-with-vite) can generate these imports for you.
+
+## Style articles
+
+Add the typography import after `base.css`. It registers the Tailwind Typography plugin with Detent styles.
+
+```css
+@import '@nelsonlaidev/ui/typography.css';
+```
+
+Apply `prose` to the article and `not-prose` to embedded previews. Use `md:prose-lg` for larger text on wider screens or `prose-a:font-semibold` to emphasize links. Import `@nelsonlaidev/ui/shiki.css` separately if you use Shiki for code highlighting.
+
+## Render a component
+
+Import components directly. Detent includes English accessibility labels, so you can use it without a provider.
+
+<include meta='title="installation/provider.tsx"'>../../src/components/mdx/examples/installation/provider.tsx</include>
+
+To translate labels across your app, pass only the keys you want to change to `UIProvider`. For example, `translations={{ loading: 'Loading projects' }}` changes the default spinner label. A label on the component itself takes precedence.
+
+## Set the theme
+
+Set `data-theme="light"` or `data-theme="dark"` on the document root so portaled menus and dialogs inherit the same colors. To change themes without animating each control, call `applyDetentTheme` from the provider module.
+
+```tsx
+import { applyDetentTheme } from '@nelsonlaidev/ui/components/ui-provider'
+
+applyDetentTheme(document.documentElement, 'dark')
+```
+
+## Optional packages
+
+Install `recharts` as a direct dependency to use the series and axes in the [Chart](/components/chart) examples. The [Logo](/brand/logo) component ships with separate artwork terms.

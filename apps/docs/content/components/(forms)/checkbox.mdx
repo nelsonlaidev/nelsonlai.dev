@@ -1,0 +1,14 @@
+---
+title: Checkbox
+description: Select independent options or show that only part of a group is selected.
+---
+
+<include meta='title="checkbox/preview.tsx"'>../../../src/components/mdx/examples/checkbox/preview.tsx</include>
+
+## Selection
+
+Wrap each control in a [label](/components/label) and press Space to toggle it. Use `defaultChecked` for uncontrolled input or pair `checked` with `onCheckedChange`. For a group, derive `indeterminate` from the current selection.
+
+## Task lists
+
+When rendering a Markdown task, pass its completion state to `checked` and set `disabled` if the reader cannot edit it. Include the task text in the label. For an option that takes effect immediately, consider a [switch](/components/switch).

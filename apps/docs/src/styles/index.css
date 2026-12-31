@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@import '@nelsonlaidev/ui/base.css';
+@import '@nelsonlaidev/devices/nl11.css';
+@import '@nelsonlaidev/ui/components.css';
+@import '@nelsonlaidev/ui/typography.css';
+@import 'fumadocs-ui/css/lib/default-colors.css';
+@import 'fumadocs-ui/css/lib/shiki.css';
+
+@source '../../node_modules/fumadocs-ui/dist/components/dialog/search.js';
+
+@theme inline {
+  --background-image-canvas: radial-gradient(circle, var(--rim) 0.8px, transparent 1px);
+}
+
+::highlight(fd-search) {
+  color: var(--signal-ink);
+}

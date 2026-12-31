@@ -1,0 +1,39 @@
+---
+title: Select
+description: Choose one item from a list of options.
+---
+
+<include meta='title="select/preview.tsx"'>../../../src/components/mdx/examples/select/preview.tsx</include>
+
+## Grouped options
+
+Use `SelectGroup` and `SelectLabel` to organize related choices. In the example above, the slider appears in a separate group so people can see which component is unavailable.
+
+## Size and states
+
+Use the small trigger in a dense toolbar. Disable the whole select when the choice is unavailable. For a missing choice, explain how to fix it and clear the error as soon as the user picks a value.
+
+<include meta='title="select/states.tsx"'>../../../src/components/mdx/examples/select/states.tsx</include>
+
+## Long lists
+
+`SelectContent` limits the list to the available height. Open the list and type “tree” to jump to the last option.
+
+<include meta='title="select/scrollable.tsx"'>../../../src/components/mdx/examples/select/scrollable.tsx</include>
+
+## Input methods
+
+`ResponsiveSelect` uses the native picker below 768px or when the primary pointer is coarse. Otherwise it opens the custom list. Change the sort order in any picker to compare how all three display the same value.
+
+<include meta='title="select/responsive.tsx"'>../../../src/components/mdx/examples/select/responsive.tsx</include>
+
+## Accessibility
+
+Give the trigger a persistent label. The placeholder disappears after selection. Use the arrow keys to move through available items, Enter to select, and Escape to close without changing the value.
+
+## API
+
+- `Select` accepts `value` and `onValueChange` for a controlled selection or `defaultValue` for an initial choice. Set `disabled` here to disable the entire control.
+- `SelectTrigger` accepts `size="default"` or `size="sm"`. Put the empty prompt on `SelectValue` with `placeholder`.
+- `SelectItem` pairs a unique `value` with its visible label. Set `disabled` to skip just this item.
+- `ResponsiveSelect` takes an `options` array of string values and labels. Its `mode` defaults to `auto` and also accepts `native` or `custom`.

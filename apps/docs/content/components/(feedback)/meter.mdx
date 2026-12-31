@@ -1,0 +1,14 @@
+---
+title: Meter
+description: Display a measurement within a known range. This example simulates an audio level without requesting microphone access.
+---
+
+<include meta='title="meter/preview.tsx"'>../../../src/components/mdx/examples/meter/preview.tsx</include>
+
+## Thresholds
+
+Set `min`, `max`, and `value` in the same unit. Use `low` and `high` to mark thresholds and `optimum` to identify the preferred range. Pair the bar with a readable value.
+
+## Live readings
+
+A ref points to the native `HTMLMeterElement`. For rapidly changing readings, update its `value` directly and omit the controlled value prop. Cancel the animation frame when the source stops. Use [progress](/components/progress) for a task with a finish line.

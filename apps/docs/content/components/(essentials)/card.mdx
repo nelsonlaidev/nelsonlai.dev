@@ -1,0 +1,22 @@
+---
+title: Card
+description: Group related content and its actions around a single task.
+---
+
+<include meta='title="card/preview.tsx"'>../../../src/components/mdx/examples/card/preview.tsx</include>
+
+## Compact card with an image
+
+Place an image first, directly inside the card, to align it with the top edge. Supply its dimensions so the browser reserves space before the image loads.
+
+<include meta='title="card/image.tsx"'>../../../src/components/mdx/examples/card/image.tsx</include>
+
+## Accessibility
+
+`CardTitle` renders a `div`. When the title starts a section, put a heading of the appropriate level inside it. Give icon buttons names that describe their actions.
+
+## API
+
+- `Card` uses `size="default"` for regular spacing or `size="sm"` for a tighter layout.
+- `CardHeader` places `CardAction` alongside `CardTitle` and `CardDescription`.
+- Put the main content in `CardContent`. Add `border-t` to `CardFooter` to separate the controls.

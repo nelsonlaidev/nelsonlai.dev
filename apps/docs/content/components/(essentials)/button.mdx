@@ -1,0 +1,41 @@
+---
+title: Button
+description: Trigger an action with a click, tap, or key press. Give the main action a solid button and a short verb that tells people what happens next.
+---
+
+<include meta='title="button/preview.tsx"'>../../../src/components/mdx/examples/button/preview.tsx</include>
+
+## Variants
+
+Pair a solid Save button with an outlined Cancel button. Use ghost buttons for toolbar actions and reserve the destructive variant for actions like Delete. Press a button to see its markup.
+
+<include meta='title="button/variants.tsx"'>../../../src/components/mdx/examples/button/variants.tsx</include>
+
+## Sizes
+
+Choose a size that matches the surrounding controls. Each square button below has the same height as its labeled counterpart.
+
+<include meta='title="button/sizes.tsx"'>../../../src/components/mdx/examples/button/sizes.tsx</include>
+
+## Disabled and pending
+
+While a request runs, keep the button in place. Set `disabled` to prevent another submission and `aria-busy` to indicate that the action is in progress.
+
+<include meta='title="button/states.tsx"'>../../../src/components/mdx/examples/button/states.tsx</include>
+
+## Icons and links
+
+Set `data-icon` to `inline-start` or `inline-end` on an icon to adjust the padding. For navigation, apply `buttonVariants` to an anchor to preserve link semantics and the option to open a new tab.
+
+<include meta='title="button/composition.tsx"'>../../../src/components/mdx/examples/button/composition.tsx</include>
+
+## Accessibility
+
+Give icon-only buttons an accessible name with `aria-label`. Hide decorative icons with `aria-hidden`. Use Tab to focus a button and Enter or Space to activate it. Links activate with Enter.
+
+## API
+
+- `variant` defaults to `default`. Other values are `outline`, `secondary`, `ghost`, `destructive`, and `link`.
+- `size` accepts `xs`, `sm`, `default`, or `lg`. For square buttons, use `icon-xs`, `icon-sm`, `icon`, or `icon-lg`.
+- `onClick` handles activation. Set `type="submit"` for a form's submit action.
+- `render` changes the underlying element. Set `nativeButton={false}` when rendering an anchor. The `link` variant alone only changes appearance.

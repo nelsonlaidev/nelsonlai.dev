@@ -7,7 +7,7 @@ React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
 
 - `apps/web` contains the website.
 - `packages/devices` contains the shared NL series, rendered images, and projections.
-- `apps/storybook` contains component previews.
+- `apps/docs` contains Detent documentation and interactive component previews.
 - `packages/` contains shared libraries and tooling, including Detent in `packages/ui`.
 
 ## Development
@@ -26,8 +26,8 @@ React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
 
 ## Design
 
-- For visual changes, check the relevant route, Detent controls, and Storybook
-  stories. Review both themes and responsive layouts.
+- For visual changes, check the relevant route, Detent controls, and examples
+  in `apps/docs`. Review both themes and responsive layouts.
 - Use only approved rendered assets and matching interaction data. Keep source
   artwork outside this repository. See [ASSETS.md](ASSETS.md).
 - For device artwork or projection changes, follow the

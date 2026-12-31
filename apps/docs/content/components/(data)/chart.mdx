@@ -1,0 +1,22 @@
+---
+title: Chart
+description: Plot values with Recharts and use Detent tokens for series colors, tooltips, and legends.
+---
+
+<include meta='title="chart/preview.tsx"'>../../../src/components/mdx/examples/chart/preview.tsx</include>
+
+## Tooltips and empty data
+
+Choose **dot**, **line**, or **dashed** to change the tooltip indicator. Choose **custom** to format the value with a unit. Select **empty** to see how the caller can replace the plot with an explanation when a dataset has no entries.
+
+<include meta='title="chart/indicators.tsx"'>../../../src/components/mdx/examples/chart/indicators.tsx</include>
+
+## Accessibility
+
+Enable `accessibilityLayer` on the chart. Tab to the plot and use the arrow keys to compare months. Summarize the takeaway in text. In the first example, visits and messages both peaked in February.
+
+## API
+
+- `ChartContainer` sizes the chart to its parent. Its `config` keys should match the series `dataKey` values. A series named `visits` with a color exposes `--color-visits`.
+- Set `ChartTooltip`'s `content` to `ChartTooltipContent`. Use `formatter` for custom values, `hideLabel` to omit the heading, and `hideIndicator` to remove the color mark.
+- Pass `ChartLegendContent` to `ChartLegend` to show the labels from the configuration.

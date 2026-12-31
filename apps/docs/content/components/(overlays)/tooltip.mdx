@@ -1,0 +1,26 @@
+---
+title: Tooltip
+description: Show a short hint when someone hovers over a control or focuses it with the keyboard.
+---
+
+<include meta='title="tooltip/preview.tsx"'>../../../src/components/mdx/examples/tooltip/preview.tsx</include>
+
+## Placement
+
+Keep the hint close to the control without covering the next target. Move the pointer between the alignment buttons or use Tab to compare the four positions.
+
+## Longer hints
+
+Limit the width so a sentence wraps on narrow screens. Keep the essential action in the button label.
+
+<include meta='title="tooltip/long-text.tsx"'>../../../src/components/mdx/examples/tooltip/long-text.tsx</include>
+
+## Accessibility
+
+Give every icon button an accessible name even when the hint is hidden. Keep links and other focusable elements outside the tooltip. For an explanation that opens on tap, use `InfoPopover`.
+
+## API
+
+- `TooltipProvider` shares the hover delay across a group of triggers. Its `delay` defaults to 410 milliseconds.
+- `TooltipTrigger` accepts a `render` element for the control.
+- `TooltipContent` defaults to `side="top"`, `align="center"`, and an 8px `sideOffset`.

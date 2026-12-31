@@ -1,0 +1,20 @@
+---
+title: Skeleton
+description: Reserve the shape of content while it loads.
+---
+
+<include meta='title="skeleton/preview.tsx"'>../../../src/components/mdx/examples/skeleton/preview.tsx</include>
+
+## Images and captions
+
+Match the final aspect ratio so the caption stays in place when the image appears. Give text placeholders the approximate width of the expected content.
+
+<include meta='title="skeleton/image.tsx"'>../../../src/components/mdx/examples/skeleton/image.tsx</include>
+
+## Accessibility
+
+Mark the loading region with `aria-busy` and clear it when the content arrives. Include one loading message for the group. The animation respects reduced motion.
+
+## API
+
+`Skeleton` renders a block-level `span`. Supply the dimensions and corner radius through `className`. Use `rounded-full` with equal width and height for an avatar.

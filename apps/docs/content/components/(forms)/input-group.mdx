@@ -1,0 +1,28 @@
+---
+title: Input group
+description: Combine an input with a prefix, status, or action inside one outline.
+---
+
+<include meta='title="input-group/preview.tsx"'>../../../src/components/mdx/examples/input-group/preview.tsx</include>
+
+## Inline actions
+
+Place a prefix before the input and its action after it. Apply `disabled` or `aria-invalid` to the input so the whole group reflects its state. Disable the action separately when it needs a value.
+
+<include meta='title="input-group/states.tsx"'>../../../src/components/mdx/examples/input-group/states.tsx</include>
+
+## Multiline input
+
+Place a heading above the text and a character count below it. Try the four button sizes to add lines. Save keeps a copy in this preview until you reset it or leave the page.
+
+<include meta='title="input-group/draft.tsx"'>../../../src/components/mdx/examples/input-group/draft.tsx</include>
+
+## Accessibility
+
+Give the input a name even when a prefix is visible. Clicking a noninteractive part of an add-on focuses the input. Each button has its own place in the Tab order and needs a name that describes its action.
+
+## API
+
+- `InputGroupInput` and `InputGroupTextarea` share the group's focus outline.
+- `InputGroupAddon` accepts `align` values of `inline-start` (default), `inline-end`, `block-start`, or `block-end`.
+- `InputGroupButton` defaults to `type="button"`, `variant="ghost"`, and `size="xs"`. Other sizes are `sm`, `icon-xs`, and `icon-sm`.

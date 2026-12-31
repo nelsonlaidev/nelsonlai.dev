@@ -1,0 +1,22 @@
+---
+title: Table
+description: Align related records in columns so readers can compare values.
+---
+
+<include meta='title="table/preview.tsx"'>../../../src/components/mdx/examples/table/preview.tsx</include>
+
+## Empty results
+
+Keep the column headings visible when a search returns no matches. Set `colSpan` to the number of columns so one message spans the entire row.
+
+<include meta='title="table/empty.tsx"'>../../../src/components/mdx/examples/table/empty.tsx</include>
+
+## Accessibility
+
+Set `scope="col"` on column headings. Right-align quantities and their headers. On narrow screens, Tab to the overflowing container and use the left and right arrow keys to scroll.
+
+## API
+
+- `Table` accepts native table attributes. Supply `caption` for a visible caption below the table or `aria-label` for a name only assistive technology reads.
+- `containerProps` sets the outer scroll area's attributes, styles, and ref independently.
+- Use `TableHeader`, `TableBody`, and `TableFooter` to group rows. Place `TableHead` and `TableCell` inside a `TableRow`.

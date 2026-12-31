@@ -1,0 +1,22 @@
+---
+title: Badge
+description: Attach a short status or category to an item.
+---
+
+<include meta='title="badge/preview.tsx"'>../../../src/components/mdx/examples/badge/preview.tsx</include>
+
+## Categories and links
+
+Use an outlined or secondary badge for supporting details. Give a linked badge a clear destination. The last badge opens the dial illustration.
+
+<include meta='title="badge/variants.tsx"'>../../../src/components/mdx/examples/badge/variants.tsx</include>
+
+## Accessibility
+
+Spell out the status, especially for warnings and errors. If an icon repeats the text, hide it with `aria-hidden`.
+
+## API
+
+- `variant` defaults to `default`. The status variants are `neutral`, `info`, `success`, `warning`, and `danger`. Other styles include `secondary`, `outline`, `ghost`, `destructive`, and `link`.
+- `render` replaces the default `span`. Use an anchor for navigation.
+- `data-icon="inline-start"` and `data-icon="inline-end"` adjust the padding around icons.

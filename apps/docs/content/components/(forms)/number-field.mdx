@@ -1,0 +1,14 @@
+---
+title: Number field
+description: Enter a quantity with a visible label, optional unit, and native number input controls.
+---
+
+<include meta='title="number-field/preview.tsx"'>../../../src/components/mdx/examples/number-field/preview.tsx</include>
+
+## Edit a value
+
+Use `value` and `onChange` for controlled input or `defaultValue` for an initial value. `NumberField` passes a string to `onChange`. Check for an empty string before converting it to a number so clearing the field stays distinct from entering zero.
+
+## Set limits
+
+Use `min`, `max`, and `step` for native validation. Try the arrow keys to step by a quarter of a second. Set `step="any"` for arbitrary decimals. Include the unit in the accessible label when the suffix is abbreviated.

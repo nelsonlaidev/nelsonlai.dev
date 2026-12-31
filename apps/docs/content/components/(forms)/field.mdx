@@ -1,0 +1,32 @@
+---
+title: Field
+description: Keep a control, its label, and its feedback together as the layout changes.
+---
+
+<include meta='title="field/preview.tsx"'>../../../src/components/mdx/examples/field/preview.tsx</include>
+
+## Layout
+
+Use a vertical field for a text entry and a horizontal field for a switch. Inside a `FieldGroup`, a responsive field stacks its content when space is tight. Resize the example to see the location input move below its label.
+
+## Validation
+
+Enter a single letter in Display name above and move focus away to trigger the minimum length check. For custom rules, pass messages to `FieldError`. It removes duplicates and renders nothing when the list is empty.
+
+<include meta='title="field/validation.tsx"'>../../../src/components/mdx/examples/field/validation.tsx</include>
+
+## Disabling controls
+
+Use `disabled` on each field to lock a draft without clearing it. Unlock the draft and change either language picker to update both.
+
+<include meta='title="field/controls.tsx"'>../../../src/components/mdx/examples/field/controls.tsx</include>
+
+## Accessibility
+
+`FieldLabel` and `FieldDescription` associate with the control inside a field. For a custom error, connect its ID with `aria-describedby`. Use `FieldSet` and `FieldLegend` to name a group of related fields.
+
+## API
+
+- `Field` accepts `name`, `disabled`, `invalid`, and `validationMode`. Its `orientation` defaults to `vertical` and also accepts `horizontal` or `responsive`.
+- `FieldValidationMessage` uses `match` to show a message for a specific validation failure.
+- `FieldError` accepts an `errors` array of objects with a `message`, or custom content as children.
