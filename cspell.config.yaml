@@ -16,6 +16,7 @@ ignoreRegExpList:
 ignorePaths:
   - '**/.git/**'
   - '.cspell/*.txt'
+  - .tegami/publish-lock.yaml
   - pnpm-lock.yaml
   - apps/*/src/routeTree.gen.ts
   - 'packages/db/src/migrations/**/{migration.sql,snapshot.json}'
