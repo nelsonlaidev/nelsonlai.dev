@@ -6,9 +6,9 @@ import { consola } from 'consola'
 import { sql } from 'drizzle-orm'
 import { execa } from 'execa'
 
-import { validateLocalDatabaseUrl } from './disposable'
 import { ENV } from './env'
 import { createDatabase } from './index'
+import { validateLocalDatabaseUrl } from './validate-local-database-url'
 
 async function main() {
   if (!process.stdin.isTTY) {

@@ -1,4 +1,4 @@
-import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/disposable'
+import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/validate-local-database-url'
 import { expect, test } from 'vitest'
 
 test.each([

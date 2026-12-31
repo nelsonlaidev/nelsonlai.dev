@@ -1,6 +1,6 @@
 import type { FullConfig } from '@playwright/test'
 
-import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/disposable'
+import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/validate-local-database-url'
 
 import { ENV } from '@/env'
 

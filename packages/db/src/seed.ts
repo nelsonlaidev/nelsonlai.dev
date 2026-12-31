@@ -4,10 +4,10 @@ import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { validateLocalDatabaseUrl } from './disposable'
 import { ENV } from './env'
 import { createDatabase } from './index'
 import { posts } from './schema/posts'
+import { validateLocalDatabaseUrl } from './validate-local-database-url'
 
 const postsDirectory = fileURLToPath(new URL('../../../apps/web/content/blog/', import.meta.url))
 const entries = await readdir(postsDirectory, { recursive: true, withFileTypes: true })
