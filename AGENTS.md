@@ -42,6 +42,8 @@ React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
   closely related statements together.
 - Explain why a lint rule is disabled in a separate comment immediately above
   the disable directive. Omit the inline `--` description.
+- Use the `React.` namespace for React types (e.g., `React.ReactNode` and
+  `React.CSSProperties`). Do not import types from `react`.
 - Component functions must accept a named `props` parameter rather than
   destructuring props in the function signature. Destructure inside the function
   body when needed, following `apps/web/src/features/admin/admin-page-header.tsx`.

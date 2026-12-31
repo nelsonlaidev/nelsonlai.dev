@@ -1,7 +1,6 @@
 // Presentation tables keep the layout intact in email clients without modern CSS layout support.
 /* oxlint-disable sonarjs/no-table-as-layout */
 
-import type { CSSProperties } from 'react'
 import type { Kind, Language } from '../notification-copy'
 
 import { Printer } from '@nelsonlaidev/devices/nl10'
@@ -31,9 +30,9 @@ type NotificationProps = CommonProps & {
 const ink = '#18181b'
 const muted = '#616167'
 const subtle = '#dedee2'
-const link: CSSProperties = { color: muted, textDecoration: 'underline', textUnderlineOffset: 3 }
+const link: React.CSSProperties = { color: muted, textDecoration: 'underline', textUnderlineOffset: 3 }
 const table = { cellPadding: 0, cellSpacing: 0, border: 0, width: '100%' }
-const safeWrap: CSSProperties = { overflowWrap: 'anywhere', wordBreak: 'break-word' }
+const safeWrap: React.CSSProperties = { overflowWrap: 'anywhere', wordBreak: 'break-word' }
 const dark = `
   body,.sheet{background-color:#18181b!important;color:#fafafa!important}
   .primary{color:#fafafa!important}

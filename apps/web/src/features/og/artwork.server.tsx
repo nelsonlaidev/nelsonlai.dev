@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { PostSummary } from '@/features/posts/types'
 import type { ProjectArtwork } from '@/features/projects/types'
 
@@ -28,7 +27,7 @@ async function device(name: string) {
   return load()
 }
 
-function Model(props: { src: string; size: number[]; children?: ReactNode; project?: boolean }) {
+function Model(props: { src: string; size: number[]; children?: React.ReactNode; project?: boolean }) {
   const {
     src,
     size: [width = 1, height = 1],

@@ -1,4 +1,3 @@
-import type { CSSProperties, ReactNode } from 'react'
 import type { Font } from 'takumi-js'
 import type { Locale } from '@/paraglide/runtime'
 
@@ -16,17 +15,17 @@ export type CardContent = {
   accent?: string
   label?: string
   id: string
-  artwork: ReactNode
+  artwork: React.ReactNode
 }
 
-const titleStyle: CSSProperties = {
+const titleStyle: React.CSSProperties = {
   width: 574,
   fontWeight: 600,
   letterSpacing: '-0.045em',
   color: '#131314',
   overflowWrap: 'anywhere',
 }
-const descriptionStyle: CSSProperties = {
+const descriptionStyle: React.CSSProperties = {
   width: 564,
   fontWeight: 400,
   lineHeight: 1.36,
@@ -45,14 +44,14 @@ export async function cardLayout(content: CardContent, locale: Locale, fonts: Fo
   let previousDescription: Awaited<ReturnType<typeof measure>> | undefined
   // Measure with the renderer's actual fonts, including mixed Latin and CJK runs.
   for (;;) {
-    const title: CSSProperties = {
+    const title: React.CSSProperties = {
       ...titleStyle,
       fontFamily,
       fontSize: size,
       lineHeight,
       textWrap: east ? 'balance' : 'wrap',
     }
-    const description: CSSProperties = { ...descriptionStyle, fontFamily, fontSize: body, textWrap: 'balance' }
+    const description: React.CSSProperties = { ...descriptionStyle, fontFamily, fontSize: body, textWrap: 'balance' }
     // Each measurement determines the next font sizes.
     // oxlint-disable-next-line no-await-in-loop
     const [heading, copy] = await Promise.all([

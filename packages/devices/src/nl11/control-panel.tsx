@@ -1,6 +1,5 @@
 import './nl11.css'
 
-import type { RefObject } from 'react'
 import type { PanelControls, PanelLabels, PanelOptions, PanelState } from './nl11'
 
 import { cn } from '@nelsonlaidev/ui/cn'
@@ -19,7 +18,7 @@ export { initialPanel, panelModel, panelSizes, panelTransforms, panelVariants, s
 type ControlPanelProps = PanelOptions & {
   title: string
   className?: string
-  controlsRef: RefObject<PanelControls | null>
+  controlsRef: React.RefObject<PanelControls | null>
   labels: PanelLabels
   state: PanelState
 }
@@ -103,7 +102,7 @@ export function ControlPanel(props: ControlPanelProps) {
 
 type PanelButtonProps = {
   state: PanelState
-  controlsRef: RefObject<PanelControls | null>
+  controlsRef: React.RefObject<PanelControls | null>
   save: string
   busy: string
   done: string

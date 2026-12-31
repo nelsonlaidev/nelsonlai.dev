@@ -1,5 +1,3 @@
-import type { ReactElement } from 'react'
-
 import { render, toPlainText } from 'react-email'
 import { Resend } from 'resend'
 
@@ -8,7 +6,7 @@ import { ENV } from './env'
 type SendEmailOptions = {
   to: string
   subject: string
-  react: ReactElement
+  react: React.ReactElement
 }
 
 let client: { key: string; resend: Resend } | undefined

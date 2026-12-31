@@ -1,7 +1,6 @@
 import 'yet-another-react-lightbox/styles.css'
 import '@/styles/mdx-lightbox.css'
 
-import type { KeyboardEvent } from 'react'
 import type { GalleryImage } from './mdx-gallery'
 
 import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
@@ -63,7 +62,7 @@ function CloseControl() {
   )
 }
 
-function trapFocus(event: KeyboardEvent<HTMLDivElement>) {
+function trapFocus(event: React.KeyboardEvent<HTMLDivElement>) {
   if (event.key !== 'Tab') return
 
   const controls = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')].filter(
