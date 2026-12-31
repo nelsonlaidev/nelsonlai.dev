@@ -10,6 +10,7 @@
     "readme:check": "tsx src/check-readmes.ts",
     "readme:images": "pnpm -w exec turbo run build --filter=@nelsonlaidev/web && pnpm -w email:export && NODE_ENV=production tsx src/generate-readme-images.ts",
     "spotify:auth": "tsx src/spotify-auth.ts",
+    "tegami": "tsx src/tegami.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
@@ -20,6 +21,7 @@
     "@types/node": "catalog:",
     "playwright": "catalog:",
     "sharp": "catalog:",
+    "tegami": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"

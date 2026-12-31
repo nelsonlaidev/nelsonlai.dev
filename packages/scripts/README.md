@@ -21,3 +21,7 @@ To refresh the two notification email previews, follow the [local setup](../../d
 ## Spotify
 
 Use the [local authorization guide](../../docs/development.md#spotify) for `pnpm --filter @nelsonlaidev/scripts spotify:auth`. Keep credentials out of generated assets and source control.
+
+## Package releases
+
+Run `pnpm tegami` to create a changelog entry or `pnpm tegami --help` to list commands. The [publish workflow](../../.github/workflows/publish.yml) runs `pnpm tegami ci` using the [release configuration](src/tegami.ts).

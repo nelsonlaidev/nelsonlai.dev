@@ -626,12 +626,6 @@ importers:
       oxlint-tsgolint:
         specifier: 'catalog:'
         version: 7.0.2009
-      tegami:
-        specifier: 'catalog:'
-        version: 1.5.0
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.15
       turbo:
         specifier: 'catalog:'
         version: 2.11.17
@@ -1413,6 +1407,9 @@ importers:
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
+      tegami:
+        specifier: 'catalog:'
+        version: 1.5.0
       tsx:
         specifier: 'catalog:'
         version: 4.23.15
