@@ -28,6 +28,7 @@ env:
 jobs:
   checks:
     name: Build, checks, and unit tests
+    if: github.head_ref != 'tegami/version-packages' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -77,6 +78,7 @@ jobs:
 
   e2e:
     name: End-to-end tests (${{ matrix.suite }})
+    if: github.head_ref != 'tegami/version-packages' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
