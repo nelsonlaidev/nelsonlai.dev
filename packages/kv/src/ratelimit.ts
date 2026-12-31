@@ -19,19 +19,15 @@ export const ratelimit = new Ratelimit({
   limiter: Ratelimit.slidingWindow(50, '10 s'),
 })
 
-async function monitorBackgroundUpdate(pending: Promise<unknown>) {
-  try {
-    await pending
-  } catch {
-    console.warn('[Rate limit] Background update failed')
-  }
-}
-
 export async function checkRateLimit(limiter: Ratelimit, key: string) {
   try {
     const { success, reason, pending } = await limiter.limit(key)
 
-    void monitorBackgroundUpdate(pending)
+    // Handle background failures without delaying the rate limit decision.
+    // oxlint-disable-next-line promise/prefer-await-to-then
+    void pending.catch(() => {
+      console.warn('[Rate limit] Background update failed')
+    })
 
     if (reason !== 'timeout') return success ? 'allowed' : 'limited'
   } catch {

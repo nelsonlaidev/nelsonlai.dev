@@ -8,6 +8,7 @@ export function createCache<TValue>(prefix: string, schema: z.ZodType<TValue>, t
     async getOrLoad(key: string, load: () => Promise<TValue>): Promise<TValue> {
       const existing = pending.get(key)
       if (existing) return existing
+
       const request = (async () => {
         const cached = await this.get(key)
         if (cached !== null) return cached
@@ -15,7 +16,9 @@ export function createCache<TValue>(prefix: string, schema: z.ZodType<TValue>, t
         if (value !== null) await this.set(key, value)
         return value
       })()
+
       pending.set(key, request)
+
       try {
         return await request
       } finally {
