@@ -1,6 +1,6 @@
 {
   "name": "@nelsonlaidev/seo",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "SEO metadata, JSON-LD, sitemaps, robots.txt, and web manifests for multilingual sites.",
   "license": "MIT",
   "author": "Nelson Lai <me@nelsonlai.dev>",

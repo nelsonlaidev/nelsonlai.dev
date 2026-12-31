@@ -1,7 +1,4 @@
----
-packages:
-  npm:@nelsonlaidev/seo: minor
----
+## @nelsonlaidev/seo@0.1.0
 
 ### Introduce SEO tools for multilingual sites
 
