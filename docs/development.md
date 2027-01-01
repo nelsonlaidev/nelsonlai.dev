@@ -97,7 +97,7 @@ Chromium compares light and dark screenshots at 390, 768, and 1440 pixels. Revie
 
 ## Check the UI package
 
-Use `pnpm --filter @nelsonlaidev/ui pack --pack-destination /tmp` from the workspace root. The workspace and the tarball use the same ESM files and type declarations in `packages/ui/dist`. The prepack step runs a clean tsdown build. pnpm expands catalog versions when packing. Each app imports Tailwind and Detent’s `base.css`. The docs register all components through `components.css`, while the website uses the Detent Vite plugin to generate imports for the components it uses. Typography and Shiki styles are separate imports.
+Use `pnpm --filter @nelsonlaidev/ui pack --pack-destination /tmp` from the workspace root. The workspace and the tarball use the same ESM files and type declarations in `packages/ui/dist`. The prepack step runs a clean tsdown build. pnpm expands catalog versions when packing. The website and docs import Tailwind, Detent’s `base.css`, and `components.css` to register all component sources. Typography and Shiki styles are separate imports.
 
 Install the tarball in a separate React 19 project and follow the [Detent setup](../packages/ui/README.md). Check the production build, server rendering, and both themes. Check that the UI tarball includes the [logo artwork notice](../packages/ui/ARTWORK.md) and `src/mark.svg`. Keep device artwork and metadata in the [private devices package](../packages/devices/).
 

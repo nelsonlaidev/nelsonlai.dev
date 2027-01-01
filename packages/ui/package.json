@@ -27,14 +27,9 @@
       "types": "./dist/components/*.d.ts",
       "import": "./dist/components/*.js"
     },
-    "./vite": {
-      "types": "./dist/vite.d.ts",
-      "import": "./dist/vite.js"
-    },
     "./mark.svg": "./src/mark.svg",
     "./base.css": "./src/styles/base.css",
     "./components.css": "./src/styles/components.css",
-    "./styles/*.css": "./dist/styles/*.css",
     "./typography.css": "./src/styles/typography.css",
     "./shiki.css": "./src/styles/shiki.css"
   },
@@ -67,18 +62,11 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsdown": "catalog:",
-    "typescript": "catalog:",
-    "vite": "catalog:"
+    "typescript": "catalog:"
   },
   "peerDependencies": {
     "lucide-react": "^1.90.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "vite": "^8.4.0"
-  },
-  "peerDependenciesMeta": {
-    "vite": {
-      "optional": true
-    }
+    "react-dom": "^19.0.0"
   }
 }

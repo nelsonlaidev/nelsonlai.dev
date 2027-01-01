@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "types": ["node", "vite/client"]
+    "types": ["node"]
   },
   "extends": "@nelsonlaidev/typescript-config/react-library.json",
   "include": ["src", "tsdown.config.ts"]

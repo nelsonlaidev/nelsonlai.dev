@@ -12,9 +12,9 @@
 @import '@nelsonlaidev/devices/nl10.css';
 @import '@nelsonlaidev/devices/nl11.css';
 @import '@nelsonlaidev/devices/nl12-preview.css';
+@import '@nelsonlaidev/ui/components.css';
 @import '@nelsonlaidev/ui/typography.css';
 @import '@nelsonlaidev/ui/shiki.css';
-@import './ui.generated.css';
 
 @source '../**/*.{ts,tsx}';
 @source not '../tests';

@@ -10,9 +10,6 @@ src/env.ts
 # Content Collections
 .content-collections/
 
-# Detent
-src/styles/ui.generated.css
-
 # Paraglide
 project.inlang/cache
 

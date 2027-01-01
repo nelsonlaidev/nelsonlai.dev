@@ -1,6 +1,5 @@
 import contentCollections from '@content-collections/vite'
 import { resolveCommitSha, webManifestPlugin } from '@nelsonlaidev/seo/vite'
-import { detent } from '@nelsonlaidev/ui/vite'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
@@ -67,7 +66,6 @@ const config = defineConfig({
       },
       traceDeps: ['@takumi-rs/core*'],
     }),
-    detent({ sources: ['src', '../../packages/devices/src'] }),
     tailwindcss(),
     tanstackStart(),
     viteReact({ compiler: true }),

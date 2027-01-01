@@ -10,7 +10,7 @@ In a React 19 project with a Tailwind CSS 4 build step, install Detent and its i
 pnpm add @nelsonlaidev/ui tailwindcss@4 lucide-react@^1.90.0
 ```
 
-Import Tailwind once in your application stylesheet, then load Detent's base styles and register the components you use. This example includes all components.
+Import Tailwind once in your application stylesheet, then load Detent's base styles and register all component sources with Tailwind.
 
 ```css
 @import 'tailwindcss';
@@ -19,47 +19,6 @@ Import Tailwind once in your application stylesheet, then load Detent's base sty
 ```
 
 `base.css` defines Detent's theme, variants, utilities, animations, and base styles. Your application controls Preflight and source detection through its Tailwind import. If you use `source(none)`, register your application files with `@source` relative to the stylesheet.
-
-## Detect components with Vite
-
-With Node.js 24 and Vite 8.4, register the optional Detent plugin before Tailwind in `vite.config.ts`.
-
-```ts
-import { detent } from '@nelsonlaidev/ui/vite'
-import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
-
-export default defineConfig({
-  plugins: [detent(), tailwindcss()],
-})
-```
-
-In `src/styles/index.css`, replace the `components.css` import with `./ui.generated.css`. Add `src/styles/ui.generated.css` to `.gitignore`. Vite generates it on startup and updates it as imports change.
-
-```css
-@import 'tailwindcss';
-@import '@nelsonlaidev/ui/base.css';
-@import './ui.generated.css';
-```
-
-The plugin scans JavaScript and TypeScript files under `src` for component imports, re-exports, and literal dynamic imports. It skips type-only imports, tests, and Storybook stories. All matching files count, even if a route never loads them. Each component includes its internal dependencies. Use a manual style import for a computed module path.
-
-Set `sources` to include shared code, for example `detent({ sources: ['src', '../../packages/devices/src'] })`. The source directories and optional `output` file path are relative to the Vite root. Keep your app's Tailwind `@source` directives for its own classes.
-
-Removing the last import of a component removes its entry from the generated file. Tailwind can retain previously generated utilities during development. Use a fresh production build to measure the final CSS size.
-
-## Load styles for selected components manually
-
-For a smaller stylesheet, replace `components.css` with one style import per component module you use. Keep these imports in the same CSS file so Tailwind can compile all the utilities together.
-
-```css
-@import 'tailwindcss';
-@import '@nelsonlaidev/ui/base.css';
-@import '@nelsonlaidev/ui/styles/input.css';
-@import '@nelsonlaidev/ui/styles/toast.css';
-```
-
-Each `styles/*.css` entry registers the component and its dependencies with Tailwind. For example, Toast includes Button and Spinner. When you add a component import in JavaScript, add its matching CSS import here too.
 
 ## Style articles and code
 

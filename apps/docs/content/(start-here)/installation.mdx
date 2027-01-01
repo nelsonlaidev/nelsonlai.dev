@@ -11,7 +11,7 @@ pnpm add @nelsonlaidev/ui tailwindcss@4 lucide-react@^1.90.0
 
 ## Load styles
 
-Import Tailwind once in your application stylesheet, then load Detent's base styles and register the components you use. This example includes all components.
+Import Tailwind once in your application stylesheet, then load Detent's base styles and register all component sources with Tailwind.
 
 ```css
 @import 'tailwindcss';
@@ -20,8 +20,6 @@ Import Tailwind once in your application stylesheet, then load Detent's base sty
 ```
 
 `base.css` defines Detent's theme, variants, utilities, animations, and base styles. Your application controls Preflight and source detection through its Tailwind import. If you use `source(none)`, register your application files with `@source` relative to the stylesheet.
-
-For a smaller stylesheet, replace `components.css` with individual imports such as `@nelsonlaidev/ui/styles/button.css`. Each entry includes the component's dependencies. The [Detent Vite plugin](https://github.com/nelsonlaidev/nelsonlai.dev/tree/main/packages/ui#detect-components-with-vite) can generate these imports for you.
 
 ## Style articles
 
