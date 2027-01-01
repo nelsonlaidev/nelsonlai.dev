@@ -1,8 +1,8 @@
+import { useInView } from '@nelsonlaidev/devices/use-in-view'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink, ExternalLinkArrow } from '@nelsonlaidev/ui/components/external-link'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useInView } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
@@ -34,7 +34,7 @@ const summarySchema = z.object({
 export function Footer() {
   const [year] = useState(() => new Date().getUTCFullYear())
   const footerRef = useRef<HTMLElement>(null)
-  const visible = useInView(footerRef, { margin: '220px' })
+  const visible = useInView(footerRef, '220px')
 
   const health = useQuery({
     queryKey: ['system-status'],

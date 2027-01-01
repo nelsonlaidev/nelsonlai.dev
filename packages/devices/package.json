@@ -33,6 +33,7 @@
     "./projections/*.json": "./src/projections/*.json",
     "./rotary-dial": "./src/rotary-dial.tsx",
     "./use-device-entry": "./src/use-device-entry.ts",
+    "./use-in-view": "./src/use-in-view.ts",
     "./use-reduced-motion": "./src/use-reduced-motion.ts"
   },
   "scripts": {
@@ -42,7 +43,6 @@
     "@icons-pack/react-simple-icons": "catalog:",
     "@nelsonlaidev/ui": "workspace:*",
     "lucide-react": "catalog:",
-    "motion": "catalog:",
     "react": "catalog:"
   },
   "devDependencies": {

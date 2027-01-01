@@ -31,7 +31,6 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(input: ToastOptions) => void>(),
 }))
 
-vi.mock('motion/react', () => ({ useReducedMotion: () => true }))
 vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', () => ({

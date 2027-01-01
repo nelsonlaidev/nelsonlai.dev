@@ -1,6 +1,6 @@
+import { useInView } from '@nelsonlaidev/devices/use-in-view'
 import { Link } from '@tanstack/react-router'
 import { MessageSquareIcon } from 'lucide-react'
-import { useInView } from 'motion/react'
 import { use, useEffect, useRef } from 'react'
 
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
@@ -15,7 +15,7 @@ export function AboutMe() {
   const dark = use(SiteControlsContext)?.dark
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const visible = useInView(canvasRef, { margin: '200px' })
+  const visible = useInView(canvasRef, '200px')
 
   useEffect(() => {
     if (!visible) return

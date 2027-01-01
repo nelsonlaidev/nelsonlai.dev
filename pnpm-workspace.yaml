@@ -107,7 +107,6 @@ catalog:
     mdast-util-to-hast: 13.2.2
     mdast-util-to-string: 4.0.0
     merge-refs: 2.0.1
-    motion: 15.0.2
     nitro: 3.0.261211-rc
     oxc-transform-react: 0.158.0
     oxfmt: 0.82.0

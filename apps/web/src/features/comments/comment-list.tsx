@@ -1,6 +1,7 @@
 import type { Locale } from '@/paraglide/runtime'
 import type { Comment } from './types'
 
+import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Badge } from '@nelsonlaidev/ui/components/badge'
 import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
@@ -16,7 +17,6 @@ import NumberFlow from '@number-flow/react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CopyIcon, CornerUpLeftIcon, EllipsisIcon, HeartIcon, TrashIcon } from 'lucide-react'
-import { useReducedMotion } from 'motion/react'
 import { use, useEffect, useId, useRef, useState } from 'react'
 
 import { copyText } from '@/components/clipboard'

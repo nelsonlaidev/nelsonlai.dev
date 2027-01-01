@@ -27,12 +27,6 @@ const fixture = vi.hoisted(() => ({
   unsubscribe: vi.fn<() => Promise<void>>(),
 }))
 
-vi.mock('motion/react', async (importOriginal) => ({
-  ...(await importOriginal()),
-  useInView: () => false,
-  useReducedMotion: () => true,
-}))
-
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
   ...(await importOriginal()),
   Link: (props: MockLinkProps) => <a href={props.to}>{props.children}</a>,
