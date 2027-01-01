@@ -94,7 +94,7 @@
   opacity: 0.15;
 }
 [data-nl11][data-phase='busy'] [data-part='key'],
-[data-nl11][data-down] [data-part='key'] {
+[data-nl11]:has([data-hw='key']:active) [data-part='key'] {
   transform: translate(-1px, 8px);
   filter: brightness(0.94);
 }

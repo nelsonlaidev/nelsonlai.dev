@@ -5,7 +5,7 @@ Private workspace package for the Nelson Lai website, [Detent docs](../../apps/d
 Import the device you render by model number, such as `@nelsonlaidev/devices/nl02` for `Cartridge` or `@nelsonlaidev/devices/nl12` for `SignalMonitor`. Each model directory owns its rendering and device controls. Applications provide data, navigation and localized content. The web asset plugin serves [shared images](src/images/) at their original public URLs. NL–11 and NL–12 bundle their plates directly.
 
 - Import `Logo` from `@nelsonlaidev/ui/components/logo`. The website also serves [the same SVG](../ui/src/mark.svg) at `/mark.svg`.
-- Import `ControlPanel`, `PanelArtwork`, and the panel state and controls from `@nelsonlaidev/devices/nl11`.
+- Use `useControlPanel` from `@nelsonlaidev/devices/nl11` to share state and actions between `ControlPanel`, `PanelButton`, and any external controls.
 - Import `devices` from `@nelsonlaidev/devices` for model codes, artwork paths, thumbnails, and native frame sizes. Navigation uses the default image’s native `size` for NL–01 through NL–06, even when thumbnail dimensions are rounded. The [web app](../../apps/web/src/lib/devices.ts) adds its own routes, actions, and localized labels.
 - Import the [projection](src/projections/) for the device and variant you render, such as `@nelsonlaidev/devices/projections/nl04-compact.json`.
 - Import `placement` and `projectionMatrix` from `@nelsonlaidev/devices/projection`. Use `placement` to position responsive controls with CSS. Use `projectionMatrix` to map a source rectangle onto the first three projected corners.

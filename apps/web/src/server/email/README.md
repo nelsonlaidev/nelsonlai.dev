@@ -12,10 +12,9 @@ The API checks reply preferences and per-comment unsubscribes before sending. It
 
 ## Notification previews
 
-Both previews use the [same templates](notification-email.tsx) and [localized text and formatting](i18n.ts) as delivery.
+The website's [email showcase](https://nelsonlai.dev/emails) uses the same [templates](notification-email.tsx), renderer and Paraglide messages as delivery. [Sample conversations](web-preview.tsx) use local images and inactive links in all six languages.
 
-- The website's `/emails` page uses [web-preview.tsx](web-preview.tsx) to render sample conversations in six languages with inactive links.
-- Run `pnpm email:dev` to inspect the [React Email previews](react-email-previews/) locally. Run `pnpm email:export` to generate HTML for the README screenshots.
+Run `pnpm --filter @nelsonlaidev/scripts readme:images` to capture both templates from the showcase.
 
 | New comment                                                                           | Reply                                                                             |
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |

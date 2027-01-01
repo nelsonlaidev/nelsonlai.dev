@@ -26,6 +26,7 @@ import { NavigationArt } from './navigation-art'
 import { SiteLogo } from './site-logo'
 
 type HeaderProps = {
+  settingsTriggerRef: React.RefObject<HTMLButtonElement | null>
   panel: SitePanel
   setPanel: (panel: SitePanel) => void
   dark: boolean
@@ -168,7 +169,7 @@ export function Header(props: HeaderProps) {
             </Tooltip>
             <Tooltip>
               <TooltipTrigger
-                id='settings-trigger'
+                ref={props.settingsTriggerRef}
                 className='flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] max-[801px]:hidden [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
                 aria-label={m.common_labels_settings()}
                 aria-haspopup='dialog'

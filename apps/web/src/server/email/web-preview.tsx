@@ -1,6 +1,7 @@
-import type { Kind, Locale } from './i18n'
+import type { Locale } from '@/paraglide/runtime'
+import type { Kind } from './i18n'
 
-import { renderToStaticMarkup } from 'react-dom/server'
+import { render } from '@react-email/render'
 
 import { excerpt, notificationDate, notificationSubject } from './i18n'
 import { CommentEmailTemplate, ReplyEmailTemplate } from './notification-email'
@@ -69,7 +70,7 @@ type EmailPreviewOptions = {
   length: 'short' | 'long'
 }
 
-export function renderEmailPreview(options: EmailPreviewOptions) {
+export async function renderEmailPreview(options: EmailPreviewOptions) {
   const { locale, template, length } = options
   const { postTitle, question, answer, longQuestion, longAnswer } = samples[locale]
   const isReply = template === 'reply'
@@ -101,13 +102,14 @@ export function renderEmailPreview(options: EmailPreviewOptions) {
   )
 
   // Only serve local assets and inert links. Leave image loading to the preview's image setting.
-  const html = renderToStaticMarkup(email)
+  const rendered = await render(email)
+  const html = rendered
     .replaceAll(/<link\b[^>]+rel="preload"[^>]*>/g, '')
     .replaceAll(/href="https:\/\/example\.invalid[^"]*"/g, 'href="#preview"')
     .replaceAll('https://example.invalid/', '/')
 
   return {
-    html: `<!doctype html>${html}`,
+    html,
     subject: notificationSubject(template, locale, actor, postTitle),
     snippet: excerpt(isReply ? reply : comment, 118),
   }

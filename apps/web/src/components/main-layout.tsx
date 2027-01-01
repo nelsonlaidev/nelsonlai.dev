@@ -1,10 +1,9 @@
-import type { ThemePreference } from '@nelsonlaidev/ui/components/theme-provider'
 import type { SitePanel } from '@/features/account/use-site-panels'
 
 import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { CatchBoundary, useSearch } from '@tanstack/react-router'
-import { createContext, lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { createContext, lazy, Suspense, useEffect, useState } from 'react'
 
 import { useSitePanels } from '@/features/account/use-site-panels'
 import { SignInDialog } from '@/features/auth/sign-in-dialog'
@@ -31,27 +30,17 @@ function useHasOpened(open: boolean) {
   return opened
 }
 
-export const SiteControlsContext = createContext<{
-  dark: boolean
-  changeTheme: (theme: ThemePreference) => void
-  toggleTheme: () => void
-  setPanel: (panel: SitePanel) => void
-} | null>(null)
-SiteControlsContext.displayName = 'SiteControlsContext'
+export const SitePanelContext = createContext<((panel: SitePanel) => void) | null>(null)
+SitePanelContext.displayName = 'SitePanelContext'
 
 export function MainLayout(props: { children: React.ReactNode }) {
   const { children } = props
-  const { activePanel, setPanel, account, settings } = useSitePanels()
+  const { activePanel, setPanel, account, settings, settingsTriggerRef } = useSitePanels()
   const { theme, resolvedTheme, setTheme: changeTheme, toggleTheme } = useTheme()
   const dark = resolvedTheme === 'dark'
   const searchAll = useSearch({ strict: false, select: (search) => search.searchAll })
   const showCommands = useHasOpened(activePanel === 'search' || activePanel === 'mobile' || !!searchAll)
   const showSettings = useHasOpened(settings.open)
-
-  const controls = useMemo(
-    () => ({ dark, changeTheme, toggleTheme, setPanel }),
-    [dark, changeTheme, toggleTheme, setPanel],
-  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -100,10 +89,16 @@ export function MainLayout(props: { children: React.ReactNode }) {
 
   return (
     <div id='site-shell' className='isolate flex min-h-svh flex-col bg-background text-foreground'>
-      <Header panel={activePanel} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
+      <Header
+        settingsTriggerRef={settingsTriggerRef}
+        panel={activePanel}
+        setPanel={setPanel}
+        dark={dark}
+        toggleTheme={toggleTheme}
+      />
 
       <main id='main-content' tabIndex={-1} className='relative isolate mx-auto w-full flex-1 outline-none'>
-        <SiteControlsContext value={controls}>{children}</SiteControlsContext>
+        <SitePanelContext value={setPanel}>{children}</SitePanelContext>
       </main>
 
       <Footer />

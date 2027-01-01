@@ -18,7 +18,7 @@ import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
 
-import { dashboardQueryOptions, DashboardStats } from './-components/dashboard/stats'
+import { dashboardQueryOptions, DashboardStats, useDashboardStats } from './-components/dashboard/stats'
 
 export const Route = createFileRoute('/_main/dashboard')({
   validateSearch: (search): { preview?: string } => ({
@@ -209,8 +209,8 @@ function RouteComponent() {
   const navigate = Route.useNavigate()
   const options = { ...dashboardQueryOptions, enabled: !hold }
 
-  // The stats cards own loading and retry. The repository list only observes their GitHub result.
-  const github = useQuery(orpc.github.stats.queryOptions({ ...dashboardQueryOptions, enabled: false }))
+  const stats = useDashboardStats(!hold)
+  const { github } = stats
   const popular = useQuery(orpc.posts.popular.queryOptions({ ...options, input: { locale } }))
   const traffic = useQuery(orpc.umami.traffic.queryOptions(options))
   const contributions = useQuery(orpc.github.contributions.queryOptions(options))
@@ -306,7 +306,7 @@ function RouteComponent() {
         locale={getLocale()}
         series={terminalSeries}
       />
-      <DashboardStats pending={pending} />
+      <DashboardStats {...stats} pending={pending} />
 
       <div
         className={cn(

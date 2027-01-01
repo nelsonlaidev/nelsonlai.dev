@@ -5,11 +5,12 @@ import { PanelArtwork } from '@nelsonlaidev/devices/nl11'
 import { SignalMonitorPreview } from '@nelsonlaidev/devices/nl12/preview'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRightIcon } from 'lucide-react'
 import { use } from 'react'
 
-import { SiteControlsContext } from '@/components/main-layout'
+import { SitePanelContext } from '@/components/main-layout'
 import { NavigationArt } from '@/components/navigation-art'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { authClient } from '@/lib/auth-client'
@@ -58,8 +59,8 @@ function DeviceCaption(props: DeviceCaptionProps) {
 }
 
 export function DesignDevices(props: { panel: PanelState }) {
-  const controls = use(SiteControlsContext)
-  const dark = controls?.dark ?? false
+  const setPanel = use(SitePanelContext)
+  const dark = useTheme().resolvedTheme === 'dark'
   const { data: session } = authClient.useSession()
   const isAdmin = session?.user.role === 'admin'
 
@@ -110,7 +111,7 @@ export function DesignDevices(props: { panel: PanelState }) {
         className='group'
         type='button'
         onClick={() => {
-          if (session) controls?.setPanel(devices.nl07.action)
+          if (session) setPanel?.(devices.nl07.action)
           else signInDialogHandle.open(null)
         }}
       >

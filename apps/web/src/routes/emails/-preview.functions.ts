@@ -12,4 +12,4 @@ export const selection = z.object({
 
 export const getEmailPreview = createServerFn({ method: 'GET' })
   .validator(selection)
-  .handler(({ data }) => renderEmailPreview(data))
+  .handler(async ({ data }) => renderEmailPreview(data))

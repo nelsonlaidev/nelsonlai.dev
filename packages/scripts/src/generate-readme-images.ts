@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 
 import { chromium } from 'playwright'
@@ -17,8 +17,11 @@ try {
   const emails = await Promise.all(
     ['comment', 'reply'].map(async (name) => {
       const email = await browser.newPage({ viewport: { width: 660, height: 480 }, deviceScaleFactor: 2 })
-      const url = new URL(`/__readme/${name}.html`, siteUrl).href
-      const html = await readFile(new URL(`../../../apps/web/out/${name}.html`, import.meta.url), 'utf-8')
+      await email.goto(`${siteUrl}/emails?template=${name}&locale=en`)
+      const frame = email.locator('iframe[srcdoc]')
+      await frame.contentFrame().getByRole('heading', { level: 1 }).waitFor()
+      const source = await frame.getAttribute('srcdoc')
+      if (!source) throw new Error(`Missing ${name} preview`)
 
       await email.route('**/*', async (route) => {
         if (new URL(route.request().url()).origin !== siteUrl) {
@@ -26,10 +29,7 @@ try {
         }
         await route.continue()
       })
-      await email.route(url, async (route) =>
-        route.fulfill({ body: html.replaceAll('http://localhost:3000', siteUrl), contentType: 'text/html' }),
-      )
-      await email.goto(url)
+      await email.setContent(source)
       await email.getByRole('heading', { level: 1 }).waitFor()
       await email.evaluate(async () => {
         await document.fonts.ready

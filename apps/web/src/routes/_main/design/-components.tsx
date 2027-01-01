@@ -1,15 +1,15 @@
 import './-components.css'
 
-import type { PanelControls, PanelLabels, PanelSettings, PanelState } from '@nelsonlaidev/devices/nl11'
+import type { PanelLabels, PanelSettings, useControlPanel } from '@nelsonlaidev/devices/nl11'
 
 import { devices } from '@nelsonlaidev/devices'
-import { ControlPanel, PanelButton, sizeLabels } from '@nelsonlaidev/devices/nl11'
+import { ControlPanel, initialPanel, PanelButton, sizeLabels } from '@nelsonlaidev/devices/nl11'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Badge } from '@nelsonlaidev/ui/components/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@nelsonlaidev/ui/components/select'
 import { Switch } from '@nelsonlaidev/ui/components/switch'
 import { RotateCcwIcon, ShuffleIcon } from 'lucide-react'
-import { useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 
 import { UserAvatar } from '@/components/user-avatar'
 import { avatarSeedCount } from '@/lib/pixel-avatar'
@@ -20,15 +20,8 @@ import { DesignShowcase } from './-showcase'
 
 const seeds = [0, 2, 4, 1, 6]
 
-type DesignComponentsProps = {
-  initial?: PanelSettings
-  state: PanelState
-  onChange: (state: PanelState) => void
-}
-
-export function DesignComponents(props: DesignComponentsProps) {
-  const { initial, state, onChange } = props
-  const controlsRef = useRef<PanelControls>(null)
+export function DesignComponents(props: ReturnType<typeof useControlPanel>) {
+  const { state, onChange, onTest } = props
   const [seed, setSeed] = useState(0)
   const styleId = useId()
   const iconId = useId()
@@ -59,10 +52,9 @@ export function DesignComponents(props: DesignComponentsProps) {
       >
         <ControlPanel
           className='m-auto max-w-140 max-[811px]:max-w-107.5'
-          controlsRef={controlsRef}
+          onTest={onTest}
           labels={labels}
           title={title}
-          initial={initial}
           onChange={onChange}
           state={state}
         />
@@ -75,7 +67,9 @@ export function DesignComponents(props: DesignComponentsProps) {
               title={m.common_reset()}
               aria-label={m.common_reset()}
               className='grid size-10 shrink-0 place-items-center rounded-[8px] hover:bg-muted'
-              onClick={() => controlsRef.current?.reset()}
+              onClick={() => {
+                onChange(initialPanel)
+              }}
             >
               <RotateCcwIcon aria-hidden='true' className='size-4.5' strokeWidth={1.7} />
             </button>
@@ -84,7 +78,7 @@ export function DesignComponents(props: DesignComponentsProps) {
 
           <div className='mb-[.65rem] grid min-h-24 place-items-center rounded-[12px] bg-[color-mix(in_srgb,var(--muted)_48%,var(--background))]'>
             <PanelButton
-              controlsRef={controlsRef}
+              onTest={onTest}
               state={state}
               save={m.design_panel_save()}
               busy={m.design_loading()}
@@ -98,7 +92,7 @@ export function DesignComponents(props: DesignComponentsProps) {
               value={state.variant}
               items={styles}
               onValueChange={(variant) => {
-                if (variant !== null) controlsRef.current?.set({ variant })
+                if (variant !== null) onChange({ variant })
               }}
             >
               <SelectTrigger id={styleId} className='max-w-[62%]'>
@@ -132,7 +126,9 @@ export function DesignComponents(props: DesignComponentsProps) {
                   key={label}
                   aria-pressed={state.size === size}
                   className={cn(segment, 'max-[811px]:min-h-9.5')}
-                  onClick={() => controlsRef.current?.set({ size: size as PanelSettings['size'] })}
+                  onClick={() => {
+                    onChange({ size: size as PanelSettings['size'] })
+                  }}
                 >
                   {label}
                 </button>
@@ -145,7 +141,13 @@ export function DesignComponents(props: DesignComponentsProps) {
             className='flex min-h-12.75 items-center justify-between gap-3 border-t text-compact max-[811px]:min-h-14'
           >
             {labels.switch}
-            <Switch id={iconId} checked={state.icon} onCheckedChange={(icon) => controlsRef.current?.set({ icon })} />
+            <Switch
+              id={iconId}
+              checked={state.icon}
+              onCheckedChange={(icon) => {
+                onChange({ icon })
+              }}
+            />
           </label>
         </div>
       </div>

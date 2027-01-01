@@ -1,4 +1,4 @@
-import { render, toPlainText } from 'react-email'
+import { render, toPlainText } from '@react-email/render'
 import { Resend } from 'resend'
 
 import { ENV } from '@/env'

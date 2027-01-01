@@ -2,11 +2,11 @@ import type * as Router from '@tanstack/react-router'
 
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { createQueryClient } from '@/lib/query-client'
 import { m } from '@/paraglide/messages'
-import { DashboardStats } from '@/routes/_main/-components/dashboard/stats'
+import { DashboardStats, useDashboardStats } from '@/routes/_main/-components/dashboard/stats'
 
 type MockLinkProps = {
   to: string
@@ -62,18 +62,43 @@ vi.mock('@/routes/_main/-components/dashboard/counter', () => ({
 beforeEach(() => {
   fixture.github.mockReset().mockRejectedValue(new Error('Fixture service unavailable'))
   fixture.toast.mockReset()
-  vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-afterEach(() => vi.restoreAllMocks())
+function Stats() {
+  const stats = useDashboardStats(true)
+  return <DashboardStats {...stats} />
+}
 
-describe('Dashboard suspense recovery with real Query and Router boundaries', () => {
-  test('retries an initially failed inactive query and restores only its group', async () => {
+describe('Dashboard statistics', () => {
+  test('pairs each metric with its service value', async () => {
+    const client = createQueryClient()
+    fixture.github.mockResolvedValue({ stars: 89, followers: 10 })
+    const view = render(
+      <QueryClientProvider client={client}>
+        <Stats />
+      </QueryClientProvider>,
+    )
+    await screen.findByText('89')
+
+    for (const [label, value] of [
+      [m.dashboard_stat_coding_hours(), '2345h'],
+      [m.dashboard_stat_github_stars(), '89'],
+      [m.dashboard_stat_github_followers(), '10'],
+      [m.dashboard_stat_blog_total_views(), '1112'],
+      [m.dashboard_stat_blog_total_likes(), '13'],
+    ] as const) {
+      expect(screen.getByText(label).closest('dt')?.nextElementSibling?.textContent).toBe(value)
+    }
+    view.unmount()
+    client.clear()
+  })
+
+  test('retries an initially failed query and restores only its group', async () => {
     const client = createQueryClient()
 
     const view = render(
       <QueryClientProvider client={client}>
-        <DashboardStats />
+        <Stats />
       </QueryClientProvider>,
     )
 
@@ -90,7 +115,7 @@ describe('Dashboard suspense recovery with real Query and Router boundaries', ()
         .getQueryCache()
         .find({ queryKey: ['github'] })
         ?.isActive(),
-    ).toBe(false)
+    ).toBe(true)
     expect(screen.getByText('2345')).toBeInTheDocument()
     expect(screen.getByText('1112')).toBeInTheDocument()
 
@@ -111,7 +136,7 @@ describe('Dashboard suspense recovery with real Query and Router boundaries', ()
 
     const view = render(
       <QueryClientProvider client={client}>
-        <DashboardStats />
+        <Stats />
       </QueryClientProvider>,
     )
 
@@ -135,7 +160,7 @@ describe('Dashboard suspense recovery with real Query and Router boundaries', ()
 
     const view = render(
       <QueryClientProvider client={client}>
-        <DashboardStats />
+        <Stats />
       </QueryClientProvider>,
     )
 

@@ -2,13 +2,13 @@ import { Desk } from '@nelsonlaidev/devices/nl06'
 import { deskDevices, deskTargetsFor } from '@nelsonlaidev/devices/nl06/targets'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import { createFileRoute, notFound, useHydrated, useRouterState } from '@tanstack/react-router'
 import { CpuIcon, EyeIcon, EyeOffIcon, LinkIcon, MoonIcon, SunIcon } from 'lucide-react'
-import { use, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import contentImages from 'virtual:content-artwork'
 
-import { SiteControlsContext } from '@/components/main-layout'
 import { getEquipment } from '@/features/pages/equipment'
 import { EquipmentIcon } from '@/features/pages/equipment-icon'
 import { deviceTitle, infoHeading, infoIntro, infoPage, infoSection, infoStage } from '@/features/pages/info-layout'
@@ -70,7 +70,7 @@ function RouteComponent() {
 
   const [manual, setManual] = useDeviceChoice<boolean | undefined>('desk', undefined, [true, false])
   const hydrated = useHydrated()
-  const dark = use(SiteControlsContext)?.dark ?? false
+  const dark = useTheme().resolvedTheme === 'dark'
   const [savedMarkers, setSavedMarkers] = useState(() => {
     if (import.meta.env.SSR) return true
     try {

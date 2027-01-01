@@ -1,8 +1,9 @@
 import type { PanelSettings } from '@nelsonlaidev/devices/nl11'
 
 import { SiGithub } from '@icons-pack/react-simple-icons'
-import { initialPanel, panelSizes, panelVariants } from '@nelsonlaidev/devices/nl11'
+import { initialPanel, panelSizes, panelVariants, useControlPanel } from '@nelsonlaidev/devices/nl11'
 import { cn } from '@nelsonlaidev/ui/cn'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { createFileRoute, Link, useHydrated } from '@tanstack/react-router'
 import {
   ArrowUpRightIcon,
@@ -23,12 +24,11 @@ import {
   SunIcon,
   Volume2Icon,
 } from 'lucide-react'
-import { use, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
 import { copyText } from '@/components/clipboard'
-import { SiteControlsContext } from '@/components/main-layout'
 import { infoHeading, pageWidth } from '@/features/pages/info-layout'
 import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
 import { createJsonLdWebPage } from '@/lib/json-ld'
@@ -156,17 +156,17 @@ function SectionHeading(props: SectionHeadingProps) {
 }
 
 function DesignPage() {
-  const controls = use(SiteControlsContext)
+  const { resolvedTheme, toggleTheme, setTheme } = useTheme()
   const metricsRef = useRef<HTMLDivElement>(null)
   const hydrated = useHydrated()
-  const [panel, setPanel] = useState(initialPanel)
-  const initial = useLocaleHandoff('nl.components.locale', panelSettings, () => ({
+  const initial: PanelSettings | null = useLocaleHandoff('nl.components.locale', panelSettings, (): PanelSettings => ({
     variant: panel.variant,
     size: panel.size,
     icon: panel.icon,
   }))
+  const { state: panel, onChange, onTest } = useControlPanel(initial)
   const pathsRef = useRef<HTMLDivElement>(null)
-  const dark = controls?.dark ?? false
+  const dark = resolvedTheme === 'dark'
   const { pageRef, values } = useDesignTokens(designTokens, dark)
   const { navRef, active } = useDesignNavigation(sectionIds, 42)
   const [width = 1, height = 1] = specimen.size
@@ -293,13 +293,7 @@ function DesignPage() {
               )
             }
             return (
-              <button
-                type='button'
-                key={control.action}
-                {...buttonProps}
-                aria-pressed={dark}
-                onClick={controls?.toggleTheme}
-              />
+              <button type='button' key={control.action} {...buttonProps} aria-pressed={dark} onClick={toggleTheme} />
             )
           })}
         </div>
@@ -334,7 +328,9 @@ function DesignPage() {
               title={label()}
               aria-label={label()}
               aria-pressed={dark === (value === 'dark')}
-              onClick={() => controls?.changeTheme(value)}
+              onClick={() => {
+                setTheme(value)
+              }}
             >
               <Icon aria-hidden='true' />
             </button>
@@ -378,7 +374,7 @@ function DesignPage() {
       </section>
       <section id='components' tabIndex={-1}>
         <SectionHeading title={sections.components()} />
-        <DesignComponents initial={initial ?? undefined} state={panel} onChange={setPanel} />
+        <DesignComponents state={hydrated ? panel : initialPanel} onChange={onChange} onTest={onTest} />
         <div className={componentRow}>
           <div>
             <h3>{m.design_icons()}</h3>

@@ -9,11 +9,11 @@ import { infoStage, pageWidth } from '@/features/pages/info-layout'
 import { visitorColors, visitorSprites } from '@/lib/pixel-avatar'
 import { m } from '@/paraglide/messages'
 
-import { SiteControlsContext } from './main-layout'
+import { SitePanelContext } from './main-layout'
 
 export function Receiver(props: { retry?: () => void }) {
   const { retry } = props
-  const controls = use(SiteControlsContext)
+  const setPanel = use(SitePanelContext)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const navigate = useNavigate()
   const fault = !!retry
@@ -86,12 +86,12 @@ export function Receiver(props: { retry?: () => void }) {
                 <ArrowLeftIcon aria-hidden='true' />
                 {m.receiver_home()}
               </Link>
-              {!fault && controls && (
+              {!fault && setPanel && (
                 <button
                   type='button'
                   className={actionStyle}
                   onClick={() => {
-                    controls.setPanel('search')
+                    setPanel('search')
                   }}
                 >
                   <SearchIcon aria-hidden='true' />

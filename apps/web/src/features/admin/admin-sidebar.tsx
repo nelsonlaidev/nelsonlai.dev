@@ -23,7 +23,7 @@ import {
 } from 'lucide-react'
 
 import { SettingsDialog } from '@/features/account/settings-dialog'
-import { useSitePanels } from '@/features/account/use-site-panels'
+import { useSettingsState } from '@/features/account/use-settings-state'
 import { UserMenu } from '@/features/auth/user-menu'
 import { authClient } from '@/lib/auth-client'
 import { changeLocale, SHORT_LOCALE_LABELS } from '@/lib/locales'
@@ -41,10 +41,10 @@ const ADMIN_LINKS = [
 
 export function AdminSidebar() {
   const locale = getLocale()
-  const { settings, setPanel } = useSitePanels()
   const { theme, resolvedTheme, setTheme: changeTheme, toggleTheme } = useTheme()
   const dark = resolvedTheme === 'dark'
   const { data: session } = authClient.useSession()
+  const { settings, setPanel } = useSettingsState(session?.user)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const { openMobile, setOpenMobile } = useSidebar()
 

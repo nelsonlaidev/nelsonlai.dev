@@ -12,13 +12,13 @@ import { useInView } from '@nelsonlaidev/devices/use-in-view'
 import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/ui/components/dialog'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import { useQuery } from '@tanstack/react-query'
 import { useHydrated } from '@tanstack/react-router'
 import { ChartColumnIcon, ClockIcon, LayersIcon, MusicIcon, Volume2Icon, VolumeXIcon, XIcon } from 'lucide-react'
-import { use, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { SiteControlsContext } from '@/components/main-layout'
 import { infoHeading } from '@/features/pages/info-layout'
 import { trackEvent } from '@/lib/analytics'
 import { getSpotifyStatus } from '@/lib/get-spotify-status'
@@ -88,7 +88,7 @@ export function Instrument(props: {
   const [hour12, setHour12] = useState(() => readPreference('nl.clock', '12'))
   const [paused, setPaused] = useState(false)
   const [clicks, setClicks] = useState(() => readPreference('nl.clicks', 'on'))
-  const dark = use(SiteControlsContext)?.dark
+  const dark = useTheme().resolvedTheme === 'dark'
   const hydrated = useHydrated()
   const [playing, setPlaying] = useState(false)
   const [audioError, setAudioError] = useState(false)

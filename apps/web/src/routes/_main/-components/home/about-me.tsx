@@ -1,10 +1,10 @@
 import { useInView } from '@nelsonlaidev/devices/use-in-view'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { Link } from '@tanstack/react-router'
 import { MessageSquareIcon } from 'lucide-react'
-import { use, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
-import { SiteControlsContext } from '@/components/main-layout'
 import { infoHeading } from '@/features/pages/info-layout'
 import { m } from '@/paraglide/messages'
 
@@ -12,7 +12,7 @@ import { Section } from './section'
 import { drawCity } from './skyline'
 
 export function AboutMe() {
-  const dark = use(SiteControlsContext)?.dark
+  const dark = useTheme().resolvedTheme === 'dark'
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const visible = useInView(canvasRef, '200px')

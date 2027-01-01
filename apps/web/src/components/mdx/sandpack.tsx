@@ -15,6 +15,7 @@ import {
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { buttonVariants } from '@nelsonlaidev/ui/components/button-styles'
+import { useTheme } from '@nelsonlaidev/ui/components/theme-provider'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import {
   CheckIcon,
@@ -26,10 +27,9 @@ import {
   WrapTextIcon,
 } from 'lucide-react'
 import fileIcon from 'material-icon-theme/icons/file.svg?no-inline'
-import { use, useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import languageIcons from 'virtual:language-icons'
 
-import { SiteControlsContext } from '@/components/main-layout'
 import { useCopyFeedback } from '@/hooks/use-copy-feedback'
 import { SANDPACK_BUNDLER_URL } from '@/lib/sandpack'
 import { m } from '@/paraglide/messages'
@@ -319,7 +319,7 @@ type SandboxProps =
 
 export default function MdxSandpack(props: SandboxProps) {
   const { example, files, template = 'react-ts' } = props
-  const dark = use(SiteControlsContext)?.dark
+  const dark = useTheme().resolvedTheme === 'dark'
 
   return (
     <figure className='not-prose my-7 min-w-0' data-mdx-sandbox=''>

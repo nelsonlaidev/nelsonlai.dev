@@ -14,8 +14,6 @@
     "dev": "turbo watch dev",
     "docs:build": "turbo run build --filter=@nelsonlaidev/docs",
     "docs:dev": "turbo run docs:dev --filter=@nelsonlaidev/docs",
-    "email:dev": "pnpm --filter @nelsonlaidev/web email:dev",
-    "email:export": "pnpm --filter @nelsonlaidev/web email:export",
     "env:check": "turbo run env:check",
     "env:generate": "turbo run env:generate",
     "format": "oxfmt",

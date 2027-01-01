@@ -45,7 +45,6 @@ catalog:
     '@orpc/tanstack-query': 2.0.0-beta.55
     '@paralleldrive/cuid2': 3.3.0
     '@playwright/test': 1.66.0
-    '@react-email/ui': 6.11.20
     '@sentry/cli': 3.8.4
     '@sentry/tanstackstart-react': 11.27.0
     '@shikijs/rehype': 4.6.1
@@ -115,7 +114,7 @@ catalog:
     playwright: 1.66.0
     react-dom: 19.3.1
     react-dropzone: 20.2.3
-    react-email: 6.11.20
+    '@react-email/render': 2.3.2
     react: 19.3.1
     recharts: 3.11.3
     remark-gfm: 4.0.1

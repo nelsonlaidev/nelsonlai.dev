@@ -5,7 +5,9 @@ import type { Language } from './i18n'
 
 import { Printer } from '@nelsonlaidev/devices/nl10'
 
-import { excerpt, notificationLocale, translations } from './i18n'
+import { m } from '@/paraglide/messages'
+
+import { excerpt, notificationLocale } from './i18n'
 
 type CommonProps = {
   siteUrl: string
@@ -70,7 +72,6 @@ function NotificationEmail(props: NotificationProps) {
   const message = isReply ? props.reply : props.comment
   const actionUrl = isReply ? props.replyUrl : props.commentUrl
   const locale = notificationLocale(props.recipientLocale, props.articleLocale)
-  const t = translations[locale]
   const asset = (path: string) => new URL(path, siteUrl).href
   const font = asset('/fonts/geist-latin-wght-normal.woff2')
   const fontFamily = 'Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif'
@@ -169,11 +170,13 @@ function NotificationEmail(props: NotificationProps) {
                             margin: '29px 0 8px',
                           }}
                         >
-                          {t[kind]}
+                          {isReply
+                            ? m.email_notification_reply({}, { locale })
+                            : m.email_notification_comment({}, { locale })}
                           <span style={{ color: '#ff561c' }}>.</span>
                         </h1>
                         <div className='secondary article' style={{ color: muted, fontSize: 15, lineHeight: '23px' }}>
-                          {t.on}{' '}
+                          {m.email_notification_on({}, { locale })}{' '}
                           <a
                             className='primary'
                             href={postUrl}
@@ -198,7 +201,9 @@ function NotificationEmail(props: NotificationProps) {
                     className='secondary quote'
                     style={{ borderLeft: '2px solid #d4d4d9', paddingLeft: 16, marginBottom: 24, color: muted }}
                   >
-                    <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '19px', marginBottom: 4 }}>{t.quote}</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '19px', marginBottom: 4 }}>
+                      {m.email_notification_quote({}, { locale })}
+                    </div>
                     <div style={{ fontSize: 15, lineHeight: '23px', ...safeWrap }} dir='auto'>
                       {excerpt(props.comment, 200)}
                     </div>
@@ -278,7 +283,9 @@ function NotificationEmail(props: NotificationProps) {
                             borderRadius: 10,
                           }}
                         >
-                          {isReply ? t.viewReply : t.viewComment}
+                          {isReply
+                            ? m.email_notification_view_reply({}, { locale })
+                            : m.email_notification_view_comment({}, { locale })}
                         </a>
                       </td>
                     </tr>
@@ -297,14 +304,14 @@ function NotificationEmail(props: NotificationProps) {
                   >
                     {isReply && (
                       <div style={{ marginBottom: 15 }}>
-                        {t.why}
+                        {m.email_notification_why({}, { locale })}
                         <br />
                         <a
                           className='prefs'
                           href={props.settingsUrl}
                           style={{ ...link, display: 'inline-block', lineHeight: '26px', marginRight: 18 }}
                         >
-                          {t.manage}
+                          {m.email_notification_manage({}, { locale })}
                         </a>{' '}
                         {props.unsubscribeUrl && (
                           <a
@@ -312,7 +319,7 @@ function NotificationEmail(props: NotificationProps) {
                             href={props.unsubscribeUrl}
                             style={{ ...link, display: 'inline-block', lineHeight: '26px' }}
                           >
-                            {t.unsubscribe}
+                            {m.email_notification_unsubscribe({}, { locale })}
                           </a>
                         )}
                       </div>

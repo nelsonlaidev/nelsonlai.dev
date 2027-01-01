@@ -2,16 +2,14 @@ import { SiGithub } from '@icons-pack/react-simple-icons'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
-import { QueryErrorResetBoundary, useSuspenseQuery } from '@tanstack/react-query'
-import { CatchBoundary, Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { BookOpenIcon, ChartColumnIcon, ClockIcon, HeartIcon } from 'lucide-react'
-import { Suspense, useState } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { orpc } from '@/lib/orpc-client'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
-import { getLocale } from '@/paraglide/runtime'
 
 import { Counter } from './counter'
 
@@ -29,14 +27,25 @@ type Stat = {
   suffix?: string
 }
 
+export function useDashboardStats(enabled: boolean) {
+  const options = { ...dashboardQueryOptions, enabled }
+  const totals = useQuery(orpc.posts.totals.queryOptions(options))
+  const coding = useQuery(orpc.wakatime.stats.queryOptions(options))
+  const github = useQuery(orpc.github.stats.queryOptions(options))
+
+  return { totals, coding, github }
+}
+
+type Stats = ReturnType<typeof useDashboardStats>
+
 type Group = {
   id: string
   name: string
   stats: Stat[]
-  source: React.ComponentType<StatSourceProps>
+  query: Stats[keyof Stats]
 }
 
-export function DashboardStats(props: { pending?: boolean }) {
+export function DashboardStats(props: Stats & { pending?: boolean }) {
   const groups: Group[] = [
     {
       id: 'blog',
@@ -45,7 +54,7 @@ export function DashboardStats(props: { pending?: boolean }) {
         { title: m.dashboard_stat_blog_total_views(), icon: BookOpenIcon, url: '/blog', field: 'views' },
         { title: m.dashboard_stat_blog_total_likes(), icon: HeartIcon, url: '/blog', field: 'likes' },
       ],
-      source: PostStats,
+      query: props.totals,
     },
     {
       id: 'coding',
@@ -59,7 +68,7 @@ export function DashboardStats(props: { pending?: boolean }) {
           suffix: m.dashboard_hours(),
         },
       ],
-      source: WakatimeStats,
+      query: props.coding,
     },
     {
       id: 'github',
@@ -78,7 +87,7 @@ export function DashboardStats(props: { pending?: boolean }) {
           field: 'followers',
         },
       ],
-      source: GithubStats,
+      query: props.github,
     },
   ]
 
@@ -87,88 +96,33 @@ export function DashboardStats(props: { pending?: boolean }) {
       className='mt-[3.7rem] mb-[3.3rem] grid grid-cols-5 max-[741px]:my-11 max-[741px]:grid-cols-2 max-[741px]:gap-x-[.8rem] max-[741px]:gap-y-[1.65rem]'
       aria-label={m.dashboard_detail()}
     >
-      {groups.map((group) => (
-        <section key={group.id} aria-label={group.name} className='contents'>
-          <StatGroup key={getLocale()} name={group.name} stats={group.stats}>
-            {props.pending ? <StatCards stats={group.stats} /> : <group.source stats={group.stats} />}
-          </StatGroup>
-        </section>
-      ))}
+      {groups.map(({ id, name, stats, query }) => {
+        const values = props.pending ? undefined : query.data
+        const failed = !props.pending && query.isError && values === undefined
+
+        return (
+          <section key={id} aria-label={name} className='contents'>
+            <p aria-live='polite' aria-atomic='true' className='sr-only'>
+              {failed && `${name} — ${m.dashboard_unavailable()}`}
+            </p>
+            <StatCards stats={stats} values={values ?? undefined} disconnected={values === null} isError={failed} />
+            {failed && (
+              <Button
+                className='row-start-4 min-[741px]:row-start-2'
+                variant='outline'
+                disabled={query.isFetching}
+                onClick={() => {
+                  void query.refetch()
+                }}
+              >
+                {m.common_retry()}
+              </Button>
+            )}
+          </section>
+        )
+      })}
     </div>
   )
-}
-
-type StatGroupProps = {
-  name: string
-  stats: Stat[]
-  children: React.ReactNode
-}
-
-function StatGroup(props: StatGroupProps) {
-  const { name, stats, children } = props
-  const [failed, setFailed] = useState(false)
-  const locale = getLocale()
-
-  return (
-    <>
-      <p aria-live='polite' aria-atomic='true' className='sr-only'>
-        {failed && `${name} — ${m.dashboard_unavailable()}`}
-      </p>
-      <QueryErrorResetBoundary>
-        {({ reset }) => (
-          <CatchBoundary
-            getResetKey={() => locale}
-            onCatch={() => {
-              setFailed(true)
-            }}
-            errorComponent={(errorProps) => (
-              <div className='contents'>
-                <StatCards stats={stats} isError />
-                <Button
-                  className='row-start-4 min-[741px]:row-start-2'
-                  variant='outline'
-                  onClick={() => {
-                    setFailed(false)
-                    reset()
-                    errorProps.reset()
-                  }}
-                >
-                  {m.common_retry()}
-                </Button>
-              </div>
-            )}
-          >
-            <Suspense fallback={<StatCards stats={stats} />}>{children}</Suspense>
-          </CatchBoundary>
-        )}
-      </QueryErrorResetBoundary>
-    </>
-  )
-}
-
-type StatSourceProps = {
-  stats: Stat[]
-}
-
-function WakatimeStats(props: StatSourceProps) {
-  const { stats } = props
-  const { data } = useSuspenseQuery(orpc.wakatime.stats.queryOptions(dashboardQueryOptions))
-
-  return <StatCards stats={stats} values={data ?? undefined} disconnected={data === null} />
-}
-
-function GithubStats(props: StatSourceProps) {
-  const { stats } = props
-  const { data } = useSuspenseQuery(orpc.github.stats.queryOptions(dashboardQueryOptions))
-
-  return <StatCards stats={stats} values={data} />
-}
-
-function PostStats(props: StatSourceProps) {
-  const { stats } = props
-  const { data } = useSuspenseQuery(orpc.posts.totals.queryOptions(dashboardQueryOptions))
-
-  return <StatCards stats={stats} values={data} />
 }
 
 type StatCardsProps = {
