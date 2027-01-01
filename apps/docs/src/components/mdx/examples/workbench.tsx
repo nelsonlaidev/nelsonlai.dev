@@ -2,11 +2,8 @@ import { Button } from '@nelsonlaidev/ui/components/button'
 import { Label } from '@nelsonlaidev/ui/components/label'
 import { Slider } from '@nelsonlaidev/ui/components/slider'
 import { Switch } from '@nelsonlaidev/ui/components/switch'
-import { createRange } from '@nelsonlaidev/utils'
 import { PauseIcon, PlayIcon, RotateCcwIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-
-const divisions = createRange(81)
 
 export default function WorkbenchPanel() {
   const [tempo, setTempo] = useState(108)
@@ -63,7 +60,7 @@ export default function WorkbenchPanel() {
               <span className='text-sm text-[#b8b8b9]'>BPM</span>
             </div>
             <div aria-hidden='true' className='relative mb-5 flex h-8 items-end justify-between'>
-              {divisions.map((i) => (
+              {Array.from({ length: 81 }, (_, i) => (
                 <i key={i} className={i % 10 === 0 ? 'h-5 w-px bg-[#ccc]' : 'h-2 w-px bg-[#777]'} />
               ))}
               <span
@@ -72,7 +69,7 @@ export default function WorkbenchPanel() {
               />
             </div>
             <div aria-hidden='true' className='flex gap-2'>
-              {createRange(beats).map((index) => (
+              {Array.from({ length: beats }, (_, index) => (
                 <span key={index} className={`h-1.5 flex-1 rounded-sm ${lamp(index)}`} />
               ))}
             </div>

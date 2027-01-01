@@ -3,7 +3,6 @@ import type { Page } from '@/features/pages/source.server'
 import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?inline'
 import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?inline'
 import { OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH } from '@nelsonlaidev/seo'
-import { createRange } from '@nelsonlaidev/utils'
 import { render } from 'takumi-js'
 
 import { ENV } from '@/env'
@@ -65,7 +64,7 @@ export async function renderShareImage(page: Page) {
       >
         <span style={{ fontFamily: 'Geist Mono', fontSize: 24 }}>{domain}</span>
         <div style={{ display: 'flex', alignItems: 'end', gap: 8 }}>
-          {createRange(41).map((i) => (
+          {Array.from({ length: 41 }, (_, i) => (
             <div
               key={i}
               style={{

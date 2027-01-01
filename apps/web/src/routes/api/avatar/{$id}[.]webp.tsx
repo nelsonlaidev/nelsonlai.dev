@@ -1,4 +1,3 @@
-import { createRange } from '@nelsonlaidev/utils'
 import { createFileRoute } from '@tanstack/react-router'
 import { eq } from 'drizzle-orm'
 import { render } from 'takumi-js'
@@ -36,7 +35,7 @@ async function renderAvatar(seed: number, author: boolean, size: number) {
         </svg>
       ) : (
         sprite?.map((bits, y) =>
-          createRange(11).map((x) =>
+          Array.from({ length: 11 }, (_, x) =>
             bits & (1024 >> x) ? (
               <div
                 key={`${String(x)}-${String(y)}-${String(bits)}`}

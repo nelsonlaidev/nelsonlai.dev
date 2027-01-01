@@ -41,7 +41,6 @@
   "dependencies": {
     "@icons-pack/react-simple-icons": "catalog:",
     "@nelsonlaidev/ui": "workspace:*",
-    "@nelsonlaidev/utils": "workspace:*",
     "lucide-react": "catalog:",
     "motion": "catalog:",
     "react": "catalog:"

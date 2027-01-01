@@ -2,7 +2,6 @@ import { SiGithub, SiSpotify } from '@icons-pack/react-simple-icons'
 import { DashboardTerminal } from '@nelsonlaidev/devices/nl04'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
-import { createRange } from '@nelsonlaidev/utils'
 import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useHydrated } from '@tanstack/react-router'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
@@ -103,7 +102,7 @@ function Ranking(props: { pending: boolean; artwork?: boolean; empty?: string; c
   return (
     <div aria-busy='true'>
       <LoadingStatus />
-      {createRange(4).map((index) => (
+      {Array.from({ length: 4 }, (_, index) => (
         <div
           key={index}
           className={cn(
@@ -140,7 +139,7 @@ function Distribution(props: {
       <div aria-busy='true'>
         <LoadingStatus />
         <div data-metric-loading='' className='mt-6 mb-[.86rem] h-[.63rem] w-full' aria-hidden='true' />
-        {createRange(4).map((index) => (
+        {Array.from({ length: 4 }, (_, index) => (
           <div
             key={index}
             className='flex min-h-[3.2rem] items-center gap-[.7rem] py-[.68rem] wrap-anywhere not-first:border-t hover:[&:is(a)>span]:underline hover:[&:is(a)>span]:underline-offset-4'

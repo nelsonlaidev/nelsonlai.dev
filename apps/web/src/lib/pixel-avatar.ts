@@ -1,5 +1,3 @@
-import { createRange } from '@nelsonlaidev/utils'
-
 // Seed v1 persists the sprite index and color band. Changing either tuple length requires a migration.
 const spriteCount = 29
 const colorCount = 16
@@ -85,10 +83,6 @@ export function avatarSeed(sprite: number, color: number) {
 
 export function visitorPath(index: number) {
   return visitorSprites[index]
-    ?.map((bits, y) =>
-      createRange(11)
-        .map((x) => (bits & (1024 >> x) ? `M${x} ${y}h1v1h-1z` : ''))
-        .join(''),
-    )
+    ?.map((bits, y) => Array.from({ length: 11 }, (_, x) => (bits & (1024 >> x) ? `M${x} ${y}h1v1h-1z` : '')).join(''))
     .join('')
 }

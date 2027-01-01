@@ -4,7 +4,6 @@ import type { ListGuestbookMessagesOutputSchema } from '@/schemas/guestbook'
 import assert from 'node:assert/strict'
 
 import en from '@messages/en.json' with { type: 'json' }
-import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray, sql } from 'drizzle-orm'
 
@@ -137,7 +136,7 @@ test.describe('guestbook page', () => {
     const windowMs = 10 * 60_000
     await expect.poll(() => windowMs - (Date.now() % windowMs), { timeout: 12_000 }).toBeGreaterThan(10_000)
     const posts = await Promise.all(
-      createRange(10).map(async (index) =>
+      Array.from({ length: 10 }, async (_, index) =>
         page.request.post('/api/rpc/guestbook/create', { data: { json: { body: `Note ${index}` } } }),
       ),
     )
@@ -248,7 +247,7 @@ test.describe('guestbook page', () => {
 
           // Keep this cursor range before the public messages used by the other tests.
           const createdAt = new Date((oldest?.createdAt.getTime() ?? Date.now()) - 60_000)
-          records = createRange(count).map((index) => ({
+          records = Array.from({ length: count }, (_, index) => ({
             id: `${prefix}-${String(index).padStart(2, '0')}`,
             body: `Pagination message ${index}`,
             userId: TEST_UNIQUE_ID,
@@ -311,7 +310,7 @@ test.describe('guestbook page', () => {
   })
 
   test('recent visitors link to their newest message and support paging and message sorting', async ({ page }) => {
-    const accounts = createRange(16).map((i) => ({
+    const accounts = Array.from({ length: 16 }, (_, i) => ({
       id: createId(),
       name: `Guest reader ${i}`,
       email: `${createId()}@example.invalid`,
@@ -365,7 +364,7 @@ test.describe('guestbook page', () => {
 
   test('loads every message once after timestamps are rounded to milliseconds', async ({ page }) => {
     const prefix = `pagination-${createId()}`
-    const records = createRange(23).map((index) => ({
+    const records = Array.from({ length: 23 }, (_, index) => ({
       // Reverse timestamp groups relative to IDs so ordering cannot rely on the ID alone.
       id: `${prefix}-${String((7 - Math.floor(index / 3)) * 3 + (index % 3)).padStart(2, '0')}`,
       body: `${prefix} message ${index}`,

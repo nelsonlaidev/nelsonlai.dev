@@ -4,7 +4,6 @@ import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@/schema
 
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 
@@ -742,7 +741,7 @@ test.describe('comment page', () => {
           test.beforeEach(async () => {
             const prefix = createId()
             const createdAt = new Date('2040-01-01T00:00:00.123Z')
-            const ordinary = createRange(count).map((index) => ({
+            const ordinary = Array.from({ length: count }, (_, index) => ({
               id: `${prefix}-${String(index).padStart(2, '0')}`,
               body: `Pagination comment ${index}`,
               postSlug: slug,
@@ -829,7 +828,7 @@ test.describe('comment page', () => {
       })
 
       records = ['comment', 'reply'].flatMap((type) =>
-        createRange(23).map((index) => ({
+        Array.from({ length: 23 }, (_, index) => ({
           // Reverse timestamp groups relative to IDs so ordering cannot rely on the ID alone.
           id: `${prefix}-${type}-${String((7 - Math.floor(index / 3)) * 3 + (index % 3)).padStart(2, '0')}`,
           body: `${prefix} ${type} ${index}`,

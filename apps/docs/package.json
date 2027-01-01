@@ -18,7 +18,6 @@
     "@nelsonlaidev/devices": "workspace:*",
     "@nelsonlaidev/seo": "workspace:*",
     "@nelsonlaidev/ui": "workspace:*",
-    "@nelsonlaidev/utils": "workspace:*",
     "@tanstack/react-devtools": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-router-devtools": "catalog:",

@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test'
 
 import en from '@messages/en.json' with { type: 'json' }
-import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray } from 'drizzle-orm'
 
@@ -133,7 +132,7 @@ test('user search keeps private text out of the URL and clears an empty filter',
 
 test('sorted member pages have no overlap and changing page size resets pagination', async ({ page }) => {
   const prefix = createId()
-  const accounts = createRange(12).map((i) => ({
+  const accounts = Array.from({ length: 12 }, (_, i) => ({
     id: createId(),
     name: `${prefix} ${String(12 - i).padStart(2, '0')}`,
     role: 'user',

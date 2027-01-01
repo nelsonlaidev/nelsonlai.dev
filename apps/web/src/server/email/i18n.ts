@@ -1,5 +1,4 @@
 // cspell:language en-US,es,pt-br
-import { graphemeSegmenter } from '@nelsonlaidev/utils'
 
 export const translations = {
   en: {
@@ -94,6 +93,8 @@ export function notificationLocale(recipient?: Language, article?: Language): Lo
   if (supported(recipient)) return recipient
   return supported(article) ? article : 'en'
 }
+
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 export function excerpt(text: string, limit = 145) {
   const clean = text.replaceAll(/\s+/gu, ' ').trim()

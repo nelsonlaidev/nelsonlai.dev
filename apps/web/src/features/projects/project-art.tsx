@@ -3,7 +3,6 @@ import './project-art.css'
 import type { ProjectArtwork } from './types'
 
 import { cn } from '@nelsonlaidev/ui/cn'
-import { createRange } from '@nelsonlaidev/utils'
 import {
   BookOpenIcon,
   BoxesIcon,
@@ -55,7 +54,7 @@ export function RadarPrint() {
     <svg width='1100' height='740' viewBox='0 0 1100 740' xmlns='http://www.w3.org/2000/svg'>
       <g transform={`matrix(${[a - x, b - y, x - c, y - d, x, y].join(' ')})`}>
         <g data-sweep='' transform='rotate(39.53)'>
-          {createRange(30).map((i) => (
+          {Array.from({ length: 30 }, (_, i) => (
             <path
               key={i}
               transform={`rotate(${-i * 0.96})`}
@@ -138,7 +137,7 @@ export function ProjectArt(props: {
         </svg>
       )}
       {file === 'links' &&
-        createRange(3).map((i) => (
+        Array.from({ length: 3 }, (_, i) => (
           <span
             key={i}
             data-press=''

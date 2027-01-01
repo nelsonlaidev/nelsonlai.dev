@@ -6,7 +6,6 @@ import { projectionMatrix } from '@nelsonlaidev/devices/projection'
 import instrument from '@nelsonlaidev/devices/projections/nl01.json'
 import album from '@nelsonlaidev/devices/projections/nl05.json'
 import { cn } from '@nelsonlaidev/ui/cn'
-import { createRange } from '@nelsonlaidev/utils'
 import { useEffect, useState } from 'react'
 
 import { ProjectArt, projectCover } from '@/features/projects/project-art'
@@ -117,7 +116,7 @@ export function NavigationArt(props: { art: NavigationArtName; dark: boolean; th
             <text x='45' y='333' fontSize='222' letterSpacing='-13'>
               {time}
             </text>
-            {createRange(41).map((index) => (
+            {Array.from({ length: 41 }, (_, index) => (
               <rect key={56 + 17.5 * index} x={56 + 17.5 * index} y='393' width='5' height={index % 5 ? 21 : 46} />
             ))}
           </g>

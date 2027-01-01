@@ -1,6 +1,5 @@
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Avatar, AvatarFallback } from '@nelsonlaidev/ui/components/avatar'
-import { getInitials } from '@nelsonlaidev/utils'
 
 import {
   authorPath,
@@ -18,6 +17,16 @@ type UserAvatarProps = React.ComponentProps<typeof Avatar> & {
   name: string
   avatarSeed?: number | null
   author?: boolean
+}
+
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/u, 2)
+    .map((part) => graphemeSegmenter.segment(part).containing(0)?.segment)
+    .join('')
 }
 
 export function UserAvatar(props: UserAvatarProps) {

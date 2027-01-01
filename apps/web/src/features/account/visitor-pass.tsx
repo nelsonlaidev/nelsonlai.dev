@@ -6,7 +6,6 @@ import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
-import { createRange } from '@nelsonlaidev/utils'
 import { useHydrated } from '@tanstack/react-router'
 import { PencilIcon, ShuffleIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -42,7 +41,7 @@ export function VisitorPass(props: VisitorPassProps) {
 
   function showFaces(first: number, palette: number) {
     setFaces(
-      createRange(12).map((i) =>
+      Array.from({ length: 12 }, (_, i) =>
         avatarSeed((first + i) % visitorSprites.length, (palette + i * 5) % visitorColors.length),
       ),
     )

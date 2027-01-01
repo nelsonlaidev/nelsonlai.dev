@@ -1,4 +1,3 @@
-import { createRange } from '@nelsonlaidev/utils'
 import * as z from 'zod'
 
 import { ENV } from '@/env'
@@ -53,7 +52,9 @@ const traffic = publicQuery.output(TrafficSchema.nullable()).handler(async () =>
     // Keep the reporting window bounded by the first observation. Never
     // manufacture a previous period for sites that started tracking recently.
     const daily = new Map(pageviews.map((row) => [row.x?.slice(0, 10), row.y]))
-    const dates = createRange(180).map((i) => new Date(Date.parse(start) + i * 86_400_000).toISOString().slice(0, 10))
+    const dates = Array.from({ length: 180 }, (_, i) =>
+      new Date(Date.parse(start) + i * 86_400_000).toISOString().slice(0, 10),
+    )
     const first = dates.findIndex((date) => daily.has(date))
     const referrers = new Map<string, number>()
 

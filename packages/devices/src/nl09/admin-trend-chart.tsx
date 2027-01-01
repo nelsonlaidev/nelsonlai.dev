@@ -3,7 +3,6 @@ import projection from '@nelsonlaidev/devices/projections/nl09.json'
 import compactProjection from '@nelsonlaidev/devices/projections/nl09-compact.json'
 import { dialIndexForKey } from '@nelsonlaidev/devices/rotary-dial'
 import { cn } from '@nelsonlaidev/ui/cn'
-import { createRange } from '@nelsonlaidev/utils'
 import { useId, useMemo, useRef, useState } from 'react'
 
 type Labels = {
@@ -270,7 +269,7 @@ function ActivityPlot(props: ActivityPlotProps) {
   return (
     <>
       <div className='pointer-events-none absolute inset-0' aria-hidden='true'>
-        {createRange(5).map((tick) => (
+        {Array.from({ length: 5 }, (_, tick) => (
           <span
             key={tick}
             className='absolute left-[-2.2%] -translate-x-full -translate-y-1/2 max-[701px]:left-[-3%]'
@@ -281,7 +280,7 @@ function ActivityPlot(props: ActivityPlotProps) {
         ))}
       </div>
       <div aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-full'>
-        {createRange(7).map((tick) => {
+        {Array.from({ length: 7 }, (_, tick) => {
           const index = Math.round((last * tick) / 6)
           const day = days[index]
           return (

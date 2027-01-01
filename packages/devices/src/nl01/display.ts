@@ -1,5 +1,6 @@
 import { devices } from '@nelsonlaidev/devices'
-import { graphemeSegmenter } from '@nelsonlaidev/utils'
+
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 
 const polar = (a: number, r: number): [number, number] => [Math.sin(a) * r, -Math.cos(a) * r]
 

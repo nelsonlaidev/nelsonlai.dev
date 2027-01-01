@@ -13,7 +13,6 @@ import album from '@nelsonlaidev/devices/projections/nl05.json'
 import desk from '@nelsonlaidev/devices/projections/nl06.json'
 import receiver from '@nelsonlaidev/devices/projections/nl08.json'
 import { Logo } from '@nelsonlaidev/ui/components/logo'
-import { createRange } from '@nelsonlaidev/utils'
 import { renderToStaticMarkup } from 'react-dom/server'
 import artwork from 'virtual:og-artwork'
 
@@ -264,7 +263,7 @@ async function designArtwork() {
         >
           <g transform={panelTransforms.screen}>
             <rect x='-241' y='-57' width='18' height='18' rx='3' fill='#ff652b' />
-            {createRange(31).map((i) => (
+            {Array.from({ length: 31 }, (_, i) => (
               <path key={i} d={`M${i * 16 - 240} 65v-${i % 6 ? 11 : 21}`} stroke='#bdbdc1' strokeWidth='4' />
             ))}
             <path stroke='#ff652b' strokeWidth='10' d='M-240 32v37' />

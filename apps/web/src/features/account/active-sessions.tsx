@@ -8,7 +8,6 @@ import { InfoPopover } from '@nelsonlaidev/ui/components/info-popover'
 import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { toast } from '@nelsonlaidev/ui/components/toast'
-import { createRange } from '@nelsonlaidev/utils'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Bowser from 'bowser'
 import { BotIcon, InfoIcon, MonitorIcon, SmartphoneIcon, TabletIcon, TvIcon } from 'lucide-react'
@@ -103,7 +102,7 @@ export function ActiveSessions(props: ActiveSessionsProps) {
       {!requiresSignIn && query.isPending && (
         <div className='space-y-4'>
           <LoadingStatus />
-          {createRange(3).map((index) => (
+          {Array.from({ length: 3 }, (_, index) => (
             <Skeleton key={index} className='h-32 w-full rounded-xl' />
           ))}
         </div>

@@ -46,7 +46,6 @@
     "@nelsonlaidev/devices": "workspace:*",
     "@nelsonlaidev/seo": "workspace:*",
     "@nelsonlaidev/ui": "workspace:*",
-    "@nelsonlaidev/utils": "workspace:*",
     "@number-flow/react": "catalog:",
     "@octokit/rest": "catalog:",
     "@orpc/client": "catalog:",

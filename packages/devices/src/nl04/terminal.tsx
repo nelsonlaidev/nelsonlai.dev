@@ -7,7 +7,6 @@ import projection from '@nelsonlaidev/devices/projections/nl04.json'
 import compactProjection from '@nelsonlaidev/devices/projections/nl04-compact.json'
 import { dialIndexForKey } from '@nelsonlaidev/devices/rotary-dial'
 import { useDeviceEntry } from '@nelsonlaidev/devices/use-device-entry'
-import { createRange } from '@nelsonlaidev/utils'
 import { CodeXmlIcon, GlobeIcon, MusicIcon } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 
@@ -135,7 +134,7 @@ function History(props: {
               <i style={{ top: `${points[index]}%` }} />
             </span>
             <span data-part='dates'>
-              {createRange(4).map((n) => (
+              {Array.from({ length: 4 }, (_, n) => (
                 <span key={n}>{date.format(new Date(days[Math.round((n * (span - 1)) / 3)]?.date ?? ''))}</span>
               ))}
             </span>

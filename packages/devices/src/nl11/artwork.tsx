@@ -1,7 +1,5 @@
 import type { PanelState, panelVariants } from './nl11'
 
-import { createRange } from '@nelsonlaidev/utils'
-
 import { devices } from '../devices'
 import { panelModel, panelSizes, panelTransforms, sizeLabels } from './nl11'
 
@@ -18,7 +16,7 @@ const styleLabels = ['Primary', 'Secondary', 'Outline', 'Ghost', 'Danger', 'Link
   length: typeof panelVariants.length
 } & readonly string[]
 const status = { busy: 'Testing', done: 'Done' }
-const scale = createRange(31).map((i) => {
+const scale = Array.from({ length: 31 }, (_, i) => {
   const x = i * 16 - 240
   return <path key={x} d={`M${x} 65v-${i % 6 ? 11 : 21}`} />
 })
