@@ -39,8 +39,12 @@ import { m } from '@/paraglide/messages'
 import { getLocale, localizeHref } from '@/paraglide/runtime'
 
 import { createCommands } from './command-catalog'
-import { dismissMenu, menuOverlayClassName, menuPanelClassName } from './menu-motion'
 import { NavigationArt } from './navigation-art'
+
+const mobileFade = cn(
+  'motion-safe:max-[801px]:animate-none! motion-safe:max-[801px]:transition-opacity motion-safe:max-[801px]:duration-(--control) motion-safe:max-[801px]:ease-detent',
+  'max-[801px]:data-ending-style:opacity-0 max-[801px]:data-starting-style:opacity-0',
+)
 
 type CommandMenuProps = {
   open: boolean
@@ -71,7 +75,7 @@ export function CommandMenu(props: CommandMenuProps) {
     const viewport = globalThis.visualViewport
     function resize() {
       const panel = panelRef.current
-      if (!panel || panel.hasAttribute('data-closing')) return
+      if (!panel) return
 
       if (viewport?.scale === 1 && globalThis.matchMedia('(width < 801px)').matches) {
         panel.style.setProperty('--visible-height', `${viewport.height}px`)
@@ -153,7 +157,7 @@ export function CommandMenu(props: CommandMenuProps) {
   }
 
   async function execute(item: Command, openInNewTab: boolean) {
-    if (panelRef.current?.hasAttribute('data-closing')) return
+    if (!open) return
 
     const action = item.kind === 'action' ? item.action : undefined
     if (action === 'language') {
@@ -169,10 +173,8 @@ export function CommandMenu(props: CommandMenuProps) {
         setPanel(null)
       })
       if (copied) {
-        dismissMenu(panelRef.current, () => {
-          setPanel(null)
-          toast.add({ type: 'success', title: action === 'email' ? m.command_email_copied() : m.studio_copied() })
-        })
+        setPanel(null)
+        toast.add({ type: 'success', title: action === 'email' ? m.command_email_copied() : m.studio_copied() })
       }
       return
     }
@@ -187,31 +189,27 @@ export function CommandMenu(props: CommandMenuProps) {
 
     if (href) {
       globalThis.open(href, '_blank', 'noopener')
-      dismissMenu(panelRef.current, () => {
-        setPanel(null)
-      })
+      setPanel(null)
       return
     }
 
-    dismissMenu(panelRef.current, () => {
-      setPanel(action === 'settings' || action === 'profile' ? action : null)
+    setPanel(action === 'settings' || action === 'profile' ? action : null)
 
-      if (item.kind === 'project') {
-        void router.navigate(previewOptions(router.state.location.pathname, item.project.slug, { searchAll: true }))
-      } else if (item.kind === 'post') {
-        void router.navigate({ to: '/blog/$slug', params: { slug: item.post.slug } })
-      } else if (item.kind === 'page') {
-        void router.navigate({ to: item.to, hash: item.hash })
-      } else if (item.kind === 'locale') {
-        changeLocale(item.locale)
-      } else if (action === 'login') {
-        signInDialogHandle.open(null)
-      } else if (action === 'theme') {
-        toggleTheme()
-      } else if (action === 'guide') {
-        globalThis.dispatchEvent(new Event('nl.instrument.guide'))
-      }
-    })
+    if (item.kind === 'project') {
+      void router.navigate(previewOptions(router.state.location.pathname, item.project.slug, { searchAll: true }))
+    } else if (item.kind === 'post') {
+      void router.navigate({ to: '/blog/$slug', params: { slug: item.post.slug } })
+    } else if (item.kind === 'page') {
+      void router.navigate({ to: item.to, hash: item.hash })
+    } else if (item.kind === 'locale') {
+      changeLocale(item.locale)
+    } else if (action === 'login') {
+      signInDialogHandle.open(null)
+    } else if (action === 'theme') {
+      toggleTheme()
+    } else if (action === 'guide') {
+      globalThis.dispatchEvent(new Event('nl.instrument.guide'))
+    }
   }
 
   function handleKey(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -253,10 +251,7 @@ export function CommandMenu(props: CommandMenuProps) {
       <Dialog
         open={open}
         onOpenChange={(next) => {
-          if (!next)
-            dismissMenu(panelRef.current, () => {
-              setPanel(null)
-            })
+          if (!next) setPanel(null)
         }}
         onOpenChangeComplete={(next) => {
           if (!next) {
@@ -276,9 +271,10 @@ export function CommandMenu(props: CommandMenuProps) {
             }
           }}
           ref={panelRef}
-          overlayClassName={menuOverlayClassName}
+          overlayClassName={mobileFade}
           className={cn(
-            menuPanelClassName,
+            mobileFade,
+            'motion-safe:max-[801px]:transition-[opacity,translate] motion-safe:max-[801px]:data-ending-style:translate-y-3 motion-safe:max-[801px]:data-starting-style:translate-y-4',
             'flex h-[min(78dvh,32rem)] max-h-[90dvh] w-[min(94vw,36rem)] max-w-none flex-col gap-0 overflow-hidden short-screen:h-[95dvh] short-screen:max-h-dvh',
             'overscroll-contain rounded-[19px] border bg-background p-0 text-base',
             'motion-safe:min-[801px]:[transition:width_190ms_cubic-bezier(.2,.74,.19,1)]',

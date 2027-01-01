@@ -12,7 +12,6 @@ import { m } from '@/paraglide/messages'
 
 import { Footer } from './footer'
 import { Header } from './header'
-import { dismissMenu } from './menu-motion'
 import { NavigationSpinner } from './navigation-spinner'
 
 const CommandMenu = lazy(async () => {
@@ -46,7 +45,7 @@ export function MainLayout(props: { children: React.ReactNode }) {
   const { theme, resolvedTheme, setTheme: changeTheme, toggleTheme } = useTheme()
   const dark = resolvedTheme === 'dark'
   const searchAll = useSearch({ strict: false, select: (search) => search.searchAll })
-  const showCommands = useHasOpened(activePanel === 'search' || !!searchAll)
+  const showCommands = useHasOpened(activePanel === 'search' || activePanel === 'mobile' || !!searchAll)
   const showSettings = useHasOpened(settings.open)
 
   const controls = useMemo(
@@ -74,16 +73,13 @@ export function MainLayout(props: { children: React.ReactNode }) {
         if (
           account ||
           event.repeat ||
-          document.querySelector('[data-project-preview], [data-picker], [data-closing], [role=alertdialog]')
+          document.querySelector('[data-project-preview], [data-picker], [role=alertdialog]')
         )
           return
 
         event.preventDefault()
-        const search = document.querySelector<HTMLElement>('#command-menu[data-open]')
-        if (search) {
-          dismissMenu(search, () => {
-            setPanel(null)
-          })
+        if (activePanel === 'search') {
+          setPanel(null)
         } else {
           // Transfer focus from the current dialog in the same keyboard event.
           document
@@ -100,7 +96,7 @@ export function MainLayout(props: { children: React.ReactNode }) {
     return () => {
       controller.abort()
     }
-  }, [account, setPanel])
+  }, [account, activePanel, setPanel])
 
   return (
     <div id='site-shell' className='isolate flex min-h-svh flex-col bg-background text-foreground'>
@@ -122,7 +118,7 @@ export function MainLayout(props: { children: React.ReactNode }) {
             toast.add({ type: 'error', title: m.error_something_went_wrong() })
           }}
         >
-          <Suspense fallback={<NavigationSpinner />}>
+          <Suspense fallback={activePanel === 'search' || searchAll ? <NavigationSpinner /> : null}>
             <CommandMenu open={activePanel === 'search'} setPanel={setPanel} dark={dark} toggleTheme={toggleTheme} />
           </Suspense>
         </CatchBoundary>

@@ -11,7 +11,7 @@ import {
   AlertDialogTrigger,
 } from '@nelsonlaidev/ui/components/alert-dialog'
 import { Button } from '@nelsonlaidev/ui/components/button'
-import { Dialog } from '@nelsonlaidev/ui/components/dialog'
+import { Sheet, SheetContent, SheetTitle } from '@nelsonlaidev/ui/components/sheet'
 import { Spinner } from '@nelsonlaidev/ui/components/spinner'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -36,7 +36,6 @@ import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 
-import { AdminDialogContent } from './admin-dialog-content'
 import { DirectoryStatus } from './directory-status'
 
 const moderationActions = {
@@ -66,6 +65,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
   const createdAt = useFormattedDate(entry.createdAt)
   const client = useQueryClient()
 
+  const [open, setOpen] = useState(true)
   const [confirming, setConfirming] = useState(false)
 
   const mutation = useMutation(
@@ -76,7 +76,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
           client.invalidateQueries({ queryKey: orpc.comments.key() }),
         ])
         setConfirming(false)
-        onClose()
+        setOpen(false)
         toast.add({ type: 'success', title: m.admin_saved() })
       },
       onError: (error) => {
@@ -86,13 +86,23 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
   )
 
   return (
-    <Dialog
-      open
-      onOpenChange={(open) => {
-        if (!open && !mutation.isPending) onClose()
+    <Sheet
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!mutation.isPending) setOpen(nextOpen)
+      }}
+      onOpenChangeComplete={(nextOpen) => {
+        if (!nextOpen) onClose()
       }}
     >
-      <AdminDialogContent drawer title={account ? m.admin_user_info() : m.admin_comment_info()}>
+      <SheetContent
+        id='directory-detail'
+        side='right'
+        className='block bg-background p-5.5 text-admin-lg leading-compact tracking-interface wrap-anywhere text-foreground data-[side=right]:w-[min(100%,29.0625rem)] sm:data-[side=right]:max-w-none'
+      >
+        <SheetTitle className='mb-3.75 min-h-9 pr-10 text-[22px] leading-9 font-[610] tracking-[-.048em]'>
+          {account ? m.admin_user_info() : m.admin_comment_info()}
+        </SheetTitle>
         <div className='flex items-center gap-3.5 py-5.5 max-[701px]:pt-2.5'>
           <UserAvatar
             aria-hidden='true'
@@ -239,7 +249,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
             </AlertDialog>
           )
         )}
-      </AdminDialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   )
 }

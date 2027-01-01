@@ -12,7 +12,7 @@ test('navigation opens search and returns one level from languages', async ({ pa
   await activate(menu, hasTouch)
   await activate(page.locator('#mobile-navigation').getByRole('button', { name: en.command_search }), hasTouch)
   const search = page.getByRole('combobox', { name: en.command_search })
-  await expect(search).toBeVisible()
+  await expect(search).toBeFocused()
   await search.fill(en.nav_change_language)
   await page.getByRole('option', { name: /^Language ·/ }).click()
   await expect(search).toHaveAttribute('placeholder', en.nav_change_language)
@@ -20,6 +20,7 @@ test('navigation opens search and returns one level from languages', async ({ pa
   await expect(search).toHaveAttribute('placeholder', en.command_search)
   await page.keyboard.press('Escape')
   await expect(search).toBeHidden()
+  await expect(menu).toBeFocused()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 

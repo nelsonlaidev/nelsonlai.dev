@@ -202,18 +202,6 @@
   --motion-return: cubic-bezier(0.22, 1.38, 0.38, 1);
 }
 
-@layer components {
-  @media (prefers-reduced-motion: no-preference) {
-    #mobile-navigation[data-closed] {
-      pointer-events: auto;
-      animation: none;
-    }
-    #mobile-navigation:not([data-dragging], [data-closing]) {
-      transition: translate var(--small) var(--motion-out);
-    }
-  }
-}
-
 /* Base UI places a focus guard between the backdrop and the dialog. */
 [data-slot='dialog-overlay']:has(~ [data-shared]) {
   animation: none;

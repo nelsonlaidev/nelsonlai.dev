@@ -2,7 +2,7 @@ import type { SitePanel } from '@/features/account/use-site-panels'
 import type { Locale } from '@/paraglide/runtime'
 
 import { cn } from '@nelsonlaidev/ui/cn'
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
+import { Drawer, DrawerClose, DrawerContent, DrawerTrigger } from '@nelsonlaidev/ui/components/drawer'
 import { NativeSelect } from '@nelsonlaidev/ui/components/native-select'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@nelsonlaidev/ui/components/tooltip'
 import { useQueryClient } from '@tanstack/react-query'
@@ -22,7 +22,6 @@ import { m } from '@/paraglide/messages'
 import { getLocale, localizeHref } from '@/paraglide/runtime'
 import { SkipNav } from '@/routes/_main/-components/skip-nav'
 
-import { dismissMenu, menuOverlayClassName, menuPanelClassName } from './menu-motion'
 import { NavigationArt } from './navigation-art'
 import { SiteLogo } from './site-logo'
 
@@ -194,6 +193,7 @@ export function Header(props: HeaderProps) {
 
             <MobileNavigation
               open={panel === 'mobile'}
+              prefetchSearch={prefetchSearch}
               setPanel={setPanel}
               current={current}
               locale={locale}
@@ -210,6 +210,7 @@ export function Header(props: HeaderProps) {
 
 type MobileNavigationProps = Pick<HeaderProps, 'setPanel' | 'dark'> & {
   open: boolean
+  prefetchSearch: () => void
   current: (typeof HEADER_LINKS)[number] | undefined
   locale: Locale
   hydrated: boolean
@@ -218,8 +219,7 @@ type MobileNavigationProps = Pick<HeaderProps, 'setPanel' | 'dark'> & {
 function MobileNavigation(props: MobileNavigationProps) {
   const { open, setPanel, current, locale, dark, hydrated } = props
   const router = useRouter()
-  const panelRef = useRef<HTMLDivElement>(null)
-  const dragRef = useRef<{ id: number; y: number } | null>(null)
+  const afterCloseRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -238,35 +238,28 @@ function MobileNavigation(props: MobileNavigationProps) {
   }, [open, setPanel])
 
   // Finish the drawer animation before another panel or route takes focus.
-  function closeMenu(nextPanel: SitePanel = null, afterClose?: () => void) {
-    dismissMenu(panelRef.current, () => {
-      setPanel(nextPanel)
-      afterClose?.()
-    })
-  }
-
-  function finishSwipe(event: React.PointerEvent) {
-    const start = dragRef.current
-    if (!start || start.id !== event.pointerId) return
-
-    dragRef.current = null
-    panelRef.current?.removeAttribute('data-dragging')
-    if (event.type === 'pointerup' && event.clientY - start.y > 65) {
-      closeMenu()
-    } else {
-      panelRef.current?.style.removeProperty('translate')
-    }
+  function closeMenu(afterClose: () => void) {
+    afterCloseRef.current = afterClose
+    setPanel(null)
   }
 
   return (
-    <Dialog
+    <Drawer
+      showSwipeHandle
       open={open}
       onOpenChange={(nextOpen) => {
-        if (nextOpen) setPanel('mobile')
-        else if (open) closeMenu()
+        afterCloseRef.current = null
+        if (nextOpen) props.prefetchSearch()
+        setPanel(nextOpen ? 'mobile' : null)
+      }}
+      onOpenChangeComplete={(nextOpen) => {
+        if (nextOpen) return
+        const afterClose = afterCloseRef.current
+        afterCloseRef.current = null
+        afterClose?.()
       }}
     >
-      <DialogTrigger
+      <DrawerTrigger
         className='ml-0.5 flex size-11! shrink-0 items-center justify-center rounded-lg hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] min-[801px]:hidden [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
         aria-label={m.nav_toggle()}
         disabled={!hydrated}
@@ -274,178 +267,148 @@ function MobileNavigation(props: MobileNavigationProps) {
         <svg viewBox='0 0 24 24' aria-hidden='true'>
           <path d='M3 7h18M3 16h18' />
         </svg>
-      </DialogTrigger>
-      <DialogContent
-        variant='panel'
+      </DrawerTrigger>
+      <DrawerContent
         id='mobile-navigation'
-        ref={panelRef}
-        overlayClassName={menuOverlayClassName}
-        showCloseButton={false}
-        className={cn(
-          menuPanelClassName,
-          'inset-x-0! top-auto! bottom-0! mx-auto! flex max-h-[94dvh] w-[min(100%,36rem)]! max-w-full! translate-none flex-col gap-0 overflow-auto overscroll-contain rounded-t-3xl! border',
-          'border-b-0 border-edge bg-background px-[1.15rem] pt-0 pb-[max(1.05rem,env(safe-area-inset-bottom))]',
-          '[@media(height<=680px)]:max-h-dvh! [@media(width>=560px)_and_(height<=500px)]:w-[min(95%,42rem)]!',
-        )}
         aria-label={m.nav_toggle()}
+        className={cn(
+          'mx-auto w-full max-w-xl border-x border-edge bg-background text-base text-foreground [--drawer-inset:0px] data-[swipe-direction=down]:rounded-t-3xl',
+          'data-[swipe-axis=y]:[--drawer-content-max-height:94dvh] [@media(height<=680px)]:data-[swipe-axis=y]:[--drawer-content-max-height:100dvh]',
+          '[@media(width>=560px)_and_(height<=500px)]:max-w-[min(95%,42rem)]',
+          '[&>[data-slot=drawer-content]]:overflow-y-auto [&>[data-slot=drawer-swipe-handle]]:my-2.5',
+        )}
       >
-        <div
-          className={cn(
-            'mx-[-1.15rem] grid min-h-[2.1rem] shrink-0 cursor-grab touch-none place-items-center',
-            '[&>div]:h-1.25 [&>div]:w-[2.6rem] [&>div]:rounded-sm [&>div]:bg-edge-hover',
-            '[@media(height<=680px)]:min-h-[1.65rem]',
-          )}
-          aria-hidden='true'
-          onPointerDown={(event) => {
-            const drawer = panelRef.current
-            if (
-              !event.isPrimary ||
-              event.button !== 0 ||
-              dragRef.current ||
-              !drawer ||
-              drawer.hasAttribute('data-closing')
-            )
-              return
-
-            drawer.dataset.dragging = ''
-            event.currentTarget.setPointerCapture(event.pointerId)
-            dragRef.current = { id: event.pointerId, y: event.clientY }
-          }}
-          onPointerMove={(event) => {
-            if (dragRef.current?.id !== event.pointerId || !panelRef.current) return
-            panelRef.current.style.translate = `0 ${Math.max(0, event.clientY - dragRef.current.y)}px`
-          }}
-          onPointerUp={finishSwipe}
-          onPointerCancel={finishSwipe}
-          onLostPointerCapture={finishSwipe}
-        >
-          <div />
-        </div>
-        <div className='flex shrink-0 items-center gap-[.55rem]'>
-          <button
-            type='button'
-            className={cn(
-              'flex min-h-[2.85rem] min-w-0 flex-1 items-center gap-[.68rem] rounded-xl border border-rim',
-              'bg-muted px-[.92rem] text-copy [&>span]:truncate [&>span]:text-[.98rem]',
-              '[&>svg]:size-[1.2rem] [&>svg]:shrink-0',
-            )}
-            onClick={() => {
-              closeMenu('search')
-            }}
-          >
-            <SearchIcon aria-hidden='true' />
-            <span>{m.command_search()}</span>
-          </button>
-          <DialogClose
-            className='flex size-11 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
-            aria-label={m.common_labels_close()}
-          >
-            <XIcon aria-hidden='true' />
-          </DialogClose>
-        </div>
-
-        <nav
-          className='my-4 grid shrink-0 grid-cols-1 gap-px [@media(height<=680px)]:my-[.55rem] [@media(width>=560px)_and_(height<=500px)]:grid-cols-2'
-          aria-label={m.nav_primary()}
-        >
-          {HEADER_LINKS.map((link) => (
-            <a
-              key={link.to}
-              href={localizeHref(link.to)}
-              aria-current={current === link ? 'page' : undefined}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
-                event.preventDefault()
-                closeMenu(null, () => {
-                  void router.navigate({ to: link.to })
-                })
-              }}
+        <div className='flex shrink-0 flex-col px-[1.15rem] pb-[max(1.05rem,env(safe-area-inset-bottom))]'>
+          <div className='flex shrink-0 items-center gap-[.55rem]'>
+            <button
+              type='button'
               className={cn(
-                'relative flex min-h-[clamp(3.1rem,7.2dvh,4rem)] min-w-0 items-center gap-4 rounded-[11px] py-0.75',
-                'pr-[.86rem] pl-[.6rem] active:bg-muted aria-[current=page]:bg-muted',
-                'aria-[current=page]:before:absolute aria-[current=page]:before:left-0',
-                'aria-[current=page]:before:h-[1.4rem] aria-[current=page]:before:w-0.75',
-                'aria-[current=page]:before:rounded-sm aria-[current=page]:before:bg-orange',
-                'nth-5:mt-4 nth-5:after:absolute nth-5:after:inset-x-[.86rem] nth-5:after:top-[-0.55rem]',
-                'nth-5:after:h-px nth-5:after:bg-border [@media(height<=680px)]:min-h-11 [@media(height<=680px)]:py-0',
-                '[@media(width>=560px)_and_(height<=500px)]:nth-5:mt-0',
-                '[@media(width>=560px)_and_(height<=500px)]:nth-5:after:hidden',
+                'flex min-h-[2.85rem] min-w-0 flex-1 items-center gap-[.68rem] rounded-xl border border-rim',
+                'bg-muted px-[.92rem] text-copy [&>span]:truncate [&>span]:text-[.98rem]',
+                '[&>svg]:size-[1.2rem] [&>svg]:shrink-0',
               )}
+              onClick={() => {
+                setPanel('search')
+              }}
             >
-              <span
+              <SearchIcon aria-hidden='true' />
+              <span>{m.command_search()}</span>
+            </button>
+            <DrawerClose
+              className='flex size-11 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
+              aria-label={m.common_labels_close()}
+            >
+              <XIcon aria-hidden='true' />
+            </DrawerClose>
+          </div>
+
+          <nav
+            className='my-4 grid shrink-0 grid-cols-1 gap-px [@media(height<=680px)]:my-[.55rem] [@media(width>=560px)_and_(height<=500px)]:grid-cols-2'
+            aria-label={m.nav_primary()}
+          >
+            {HEADER_LINKS.map((link) => (
+              <a
+                key={link.to}
+                href={localizeHref(link.to)}
+                aria-current={current === link ? 'page' : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+                  event.preventDefault()
+                  closeMenu(() => {
+                    void router.navigate({ to: link.to })
+                  })
+                }}
                 className={cn(
-                  'grid h-[2.92rem] w-[3.48rem] shrink-0 place-items-center',
-                  '[&>span]:w-[94%]! [&>span]:drop-shadow-[0_2px_2px_#0003]',
-                  '[&>span[data-art=nl05]]:w-[84%]! [@media(height<=680px)]:h-10.5 [@media(height<=680px)]:w-12',
+                  'relative flex min-h-[clamp(3.1rem,7.2dvh,4rem)] min-w-0 items-center gap-4 rounded-[11px] py-0.75',
+                  'pr-[.86rem] pl-[.6rem] active:bg-muted aria-[current=page]:bg-muted',
+                  'aria-[current=page]:before:absolute aria-[current=page]:before:left-0',
+                  'aria-[current=page]:before:h-[1.4rem] aria-[current=page]:before:w-0.75',
+                  'aria-[current=page]:before:rounded-sm aria-[current=page]:before:bg-orange',
+                  'nth-5:mt-4 nth-5:after:absolute nth-5:after:inset-x-[.86rem] nth-5:after:top-[-0.55rem]',
+                  'nth-5:after:h-px nth-5:after:bg-border [@media(height<=680px)]:min-h-11 [@media(height<=680px)]:py-0',
+                  '[@media(width>=560px)_and_(height<=500px)]:nth-5:mt-0',
+                  '[@media(width>=560px)_and_(height<=500px)]:nth-5:after:hidden',
                 )}
               >
-                <NavigationArt art={link.art} dark={dark} thumbnail />
-              </span>
-              <strong className='text-[1.1rem] font-[535] tracking-tight wrap-anywhere'>{link.label()}</strong>
-            </a>
-          ))}
-        </nav>
+                <span
+                  className={cn(
+                    'grid h-[2.92rem] w-[3.48rem] shrink-0 place-items-center',
+                    '[&>span]:w-[94%]! [&>span]:drop-shadow-[0_2px_2px_#0003]',
+                    '[&>span[data-art=nl05]]:w-[84%]! [@media(height<=680px)]:h-10.5 [@media(height<=680px)]:w-12',
+                  )}
+                >
+                  <NavigationArt art={link.art} dark={dark} thumbnail />
+                </span>
+                <strong className='text-[1.1rem] font-[535] tracking-tight wrap-anywhere'>{link.label()}</strong>
+              </a>
+            ))}
+          </nav>
 
-        <div
-          className={cn(
-            'flex shrink-0 items-center gap-[.42rem] border-t pt-[.95rem]',
-            '[@media(height<=680px)]:pt-[.6rem]',
-          )}
-        >
-          <label
+          <div
             className={cn(
-              'relative flex h-[2.8rem] max-w-[38%] min-w-0 items-center gap-[.34rem] rounded-[10px] border',
-              'border-rim bg-muted px-2 focus-within:outline-2',
-              'max-[371px]:flex-1 [&>svg]:size-[1.2rem] [&>svg]:shrink-0',
-              'max-[371px]:[&>svg]:hidden [&>svg:last-of-type]:size-3.5',
+              'flex shrink-0 items-center gap-[.42rem] border-t pt-[.95rem]',
+              '[@media(height<=680px)]:pt-[.6rem]',
             )}
           >
-            <GlobeIcon aria-hidden='true' />
-            <span className='truncate text-[.938rem] max-[371px]:text-[.855rem]'>{SHORT_LOCALE_LABELS[locale]}</span>
-            <ChevronDownIcon aria-hidden='true' />
-            <NativeSelect
-              bare
-              className='absolute inset-0 w-full opacity-0'
-              aria-label={m.nav_change_language()}
-              value={locale}
-              onChange={(event) => {
-                changeLocale(event.currentTarget.value)
-              }}
+            <label
+              className={cn(
+                'relative flex h-[2.8rem] max-w-[38%] min-w-0 items-center gap-[.34rem] rounded-[10px] border',
+                'border-rim bg-muted px-2 focus-within:outline-2',
+                'max-[371px]:flex-1 [&>svg]:size-[1.2rem] [&>svg]:shrink-0',
+                'max-[371px]:[&>svg]:hidden [&>svg:last-of-type]:size-3.5',
+              )}
             >
-              {LOCALE_OPTIONS.map(({ value, label, lang }) => (
-                <option key={value} lang={lang} value={value}>
-                  {label}
-                </option>
-              ))}
-            </NativeSelect>
-          </label>
+              <GlobeIcon aria-hidden='true' />
+              <span className='truncate text-[.938rem] max-[371px]:text-[.855rem]'>{SHORT_LOCALE_LABELS[locale]}</span>
+              <ChevronDownIcon aria-hidden='true' />
+              <NativeSelect
+                bare
+                className='absolute inset-0 w-full opacity-0'
+                aria-label={m.nav_change_language()}
+                value={locale}
+                onChange={(event) => {
+                  changeLocale(event.currentTarget.value)
+                }}
+              >
+                {LOCALE_OPTIONS.map(({ value, label, lang }) => (
+                  <option key={value} lang={lang} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </label>
 
-          <button
-            type='button'
-            className='flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-rim bg-muted hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
-            aria-label={m.common_labels_settings()}
-            aria-haspopup='dialog'
-            onClick={() => {
-              closeMenu('settings')
-            }}
-          >
-            <SettingsIcon aria-hidden='true' />
-          </button>
-
-          <div className='ml-auto max-[371px]:max-w-[36%]'>
-            <UserMenu
-              onMobileSignIn={() => {
-                closeMenu(null, () => {
-                  signInDialogHandle.open(null)
+            <button
+              type='button'
+              className='flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-rim bg-muted hover:bg-muted motion-safe:transition-transform motion-safe:active:transform-[translateY(1px)] [&>svg]:size-[1.2rem] [&>svg]:fill-none [&>svg]:stroke-current [&>svg]:stroke-[1.7] [&>svg]:[stroke-linecap:round] [&>svg]:[stroke-linejoin:round]'
+              aria-label={m.common_labels_settings()}
+              aria-haspopup='dialog'
+              onClick={() => {
+                closeMenu(() => {
+                  setPanel('settings')
                 })
               }}
-              onProfile={() => {
-                closeMenu('profile')
-              }}
-            />
+            >
+              <SettingsIcon aria-hidden='true' />
+            </button>
+
+            <div className='ml-auto max-[371px]:max-w-[36%]'>
+              <UserMenu
+                onMobileSignIn={() => {
+                  closeMenu(() => {
+                    signInDialogHandle.open(null)
+                  })
+                }}
+                onProfile={() => {
+                  closeMenu(() => {
+                    setPanel('profile')
+                  })
+                }}
+              />
+            </div>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </DrawerContent>
+    </Drawer>
   )
 }
