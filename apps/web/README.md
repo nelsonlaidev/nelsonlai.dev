@@ -49,3 +49,21 @@ Check a published post in each supported language after changing the templates. 
 Use 350 KiB gzip as the review threshold for the largest initial JavaScript entry and 425 KiB for all JavaScript transferred on a cold mobile homepage. Measure the production preview with a fresh browser profile at 390 CSS pixels, device scale 1, and the network cache disabled. Check the transfer totals before interacting. Record the build environment, including whether monitoring is enabled.
 
 Inspect the matching source map before moving code. React, routing, hydration, and initial error capture must be ready at startup. Keep syntax grammars, the code playground, command search, and account settings out of the initial request list. Verify that opening these features still works after splitting a chunk.
+
+## MDX pipeline
+
+[Content Collections](content-collections.ts) compiles posts and pages with the [MDX plugins](src/lib/mdx/index.ts). The [heading plugin](src/lib/mdx/remark/remark-headings.ts) assigns IDs and builds the table of contents. Check that links still match repeated headings after changing it.
+
+The [rehype plugins](src/lib/mdx/rehype/) highlight fenced and inline code. Keep the [Shiki themes](src/lib/mdx/theme.ts) separate from the compiler so [comment code blocks](src/features/comments/comment-code-block.tsx) can import the dark theme directly.
+
+### Video covers
+
+Place the video in `apps/web/public/videos/` and include a title and tape number in the post.
+
+```mdx
+<Video src='/videos/demo.mp4' title='React + Vite' number={2} />
+```
+
+Use `shortTitle` to shorten the tape label or `artwork` to supply a custom cover. Serve video files from the site's own origin. The build reads local file durations. For a same-origin URL without a local file, set `duration` in seconds.
+
+For silent clips, add `silent` and provide a text alternative in `description`. Use `native` for browser controls. See the [Video component](src/components/mdx/video.tsx) for all options.

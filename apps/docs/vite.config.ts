@@ -1,6 +1,5 @@
 import { globSync } from 'node:fs'
 
-import { CODE_THEMES } from '@nelsonlaidev/mdx/theme'
 import { resolveCommitSha, webManifestPlugin } from '@nelsonlaidev/seo/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
@@ -34,7 +33,7 @@ export default defineConfig({
       globalOptions: {
         mdxOptions: {
           remarkNpmOptions: false,
-          rehypeCodeOptions: { icon: false, themes: CODE_THEMES },
+          rehypeCodeOptions: { icon: false, themes: { light: 'github-light-default', dark: 'github-dark-default' } },
         },
       },
     }),

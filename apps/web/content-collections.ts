@@ -6,11 +6,11 @@ import path from 'node:path'
 
 import { defineCollection, defineConfig } from '@content-collections/core'
 import { compileMDX } from '@content-collections/mdx'
-import { getDocumentStats, rehypePlugins, remarkPlugins } from '@nelsonlaidev/mdx'
-import { CODE_THEMES } from '@nelsonlaidev/mdx/theme'
 import * as z from 'zod'
 
 import { baseLocale, locales } from './project.inlang/settings.json'
+import { getDocumentStats, rehypePlugins, remarkPlugins } from './src/lib/mdx'
+import { CODE_THEMES } from './src/lib/mdx/theme'
 
 function documentMetadata<
   T extends {

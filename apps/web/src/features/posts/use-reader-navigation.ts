@@ -1,4 +1,4 @@
-import type { TOC } from '@nelsonlaidev/mdx'
+import type { TOC } from '@/lib/mdx/types'
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 

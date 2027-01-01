@@ -35,7 +35,6 @@
     "varlock": "catalog:"
   },
   "devDependencies": {
-    "@nelsonlaidev/mdx": "workspace:*",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/devtools-vite": "catalog:",

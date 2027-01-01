@@ -699,9 +699,6 @@ importers:
         specifier: 'catalog:'
         version: 1.26.0
     devDependencies:
-      '@nelsonlaidev/mdx':
-        specifier: workspace:*
-        version: link:../../packages/mdx
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
@@ -1019,9 +1016,6 @@ importers:
       '@inlang/paraglide-js':
         specifier: 'catalog:'
         version: 3.5.1(eslint@10.13.0(jiti@2.7.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@nelsonlaidev/mdx':
-        specifier: workspace:*
-        version: link:../../packages/mdx
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
@@ -1034,6 +1028,12 @@ importers:
       '@sentry/cli':
         specifier: 'catalog:'
         version: 3.8.4
+      '@shikijs/rehype':
+        specifier: 'catalog:'
+        version: 4.6.1
+      '@shikijs/transformers':
+        specifier: 'catalog:'
+        version: 4.6.1
       '@tailwindcss/vite':
         specifier: 'catalog:'
         version: 4.3.5(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1049,6 +1049,12 @@ importers:
       '@total-typescript/ts-reset':
         specifier: 'catalog:'
         version: 0.6.1
+      '@types/hast':
+        specifier: 'catalog:'
+        version: 3.0.5
+      '@types/mdast':
+        specifier: 'catalog:'
+        version: 4.0.4
       '@types/mdx':
         specifier: 'catalog:'
         version: 2.0.14
@@ -1085,18 +1091,36 @@ importers:
       fast-xml-validator:
         specifier: 'catalog:'
         version: 1.4.4
+      github-slugger:
+        specifier: 'catalog:'
+        version: 2.0.0
       jsdom:
         specifier: 'catalog:'
         version: 31.2.0(@noble/hashes@2.4.0)
       material-icon-theme:
         specifier: 'catalog:'
         version: 5.41.0
+      mdast-util-to-hast:
+        specifier: 'catalog:'
+        version: 13.2.2
+      mdast-util-to-string:
+        specifier: 'catalog:'
+        version: 4.0.0
       mediabunny:
         specifier: 'catalog:'
         version: 1.66.8
       oxc-transform-react:
         specifier: 'catalog:'
         version: 0.158.0
+      remark-gfm:
+        specifier: 'catalog:'
+        version: 4.0.1
+      remark-mdx:
+        specifier: 'catalog:'
+        version: 3.1.1
+      remark-parse:
+        specifier: 'catalog:'
+        version: 11.0.0
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
@@ -1109,6 +1133,12 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      unified:
+        specifier: 'catalog:'
+        version: 11.0.5
+      unist-util-visit:
+        specifier: 'catalog:'
+        version: 5.2.0
       vite:
         specifier: 'catalog:'
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
@@ -1146,61 +1176,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
-
-  packages/mdx:
-    dependencies:
-      '@shikijs/rehype':
-        specifier: 'catalog:'
-        version: 4.6.1
-      '@shikijs/transformers':
-        specifier: 'catalog:'
-        version: 4.6.1
-      github-slugger:
-        specifier: 'catalog:'
-        version: 2.0.0
-      mdast-util-to-hast:
-        specifier: 'catalog:'
-        version: 13.2.2
-      mdast-util-to-string:
-        specifier: 'catalog:'
-        version: 4.0.0
-      remark-gfm:
-        specifier: 'catalog:'
-        version: 4.0.1
-      remark-mdx:
-        specifier: 'catalog:'
-        version: 3.1.1
-      remark-parse:
-        specifier: 'catalog:'
-        version: 11.0.0
-      shiki:
-        specifier: 'catalog:'
-        version: 4.6.1
-      unified:
-        specifier: 'catalog:'
-        version: 11.0.5
-      unist-util-visit:
-        specifier: 'catalog:'
-        version: 5.2.0
-    devDependencies:
-      '@nelsonlaidev/typescript-config':
-        specifier: 'catalog:'
-        version: 3.0.0
-      '@total-typescript/ts-reset':
-        specifier: 'catalog:'
-        version: 0.6.1
-      '@types/hast':
-        specifier: 'catalog:'
-        version: 3.0.5
-      '@types/mdast':
-        specifier: 'catalog:'
-        version: 4.0.4
-      tsdown:
-        specifier: 'catalog:'
-        version: 0.23.10(tsx@4.23.15)(typescript@6.0.3)
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
 
   packages/scripts:
     devDependencies:

@@ -78,9 +78,6 @@
     "@nelsonlaidev/web#typecheck": {
       "dependsOn": ["^typecheck", "build"]
     },
-    "@nelsonlaidev/mdx#build": {
-      "outputs": ["dist/**"]
-    },
     "@nelsonlaidev/seo#build": {
       "outputs": ["dist/**"]
     },
@@ -113,7 +110,7 @@
     },
     "@nelsonlaidev/web#dev": {
       "cache": false,
-      "dependsOn": ["@nelsonlaidev/mdx#build", "@nelsonlaidev/seo#build", "env:generate"],
+      "dependsOn": ["@nelsonlaidev/seo#build", "env:generate"],
       "inputs": ["package.json"],
       "persistent": true,
       "interruptible": true,

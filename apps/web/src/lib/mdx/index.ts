@@ -40,5 +40,3 @@ export async function getDocumentStats(content: string) {
   const minutes = Math.max(1, Math.ceil((words * 2 + characters + codeLines * 10) / 400))
   return { toc: file.data.toc, minutes }
 }
-
-export type { TOC } from './types'

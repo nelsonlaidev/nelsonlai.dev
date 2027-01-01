@@ -1,4 +1,4 @@
-import type { TOC } from '@nelsonlaidev/mdx'
+import type { TOC } from '@/lib/mdx/types'
 
 import { cn } from '@nelsonlaidev/ui/cn'
 import { ListIcon } from 'lucide-react'

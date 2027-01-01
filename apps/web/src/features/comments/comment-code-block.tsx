@@ -1,10 +1,10 @@
 import type { BundledLanguage } from 'shiki'
 import type { createJavaScriptRegexEngine } from 'shiki/engine/javascript'
 
-import { DEFAULT_SHIKI_THEME } from '@nelsonlaidev/mdx/theme'
 import { Fragment, useEffect, useState } from 'react'
 
 import { CodeBlock } from '@/components/mdx/code-block'
+import { DEFAULT_SHIKI_THEME } from '@/lib/mdx/theme'
 
 let engine: ReturnType<typeof createJavaScriptRegexEngine> | undefined
 

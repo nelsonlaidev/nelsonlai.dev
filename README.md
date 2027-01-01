@@ -32,7 +32,7 @@ I named my design system [Detent](packages/ui/) after the little click you feel 
 
 Each page has its own way to explore. The blog uses cartridges, the guestbook has a message display, and the About page tells my story through miniature scenes.
 
-| [Video covers](packages/mdx/README.md#video-covers)         | [Visitor pass](apps/web/src/features/account/visitor-pass.tsx)                    |
+| [Video covers](apps/web/README.md#video-covers)             | [Visitor pass](apps/web/src/features/account/visitor-pass.tsx)                    |
 | ----------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | ![Numbered tape on an article](.github/images/video.webp)   | ![Illustrated visitor pass with a sample serial number](.github/images/pass.webp) |
 | **[Guestbook](apps/web/src/features/guestbook/)**           | **[Dashboard](apps/web/src/routes/_main/-components/dashboard/)**                 |
@@ -48,7 +48,7 @@ The animated preview, visitor pass and dashboard use sample data.
 | [Web](apps/web/)                   | TanStack Start, React, TypeScript, TanStack Query and Paraglide                                |
 | [Detent](packages/ui/)             | Base UI and Tailwind CSS with [interactive docs](apps/docs/)                                   |
 | [Devices](packages/devices/)       | NL–01 through NL–12, device controls, artwork and projection data                              |
-| [Content](packages/mdx/)           | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images)                |
+| [Content](apps/web/src/lib/mdx/)   | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images)                |
 | [API](apps/web/src/server/api/)    | oRPC, [Better Auth](apps/web/src/server/auth.ts) and [React Email](apps/web/src/server/email/) |
 | [Storage](apps/web/src/server/db/) | PostgreSQL with Drizzle ORM and [Redis](apps/web/src/server/redis.ts)                          |
 | [Tooling](packages/scripts/)       | pnpm, Turborepo, Vite, Vitest and Playwright                                                   |
