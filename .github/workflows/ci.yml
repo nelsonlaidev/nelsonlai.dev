@@ -125,7 +125,7 @@ jobs:
             -H "Authorization: Bearer $UPSTASH_REDIS_REST_TOKEN" "$UPSTASH_REDIS_REST_URL/ping" | grep -q PONG
 
       - name: Run database migrations
-        run: pnpm --filter @nelsonlaidev/db db:migrate
+        run: pnpm --filter @nelsonlaidev/web db:migrate
 
       - name: Seed database
         run: pnpm db:seed

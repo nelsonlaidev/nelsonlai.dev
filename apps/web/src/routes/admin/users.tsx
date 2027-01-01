@@ -1,4 +1,3 @@
-import { DirectorySearchSchema } from '@nelsonlaidev/api/schema/admin'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { AdminDirectory } from '@/features/admin/admin-directory'
@@ -6,6 +5,7 @@ import { AdminPageHeader } from '@/features/admin/admin-page-header'
 import { createPrivateSeoHead } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
+import { DirectorySearchSchema } from '@/schemas/admin'
 
 export const Route = createFileRoute('/admin/users')({
   validateSearch: (search) => DirectorySearchSchema.safeParse(search).data ?? {},

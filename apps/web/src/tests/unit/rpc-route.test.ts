@@ -1,16 +1,16 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { createORPCContext } from '@/lib/orpc-context'
 import { Route } from '@/routes/api/rpc/$'
+import { createORPCContext } from '@/server/api/context'
 
-vi.mock('@/lib/orpc-context', () => ({
+vi.mock('@/server/api/context', () => ({
   createORPCContext: vi.fn<() => Promise<Record<string, never>>>().mockResolvedValue({}),
 }))
 
-vi.mock('@nelsonlaidev/api/routers', async () => {
+vi.mock('@/server/api/routers', async () => {
   const { os } = await import('@orpc/server')
-  const { PostSlugInputSchema } = await import('@nelsonlaidev/api/schema/posts')
+  const { PostSlugInputSchema } = await import('@/schemas/posts')
 
   return {
     router: { posts: { likes: os.input(PostSlugInputSchema).handler(() => ({ likes: 0, currentUserLikes: 0 })) } },

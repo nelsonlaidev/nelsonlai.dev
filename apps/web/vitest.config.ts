@@ -26,7 +26,7 @@ export default defineConfig({
     server: { deps: { inline: [/\/packages\/ui\/dist\//u] } },
     globals: true,
     environment: 'jsdom',
-    include: ['src/tests/unit/**/*.test.{ts,tsx}'],
+    include: ['src/tests/unit/**/*.test.{ts,tsx}', 'src/server/**/*.test.ts'],
     setupFiles: ['./src/tests/unit/setup.ts'],
     coverage: {
       provider: 'v8',

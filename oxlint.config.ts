@@ -31,6 +31,11 @@ export default defineConfig({
         'better-tailwindcss/no-unknown-classes': ['error', { cwd: './apps/status' }],
       },
     }),
+    {
+      // React Email templates define their own CSS classes.
+      files: ['apps/web/src/server/email/**/*.tsx'],
+      rules: { 'better-tailwindcss/no-unknown-classes': 'off' },
+    },
     playwright({
       files: ['apps/web/src/tests/e2e/**/*.test.{ts,tsx}'],
       rules: {
@@ -40,6 +45,7 @@ export default defineConfig({
     vitest({
       files: [
         'apps/status/src/**/*.test.ts',
+        'apps/web/src/server/**/*.test.ts',
         'apps/web/src/tests/unit/**/*.test.{ts,tsx}',
         'packages/**/*.test.{ts,tsx}',
       ],

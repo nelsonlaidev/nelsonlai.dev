@@ -1,4 +1,3 @@
-import { router } from '@nelsonlaidev/api/routers'
 import { onError, ORPCError } from '@orpc/client'
 import { os } from '@orpc/server'
 import { BodyLimitPlugin, RPCHandler } from '@orpc/server/fetch'
@@ -6,7 +5,8 @@ import { createFileRoute } from '@tanstack/react-router'
 
 import { ENV } from '@/env'
 import { errorStatuses, isUnexpectedError, reportUnexpectedError } from '@/lib/error-monitoring'
-import { createORPCContext } from '@/lib/orpc-context'
+import { createORPCContext } from '@/server/api/context'
+import { router } from '@/server/api/routers'
 
 // Resolve the session after oRPC has matched a procedure and decoded the request.
 const httpRouter = os

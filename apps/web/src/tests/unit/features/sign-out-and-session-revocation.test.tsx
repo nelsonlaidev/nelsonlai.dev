@@ -35,7 +35,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(message: ToastOptions) => void>(),
 }))
 
-vi.mock('@nelsonlaidev/auth/client', () => ({
+vi.mock('@/lib/auth-client', () => ({
   authClient: { signOut: fixture.signOut },
 }))
 

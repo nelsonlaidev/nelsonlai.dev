@@ -1,8 +1,7 @@
 import type { FullConfig } from '@playwright/test'
 
-import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/validate-local-database-url'
-
 import { ENV } from '@/env'
+import { validateLocalDatabaseUrl } from '@/server/db/validate-local-database-url'
 
 export default function globalSetup(config: FullConfig) {
   if (!ENV.SITE_URL || config.projects.some((project) => project.use.baseURL !== ENV.SITE_URL)) {

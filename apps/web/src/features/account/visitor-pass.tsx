@@ -1,4 +1,4 @@
-import type { Session } from '@nelsonlaidev/auth'
+import type { Session } from '@/server/auth'
 
 import { devices } from '@nelsonlaidev/devices'
 import { VisitorPass as PassCard } from '@nelsonlaidev/devices/nl07'

@@ -2,11 +2,11 @@ import type { ColumnDef } from '@tanstack/react-table'
 import type { AdminComment } from '../types'
 import type { features } from './table-features'
 
-import { getCommentLinkParams } from '@nelsonlaidev/api/lib/get-comment-link-params'
 import { Link } from '@tanstack/react-router'
 import { ReplyIcon } from 'lucide-react'
 
 import { UserAvatar } from '@/components/user-avatar'
+import { getCommentLinkParams } from '@/lib/get-comment-link-params'
 import { m } from '@/paraglide/messages'
 
 import { DirectoryStatus } from '../directory-status'

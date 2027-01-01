@@ -1,9 +1,8 @@
-import type { DirectorySearchSchema } from '@nelsonlaidev/api/schema/admin'
 import type { OnChangeFn, PaginationState } from '@tanstack/react-table'
 import type * as z from 'zod'
+import type { DirectorySearchSchema } from '@/schemas/admin'
 import type { DirectoryEntry } from './types'
 
-import { directoryPageSizes, directoryTabs } from '@nelsonlaidev/api/schema/admin'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Input } from '@nelsonlaidev/ui/components/input'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
@@ -19,6 +18,7 @@ import { postIndexOptions } from '@/features/posts/post-index'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
+import { directoryPageSizes, directoryTabs } from '@/schemas/admin'
 
 import { DirectoryDetails } from './directory-details'
 import { AdminDataTable } from './tables/admin-data-table'

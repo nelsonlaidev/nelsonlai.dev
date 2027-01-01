@@ -1,9 +1,9 @@
-import { COMMENT_MAX_LENGTH } from '@nelsonlaidev/api/schema/comments'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { InputGroupTextarea } from '@nelsonlaidev/ui/components/input-group'
 
 import { useCommentEditor } from '@/hooks/use-comment-editor'
 import { m } from '@/paraglide/messages'
+import { COMMENT_MAX_LENGTH } from '@/schemas/comments'
 
 type CommentEditorProps = Pick<
   React.ComponentProps<'textarea'>,

@@ -19,7 +19,7 @@ ignorePaths:
   - .tegami/publish-lock.yaml
   - pnpm-lock.yaml
   - apps/*/src/routeTree.gen.ts
-  - 'packages/db/src/migrations/**/{migration.sql,snapshot.json}'
+  - 'apps/web/drizzle/**/{migration.sql,snapshot.json}'
 
 files:
   - '**/*'

@@ -1,4 +1,4 @@
-import type { Outputs } from '@nelsonlaidev/api/routers'
+import type { Outputs } from '@/server/api/routers'
 
 export type GuestbookMessage = Outputs['guestbook']['list']['messages'][number]
 

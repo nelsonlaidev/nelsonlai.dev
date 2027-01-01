@@ -1,10 +1,10 @@
-import { users } from '@nelsonlaidev/db/schema/auth'
-import { comments } from '@nelsonlaidev/db/schema/comments'
-import { guestbookMessages } from '@nelsonlaidev/db/schema/guestbook'
 import { test as teardown } from '@playwright/test'
 import { and, eq, isNotNull } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { users } from '@/server/db/schema/auth'
+import { comments } from '@/server/db/schema/comments'
+import { guestbookMessages } from '@/server/db/schema/guestbook'
 
 import { TEST_UNIQUE_ID } from './fixtures/auth'
 

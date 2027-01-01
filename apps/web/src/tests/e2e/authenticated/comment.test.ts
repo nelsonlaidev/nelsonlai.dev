@@ -1,18 +1,18 @@
-import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@nelsonlaidev/api/schema/comments'
 import type { Page, Route } from '@playwright/test'
 import type * as z from 'zod'
+import type { ListCommentsInputSchema, ListCommentsOutputSchema } from '@/schemas/comments'
 
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { COMMENT_MAX_LENGTH } from '@nelsonlaidev/api/schema/comments'
-import { users } from '@nelsonlaidev/db/schema/auth'
-import { comments } from '@nelsonlaidev/db/schema/comments'
-import { posts } from '@nelsonlaidev/db/schema/posts'
 import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { COMMENT_MAX_LENGTH } from '@/schemas/comments'
+import { db } from '@/server/db'
+import { users } from '@/server/db/schema/auth'
+import { comments } from '@/server/db/schema/comments'
+import { posts } from '@/server/db/schema/posts'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/comment'

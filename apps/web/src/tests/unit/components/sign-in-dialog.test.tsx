@@ -30,7 +30,7 @@ const fixture = vi.hoisted(() => ({
 }))
 
 vi.mock('@/features/auth/auth.functions', () => ({ getSignInProviders: () => fixture.providers }))
-vi.mock('@nelsonlaidev/auth/client', () => ({
+vi.mock('@/lib/auth-client', () => ({
   authClient: {
     useSession: () => ({ data: null }),
     getLastUsedLoginMethod: () => 'github',

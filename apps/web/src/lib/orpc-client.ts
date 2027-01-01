@@ -1,6 +1,5 @@
 import type { RouterClient } from '@orpc/server'
 
-import { router } from '@nelsonlaidev/api/routers'
 import { createORPCClient, MalformedResponseError, onError, ORPCError } from '@orpc/client'
 import { RPCLink } from '@orpc/client/fetch'
 import { createRouterClient } from '@orpc/server'
@@ -8,8 +7,10 @@ import { createTanstackQueryUtils } from '@orpc/tanstack-query'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 
+import { createORPCContext } from '@/server/api/context'
+import { router } from '@/server/api/routers'
+
 import { reportUnexpectedError } from './error-monitoring'
-import { createORPCContext } from './orpc-context'
 
 function reportServerError(error: unknown) {
   reportUnexpectedError(error)

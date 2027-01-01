@@ -23,3 +23,7 @@ coverage/
 playwright-report/
 test-results/
 src/tests/e2e/.auth/
+
+# React Email
+.react-email/
+out/

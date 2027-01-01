@@ -8,7 +8,7 @@ import { renderWithQuery } from '../render-with-query'
 
 const fixture = vi.hoisted(() => ({ state: 'loading' as 'loading' | 'empty' | 'error' }))
 
-vi.mock('@nelsonlaidev/auth/client', () => ({ authClient: { useSession: () => ({ data: null, isPending: false }) } }))
+vi.mock('@/lib/auth-client', () => ({ authClient: { useSession: () => ({ data: null, isPending: false }) } }))
 vi.mock('@/lib/orpc-client', async () => {
   const { createTanstackQueryUtils } = await import('@orpc/tanstack-query')
   return {

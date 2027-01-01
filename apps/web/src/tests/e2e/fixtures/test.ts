@@ -1,11 +1,11 @@
 import { randomBytes } from 'node:crypto'
 
-import { sessions, users } from '@nelsonlaidev/db/schema/auth'
 import { createId } from '@paralleldrive/cuid2'
 import { test as base } from '@playwright/test'
 import { eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { sessions, users } from '@/server/db/schema/auth'
 
 import { createSessionCookie } from '../utils/auth'
 

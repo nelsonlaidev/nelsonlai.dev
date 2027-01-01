@@ -1,5 +1,5 @@
-import type { Outputs } from '@nelsonlaidev/api/routers'
 import type { Page } from '@playwright/test'
+import type { Outputs } from '@/server/api/routers'
 
 import { COMMON_ERROR_STATUSES, ORPCError } from '@orpc/client'
 

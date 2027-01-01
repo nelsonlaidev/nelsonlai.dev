@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest, setResponseHeader } from '@tanstack/react-start/server'
 
-import { auth } from '@/lib/auth'
-import { getSession } from '@/lib/orpc-context'
+import { getSession } from '@/server/api/context'
+import { auth } from '@/server/auth'
 
 export const getSignInProviders = createServerFn({ method: 'GET' }).handler(() =>
   Object.keys(auth.options.socialProviders),

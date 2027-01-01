@@ -1,6 +1,5 @@
 import type { DirectoryEntry } from './types'
 
-import { getCommentLinkParams } from '@nelsonlaidev/api/lib/get-comment-link-params'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,6 +31,7 @@ import { useState } from 'react'
 import { copyText } from '@/components/clipboard'
 import { UserAvatar } from '@/components/user-avatar'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
+import { getCommentLinkParams } from '@/lib/get-comment-link-params'
 import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'

@@ -1,15 +1,15 @@
 import type { Page } from '@playwright/test'
 
 import en from '@messages/en.json' with { type: 'json' }
-import { sessions, users } from '@nelsonlaidev/db/schema/auth'
-import { comments } from '@nelsonlaidev/db/schema/comments'
-import { guestbookMessages } from '@nelsonlaidev/db/schema/guestbook'
-import { moderationLogs } from '@nelsonlaidev/db/schema/moderation'
 import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { sessions, users } from '@/server/db/schema/auth'
+import { comments } from '@/server/db/schema/comments'
+import { guestbookMessages } from '@/server/db/schema/guestbook'
+import { moderationLogs } from '@/server/db/schema/moderation'
 
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
 import { expect, test as base } from '../fixtures/test'

@@ -18,7 +18,7 @@ try {
     ['comment', 'reply'].map(async (name) => {
       const email = await browser.newPage({ viewport: { width: 660, height: 480 }, deviceScaleFactor: 2 })
       const url = new URL(`/__readme/${name}.html`, siteUrl).href
-      const html = await readFile(new URL(`../../email/out/${name}.html`, import.meta.url), 'utf-8')
+      const html = await readFile(new URL(`../../../apps/web/out/${name}.html`, import.meta.url), 'utf-8')
 
       await email.route('**/*', async (route) => {
         if (new URL(route.request().url()).origin !== siteUrl) {

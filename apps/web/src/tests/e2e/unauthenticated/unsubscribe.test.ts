@@ -1,13 +1,13 @@
 import en from '@messages/en.json' with { type: 'json' }
-import { createReplyUnsubscribeToken } from '@nelsonlaidev/api/lib/comment-notifications'
-import { comments } from '@nelsonlaidev/db/schema/comments'
-import { posts } from '@nelsonlaidev/db/schema/posts'
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 import { SignJWT } from 'jose'
 
 import { ENV } from '@/env'
-import { db } from '@/lib/db'
+import { createReplyUnsubscribeToken } from '@/server/api/lib/comment-notifications'
+import { db } from '@/server/db'
+import { comments } from '@/server/db/schema/comments'
+import { posts } from '@/server/db/schema/posts'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'

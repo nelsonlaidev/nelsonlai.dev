@@ -1,6 +1,5 @@
-import type { Session } from '@nelsonlaidev/auth'
+import type { Session } from '@/server/auth'
 
-import { CreateGuestbookMessageInputSchema, GUESTBOOK_MESSAGE_MAX_LENGTH } from '@nelsonlaidev/api/schema/guestbook'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Field, FieldError, FieldLabel } from '@nelsonlaidev/ui/components/field'
 import { InputGroup, InputGroupTextarea } from '@nelsonlaidev/ui/components/input-group'
@@ -15,6 +14,7 @@ import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
+import { CreateGuestbookMessageInputSchema, GUESTBOOK_MESSAGE_MAX_LENGTH } from '@/schemas/guestbook'
 
 import { SignIn } from './sign-in'
 

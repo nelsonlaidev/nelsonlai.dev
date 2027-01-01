@@ -1,4 +1,3 @@
-import { authClient } from '@nelsonlaidev/auth/client'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
@@ -16,6 +15,7 @@ import { LogOutIcon, SettingsIcon, ShieldIcon, UserIcon } from 'lucide-react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { UserAvatar } from '@/components/user-avatar'
+import { authClient } from '@/lib/auth-client'
 import { m } from '@/paraglide/messages'
 import { LocaleSwitcher } from '@/routes/_main/-components/locale-switcher'
 

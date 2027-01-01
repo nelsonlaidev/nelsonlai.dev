@@ -1,7 +1,7 @@
-import { authClient } from '@nelsonlaidev/auth/client'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { useEffect, useRef, useState } from 'react'
 
+import { authClient } from '@/lib/auth-client'
 import { m } from '@/paraglide/messages'
 
 const noticeKey = 'nl.sign-out'

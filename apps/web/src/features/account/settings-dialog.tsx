@@ -1,5 +1,5 @@
-import type { Session } from '@nelsonlaidev/auth'
 import type { ThemePreference } from '@nelsonlaidev/ui/components/theme-provider'
+import type { Session } from '@/server/auth'
 
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'

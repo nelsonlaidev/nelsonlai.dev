@@ -1,17 +1,17 @@
-import type { ListGuestbookMessagesOutputSchema } from '@nelsonlaidev/api/schema/guestbook'
 import type * as z from 'zod'
+import type { ListGuestbookMessagesOutputSchema } from '@/schemas/guestbook'
 
 import assert from 'node:assert/strict'
 
 import en from '@messages/en.json' with { type: 'json' }
-import { GUESTBOOK_MESSAGE_MAX_LENGTH } from '@nelsonlaidev/api/schema/guestbook'
-import { users } from '@nelsonlaidev/db/schema/auth'
-import { guestbookMessages } from '@nelsonlaidev/db/schema/guestbook'
 import { createRange } from '@nelsonlaidev/utils'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, inArray, sql } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { GUESTBOOK_MESSAGE_MAX_LENGTH } from '@/schemas/guestbook'
+import { db } from '@/server/db'
+import { users } from '@/server/db/schema/auth'
+import { guestbookMessages } from '@/server/db/schema/guestbook'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'

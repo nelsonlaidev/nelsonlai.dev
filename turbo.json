@@ -103,35 +103,6 @@
         "UPSTASH_REDIS_REST_*"
       ]
     },
-    "db:generate": {
-      "cache": false,
-      "interactive": true,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
-    "db:migrate": {
-      "cache": false,
-      "interactive": true,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
-    "db:push": {
-      "cache": false,
-      "interactive": true,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
-    "db:seed": {
-      "cache": false,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
-    "db:reset": {
-      "cache": false,
-      "interactive": true,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
-    "db:studio": {
-      "cache": false,
-      "persistent": true,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
     "typecheck": {
       "dependsOn": ["^typecheck", "env:generate"]
     },
@@ -154,7 +125,7 @@
     },
     "env:generate": {
       "dependsOn": ["^env:generate"],
-      "inputs": [".env.schema", "$TURBO_ROOT$/apps/web/.env.schema"],
+      "inputs": [".env.schema"],
       "outputs": ["src/env.ts"]
     },
     "i18n:check": {

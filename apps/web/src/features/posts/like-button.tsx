@@ -1,4 +1,3 @@
-import { MAX_POST_LIKES } from '@nelsonlaidev/api/schema/posts'
 import { useReducedMotion } from '@nelsonlaidev/devices/use-reduced-motion'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { toast } from '@nelsonlaidev/ui/components/toast'
@@ -11,6 +10,7 @@ import { QueryErrorMessage } from '@/components/query-error-message'
 import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
+import { MAX_POST_LIKES } from '@/schemas/posts'
 
 import { invalidatePostStats } from './posts.queries'
 

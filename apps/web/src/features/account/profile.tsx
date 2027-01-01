@@ -1,6 +1,5 @@
-import type { Session } from '@nelsonlaidev/auth'
+import type { Session } from '@/server/auth'
 
-import { DISPLAY_NAME_MAX_LENGTH, UpdateNameInputSchema } from '@nelsonlaidev/auth/schema'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@nelsonlaidev/ui/components/field'
 import { Input } from '@nelsonlaidev/ui/components/input'
@@ -16,6 +15,7 @@ import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { getTextFieldErrors } from '@/lib/get-text-field-errors'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
+import { DISPLAY_NAME_MAX_LENGTH, UpdateNameInputSchema } from '@/schemas/auth'
 
 import { useProfileRefresh } from './account.queries'
 import { VisitorPass } from './visitor-pass'

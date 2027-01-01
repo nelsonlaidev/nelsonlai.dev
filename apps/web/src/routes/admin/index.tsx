@@ -1,4 +1,3 @@
-import { RecentActivityInputSchema } from '@nelsonlaidev/api/schema/admin'
 import { createFileRoute } from '@tanstack/react-router'
 
 import { AdminDashboard } from '@/features/admin/admin-dashboard'
@@ -6,6 +5,7 @@ import { AdminPageHeader } from '@/features/admin/admin-page-header'
 import { createPrivateSeoHead } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
+import { RecentActivityInputSchema } from '@/schemas/admin'
 
 export const Route = createFileRoute('/admin/')({
   validateSearch: (search) => RecentActivityInputSchema.safeParse(search).data ?? {},

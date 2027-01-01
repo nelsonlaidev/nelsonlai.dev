@@ -1,9 +1,9 @@
-import { authClient } from '@nelsonlaidev/auth/client'
 import { toast } from '@nelsonlaidev/ui/components/toast'
 import { ORPCError } from '@orpc/client'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
 
+import { authClient } from '@/lib/auth-client'
 import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'

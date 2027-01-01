@@ -1,11 +1,8 @@
-import { checkAvatarRateLimit, getAvatarVersion } from '@nelsonlaidev/api/lib/avatar'
-import { users } from '@nelsonlaidev/db/schema/auth'
 import { createRange } from '@nelsonlaidev/utils'
 import { createFileRoute } from '@tanstack/react-router'
 import { eq } from 'drizzle-orm'
 import { render } from 'takumi-js'
 
-import { db } from '@/lib/db'
 import {
   authorPath,
   authorViewBox,
@@ -14,6 +11,9 @@ import {
   visitorColors,
   visitorSprites,
 } from '@/lib/pixel-avatar'
+import { checkAvatarRateLimit, getAvatarVersion } from '@/server/api/lib/avatar'
+import { db } from '@/server/db'
+import { users } from '@/server/db/schema/auth'
 
 async function renderAvatar(seed: number, author: boolean, size: number) {
   const sprite = visitorSprites[seed % visitorSprites.length]

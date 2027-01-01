@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test'
 
 import en from '@messages/en.json' with { type: 'json' }
-import { commentNotificationPreferences } from '@nelsonlaidev/db/schema/comments'
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { commentNotificationPreferences } from '@/server/db/schema/comments'
 
 import { TEST_UNIQUE_ID, TEST_USER } from '../fixtures/auth'
 import { expect, test } from '../fixtures/comment'

@@ -1,13 +1,13 @@
-import type { PostLikesSchema } from '@nelsonlaidev/api/schema/posts'
 import type * as z from 'zod'
+import type { PostLikesSchema } from '@/schemas/posts'
 
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { getAnonymousKey } from '@nelsonlaidev/api/lib/anonymous-key'
-import { postLikes, posts } from '@nelsonlaidev/db/schema/posts'
 import { and, eq, sql } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { getAnonymousKey } from '@/server/api/lib/anonymous-key'
+import { db } from '@/server/db'
+import { postLikes, posts } from '@/server/db/schema/posts'
 
 import { COMMENT_DELETE_AND_LIKE_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'

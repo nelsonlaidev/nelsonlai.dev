@@ -2,6 +2,12 @@
 
 This TanStack Start application serves the portfolio, blog, guestbook, and account and admin pages on nelsonlai.dev.
 
+## Backend
+
+Define procedures in the [domain routers](src/server/api/routers/). Use [request context](src/server/api/context.ts) for the session, headers, and guestbook identity. Keep cache keys, expiration times, and feature-specific rate limits with their callers. Put schemas used by the browser in [shared schemas](src/schemas/).
+
+See the [database guide](src/server/db/) for migrations and the [email guide](src/server/email/) for delivery and previews. Configure Spotify with the [local authorization guide](../../docs/development.md#spotify). Edit supported languages in [Inlang settings](project.inlang/settings.json) and run `pnpm i18n:check` to check translations.
+
 ## Work on a page
 
 Follow the [local setup](../../docs/development.md), then run `pnpm dev` from the repository root.

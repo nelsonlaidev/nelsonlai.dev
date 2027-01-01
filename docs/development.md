@@ -105,7 +105,7 @@ Install the tarball in a separate React 19 project and follow the [Detent setup]
 
 ### Spotify
 
-Register `http://127.0.0.1:3000` as the redirect URI in the Spotify Developer Dashboard. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `apps/web/.env.local`, then run `pnpm --filter @nelsonlaidev/scripts spotify:auth` and open the local link it prints. If another process is listening on that IPv4 address and port, stop it before running the command.
+Register `http://127.0.0.1:3000` as the redirect URI in the Spotify Developer Dashboard. Set `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET` in `apps/web/.env.local`, then run `pnpm --filter @nelsonlaidev/web spotify:auth` and open the local link it prints. If another process is listening on that IPv4 address and port, stop it before running the command.
 
 The command requests `user-read-currently-playing` and `user-top-read`. After verifying playback and both rankings, it updates only `SPOTIFY_REFRESH_TOKEN` in the Git-ignored local file and shuts down. Reload the app if it is still using the old environment. Production credentials are managed separately.
 

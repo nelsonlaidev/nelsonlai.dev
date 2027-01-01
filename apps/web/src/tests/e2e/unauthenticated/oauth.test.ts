@@ -1,10 +1,10 @@
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { users } from '@nelsonlaidev/db/schema/auth'
 import { createId } from '@paralleldrive/cuid2'
 import { eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { users } from '@/server/db/schema/auth'
 
 import { expect, test as base } from '../fixtures/test'
 

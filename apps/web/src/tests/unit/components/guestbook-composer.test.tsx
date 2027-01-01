@@ -17,7 +17,7 @@ const fixture = vi.hoisted(() => ({
   toast: vi.fn<(options: unknown) => void>(),
 }))
 
-vi.mock('@nelsonlaidev/auth/client', () => ({
+vi.mock('@/lib/auth-client', () => ({
   authClient: {
     useSession: () => ({
       isPending: fixture.pending,

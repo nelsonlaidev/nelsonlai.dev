@@ -53,7 +53,7 @@ React, and TypeScript. The monorepo uses pnpm workspaces and Turborepo.
 
 ## Database
 
-- Follow [the database guide](packages/db/README.md) for PostgreSQL schema
+- Follow [the database guide](apps/web/src/server/db/README.md) for PostgreSQL schema
   changes and Drizzle migrations.
 - Generate migrations with `pnpm db:generate` and review the SQL for data loss,
   defaults, and constraints.

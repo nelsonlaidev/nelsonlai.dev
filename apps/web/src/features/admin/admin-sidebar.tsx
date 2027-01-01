@@ -1,4 +1,3 @@
-import { authClient } from '@nelsonlaidev/auth/client'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Dialog, DialogClose, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import {
@@ -26,6 +25,7 @@ import {
 import { SettingsDialog } from '@/features/account/settings-dialog'
 import { useSitePanels } from '@/features/account/use-site-panels'
 import { UserMenu } from '@/features/auth/user-menu'
+import { authClient } from '@/lib/auth-client'
 import { changeLocale, SHORT_LOCALE_LABELS } from '@/lib/locales'
 import { m } from '@/paraglide/messages'
 import { getLocale, locales } from '@/paraglide/runtime'

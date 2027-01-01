@@ -1,7 +1,7 @@
-import { authClient } from '@nelsonlaidev/auth/client'
 import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 
 import { LoadingStatus } from '@/components/loading-status'
+import { authClient } from '@/lib/auth-client'
 
 import { MessageBox } from './message-box'
 

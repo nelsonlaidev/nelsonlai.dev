@@ -1,5 +1,6 @@
-import { validateLocalDatabaseUrl } from '@nelsonlaidev/db/validate-local-database-url'
 import { expect, test } from 'vitest'
+
+import { validateLocalDatabaseUrl } from '@/server/db/validate-local-database-url'
 
 test.each([
   'postgres://example.org/site_dev',

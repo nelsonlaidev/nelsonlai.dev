@@ -1,10 +1,10 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
-import { accounts, sessions, users } from '@nelsonlaidev/db/schema/auth'
 import { test as setup } from '@playwright/test'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { accounts, sessions, users } from '@/server/db/schema/auth'
 
 import { TEST_UNIQUE_ID, TEST_USER } from '../fixtures/auth'
 import { createSessionCookie } from '../utils/auth'

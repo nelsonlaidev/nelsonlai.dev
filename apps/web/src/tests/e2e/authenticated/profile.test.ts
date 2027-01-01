@@ -2,12 +2,12 @@ import type { Page, Route } from '@playwright/test'
 
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { DISPLAY_NAME_MAX_LENGTH } from '@nelsonlaidev/auth/schema'
-import { users } from '@nelsonlaidev/db/schema/auth'
 import { eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
 import { LOCALE_LABELS } from '@/lib/locales'
+import { DISPLAY_NAME_MAX_LENGTH } from '@/schemas/auth'
+import { db } from '@/server/db'
+import { users } from '@/server/db/schema/auth'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { expect, test } from '../fixtures/test'

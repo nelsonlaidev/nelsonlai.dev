@@ -5,8 +5,8 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { reportUnexpectedError } from '@/lib/error-monitoring'
 import { orpc } from '@/lib/orpc-client'
 
-vi.mock('@nelsonlaidev/api/routers', () => ({ router: {} }))
-vi.mock('@/lib/orpc-context', () => ({ createORPCContext: vi.fn<() => never>() }))
+vi.mock('@/server/api/routers', () => ({ router: {} }))
+vi.mock('@/server/api/context', () => ({ createORPCContext: vi.fn<() => never>() }))
 vi.mock('@/lib/error-monitoring', () => ({ reportUnexpectedError: vi.fn<typeof reportUnexpectedError>() }))
 vi.mock('@tanstack/react-start', () => ({
   createIsomorphicFn: () => ({ server: () => ({ client: (implementation: unknown) => implementation }) }),

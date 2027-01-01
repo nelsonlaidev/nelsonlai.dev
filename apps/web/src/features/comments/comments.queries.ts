@@ -1,8 +1,8 @@
-import type { Outputs } from '@nelsonlaidev/api/routers'
-import type { ListCommentsInputSchema } from '@nelsonlaidev/api/schema/comments'
-import type { InfiniteQueryCursorSchema } from '@nelsonlaidev/api/schema/pagination'
 import type { InfiniteData, QueryClient } from '@tanstack/react-query'
 import type * as z from 'zod'
+import type { ListCommentsInputSchema } from '@/schemas/comments'
+import type { InfiniteQueryCursorSchema } from '@/schemas/pagination'
+import type { Outputs } from '@/server/api/routers'
 import type { Comment } from './types'
 
 import { orpc } from '@/lib/orpc-client'

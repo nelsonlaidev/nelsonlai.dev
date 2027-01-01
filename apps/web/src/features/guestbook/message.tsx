@@ -1,7 +1,6 @@
-import type { Session } from '@nelsonlaidev/auth'
+import type { Session } from '@/server/auth'
 import type { GuestbookMessage } from './types'
 
-import { CreateGuestbookMessageInputSchema, GUESTBOOK_MESSAGE_MAX_LENGTH } from '@nelsonlaidev/api/schema/guestbook'
 import { DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { Field, FieldError, FieldLabel } from '@nelsonlaidev/ui/components/field'
 import { Textarea } from '@nelsonlaidev/ui/components/textarea'
@@ -21,6 +20,7 @@ import { orpc } from '@/lib/orpc-client'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
+import { CreateGuestbookMessageInputSchema, GUESTBOOK_MESSAGE_MAX_LENGTH } from '@/schemas/guestbook'
 
 import { guestbookAuthorName } from './author-name'
 import { DeleteButton } from './delete-button'

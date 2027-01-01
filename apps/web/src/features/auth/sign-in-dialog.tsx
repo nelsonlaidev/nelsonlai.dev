@@ -1,7 +1,5 @@
 import { SiGithub } from '@icons-pack/react-simple-icons'
 import { ParaglideMessage } from '@inlang/paraglide-js-react'
-import { UpdateAvatarInputSchema } from '@nelsonlaidev/api/schema/account'
-import { authClient } from '@nelsonlaidev/auth/client'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import {
@@ -23,8 +21,10 @@ import * as z from 'zod'
 import { primaryStyle } from '@/components/action-styles'
 import { useAvatarMutation } from '@/features/account/account.queries'
 import { VisitorPass } from '@/features/account/visitor-pass'
+import { authClient } from '@/lib/auth-client'
 import { m } from '@/paraglide/messages'
 import { getLocale, localizeUrl } from '@/paraglide/runtime'
+import { UpdateAvatarInputSchema } from '@/schemas/account'
 
 import { getSignInProviders } from './auth.functions'
 

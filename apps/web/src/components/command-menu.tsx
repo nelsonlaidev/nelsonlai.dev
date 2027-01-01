@@ -1,7 +1,6 @@
 import type { SitePanel } from '@/features/account/use-site-panels'
 import type { Command } from './command-catalog'
 
-import { authClient } from '@nelsonlaidev/auth/client'
 import { devices } from '@nelsonlaidev/devices'
 import { Cartridge } from '@nelsonlaidev/devices/nl02'
 import projection from '@nelsonlaidev/devices/projections/nl06.json'
@@ -32,6 +31,7 @@ import { ProjectArt, projectCover, ProjectIcon } from '@/features/projects/proje
 import { ProjectPreview } from '@/features/projects/project-header'
 import { projectIndexOptions } from '@/features/projects/project-index'
 import { previewOptions } from '@/features/projects/project-navigation'
+import { authClient } from '@/lib/auth-client'
 import { changeLocale } from '@/lib/locales'
 import { normalizeSearch, searchScore } from '@/lib/search'
 import { SITE } from '@/lib/site'

@@ -1,8 +1,8 @@
-import { renderEmailPreview } from '@nelsonlaidev/email/preview'
 import { createServerFn } from '@tanstack/react-start'
 import * as z from 'zod'
 
 import { locales } from '@/paraglide/runtime'
+import { renderEmailPreview } from '@/server/email/web-preview'
 
 export const selection = z.object({
   template: z.enum(['comment', 'reply']),

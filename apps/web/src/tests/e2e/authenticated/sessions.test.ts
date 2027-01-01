@@ -2,10 +2,10 @@ import type { Locator, Page } from '@playwright/test'
 
 import en from '@messages/en.json' with { type: 'json' }
 import zhTW from '@messages/zh-TW.json' with { type: 'json' }
-import { sessions } from '@nelsonlaidev/db/schema/auth'
 import { eq } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { sessions } from '@/server/db/schema/auth'
 
 import { expect, test } from '../fixtures/test'
 import { a11y } from '../utils/a11y'

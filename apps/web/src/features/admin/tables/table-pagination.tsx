@@ -1,13 +1,13 @@
 import type { ReactTable, RowData } from '@tanstack/react-table'
 import type { features } from './table-features'
 
-import { directoryPageSizes } from '@nelsonlaidev/api/schema/admin'
 import { Button } from '@nelsonlaidev/ui/components/button'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
 import { ChevronLeftIcon, ChevronRightIcon, ChevronsLeftIcon, ChevronsRightIcon } from 'lucide-react'
 
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
+import { directoryPageSizes } from '@/schemas/admin'
 
 type TablePaginationProps<TData extends RowData> = {
   table: ReactTable<typeof features, TData>

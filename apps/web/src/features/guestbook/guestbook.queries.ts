@@ -1,5 +1,5 @@
-import type { Outputs } from '@nelsonlaidev/api/routers'
 import type { InfiniteData, QueryClient } from '@tanstack/react-query'
+import type { Outputs } from '@/server/api/routers'
 import type { GuestbookCursor } from './types'
 
 import { orpc } from '@/lib/orpc-client'

@@ -1,9 +1,9 @@
-import { comments } from '@nelsonlaidev/db/schema/comments'
-import { posts } from '@nelsonlaidev/db/schema/posts'
 import { test as setup } from '@playwright/test'
 import { and, eq, isNotNull } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { comments } from '@/server/db/schema/comments'
+import { posts } from '@/server/db/schema/posts'
 
 import { TEST_UNIQUE_ID } from '../fixtures/auth'
 import { TEST_POSTS } from '../fixtures/posts'

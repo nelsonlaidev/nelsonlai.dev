@@ -1,8 +1,8 @@
-import { verifications } from '@nelsonlaidev/db/schema/auth'
 import { createId } from '@paralleldrive/cuid2'
 import { eq, sql } from 'drizzle-orm'
 
-import { db } from '@/lib/db'
+import { db } from '@/server/db'
+import { verifications } from '@/server/db/schema/auth'
 
 import { expect, test } from '../fixtures/test'
 

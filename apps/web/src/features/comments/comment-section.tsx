@@ -1,12 +1,12 @@
 import type { Locale } from '@/paraglide/runtime'
 
-import { authClient } from '@nelsonlaidev/auth/client'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 
 import { PendingCount } from '@/components/pending-count'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { ReplyDrafts } from '@/components/reply-drafts'
+import { authClient } from '@/lib/auth-client'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 

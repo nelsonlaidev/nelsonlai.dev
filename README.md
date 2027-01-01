@@ -42,16 +42,16 @@ The animated preview, visitor pass and dashboard use sample data.
 
 ## Codebase
 
-| Area                         | Implementation                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------- |
-| [Status](apps/status/)       | Uptime Kuma dashboard and NL–12 Signal Monitor                                  |
-| [Web](apps/web/)             | TanStack Start, React, TypeScript, TanStack Query and Paraglide                 |
-| [Detent](packages/ui/)       | Base UI and Tailwind CSS with [interactive docs](apps/docs/)                    |
-| [Devices](packages/devices/) | NL–01 through NL–12, device controls, artwork and projection data               |
-| [Content](packages/mdx/)     | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images) |
-| [API](packages/api/)         | oRPC, [Better Auth](packages/auth/) and [React Email](packages/email/)          |
-| [Storage](packages/db/)      | PostgreSQL with Drizzle ORM and [Redis](packages/kv/)                           |
-| [Tooling](packages/scripts/) | pnpm, Turborepo, Vite, Vitest and Playwright                                    |
+| Area                               | Implementation                                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [Status](apps/status/)             | Uptime Kuma dashboard and NL–12 Signal Monitor                                                 |
+| [Web](apps/web/)                   | TanStack Start, React, TypeScript, TanStack Query and Paraglide                                |
+| [Detent](packages/ui/)             | Base UI and Tailwind CSS with [interactive docs](apps/docs/)                                   |
+| [Devices](packages/devices/)       | NL–01 through NL–12, device controls, artwork and projection data                              |
+| [Content](packages/mdx/)           | MDX, syntax highlighting and [sharing cards](apps/web/README.md#sharing-images)                |
+| [API](apps/web/src/server/api/)    | oRPC, [Better Auth](apps/web/src/server/auth.ts) and [React Email](apps/web/src/server/email/) |
+| [Storage](apps/web/src/server/db/) | PostgreSQL with Drizzle ORM and [Redis](apps/web/src/server/redis.ts)                          |
+| [Tooling](packages/scripts/)       | pnpm, Turborepo, Vite, Vitest and Playwright                                                   |
 
 ## License and support
 

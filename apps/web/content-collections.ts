@@ -6,20 +6,11 @@ import path from 'node:path'
 
 import { defineCollection, defineConfig } from '@content-collections/core'
 import { compileMDX } from '@content-collections/mdx'
-import { baseLocale, locales as supportedLocales } from '@nelsonlaidev/api/locales'
 import { getDocumentStats, rehypePlugins, remarkPlugins } from '@nelsonlaidev/mdx'
 import { CODE_THEMES } from '@nelsonlaidev/mdx/theme'
 import * as z from 'zod'
 
-import { baseLocale as defaultLocale, locales } from './project.inlang/settings.json'
-
-if (
-  defaultLocale !== baseLocale ||
-  locales.length !== supportedLocales.length ||
-  locales.some((locale, index) => locale !== supportedLocales[index])
-) {
-  throw new Error('API locales are out of date. Run pnpm --filter @nelsonlaidev/scripts locales:generate')
-}
+import { baseLocale, locales } from './project.inlang/settings.json'
 
 function documentMetadata<
   T extends {

@@ -1,11 +1,11 @@
 import type { SettingsSection } from './settings-dialog'
 
-import { authClient } from '@nelsonlaidev/auth/client'
 import { useMatch, useRouter, useRouterState } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
 import { useLocaleHandoff } from '@/hooks/use-locale-handoff'
+import { authClient } from '@/lib/auth-client'
 
 export type SitePanel = 'search' | 'settings' | 'profile' | 'mobile' | null
 

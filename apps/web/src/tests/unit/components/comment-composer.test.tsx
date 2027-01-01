@@ -1,10 +1,10 @@
-import { COMMENT_MAX_LENGTH } from '@nelsonlaidev/api/schema/comments'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CommentComposer } from '@/features/comments/comment-composer'
 import { m } from '@/paraglide/messages'
+import { COMMENT_MAX_LENGTH } from '@/schemas/comments'
 
 const fixture = vi.hoisted(() => ({
   signedIn: false,
@@ -12,7 +12,7 @@ const fixture = vi.hoisted(() => ({
   create: vi.fn<() => Promise<void>>(),
 }))
 
-vi.mock('@nelsonlaidev/auth/client', () => ({
+vi.mock('@/lib/auth-client', () => ({
   authClient: {
     useSession: () => ({
       data: fixture.signedIn ? { user: { id: 'local-fixture', name: 'Reader' } } : null,
