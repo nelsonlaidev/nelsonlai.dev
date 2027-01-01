@@ -15,7 +15,6 @@ import { ogArtworkPlugin } from './vite-plugins/og-artwork.ts'
 import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
 import { emailFontPath, publicAssetsPlugin } from './vite-plugins/public-assets.ts'
-import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
 
 const commitSha = resolveCommitSha(import.meta.dirname)
 
@@ -41,7 +40,6 @@ const config = defineConfig({
     languageIconsPlugin(),
     ogArtworkPlugin,
     ogFontsPlugin(),
-    videoDurationsPlugin(),
     varlockVitePlugin(),
     contentCollections(),
     paraglidePlugin,

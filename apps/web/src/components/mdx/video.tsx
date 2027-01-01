@@ -3,11 +3,16 @@ import type { VideoCoverDetails } from './video-cover'
 import { cn } from '@nelsonlaidev/ui/cn'
 import { CatchBoundary, useHydrated } from '@tanstack/react-router'
 import { lazy, Suspense, useId } from 'react'
-import videoDurations from 'virtual:video-durations'
 
 import { mediaFigure } from './figure-styles'
 
 const VideoPlayer = lazy(async () => import('./video-player'))
+
+// Cover durations in seconds, shown before the browser loads video metadata.
+const videoDurations = new Map([
+  ['/videos/blog/blender-to-react/layers.mp4', 16],
+  ['/videos/blog/how-to-build-a-blog-with-nextjs-and-mdx/demo.mp4', 8],
+])
 
 type VideoProps = React.ComponentProps<'video'> & {
   src: string

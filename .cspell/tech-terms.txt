@@ -15,7 +15,6 @@ lightbox
 llms
 logentry
 maxage
-mediabunny
 nonnulls
 nosniff
 oklab

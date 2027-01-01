@@ -6,7 +6,6 @@ import { ogArtworkPlugin } from './vite-plugins/og-artwork.ts'
 import { ogFontsPlugin } from './vite-plugins/og-fonts.ts'
 import { paraglidePlugin } from './vite-plugins/paraglide.ts'
 import { publicAssetsPlugin } from './vite-plugins/public-assets.ts'
-import { videoDurationsPlugin } from './vite-plugins/video-durations.ts'
 
 export default defineConfig({
   plugins: [
@@ -14,7 +13,6 @@ export default defineConfig({
     languageIconsPlugin(),
     ogArtworkPlugin,
     ogFontsPlugin(),
-    videoDurationsPlugin(),
     paraglidePlugin,
     react({ compiler: true }),
   ],

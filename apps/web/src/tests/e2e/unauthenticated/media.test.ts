@@ -109,11 +109,22 @@ test.describe('article examples', () => {
   })
 })
 
+for (const [path, duration] of [
+  [tutorial, '0:08'],
+  ['/blog/blender-to-react', '0:16'],
+] as const) {
+  test(`the video cover on ${path} shows ${duration} before playback`, async ({ page }) => {
+    await page.goto(path)
+    const player = page.locator('[data-video]')
+    await expect(player.locator('video')).toHaveAttribute('preload', 'none')
+    await expect(player.getByRole('button', { name: en.video_play }).getByText(duration, { exact: true })).toBeVisible()
+  })
+}
+
 test('the silent tutorial plays, pauses, changes speed, seeks and replays', async ({ page }) => {
   await page.goto(`${tutorial}#video-player`)
   const player = page.locator('[data-video]')
   const media = player.locator('video')
-  await expect(media).toHaveAttribute('preload', 'none')
   await player.getByRole('button', { name: `${en.video_play} · Next.js + MDX` }).click()
   const currentTime = async () => media.evaluate((video: HTMLVideoElement) => video.currentTime)
   await expect.poll(currentTime).toBeGreaterThan(0.1)
