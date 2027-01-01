@@ -1,24 +1,13 @@
 import type { Plugin } from 'vite'
 
-import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-
-export function resolveCommitSha(cwd: string) {
-  const sha = process.env.GIT_COMMIT_SHA?.trim()
-  if (sha) return sha
-
-  // Git is supplied by the developer's toolchain and has no fixed installation path.
-  // oxlint-disable-next-line sonarjs/no-os-command-from-path
-  const git = spawnSync('git', ['rev-parse', '--verify', 'HEAD'], { cwd, encoding: 'utf-8' })
-  return git.status === 0 ? git.stdout.trim() : undefined
-}
 
 type WebManifestOptions = {
   name: string
   themeColor: string
   backgroundColor?: string
-  sharedIcons?: boolean
+  iconsDir?: string
 }
 
 export function webManifestPlugin(options: WebManifestOptions): Plugin {
@@ -41,16 +30,15 @@ export function webManifestPlugin(options: WebManifestOptions): Plugin {
     ['/site.webmanifest', { source: `${JSON.stringify(manifest, null, 2)}\n`, type: 'application/manifest+json' }],
   ])
 
-  if (options.sharedIcons) {
-    const directory = path.resolve(import.meta.dirname, '../icons')
+  if (options.iconsDir) {
     const types = new Map([
       ['.svg', 'image/svg+xml'],
       ['.png', 'image/png'],
       ['.ico', 'image/x-icon'],
     ])
-    for (const file of readdirSync(directory)) {
+    for (const file of readdirSync(options.iconsDir)) {
       const type = types.get(path.extname(file))
-      if (type) assets.set(`/${file}`, { source: readFileSync(path.join(directory, file)), type })
+      if (type) assets.set(`/${file}`, { source: readFileSync(path.join(options.iconsDir, file)), type })
     }
   }
 

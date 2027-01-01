@@ -620,6 +620,9 @@ importers:
 
   apps/docs:
     dependencies:
+      '@ark-ui/react':
+        specifier: 'catalog:'
+        version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource-variable/geist':
         specifier: 'catalog:'
         version: 5.3.1
@@ -674,6 +677,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      react-dropzone:
+        specifier: 'catalog:'
+        version: 20.2.3(@types/react@19.3.3)(react@19.3.1)
       recharts:
         specifier: 'catalog:'
         version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
@@ -684,6 +690,9 @@ importers:
         specifier: 'catalog:'
         version: 1.26.0
     devDependencies:
+      '@nelsonlaidev/scripts':
+        specifier: workspace:*
+        version: link:../../packages/scripts
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
@@ -766,6 +775,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@nelsonlaidev/scripts':
+        specifier: workspace:*
+        version: link:../../packages/scripts
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
@@ -817,6 +829,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@ark-ui/react':
+        specifier: 'catalog:'
+        version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@better-auth/drizzle-adapter':
         specifier: 'catalog:'
         version: 1.7.30(@better-auth/core@1.7.30(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.5.2)(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)(valibot@1.5.0(typescript@6.0.3))(zod@4.6.7))
@@ -992,6 +1007,9 @@ importers:
       '@inlang/paraglide-js':
         specifier: 'catalog:'
         version: 3.5.1(eslint@10.13.0(jiti@2.7.0))(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@nelsonlaidev/scripts':
+        specifier: workspace:*
+        version: link:../../packages/scripts
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
@@ -1082,6 +1100,9 @@ importers:
       oxc-transform-react:
         specifier: 'catalog:'
         version: 0.158.0
+      react-dropzone:
+        specifier: 'catalog:'
+        version: 20.2.3(@types/react@19.3.3)(react@19.3.1)
       remark-gfm:
         specifier: 'catalog:'
         version: 4.0.1
@@ -1210,9 +1231,6 @@ importers:
 
   packages/ui:
     dependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1228,16 +1246,13 @@ importers:
       merge-refs:
         specifier: 'catalog:'
         version: 2.0.1(@types/react@19.3.3)
-      react-dropzone:
-        specifier: 'catalog:'
-        version: 20.2.3(@types/react@19.3.3)(react@19.3.1)
-      recharts:
-        specifier: 'catalog:'
-        version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
     devDependencies:
+      '@ark-ui/react':
+        specifier: 'catalog:'
+        version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@nelsonlaidev/typescript-config':
         specifier: 'catalog:'
         version: 3.0.0
@@ -1259,6 +1274,12 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      react-dropzone:
+        specifier: 'catalog:'
+        version: 20.2.3(@types/react@19.3.3)(react@19.3.1)
+      recharts:
+        specifier: 'catalog:'
+        version: 3.11.3(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@17.0.2)(react@19.3.1)(redux@5.0.1)
       tsdown:
         specifier: 'catalog:'
         version: 0.23.10(tsx@4.23.15)(typescript@6.0.3)

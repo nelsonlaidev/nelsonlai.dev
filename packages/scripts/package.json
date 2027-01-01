@@ -3,6 +3,9 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "exports": {
+    "./build": "./src/build.ts"
+  },
   "scripts": {
     "devices:check": "tsx src/generate-devices.ts --check && tsx src/check-devices.ts",
     "devices:generate": "tsx src/generate-devices.ts --write",

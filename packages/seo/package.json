@@ -10,9 +10,7 @@
     "directory": "packages/seo"
   },
   "files": [
-    "ARTWORK.md",
-    "dist",
-    "icons"
+    "dist"
   ],
   "type": "module",
   "exports": {

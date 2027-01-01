@@ -115,23 +115,9 @@ export function getRouter() {
     rewrite: {
       input: ({ url }) => {
         const canonical = deLocalizeUrl(url)
-
-        // The design page has no search state. Keep legacy parameters intact
-        // instead of serializing repeated keys as a JSON array on the next hop.
-        if (canonical.pathname === '/design' && canonical.search) {
-          canonical.search = new URLSearchParams({ designQuery: canonical.search }).toString()
-        }
-
         return isExcludedByRouteStrategy(canonical.href) ? url : canonical
       },
-      output: ({ url }) => {
-        if (url.pathname === '/design') {
-          const query = url.searchParams.get('designQuery')
-          if (query?.startsWith('?')) url.search = query
-        }
-
-        return isExcludedByRouteStrategy(url.href) ? url : localizeUrl(url)
-      },
+      output: ({ url }) => (isExcludedByRouteStrategy(url.href) ? url : localizeUrl(url)),
     },
   })
 

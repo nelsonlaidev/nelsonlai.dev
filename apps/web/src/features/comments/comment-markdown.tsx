@@ -1,12 +1,19 @@
 import { cn } from '@nelsonlaidev/ui/cn'
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nelsonlaidev/ui/components/table'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@nelsonlaidev/ui/components/table'
 import MarkdownToJSX from 'markdown-to-jsx'
 import { memo } from 'react'
 
 import { MdxLink } from '@/components/mdx/mdx-link'
 
 import { CommentCodeBlock } from './comment-code-block'
-import { CommentTable } from './comment-table'
+
+function CommentTable(props: React.ComponentProps<typeof Table>) {
+  return (
+    <div className='not-prose my-2'>
+      <Table {...props} />
+    </div>
+  )
+}
 
 type CommentMarkdownProps = React.ComponentProps<'div'> & {
   children: string

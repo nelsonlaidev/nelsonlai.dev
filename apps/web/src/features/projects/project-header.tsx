@@ -6,11 +6,10 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from '@nelsonlaidev/u
 import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Link, useRouter } from '@tanstack/react-router'
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, MaximizeIcon, XIcon } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import { actionStyle, primaryActionStyle } from '@/components/action-styles'
 import { adjacent, infoHeading, stepControls } from '@/features/pages/info-layout'
-import { trackEvent } from '@/lib/analytics'
 import { socialTitle } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
@@ -50,10 +49,6 @@ export function ProjectPreview(props: {
   const dialogRef = useRef<HTMLDivElement>(null)
   const enteredFromPageRef = useRef(!slug)
   const previousSlugRef = useRef<string | undefined>(undefined)
-
-  useEffect(() => {
-    if (open) trackEvent('project_open')
-  }, [open, slug])
 
   useLayoutEffect(() => {
     const previous = previousSlugRef.current

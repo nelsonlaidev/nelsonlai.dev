@@ -1,5 +1,6 @@
 import contentCollections from '@content-collections/vite'
-import { resolveCommitSha, webManifestPlugin } from '@nelsonlaidev/seo/vite'
+import { iconsDir, resolveCommitSha } from '@nelsonlaidev/scripts/build'
+import { webManifestPlugin } from '@nelsonlaidev/seo/vite'
 import { sentryTanstackStart } from '@sentry/tanstackstart-react/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
@@ -35,7 +36,7 @@ const config = defineConfig({
   },
   resolve: { tsconfigPaths: true },
   plugins: [
-    webManifestPlugin({ name: SITE.name, themeColor: SITE.themeColor.light, sharedIcons: true }),
+    webManifestPlugin({ name: SITE.name, themeColor: SITE.themeColor.light, iconsDir }),
     publicAssetsPlugin(),
     languageIconsPlugin(),
     ogArtworkPlugin,

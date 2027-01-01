@@ -13,7 +13,6 @@ import { LinkCard } from './link-card'
 import { MdxGallery } from './mdx-gallery'
 import { MdxImage } from './mdx-image'
 import { MdxLink } from './mdx-link'
-import { SocialLinks } from './social-links'
 import { Table } from './table'
 import { TreeView } from './tree-view'
 import { Video } from './video'
@@ -39,7 +38,6 @@ const MDX_COMPONENTS = {
   a: MdxLink,
   pre: CodeBlock,
   Image: MdxImage,
-  SocialLinks,
   Table,
   TreeView,
   Video,

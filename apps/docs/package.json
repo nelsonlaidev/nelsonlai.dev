@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ark-ui/react": "catalog:",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
     "@icons-pack/react-simple-icons": "catalog:",
@@ -30,11 +31,13 @@
     "nitro": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-dropzone": "catalog:",
     "recharts": "catalog:",
     "takumi-js": "catalog:",
     "varlock": "catalog:"
   },
   "devDependencies": {
+    "@nelsonlaidev/scripts": "workspace:*",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/devtools-vite": "catalog:",

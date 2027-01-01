@@ -8,7 +8,7 @@ Import `createSitemapResponse` and `createRobotsResponse` from `@nelsonlaidev/se
 
 ## Site metadata
 
-Spread `createIconLinks()` into the root route links. Supply your own icons in the public directory. The `sharedIcons` option serves the Nelson Lai [icons](icons/) under [separate artwork terms](ARTWORK.md). Render the entries from `createThemeColorMeta({ light, dark })` as individual meta elements alongside `HeadContent` so TanStack Router keeps both colors.
+Spread `createIconLinks()` into the root route links. Supply your own icons in the public directory. Alternatively, pass an absolute `iconsDir` path to `webManifestPlugin` to serve SVG, PNG, and ICO files from a shared directory. Render the entries from `createThemeColorMeta({ light, dark })` as individual meta elements alongside `HeadContent` so TanStack Router keeps both colors.
 
 Add `webManifestPlugin({ name, themeColor, backgroundColor })` from `@nelsonlaidev/seo/vite` to the Vite plugins. It serves `/site.webmanifest` in development and emits a static file for production. The background defaults to the theme color. Supply maskable PNG icons at `/web-app-manifest-192x192.png` and `/web-app-manifest-512x512.png`.
 

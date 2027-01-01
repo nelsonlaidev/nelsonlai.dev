@@ -10,7 +10,7 @@ Run `pnpm --filter @nelsonlaidev/scripts devices:check` after updating device me
 
 ## Documentation images
 
-Run `pnpm --filter @nelsonlaidev/scripts readme:check` to check links, headings, dimensions and animation timing. The [illustrations](../../.github/images/) are included.
+Run `pnpm --filter @nelsonlaidev/scripts readme:check` to check links, headings, and image decoding. The [illustrations](../../.github/images/) are included.
 
 To refresh the two notification email previews, follow the [local setup](../../docs/development.md), run `pnpm --filter @nelsonlaidev/scripts exec playwright install chromium` and then `pnpm --filter @nelsonlaidev/scripts readme:images`.
 

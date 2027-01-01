@@ -5,11 +5,11 @@ export const cn = createCn({
   extend: {
     theme: {
       'font-weight': ['book', 'emphasis', 'heading', 'strong'],
-      text: ['caption', 'detail', 'compact', 'body', 'control', 'admin-xs', 'admin-sm', 'admin-md', 'admin-lg'],
+      text: ['caption', 'detail', 'compact', 'body', 'control'],
       tracking: ['control', 'interface', 'label', 'subheading', 'heading', 'display'],
       leading: ['display', 'heading', 'control', 'compact', 'copy', 'reading'],
       radius: ['control', 'panel', 'dialog'],
-      shadow: ['key', 'float', 'modal', 'popup', 'dialog', 'selected', 'locale-menu'],
+      shadow: ['key', 'float', 'modal', 'popup', 'dialog', 'selected'],
       ease: ['detent'],
       animate: [
         'enter',
@@ -18,9 +18,6 @@ export const cn = createCn({
         'menu-exit',
         'menu-shade',
         'menu-dim',
-        'like-settle',
-        'like-bubble',
-        'like-ripple',
         'skeleton-breathe',
         'tree-view-content-down',
         'tree-view-content-up',

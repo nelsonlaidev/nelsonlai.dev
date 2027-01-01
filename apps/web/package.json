@@ -31,6 +31,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ark-ui/react": "catalog:",
     "@better-auth/drizzle-adapter": "catalog:",
     "@codesandbox/sandpack-react": "catalog:",
     "@content-collections/mdx": "catalog:",
@@ -91,6 +92,7 @@
     "@content-collections/vite": "catalog:",
     "@inlang/cli": "catalog:",
     "@inlang/paraglide-js": "catalog:",
+    "@nelsonlaidev/scripts": "workspace:*",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@playwright/test": "catalog:",
     "@sentry/cli": "catalog:",
@@ -121,6 +123,7 @@
     "mdast-util-to-hast": "catalog:",
     "mdast-util-to-string": "catalog:",
     "oxc-transform-react": "catalog:",
+    "react-dropzone": "catalog:",
     "remark-gfm": "catalog:",
     "remark-mdx": "catalog:",
     "remark-parse": "catalog:",

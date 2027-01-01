@@ -43,17 +43,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@ark-ui/react": "catalog:",
     "@base-ui/react": "catalog:",
     "@tailwindcss/typography": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "merge-refs": "catalog:",
-    "react-dropzone": "catalog:",
-    "recharts": "catalog:",
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
+    "@ark-ui/react": "catalog:",
     "@nelsonlaidev/typescript-config": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -61,12 +59,28 @@
     "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-dropzone": "catalog:",
+    "recharts": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
+    "@ark-ui/react": "^5.40.3",
     "lucide-react": "^1.90.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-dropzone": "^20.2.3",
+    "recharts": "^3.11.3"
+  },
+  "peerDependenciesMeta": {
+    "@ark-ui/react": {
+      "optional": true
+    },
+    "react-dropzone": {
+      "optional": true
+    },
+    "recharts": {
+      "optional": true
+    }
   }
 }

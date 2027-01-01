@@ -23,7 +23,7 @@ test('analytics excludes private pages and masked previews and strips sensitive 
     window: { history },
     location,
     URL,
-  }) as (type: string, payload: { url: string; referrer?: string; name?: string }) => unknown
+  }) as (type: string, payload: { url: string; referrer?: string }) => unknown
   expect(filter('event', { url: '/projects?token=private#part', referrer: '/ja/account/settings' })).toEqual({
     url: '/projects',
     referrer: '',
@@ -38,7 +38,7 @@ test('analytics excludes private pages and masked previews and strips sensitive 
   })
   expect(filter('event', { url: '/zh-TW/%61%64%6D%69%6E' })).toBeNull()
   location.pathname = '/unsubscribe'
-  expect(filter('event', { url: '/blog', name: 'github_click' })).toBeNull()
+  expect(filter('event', { url: '/about' })).toBeNull()
 })
 
 test.each(['browser', 'server'] as const)('%s diagnostics discard personal content', (runtime) => {

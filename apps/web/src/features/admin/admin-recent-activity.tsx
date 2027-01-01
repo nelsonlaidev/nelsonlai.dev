@@ -63,7 +63,7 @@ export function AdminRecentActivity() {
                   resetScroll: false,
                 })
               }}
-              className='min-h-7.25 rounded-[7px] px-3.25 text-admin-sm font-emphasis tracking-[-.008em] text-copy hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_#0002,0_0_0_1px_#8882] max-[386px]:px-1.75 max-[386px]:text-admin-xs'
+              className='min-h-7.25 rounded-[7px] px-3.25 text-[13px] font-emphasis tracking-[-.008em] text-copy hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-[0_1px_3px_#0002,0_0_0_1px_#8882] max-[386px]:px-1.75 max-[386px]:text-[12px]'
             >
               {labels[key]()}
             </button>
@@ -144,11 +144,11 @@ function ActivityItem(props: {
             <strong dir='auto' className='block truncate font-[580] text-foreground'>
               {name}
             </strong>
-            <span dir='auto' className='mt-0.5 block truncate text-admin-md'>
+            <span dir='auto' className='mt-0.5 block truncate text-[14px]'>
               {body}
             </span>
           </span>
-          <span className='ml-[2.5%] flex w-[26%] items-center gap-2.25 text-admin-sm max-[1121px]:w-[23%] max-[961px]:hidden'>
+          <span className='ml-[2.5%] flex w-[26%] items-center gap-2.25 text-[13px] max-[1121px]:w-[23%] max-[961px]:hidden'>
             {activity.type === 'comment' ? (
               <MessagesSquareIcon aria-hidden='true' className='size-4 shrink-0' />
             ) : (
@@ -158,7 +158,7 @@ function ActivityItem(props: {
           </span>
           <time
             dateTime={timestamp}
-            className='min-w-16.75 text-right text-admin-sm max-[701px]:min-w-0 max-[701px]:text-admin-xs'
+            className='min-w-16.75 text-right text-[13px] max-[701px]:min-w-0 max-[701px]:text-[12px]'
           >
             {time ?? absolute}
           </time>
@@ -174,7 +174,7 @@ function ActivityItem(props: {
           <p dir='auto' className='mt-2.5 mb-4.5 leading-[1.65] whitespace-pre-wrap'>
             {body}
           </p>
-          <small className='block text-admin-sm font-[425] text-muted-foreground [&_a:hover]:underline'>
+          <small className='block text-[13px] font-[425] text-muted-foreground [&_a:hover]:underline'>
             {activity.type === 'comment' ? (
               <Link to='/blog/$slug' params={{ slug: activity.postSlug }} search={getCommentLinkParams(activity)}>
                 {source}

@@ -31,7 +31,7 @@ export function getCommentColumns(titles: Map<string, string>): Array<Column<Adm
               className='size-9.25 max-[821px]:size-8 max-[701px]:size-9'
             />
             <span className='min-w-0'>
-              <strong dir='auto' className='block truncate text-admin-lg font-semibold'>
+              <strong dir='auto' className='block truncate text-[15px] font-semibold'>
                 {comment.parentId && (
                   <>
                     <span className='sr-only'>{m.admin_reply()}</span>
@@ -42,7 +42,7 @@ export function getCommentColumns(titles: Map<string, string>): Array<Column<Adm
               </strong>
               <span
                 dir='auto'
-                className='mt-0.75 block truncate text-admin-md font-[425] text-copy max-[701px]:line-clamp-2 max-[701px]:whitespace-normal'
+                className='mt-0.75 block truncate text-[14px] font-[425] text-copy max-[701px]:line-clamp-2 max-[701px]:whitespace-normal'
               >
                 {comment.body || m.admin_deleted()}
               </span>

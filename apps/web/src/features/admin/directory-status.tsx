@@ -8,7 +8,7 @@ export function DirectoryStatus(props: { account: boolean; flagged: boolean | nu
   return (
     <span
       data-flagged={flagged}
-      className='inline-flex items-center gap-2 text-admin-sm font-emphasis before:size-1.75 before:rounded-full before:bg-positive data-[flagged=true]:text-copy data-[flagged=true]:before:bg-warning max-[701px]:text-admin-xs max-[431px]:gap-1.25 max-[431px]:text-[11px]'
+      className='inline-flex items-center gap-2 text-[13px] font-emphasis before:size-1.75 before:rounded-full before:bg-positive data-[flagged=true]:text-copy data-[flagged=true]:before:bg-warning max-[701px]:text-[12px] max-[431px]:gap-1.25 max-[431px]:text-[11px]'
     >
       {flagged ? hidden() : visible()}
     </span>

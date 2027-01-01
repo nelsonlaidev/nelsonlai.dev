@@ -13,10 +13,6 @@ type MockLinkProps = {
   children: React.ReactNode
 }
 
-type CounterProps = {
-  value: number
-}
-
 const fixture = vi.hoisted(() => ({
   github: vi.fn<() => Promise<object>>(),
   toast: vi.fn<
@@ -55,10 +51,6 @@ vi.mock('@tanstack/react-router', async (importOriginal) => ({
   Link: (props: MockLinkProps) => <a href={props.to}>{props.children}</a>,
 }))
 
-vi.mock('@/routes/_main/-components/dashboard/counter', () => ({
-  Counter: (props: CounterProps) => <>{props.value}</>,
-}))
-
 beforeEach(() => {
   fixture.github.mockReset().mockRejectedValue(new Error('Fixture service unavailable'))
   fixture.toast.mockReset()
@@ -81,10 +73,10 @@ describe('Dashboard statistics', () => {
     await screen.findByText('89')
 
     for (const [label, value] of [
-      [m.dashboard_stat_coding_hours(), '2345h'],
+      [m.dashboard_stat_coding_hours(), '2,345h'],
       [m.dashboard_stat_github_stars(), '89'],
       [m.dashboard_stat_github_followers(), '10'],
-      [m.dashboard_stat_blog_total_views(), '1112'],
+      [m.dashboard_stat_blog_total_views(), '1,112'],
       [m.dashboard_stat_blog_total_likes(), '13'],
     ] as const) {
       expect(screen.getByText(label).closest('dt')?.nextElementSibling?.textContent).toBe(value)
@@ -116,12 +108,12 @@ describe('Dashboard statistics', () => {
         .find({ queryKey: ['github'] })
         ?.isActive(),
     ).toBe(true)
-    expect(screen.getByText('2345')).toBeInTheDocument()
-    expect(screen.getByText('1112')).toBeInTheDocument()
+    expect(screen.getByText('2,345')).toBeInTheDocument()
+    expect(screen.getByText('1,112')).toBeInTheDocument()
 
     fixture.github.mockResolvedValue({ stars: 123, followers: 4567 })
     fireEvent.click(within(github).getByRole('button', { name: m.common_retry() }))
-    expect(await screen.findByText('4567')).toBeInTheDocument()
+    expect(await screen.findByText('4,567')).toBeInTheDocument()
     expect(within(github).queryByText(m.dashboard_unavailable())).not.toBeInTheDocument()
     expect(announcement).toBeEmptyDOMElement()
     expect(fixture.github).toHaveBeenCalledTimes(2)
@@ -148,7 +140,7 @@ describe('Dashboard statistics', () => {
 
     fixture.github.mockResolvedValue({ stars: 123, followers: 4567 })
     fireEvent.click(await within(github).findByRole('button', { name: m.common_retry() }))
-    expect(await screen.findByText('4567')).toBeInTheDocument()
+    expect(await screen.findByText('4,567')).toBeInTheDocument()
 
     view.unmount()
     client.clear()
@@ -169,13 +161,13 @@ describe('Dashboard statistics', () => {
     })
 
     expect(fixture.toast).not.toHaveBeenCalled()
-    expect(screen.getAllByText('4567')).toHaveLength(1)
+    expect(screen.getAllByText('4,567')).toHaveLength(1)
 
     fixture.github.mockResolvedValue({ stars: 124, followers: 4568 })
     await act(async () => {
       await client.refetchQueries({ queryKey: ['github'], exact: true })
     })
-    expect(await screen.findByText('4568')).toBeInTheDocument()
+    expect(await screen.findByText('4,568')).toBeInTheDocument()
 
     view.unmount()
     client.clear()

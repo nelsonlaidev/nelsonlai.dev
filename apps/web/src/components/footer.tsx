@@ -6,7 +6,6 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import * as z from 'zod'
 
-import { trackEvent } from '@/lib/analytics'
 import { HEADER_LINKS } from '@/lib/navigation'
 import { SITE } from '@/lib/site'
 import { PRIMARY_SOCIAL_LINKS } from '@/lib/social-links'
@@ -170,14 +169,7 @@ export function Footer() {
           </div>
 
           <div>
-            <ExternalLink
-              href={SITE.repository}
-              onClick={() => {
-                trackEvent('github_click')
-              }}
-            >
-              {m.common_labels_source_code()}
-            </ExternalLink>
+            <ExternalLink href={SITE.repository}>{m.common_labels_source_code()}</ExternalLink>
             <a href={localizeHref('/rss.xml', { locale: getLocale() })}>RSS</a>
           </div>
         </nav>

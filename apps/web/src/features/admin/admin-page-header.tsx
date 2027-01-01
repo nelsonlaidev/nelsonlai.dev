@@ -19,7 +19,7 @@ export function AdminPageHeader(props: AdminPageHeaderProps) {
       <p className='sr-only'>{description}</p>
       <Link
         to='/'
-        className='inline-flex h-9.5 shrink-0 items-center gap-2.25 rounded-control border bg-background px-3.5 text-admin-md font-emphasis shadow-[0_1px_2px_#0000000d,inset_0_1px_#ffffff15] hover:bg-muted hover:shadow-[0_2px_4px_#0001] max-[701px]:h-8.25 max-[701px]:gap-1.25 max-[701px]:px-2.25 max-[701px]:text-admin-sm'
+        className='inline-flex h-9.5 shrink-0 items-center gap-2.25 rounded-control border bg-background px-3.5 text-[14px] font-emphasis shadow-[0_1px_2px_#0000000d,inset_0_1px_#ffffff15] hover:bg-muted hover:shadow-[0_2px_4px_#0001] max-[701px]:h-8.25 max-[701px]:gap-1.25 max-[701px]:px-2.25 max-[701px]:text-[13px]'
       >
         {m.admin_site()} <PanelTopIcon aria-hidden='true' className='size-4' />
       </Link>

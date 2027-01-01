@@ -18,7 +18,7 @@ export function AdminLayout(props: AdminLayoutProps) {
     <SidebarProvider
       mobileQuery='(width < 961px)'
       id='site-shell'
-      className='bg-background text-admin-lg leading-compact tracking-interface text-foreground [--gutter:clamp(36px,4.55vw,84px)] [--sidebar-foreground:var(--foreground)] [--sidebar-width:clamp(213px,17.7vw,265px)]! max-[1121px]:[--gutter:3.5vw] max-[1121px]:[--sidebar-width:195px]! max-[961px]:flex-col max-[701px]:[--gutter:5vw]'
+      className='bg-background text-[15px] leading-compact tracking-interface text-foreground [--gutter:clamp(36px,4.55vw,84px)] [--sidebar-foreground:var(--foreground)] [--sidebar-width:clamp(213px,17.7vw,265px)]! max-[1121px]:[--gutter:3.5vw] max-[1121px]:[--sidebar-width:195px]! max-[961px]:flex-col max-[701px]:[--gutter:5vw]'
     >
       <SkipNav />
       <AdminSidebar />

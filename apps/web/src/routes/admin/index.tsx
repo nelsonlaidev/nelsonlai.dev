@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { AdminDashboard } from '@/features/admin/admin-dashboard'
 import { AdminPageHeader } from '@/features/admin/admin-page-header'
+import { AdminRecentActivity } from '@/features/admin/admin-recent-activity'
+import { AdminStatsCards } from '@/features/admin/admin-stats-cards'
+import { AdminTrendChart } from '@/features/admin/admin-trend-chart'
 import { createPrivateSeoHead } from '@/lib/seo'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
@@ -23,7 +25,9 @@ function RouteComponent() {
   return (
     <div className='space-y-6'>
       <AdminPageHeader title={m.admin_overview()} description={m.admin_dashboard_description()} />
-      <AdminDashboard />
+      <AdminStatsCards />
+      <AdminTrendChart />
+      <AdminRecentActivity />
     </div>
   )
 }

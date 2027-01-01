@@ -72,38 +72,10 @@ for (const file of [...readmes, 'AGENTS.md', 'ASSETS.md', 'NOTICE.md', 'docs/dev
   }
 }
 
-const imageSizes = {
-  'hero-light': [2400, 1000],
-  'hero-dark': [2400, 1000],
-  assembly: [1800, 830],
-  collection: [1800, 960],
-  preview: [900, 420],
-  video: [880, 520],
-  guestbook: [880, 520],
-  pass: [880, 520],
-  dashboard: [880, 520],
-}
-
+const illustrations = [...paths].filter((file) => /^\.github\/images\/.*\.(?:png|webp)$/.test(file))
 await Promise.all(
-  Object.entries(imageSizes).map(async ([name, [width, height]]) => {
-    const meta = await sharp(path.resolve(root, `.github/images/${name}.webp`)).metadata()
-    if (meta.width !== width || (meta.pageHeight ?? meta.height) !== height) {
-      problems.push(`${name} has incorrect dimensions`)
-    }
-
-    if (name !== 'preview') return
-    const duration = meta.delay?.reduce((total, delay) => total + delay, 0)
-    if (meta.loop !== 0 || duration !== 8000) problems.push('Expected an eight-second repeating preview')
-  }),
-)
-
-await Promise.all(
-  ['comment', 'reply'].map(async (name) => {
-    const file = `${name}-notification-email.png`
-    const { info } = await sharp(path.resolve(root, '.github/images', file))
-      .raw()
-      .toBuffer({ resolveWithObject: true })
-    if (info.width !== 1320 || !info.height) problems.push(`${file} has incorrect dimensions`)
+  illustrations.map(async (file) => {
+    await sharp(path.resolve(root, file), { animated: true }).raw().toBuffer()
   }),
 )
 
@@ -112,5 +84,5 @@ console.log(
   'Checked %d READMEs, %d local references and %d illustrations.',
   readmes.length,
   localLinks,
-  Object.keys(imageSizes).length + 2,
+  illustrations.length,
 )

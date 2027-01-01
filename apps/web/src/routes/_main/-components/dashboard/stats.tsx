@@ -10,8 +10,7 @@ import { LoadingStatus } from '@/components/loading-status'
 import { orpc } from '@/lib/orpc-client'
 import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
-
-import { Counter } from './counter'
+import { getLocale } from '@/paraglide/runtime'
 
 export const dashboardQueryOptions = {
   retry: false,
@@ -182,7 +181,7 @@ export function StatCards(props: StatCardsProps) {
             <dd className='text-[clamp(1.55rem,2.6vw,2.35rem)] leading-[1.18] font-[555] tracking-[-.048em] wrap-anywhere tabular-nums max-[741px]:text-[1.9rem]'>
               {value !== undefined && Number.isFinite(value) ? (
                 <span data-metric-ready=''>
-                  <Counter value={value} />
+                  <span>{value.toLocaleString(getLocale())}</span>
                   {suffix && <span className='ml-2'>{suffix}</span>}
                 </span>
               ) : (

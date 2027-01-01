@@ -7,7 +7,6 @@ import { useId } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
-import { emailPreferencesQueryOptions } from '@/features/notifications/notifications.queries'
 import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -21,7 +20,9 @@ export function NotificationSettings(props: NotificationSettingsProps) {
   const inputId = useId()
   const descriptionId = `${inputId}-description`
   const queryClient = useQueryClient()
-  const options = emailPreferencesQueryOptions(userId)
+  const options = orpc.notifications.getEmailPreferences.queryOptions({
+    queryKey: [...orpc.notifications.getEmailPreferences.key(), { userId }],
+  })
 
   // Keep the pending choice visible if the panel is closed and reopened mid-request.
   const saving = useIsMutating({ mutationKey: options.queryKey }) > 0

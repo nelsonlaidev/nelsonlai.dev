@@ -20,7 +20,6 @@ import { ChartColumnIcon, ClockIcon, LayersIcon, MusicIcon, Volume2Icon, VolumeX
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { infoHeading } from '@/features/pages/info-layout'
-import { trackEvent } from '@/lib/analytics'
 import { getSpotifyStatus } from '@/lib/get-spotify-status'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -94,7 +93,6 @@ export function Instrument(props: {
   const [audioError, setAudioError] = useState(false)
   const [panel, setPanel] = useState<{ kind: 'guide' | 'report'; open: boolean }>({ kind: 'guide', open: false })
   const [minute, setMinute] = useState(0)
-  const interactedRef = useRef(false)
   const focusModeRef = useRef(false)
   const [player] = useState(createPlayer)
   const machineRef = useRef<HTMLFieldSetElement>(null)
@@ -317,15 +315,7 @@ export function Instrument(props: {
     setPlaying(player.playing)
   }
 
-  function recordInteraction() {
-    if (interactedRef.current) return
-
-    interactedRef.current = true
-    trackEvent('instrument_interaction')
-  }
-
   function select(next: Mode, special: typeof extra = null) {
-    recordInteraction()
     void player.click(true)
     player.stop()
     setPlaying(false)
@@ -338,7 +328,6 @@ export function Instrument(props: {
   function choose(index: number) {
     const next = channel === 'boat' ? Math.max(0, Math.min(index, 10)) : ((index % count) + count) % count
     if (next === active) return
-    recordInteraction()
     void player.click()
     if (channel === 'fm' && playing) {
       player.stop()
@@ -349,7 +338,6 @@ export function Instrument(props: {
 
   function play() {
     if (channel === 'projects' && !project) return
-    recordInteraction()
     void player.click(true)
     switch (channel) {
       case 'projects': {
@@ -430,7 +418,6 @@ export function Instrument(props: {
             aria-label={m.studio_clicks()}
             aria-pressed={hydrated && clicks}
             onClick={async () => {
-              recordInteraction()
               const enabled = !clicks
               setClicks(enabled)
               writePreference('nl.clicks', enabled ? 'on' : 'off')

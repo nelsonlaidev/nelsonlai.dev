@@ -22,7 +22,7 @@ export function TablePagination(props: TablePaginationProps) {
   const locale = getLocale()
 
   return (
-    <div className='flex flex-wrap items-center gap-4 text-[.875rem]/compact max-[701px]:gap-1.75 max-[701px]:text-admin-xs max-[361px]:grid max-[361px]:grid-cols-[1fr_auto]'>
+    <div className='flex flex-wrap items-center gap-4 text-[.875rem]/compact max-[701px]:gap-1.75 max-[701px]:text-[12px] max-[361px]:grid max-[361px]:grid-cols-[1fr_auto]'>
       <span className='mr-auto text-copy tabular-nums'>
         {totalCount
           ? `${(first + 1).toLocaleString(locale)}–${last.toLocaleString(locale)} / ${totalCount.toLocaleString(locale)}`

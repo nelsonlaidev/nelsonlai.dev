@@ -1,9 +1,10 @@
 import type { Locale } from '@/paraglide/runtime'
 
+import { Skeleton } from '@nelsonlaidev/ui/components/skeleton'
 import NumberFlow from '@number-flow/react'
 import { useQuery } from '@tanstack/react-query'
 
-import { PendingCount } from '@/components/pending-count'
+import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { ReplyDrafts } from '@/components/reply-drafts'
 import { authClient } from '@/lib/auth-client'
@@ -26,7 +27,17 @@ export function CommentSection(props: CommentSectionProps) {
   const userId = session.data?.user.id
   const query = useQuery(orpc.comments.counts.queryOptions({ input: { slug } }))
 
-  const countFallback = query.isLoadingError ? <QueryErrorMessage inline query={query} /> : <PendingCount />
+  const countFallback = query.isLoadingError ? (
+    <QueryErrorMessage inline query={query} />
+  ) : (
+    <span className='relative inline-block'>
+      <LoadingStatus />
+      <span aria-hidden='true' className='invisible'>
+        000
+      </span>
+      <Skeleton aria-hidden='true' className='absolute inset-0' />
+    </span>
+  )
 
   return (
     <section id='comments' tabIndex={-1} className='scroll-mt-8 outline-none' aria-labelledby='comments-title'>

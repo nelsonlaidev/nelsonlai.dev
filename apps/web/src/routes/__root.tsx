@@ -25,7 +25,7 @@ import { NavigationSpinner } from '@/components/navigation-spinner'
 import { Receiver } from '@/components/receiver'
 import { ENV } from '@/env'
 import { SignOutNotice } from '@/features/auth/use-sign-out'
-import { analyticsFilter, useAnalytics } from '@/lib/analytics'
+import { analyticsFilter } from '@/lib/analytics'
 import { alternateLocaleMeta, themeMeta } from '@/lib/seo'
 import { SITE } from '@/lib/site'
 import { getLocalizedUrl } from '@/lib/url'
@@ -108,8 +108,6 @@ function RootDocument(props: RootDocumentProps) {
     }),
     [locale],
   )
-
-  useAnalytics()
 
   const alternateLocales = useRouterState({
     select: (state) => alternateLocaleMeta(state.matches.flatMap((match) => match.links ?? [])),

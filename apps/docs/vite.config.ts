@@ -1,6 +1,7 @@
 import { globSync } from 'node:fs'
 
-import { resolveCommitSha, webManifestPlugin } from '@nelsonlaidev/seo/vite'
+import { resolveCommitSha } from '@nelsonlaidev/scripts/build'
+import { webManifestPlugin } from '@nelsonlaidev/seo/vite'
 import tailwindcss from '@tailwindcss/vite'
 import { devtools } from '@tanstack/devtools-vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'

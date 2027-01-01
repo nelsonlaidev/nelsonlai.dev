@@ -98,7 +98,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
       <SheetContent
         id='directory-detail'
         side='right'
-        className='block bg-background p-5.5 text-admin-lg leading-compact tracking-interface wrap-anywhere text-foreground data-[side=right]:w-[min(100%,29.0625rem)] sm:data-[side=right]:max-w-none'
+        className='block bg-background p-5.5 text-[15px] leading-compact tracking-interface wrap-anywhere text-foreground data-[side=right]:w-[min(100%,29.0625rem)] sm:data-[side=right]:max-w-none'
       >
         <SheetTitle className='mb-3.75 min-h-9 pr-10 text-[22px] leading-9 font-[610] tracking-[-.048em]'>
           {account ? m.admin_user_info() : m.admin_comment_info()}
@@ -116,14 +116,14 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
             <strong dir='auto' className='block text-xl leading-compact font-[580] tracking-heading'>
               {name}
             </strong>
-            <span dir='auto' className='block text-admin-sm font-[425] text-copy'>
+            <span dir='auto' className='block text-[13px] font-[425] text-copy'>
               {user?.email}
             </span>
           </div>
         </div>
 
         {!account && entry.parentId && (
-          <blockquote className='mb-4 border-l-3 px-4 text-admin-md text-copy'>
+          <blockquote className='mb-4 border-l-3 px-4 text-[14px] text-copy'>
             <strong dir='auto' className='mb-1.5 block font-emphasis'>
               {m.admin_parent()} · {entry.parentName ?? m.common_labels_deleted_user()}
             </strong>
@@ -136,7 +136,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
           </p>
         )}
 
-        <dl className='mt-2 mb-6.25 border-y py-3 text-admin-md [&_dd]:max-w-[66%] [&_dd]:text-right [&_dd]:font-[490] [&_dt]:text-copy [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-5 [&>div]:py-2.5'>
+        <dl className='mt-2 mb-6.25 border-y py-3 text-[14px] [&_dd]:max-w-[66%] [&_dd]:text-right [&_dd]:font-[490] [&_dt]:text-copy [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-5 [&>div]:py-2.5'>
           <div>
             <dt>{account ? m.admin_uid() : m.admin_cid()}</dt>
             <dd>{entry.id}</dd>
@@ -157,7 +157,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
           </div>
         </dl>
 
-        <div className='flex flex-wrap gap-2.25 text-admin-md *:inline-flex *:min-h-10.5 *:flex-auto *:items-center *:justify-center *:gap-2.25 *:rounded-control *:border *:bg-transparent *:px-3.25 *:font-emphasis *:shadow-none *:hover:bg-sidebar-accent [&_svg]:size-4.75'>
+        <div className='flex flex-wrap gap-2.25 text-[14px] *:inline-flex *:min-h-10.5 *:flex-auto *:items-center *:justify-center *:gap-2.25 *:rounded-control *:border *:bg-transparent *:px-3.25 *:font-emphasis *:shadow-none *:hover:bg-sidebar-accent [&_svg]:size-4.75'>
           {account ? (
             <>
               <Button
@@ -197,7 +197,7 @@ export function DirectoryDetails(props: DirectoryDetailsProps) {
         </div>
 
         {account && entry.role === 'admin' ? (
-          <p className='mt-5.5 mb-3.5 flex items-center gap-1.75 text-admin-sm font-[425] text-copy'>
+          <p className='mt-5.5 mb-3.5 flex items-center gap-1.75 text-[13px] font-[425] text-copy'>
             <LockIcon aria-hidden='true' className='size-4.75 shrink-0' />
             {m.admin_protected()}
           </p>

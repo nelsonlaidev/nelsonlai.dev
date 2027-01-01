@@ -10,6 +10,8 @@ In a React 19 project with a Tailwind CSS 4 build step, install Detent and its i
 pnpm add @nelsonlaidev/ui tailwindcss@4 lucide-react@^1.90.0
 ```
 
+Install the optional peer dependencies for the components you use. Chart requires `recharts`, Tree View requires `@ark-ui/react`, and File Drop requires `react-dropzone`.
+
 Import Tailwind once in your application stylesheet, then load Detent's base styles and register all component sources with Tailwind.
 
 ```css

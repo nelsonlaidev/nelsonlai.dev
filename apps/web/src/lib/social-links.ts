@@ -18,11 +18,3 @@ export const PRIMARY_SOCIAL_LINKS = [
     title: 'X',
   },
 ] as const
-
-export const SOCIAL_LINKS = [
-  ...PRIMARY_SOCIAL_LINKS,
-  {
-    href: SITE.socials.youtube,
-    title: 'YouTube',
-  },
-]

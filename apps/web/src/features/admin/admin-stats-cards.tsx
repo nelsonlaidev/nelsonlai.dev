@@ -34,7 +34,7 @@ export function AdminStatsCards() {
           key={item.field}
           className='min-w-0 border-l pl-[clamp(20px,2.8vw,48px)] first:border-0 first:pl-0 max-[1121px]:pl-[1.9vw] max-[701px]:pl-[3vw] max-[701px]:nth-4:border-0 max-[701px]:nth-4:pl-0 max-[386px]:pl-[2vw]'
         >
-          <dt className='flex items-center gap-2 font-[465] text-muted-foreground max-[1121px]:text-admin-md max-[701px]:gap-1.25 max-[701px]:text-[clamp(12px,3vw,14px)] max-[386px]:gap-0.75 max-[386px]:text-[11px]'>
+          <dt className='flex items-center gap-2 font-[465] text-muted-foreground max-[1121px]:text-[14px] max-[701px]:gap-1.25 max-[701px]:text-[clamp(12px,3vw,14px)] max-[386px]:gap-0.75 max-[386px]:text-[11px]'>
             <item.icon aria-hidden='true' className='size-4.75 shrink-0 max-[701px]:size-4' />
             {item.label()}
           </dt>

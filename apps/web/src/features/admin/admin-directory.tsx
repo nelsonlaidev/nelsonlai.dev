@@ -162,7 +162,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           >
             <span
               className={cn(
-                'flex items-center gap-2.25 text-admin-md text-[#c8c8c8] group-aria-pressed:text-white max-[1151px]:text-admin-sm max-[821px]:gap-1.5 max-[701px]:gap-1.25 max-[701px]:text-[clamp(11px,3vw,14px)] max-[701px]:tracking-subheading max-[431px]:text-[11px] max-[431px]:group-aria-pressed:text-[#ff8451] max-[361px]:text-[10px]',
+                'flex items-center gap-2.25 text-[14px] text-[#c8c8c8] group-aria-pressed:text-white max-[1151px]:text-[13px] max-[821px]:gap-1.5 max-[701px]:gap-1.25 max-[701px]:text-[clamp(11px,3vw,14px)] max-[701px]:tracking-subheading max-[431px]:text-[11px] max-[431px]:group-aria-pressed:text-[#ff8451] max-[361px]:text-[10px]',
                 'before:size-1.75 before:shrink-0 before:rounded-full before:bg-[#484849] before:shadow-[0_1px_1px_#fff3,inset_0_1px_3px_#0007] max-[701px]:before:size-1.25 max-[431px]:before:hidden',
                 'group-aria-pressed:before:bg-[#ff652d] group-aria-pressed:before:shadow-[0_0_7px_#ff5c1cad,inset_0_1px_#ffac77]',
               )}
@@ -175,9 +175,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           </button>
         ))}
         <div className='relative hidden flex-col items-start justify-between gap-2.25 rounded-control px-[clamp(18px,2.4vw,38px)] py-5.25 max-[1151px]:px-[2vw] max-[1151px]:py-4.25 min-[701px]:flex'>
-          <span className='text-admin-md/[1.2] font-[445] text-[#c8c8c8] max-[1151px]:text-admin-sm'>
-            {m.admin_days()}
-          </span>
+          <span className='text-[14px]/[1.2] font-[445] text-[#c8c8c8] max-[1151px]:text-[13px]'>{m.admin_days()}</span>
           <div className='flex h-[clamp(30px,2.8vw,42px)] w-full items-end gap-[3.5%]'>
             {totals.data?.days.map(({ date, value }) => {
               const label = `${formatDate(new Date(date), 'short', 'UTC')} · ${value.toLocaleString(locale)}`
@@ -256,7 +254,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
         <button
           type='button'
           aria-label={`${m.admin_clear()} · ${author?.name ?? search.user}`}
-          className='mb-4 flex h-10.25 max-w-full items-center gap-2.25 self-start rounded-control border border-edge bg-background px-2.5 text-admin-md font-emphasis shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent'
+          className='mb-4 flex h-10.25 max-w-full items-center gap-2.25 self-start rounded-control border border-edge bg-background px-2.5 text-[14px] font-emphasis shadow-[0_1px_2px_#00000008] hover:bg-sidebar-accent'
           onClick={() => {
             navigate({ ...search, page: 1, user: undefined })
             toolbarRef.current?.querySelector('input')?.focus()

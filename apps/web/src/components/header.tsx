@@ -13,7 +13,6 @@ import { useEffect, useRef } from 'react'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { UserMenu } from '@/features/auth/user-menu'
 import { postIndexOptions } from '@/features/posts/post-index'
-import { ProgressBar } from '@/features/posts/progress-bar'
 import { projectIndexOptions } from '@/features/projects/project-index'
 import { changeLocale, LOCALE_OPTIONS, SHORT_LOCALE_LABELS } from '@/lib/locales'
 import { HEADER_LINKS } from '@/lib/navigation'
@@ -203,7 +202,14 @@ export function Header(props: HeaderProps) {
             />
           </div>
         </div>
-        {reading && <ProgressBar />}
+        {reading && (
+          <div
+            id='reading-progress'
+            aria-hidden='true'
+            className='absolute inset-x-0 -bottom-px h-0.5 origin-left bg-orange'
+            style={{ transform: 'scaleX(var(--progress,0))' }}
+          />
+        )}
       </header>
     </>
   )

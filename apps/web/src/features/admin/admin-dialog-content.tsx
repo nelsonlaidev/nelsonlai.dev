@@ -16,7 +16,7 @@ export function AdminDialogContent(props: AdminDialogContentProps) {
     <DialogContent
       showCloseButton={false}
       className={cn(
-        'block translate-none overflow-y-auto overscroll-contain bg-background text-admin-lg leading-compact tracking-interface wrap-anywhere shadow-modal',
+        'block translate-none overflow-y-auto overscroll-contain bg-background text-[15px] leading-compact tracking-interface wrap-anywhere shadow-modal',
         'inset-0 m-auto h-fit max-h-[80dvh] w-[min(420px,92vw)] max-w-[calc(100%-36px)]! rounded-dialog border p-6.25',
       )}
     >

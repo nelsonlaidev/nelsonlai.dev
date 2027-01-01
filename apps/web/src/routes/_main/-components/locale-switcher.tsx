@@ -50,7 +50,7 @@ export function LocaleSwitcher() {
         <DropdownMenuRadioGroup
           ref={listRef}
           id={listId}
-          className='rounded-lg pb-1 pl-[1.7rem] shadow-locale-menu'
+          className='rounded-lg pb-1 pl-[1.7rem] shadow-[0_7px_28px_#0002,0_1px_3px_#0001]'
           aria-label={m.nav_change_language()}
           value={locale}
           onValueChange={changeLocale}

@@ -25,12 +25,12 @@ export function getUserColumns(): Array<Column<AdminUser>> {
             className='size-9.25 max-[821px]:size-8 max-[701px]:size-9'
           />
           <span className='min-w-0'>
-            <strong dir='auto' className='block truncate text-admin-lg font-semibold'>
+            <strong dir='auto' className='block truncate text-[15px] font-semibold'>
               {user.name}
             </strong>
             <small
               dir='auto'
-              className='mt-px block truncate text-admin-sm font-[425] text-copy max-[821px]:text-admin-xs max-[701px]:text-admin-sm'
+              className='mt-px block truncate text-[13px] font-[425] text-copy max-[821px]:text-[12px] max-[701px]:text-[13px]'
             >
               {user.email}
             </small>

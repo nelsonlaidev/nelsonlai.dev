@@ -68,7 +68,7 @@ export function AdminSidebar() {
                 {ADMIN_LINKS.map((link) => (
                   <SidebarMenuItem key={link.to}>
                     <SidebarMenuButton
-                      className='h-10.75 gap-3.25 rounded-control px-3.5 py-0 text-admin-lg leading-compact font-emphasis text-copy data-active:text-copy data-active:after:bg-orange [&_svg]:size-4.75!'
+                      className='h-10.75 gap-3.25 rounded-control px-3.5 py-0 text-[15px] leading-compact font-emphasis text-copy data-active:text-copy data-active:after:bg-orange [&_svg]:size-4.75!'
                       isActive={link.to === pathname || `${link.to}/` === pathname}
                       render={<Link to={link.to} />}
                       onClick={() => {
@@ -84,7 +84,7 @@ export function AdminSidebar() {
             </SidebarGroup>
           </SidebarContent>
           <SidebarFooter className='gap-0 px-4.25 py-0 max-[1121px]:px-2.75 max-[961px]:px-0'>
-            <div className='flex items-center justify-between gap-3 pb-3 text-admin-md max-[961px]:px-3 max-[961px]:py-2'>
+            <div className='flex items-center justify-between gap-3 pb-3 text-[14px] max-[961px]:px-3 max-[961px]:py-2'>
               <Dialog>
                 <DialogTrigger
                   aria-label={`${m.nav_change_language()} · ${SHORT_LOCALE_LABELS[locale]}`}
@@ -138,7 +138,7 @@ export function AdminSidebar() {
                 <p dir='auto' title={session?.user.name} className='line-clamp-2 font-strong wrap-anywhere'>
                   {session?.user.name}
                 </p>
-                <small className='block text-admin-sm font-[425] wrap-anywhere text-muted-foreground'>
+                <small className='block text-[13px] font-[425] wrap-anywhere text-muted-foreground'>
                   {m.admin_owner()}
                 </small>
               </div>

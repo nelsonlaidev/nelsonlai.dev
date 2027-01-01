@@ -117,16 +117,7 @@ Set `UMAMI_URL` to the instance's base URL and `UMAMI_WEBSITE_ID` to the site's 
 
 The production tracker needs only the public URL and website ID. Leave either unset to disable collection. The API token stays on the server. Umami automatically records pageviews. The [analytics filter](../apps/web/src/lib/analytics.ts) excludes private routes, including account, admin and unsubscribe pages, and strips private referrers. Hash changes and preview dialogs do not create pageviews.
 
-| Event                    | Trigger                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `github_click`           | Activate the footer source link. Social profiles and other repositories are excluded.       |
-| `instrument_interaction` | First NL–01 control action per homepage visit. Hovering and automatic updates do not count. |
-| `project_open`           | Open a project preview, change the previewed project or visit a project detail page.        |
-| `design_visit`           | Enter the design page, including a direct visit.                                            |
-
-Pageviews and custom events omit query parameters and fragments. External referrers include only the origin. No account ID is attached.
-
-To check a production build, use a test website ID and open the homepage in a fresh browser tab. Confirm one pageview and one `github_click` after activating the source link once. Repeat with the script blocked and verify that navigation still works. A click measures interest in the code. It cannot identify who starred a repository.
+Pageviews omit query parameters and fragments. External referrers include only the origin. No account ID is attached.
 
 ## Anonymous requests
 
