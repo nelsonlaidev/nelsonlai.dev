@@ -4,6 +4,7 @@ import { Dialog, DialogTrigger } from '@nelsonlaidev/ui/components/dialog'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useRouter, useSearch } from '@tanstack/react-router'
 import { ChevronRightIcon, MessageSquareIcon, MessagesSquareIcon } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
@@ -25,6 +26,17 @@ export function AdminRecentActivity() {
   const router = useRouter()
   const filter = search.filter ?? 'all'
   const activities = query.data?.activities
+  const [now, setNow] = useState(Date.now)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now())
+    }, 60_000)
+    return () => {
+      clearInterval(timer)
+    }
+  }, [])
+
   const labels = {
     all: m.admin_all,
     comments: m.admin_dashboard_stats_comments,
@@ -74,6 +86,7 @@ export function AdminRecentActivity() {
           <ActivityItem
             key={activity.type + activity.id}
             activity={activity}
+            now={now}
             postTitle={
               activity.type === 'comment' ? posts?.find((post) => post.slug === activity.postSlug)?.title : undefined
             }
@@ -84,13 +97,31 @@ export function AdminRecentActivity() {
   )
 }
 
-function ActivityItem(props: { activity: AdminRecentActivityOutput['activities'][number]; postTitle?: string }) {
+function formatActivityTime(date: Date, now: number) {
+  const seconds = (date.getTime() - now) / 1000
+  const age = Math.abs(seconds)
+  if (age > 30 * 86_400) return null
+
+  const format = new Intl.RelativeTimeFormat(getLocale(), { numeric: age < 60 ? 'auto' : 'always' })
+  if (age < 60) return format.format(Math.round(seconds), 'second')
+  if (age < 3600) return format.format(Math.round(seconds / 60), 'minute')
+  if (age < 86_400) return format.format(Math.round(seconds / 3600), 'hour')
+  if (age < 604_800) return format.format(Math.round(seconds / 86_400), 'day')
+  return format.format(Math.round(seconds / 604_800), 'week')
+}
+
+function ActivityItem(props: {
+  now: number
+  activity: AdminRecentActivityOutput['activities'][number]
+  postTitle?: string
+}) {
   const { activity } = props
   const { user } = activity
   const name = user ? guestbookAuthorName(user.id, user.name) : m.common_labels_deleted_user()
   const timestamp = activity.createdAt.toISOString()
-  const absolute = useFormattedDate(activity.createdAt) ?? timestamp.slice(0, 10)
-  const time = useFormattedDate(activity.createdAt, { relative: true, threshold: 30 })
+  const localDate = useFormattedDate(activity.createdAt)
+  const absolute = localDate ?? timestamp.slice(0, 10)
+  const time = localDate && formatActivityTime(activity.createdAt, props.now)
   const source = activity.type === 'comment' ? (props.postTitle ?? activity.postSlug) : m.nav_guestbook()
   const avatar = (
     <UserAvatar

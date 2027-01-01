@@ -155,7 +155,7 @@ function CommentItem(props: CommentItemProps) {
   const session = authClient.useSession()
   const queryClient = useQueryClient()
   const canDelete = !comment.isDeleted && session.data?.user.id === comment.userId
-  const formattedDate = useFormattedDate(comment.createdAt, { formatName: 'long' })
+  const formattedDate = useFormattedDate(comment.createdAt, 'long')
   const highlighted = comment.id === (highlightedReplyId ?? highlightedCommentId)
   const elementRef = useRef<HTMLDivElement>(null)
   const reducedMotion = useReducedMotion()

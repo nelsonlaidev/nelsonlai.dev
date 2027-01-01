@@ -2,7 +2,6 @@ import '@fontsource-variable/geist/wght.css'
 import '@fontsource-variable/geist-mono/wght.css'
 
 import type { QueryClient } from '@tanstack/react-query'
-import type { Formats } from 'use-intl'
 import type { FileRoutesById } from '@/routeTree.gen'
 
 import geistLatinFont from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url'
@@ -19,7 +18,6 @@ import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools'
 import { createRootRouteWithContext, HeadContent, Scripts, useRouterState } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { useMemo } from 'react'
-import { IntlProvider } from 'use-intl'
 
 import { ManualCopyDialog } from '@/components/clipboard'
 import { MainLayout } from '@/components/main-layout'
@@ -42,13 +40,6 @@ type RouterContext = {
 
 // Admin content and email previews can use either script regardless of the interface language.
 const multilingualRoutes = new Set<keyof FileRoutesById>(['/admin', '/emails/'])
-
-const INTL_FORMATS = {
-  dateTime: {
-    short: { year: 'numeric', month: 'short', day: 'numeric' },
-    long: { dateStyle: 'medium', timeStyle: 'short' },
-  },
-} satisfies Formats
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   headers: () => ({
@@ -163,13 +154,11 @@ function RootDocument(props: RootDocumentProps) {
       <body>
         <ThemeProvider defaultTheme='light'>
           <UIProvider translations={translations}>
-            <IntlProvider locale={locale} formats={INTL_FORMATS}>
-              <TooltipProvider>{children}</TooltipProvider>
-              {pendingHref && <NavigationSpinner key={pendingHref} />}
-              <ManualCopyDialog />
-              <Toaster timeout={4000} limit={3} />
-              <SignOutNotice />
-            </IntlProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+            {pendingHref && <NavigationSpinner key={pendingHref} />}
+            <ManualCopyDialog />
+            <Toaster timeout={4000} limit={3} />
+            <SignOutNotice />
           </UIProvider>
         </ThemeProvider>
         <TanStackDevtools

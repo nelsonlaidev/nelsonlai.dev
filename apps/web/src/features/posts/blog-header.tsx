@@ -5,8 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarIcon, ClockIcon, EyeIcon, HeartIcon, HistoryIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import { useFormatter } from 'use-intl'
 
+import { formatDate } from '@/lib/format-date'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
@@ -23,8 +23,8 @@ export function BlogHeader(props: BlogHeaderProps) {
   const { post, likes } = props
   const edition = postEdition(post)
   const { date, label, color } = edition
-  const format = useFormatter()
-  const updated = format.dateTime(new Date(post.updatedAt), 'short', { timeZone: 'Asia/Hong_Kong' })
+  const numbers = new Intl.NumberFormat(getLocale())
+  const updated = formatDate(new Date(post.updatedAt), 'short', 'Asia/Hong_Kong')
   const queryClient = useQueryClient()
   const lastIncrementedSlugRef = useRef<string | undefined>(undefined)
   const mutation = useMutation(
@@ -97,12 +97,12 @@ export function BlogHeader(props: BlogHeaderProps) {
             <span>
               <EyeIcon aria-hidden='true' />
               <span className='sr-only'>{m.admin_dashboard_stats_views()} </span>
-              {data ? format.number(data.views) : '—'}
+              {data ? numbers.format(data.views) : '—'}
             </span>
             <span>
               <HeartIcon aria-hidden='true' />
               <span className='sr-only'>{m.admin_dashboard_stats_likes()} </span>
-              {totalLikes === undefined ? '—' : format.number(totalLikes)}
+              {totalLikes === undefined ? '—' : numbers.format(totalLikes)}
             </span>
           </span>
         </div>

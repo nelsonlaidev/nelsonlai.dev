@@ -1,7 +1,6 @@
 import { UIProvider } from '@nelsonlaidev/ui/components/ui-provider'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
-import { IntlProvider } from 'use-intl'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { ActiveSessions } from '@/features/account/active-sessions'
@@ -39,7 +38,6 @@ vi.mock('@/lib/auth-client', () => ({
   authClient: { signOut: fixture.signOut },
 }))
 
-vi.mock('@/hooks/use-formatted-date', () => ({ useFormattedDate: () => 'Fixture date' }))
 vi.mock('@nelsonlaidev/ui/components/toast', () => ({ toast: { add: fixture.toast } }))
 
 vi.mock('@/lib/orpc-client', async () => {
@@ -62,20 +60,18 @@ function setup() {
 
   function Wrapper(props: ChildrenProps) {
     return (
-      <IntlProvider locale='en'>
-        <UIProvider
-          translations={{
-            loading: m.common_aria_labels_loading(),
-            close: m.common_labels_close(),
-            treeView: m.common_aria_labels_tree_view(),
-            sidebarTitle: m.admin_sidebar_title(),
-            sidebarDescription: m.admin_sidebar_description(),
-            toggleSidebar: m.common_aria_labels_toggle_sidebar(),
-          }}
-        >
-          <QueryClientProvider client={client}>{props.children}</QueryClientProvider>
-        </UIProvider>
-      </IntlProvider>
+      <UIProvider
+        translations={{
+          loading: m.common_aria_labels_loading(),
+          close: m.common_labels_close(),
+          treeView: m.common_aria_labels_tree_view(),
+          sidebarTitle: m.admin_sidebar_title(),
+          sidebarDescription: m.admin_sidebar_description(),
+          toggleSidebar: m.common_aria_labels_toggle_sidebar(),
+        }}
+      >
+        <QueryClientProvider client={client}>{props.children}</QueryClientProvider>
+      </UIProvider>
     )
   }
 

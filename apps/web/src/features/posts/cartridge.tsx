@@ -2,8 +2,8 @@ import type { PostSummary } from './types'
 
 import { cartridgeColors } from '@nelsonlaidev/devices/nl02'
 
+import { formatDate } from '@/lib/format-date'
 import { m } from '@/paraglide/messages'
-import { getLocale } from '@/paraglide/runtime'
 
 const labels = { testing: m.blog_testing, design: m.blog_design, dev: m.blog_dev, notes: m.blog_notes }
 
@@ -20,12 +20,7 @@ export function postEdition(post: PostSummary) {
       .map((line) => line.trim())
       .filter(Boolean)
   const stamp = stampFormat.format(new Date(post.publishedAt)).replaceAll('-', '.')
-  const date = new Intl.DateTimeFormat(getLocale(), {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'Asia/Hong_Kong',
-  }).format(new Date(post.publishedAt))
+  const date = formatDate(new Date(post.publishedAt), 'short', 'Asia/Hong_Kong')
 
   return {
     topic,

@@ -12,12 +12,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Bowser from 'bowser'
 import { BotIcon, InfoIcon, MonitorIcon, SmartphoneIcon, TabletIcon, TvIcon } from 'lucide-react'
 import { useId, useMemo } from 'react'
-import { useFormatter } from 'use-intl'
 
 import { LoadingStatus } from '@/components/loading-status'
 import { signInDialogHandle } from '@/features/auth/sign-in-dialog'
 import { useSignOut } from '@/features/auth/use-sign-out'
 import { useFormattedDate } from '@/hooks/use-formatted-date'
+import { formatDate } from '@/lib/format-date'
 import { getRequestErrorMessage } from '@/lib/get-request-error-message'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
@@ -157,10 +157,7 @@ function SessionCard(props: SessionCardProps) {
   const descriptionId = useId()
   const parsed = useMemo(() => (session.userAgent ? Bowser.parse(session.userAgent) : undefined), [session.userAgent])
   const PlatformIcon = PLATFORM_ICONS[parsed?.platform.type ?? 'desktop'] ?? MonitorIcon
-  const format = useFormatter()
-  const lastActive =
-    useFormattedDate(session.updatedAt, { formatName: 'long' }) ??
-    format.dateTime(session.updatedAt, 'long', { timeZone: 'UTC' })
+  const lastActive = useFormattedDate(session.updatedAt, 'long') ?? formatDate(session.updatedAt, 'long', 'UTC')
 
   return (
     <Card>

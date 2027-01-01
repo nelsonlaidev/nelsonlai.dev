@@ -31,7 +31,7 @@ export function Message(props: { message: GuestbookMessage; session: Session | n
   const { id, body, createdAt, user, reply, viewerOwnsMessage } = message
   const name = guestbookAuthorName(user.id, user.name)
   const isAdmin = session?.user.role === 'admin'
-  const date = useFormattedDate(createdAt, { formatName: 'long' })
+  const date = useFormattedDate(createdAt, 'long')
   const client = useQueryClient()
   const drafts = use(ReplyDraftContext)
   const replying = drafts?.active?.id === id

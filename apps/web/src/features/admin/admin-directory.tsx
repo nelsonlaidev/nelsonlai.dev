@@ -15,6 +15,7 @@ import { LoadingStatus } from '@/components/loading-status'
 import { QueryErrorMessage } from '@/components/query-error-message'
 import { UserAvatar } from '@/components/user-avatar'
 import { postIndexOptions } from '@/features/posts/post-index'
+import { formatDate } from '@/lib/format-date'
 import { orpc } from '@/lib/orpc-client'
 import { m } from '@/paraglide/messages'
 import { getLocale } from '@/paraglide/runtime'
@@ -125,10 +126,6 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   const author = comments.data?.author?.id === search.user ? comments.data?.author : undefined
   const filtered = Boolean(search.open) || query.length > 0 || Boolean(search.user) || tab !== 'all' || scope !== 'all'
   const maximum = Math.max(1, ...(totals.data?.days.map((day) => day.value) ?? []))
-  const dates = useMemo(
-    () => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' }),
-    [locale],
-  )
 
   const userColumns = useMemo(() => getUserColumns(), [])
   const commentColumns = useMemo(() => getCommentColumns(titles), [titles])
@@ -196,7 +193,7 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
           </span>
           <div className='flex h-[clamp(30px,2.8vw,42px)] w-full items-end gap-[3.5%]'>
             {totals.data?.days.map(({ date, value }) => {
-              const label = `${dates.format(new Date(date))} · ${value.toLocaleString(locale)}`
+              const label = `${formatDate(new Date(date), 'short', 'UTC')} · ${value.toLocaleString(locale)}`
 
               return (
                 <span
