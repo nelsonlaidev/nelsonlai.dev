@@ -1,4 +1,3 @@
-import type { OnChangeFn, PaginationState } from '@tanstack/react-table'
 import type * as z from 'zod'
 import type { DirectorySearchSchema } from '@/schemas/admin'
 import type { DirectoryEntry } from './types'
@@ -24,6 +23,7 @@ import { directoryPageSizes, directoryTabs } from '@/schemas/admin'
 import { DirectoryDetails } from './directory-details'
 import { AdminDataTable } from './tables/admin-data-table'
 import { getCommentColumns } from './tables/comment-columns'
+import { TablePagination } from './tables/table-pagination'
 import { getUserColumns } from './tables/user-columns'
 
 type Search = z.infer<typeof DirectorySearchSchema>
@@ -39,7 +39,6 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<DirectoryEntry | null>(null)
   const { tab = 'all', scope = 'all', page = 1, limit = directoryPageSizes[0], order = 'new' } = search
-  const pagination = { pageIndex: page - 1, pageSize: limit }
 
   const route = users ? '/admin/users' : '/admin/comments'
   const navigate = useCallback(
@@ -48,13 +47,6 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
     },
     [router, route],
   )
-
-  const onPaginationChange: OnChangeFn<PaginationState> = (update) => {
-    const next = typeof update === 'function' ? update(pagination) : update
-    const size = directoryPageSizes.find((value) => value === next.pageSize) ?? directoryPageSizes[0]
-    paginatingRef.current = true
-    navigate({ ...search, limit: size, page: size === limit ? next.pageIndex + 1 : 1 })
-  }
 
   const applySearch = useEffectEvent((value: string) => {
     if (value === query) return
@@ -132,11 +124,6 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
   const tableProps = {
     onClear: filtered ? clearFilters : undefined,
     onOpen: setSelected,
-    totalCount: data?.totalCount ?? 0,
-    pageCount,
-    pagination,
-    onPaginationChange,
-    isFetching,
   }
 
   function clearFilters() {
@@ -298,26 +285,40 @@ export function AdminDirectory(props: { users: boolean; search: Search }) {
         />
       )}
       {directory.isPending && <LoadingStatus />}
-      {data &&
-        ('users' in data ? (
-          <AdminDataTable
-            {...tableProps}
-            data={data.users}
-            columns={userColumns}
-            detailLabel={m.admin_user_info()}
-            label={m.common_labels_users()}
-            emptyMessage={m.admin_users_table_empty()}
+      {data && (
+        <div className='flex min-w-0 flex-col gap-4.75' aria-busy={isFetching}>
+          {'users' in data ? (
+            <AdminDataTable
+              {...tableProps}
+              data={data.users}
+              columns={userColumns}
+              detailLabel={m.admin_user_info()}
+              label={m.common_labels_users()}
+              emptyMessage={m.admin_users_table_empty()}
+            />
+          ) : (
+            <AdminDataTable
+              {...tableProps}
+              data={data.comments}
+              columns={commentColumns}
+              detailLabel={m.admin_comment_info()}
+              label={m.admin_dashboard_stats_comments()}
+              emptyMessage={m.admin_comments_table_empty()}
+            />
+          )}
+          <TablePagination
+            page={page}
+            limit={limit}
+            pageCount={pageCount}
+            totalCount={data.totalCount}
+            disabled={isFetching}
+            onPageChange={(nextPage, nextLimit = limit) => {
+              paginatingRef.current = true
+              navigate({ ...search, page: nextPage, limit: nextLimit })
+            }}
           />
-        ) : (
-          <AdminDataTable
-            {...tableProps}
-            data={data.comments}
-            columns={commentColumns}
-            detailLabel={m.admin_comment_info()}
-            label={m.admin_dashboard_stats_comments()}
-            emptyMessage={m.admin_comments_table_empty()}
-          />
-        ))}
+        </div>
+      )}
 
       {entry && (
         <DirectoryDetails

@@ -1,6 +1,5 @@
-import type { ColumnDef } from '@tanstack/react-table'
 import type { AdminComment } from '../types'
-import type { features } from './table-features'
+import type { Column } from './admin-data-table'
 
 import { Link } from '@tanstack/react-router'
 import { ReplyIcon } from 'lucide-react'
@@ -12,13 +11,13 @@ import { m } from '@/paraglide/messages'
 import { DirectoryStatus } from '../directory-status'
 import { FormattedDateCell } from './formatted-date-cell'
 
-export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<typeof features, AdminComment>> {
+export function getCommentColumns(titles: Map<string, string>): Array<Column<AdminComment>> {
   return [
     {
-      accessorKey: 'userId',
+      id: 'userId',
       header: m.admin_comments_table_comment(),
-      cell: ({ row }) => {
-        const { user } = row.original
+      cell: (comment) => {
+        const { user } = comment
         const userName = user?.name ?? m.common_labels_deleted_user()
 
         return (
@@ -33,7 +32,7 @@ export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<
             />
             <span className='min-w-0'>
               <strong dir='auto' className='block truncate text-admin-lg font-semibold'>
-                {row.original.parentId && (
+                {comment.parentId && (
                   <>
                     <span className='sr-only'>{m.admin_reply()}</span>
                     <ReplyIcon aria-hidden='true' className='mr-1.5 inline size-4 align-[-2px] text-copy' />
@@ -45,7 +44,7 @@ export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<
                 dir='auto'
                 className='mt-0.75 block truncate text-admin-md font-[425] text-copy max-[701px]:line-clamp-2 max-[701px]:whitespace-normal'
               >
-                {row.original.body || m.admin_deleted()}
+                {comment.body || m.admin_deleted()}
               </span>
             </span>
           </span>
@@ -53,28 +52,28 @@ export function getCommentColumns(titles: Map<string, string>): Array<ColumnDef<
       },
     },
     {
-      accessorKey: 'postSlug',
+      id: 'postSlug',
       header: m.admin_comments_table_post(),
-      cell: ({ row }) => (
+      cell: (comment) => (
         <Link
           to='/blog/$slug'
-          params={{ slug: row.original.postSlug }}
-          search={getCommentLinkParams(row.original)}
+          params={{ slug: comment.postSlug }}
+          search={getCommentLinkParams(comment)}
           className='relative z-1 text-foreground underline-offset-4 hover:underline'
         >
-          {titles.get(row.original.postSlug) ?? row.original.postSlug}
+          {titles.get(comment.postSlug) ?? comment.postSlug}
         </Link>
       ),
     },
     {
-      accessorKey: 'isDeleted',
+      id: 'isDeleted',
       header: m.admin_status(),
-      cell: ({ row }) => <DirectoryStatus account={false} flagged={row.original.isDeleted} />,
+      cell: (comment) => <DirectoryStatus account={false} flagged={comment.isDeleted} />,
     },
     {
-      accessorKey: 'createdAt',
+      id: 'createdAt',
       header: m.admin_comments_table_created_at(),
-      cell: ({ row }) => <FormattedDateCell date={row.original.createdAt} />,
+      cell: (comment) => <FormattedDateCell date={comment.createdAt} />,
     },
   ]
 }
