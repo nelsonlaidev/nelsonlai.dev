@@ -8,6 +8,11 @@
     "build": {
       "dependsOn": ["^build"]
     },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["*"]
+    },
     "@nelsonlaidev/status#build": {
       "dependsOn": ["^build", "env:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
@@ -46,6 +51,9 @@
         "GOOGLE_CLIENT_ID",
         "RESEND_FROM_EMAIL",
         "SENTRY_DSN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT",
+        "SENTRY_URL",
         "SITE_URL",
         "SPOTIFY_CLIENT_ID",
         "UMAMI_URL",
@@ -63,6 +71,7 @@
         "JWT_SECRET",
         "NELSONLAI_API_KEY",
         "RESEND_API_KEY",
+        "SENTRY_AUTH_TOKEN",
         "SPOTIFY_CLIENT_SECRET",
         "SPOTIFY_REFRESH_TOKEN",
         "UPSTASH_REDIS_REST_TOKEN",

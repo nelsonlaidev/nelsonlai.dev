@@ -24,6 +24,7 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "spellcheck": "cspell lint --no-progress",
+    "start": "turbo run start",
     "status:build": "turbo run build --filter=@nelsonlaidev/status",
     "status:dev": "turbo run status:dev --filter=@nelsonlaidev/status",
     "tegami": "pnpm --filter @nelsonlaidev/scripts tegami",

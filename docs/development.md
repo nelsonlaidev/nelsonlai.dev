@@ -66,12 +66,6 @@ techstack:
 
 Use the same filename in each locale directory. Translate `title` and `description` and set `updatedAt` for that edition.
 
-## Container builds
-
-Docker and local builds use `git rev-parse --verify HEAD` unless you supply a full `GIT_COMMIT_SHA` as a build argument or environment variable. Docker only needs HEAD and refs from the checkout. Sentry and source map uploads use the full SHA. Open Graph image URLs use the first 12 characters. Without a SHA, image URLs omit the version and source map uploads require an explicit SHA.
-
-The Docker build expects a temporary repository-root `.env` supplied by the build environment. The development file in `apps/web` is excluded from the build context. Use the web schema to supply the public site URL and any enabled public analytics settings. Supply runtime credentials separately at deployment. Keep the root file out of version control, use a trusted builder and pass the optional source map token through the existing BuildKit secret.
-
 ## Verify changes
 
 Run `pnpm build` before `pnpm typecheck` to generate the application types. Run `pnpm format:check`, `pnpm lint`, `pnpm --filter @nelsonlaidev/scripts readme:check`, and `pnpm test:unit` from the root. For the full CI checks, also run `pnpm spellcheck`, `pnpm i18n:check`, and `pnpm knip`. Check the translation output for incomplete usage analysis before deleting keys.

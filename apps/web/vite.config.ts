@@ -26,7 +26,11 @@ const config = defineConfig({
     __SENTRY_RELEASE__: JSON.stringify(commitSha ?? ''),
   },
   environments: {
-    client: { build: { sourcemap: 'hidden', license: { fileName: 'third-party-licenses.txt' } } },
+    client: {
+      build: {
+        license: { fileName: 'third-party-licenses.txt' },
+      },
+    },
   },
   build: {
     // The content security policy blocks data URLs for fonts and images.
@@ -73,8 +77,6 @@ const config = defineConfig({
       buildTimeInstrumentation: false,
       telemetry: false,
       release: { name: commitSha, create: false, finalize: false },
-      // Keep maps for the deployment step; uploads must not run inside the Turbo cache.
-      sourcemaps: { upload: false, delete: false },
     }),
   ],
 })

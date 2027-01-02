@@ -9,6 +9,7 @@
     "env:check": "varlock load",
     "env:generate": "varlock codegen",
     "preview": "vite preview --port 3001",
+    "start": "varlock run -- node .output/server/index.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
