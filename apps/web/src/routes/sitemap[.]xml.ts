@@ -17,7 +17,7 @@ export const Route = createFileRoute('/sitemap.xml')({
 
           return [
             { pathname: '/' as const, priority: 1, frequency: EnumChangefreq.MONTHLY, updatedAt: undefined },
-            ...(['/brand', '/design'] as const).map((pathname) => ({
+            ...(['/brand', '/devices'] as const).map((pathname) => ({
               pathname,
               priority: 0.5,
               frequency: EnumChangefreq.MONTHLY,

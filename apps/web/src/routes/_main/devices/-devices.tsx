@@ -93,7 +93,7 @@ export function DesignDevices(props: { panel: PanelState }) {
   )
 
   return (
-    <div className='grid grid-cols-4 gap-x-[1.35rem] gap-y-8 *:min-w-0 *:rounded-[12px] max-[971px]:grid-cols-2 max-[761px]:gap-x-[.85rem] max-[761px]:gap-y-[1.8rem]'>
+    <div className='grid grid-cols-4 gap-x-[1.35rem] gap-y-8 *:min-w-0 *:rounded-[12px] max-[971px]:grid-cols-2 max-[761px]:gap-x-[.85rem] max-[761px]:gap-y-[1.8rem] [&_code]:font-mono [&_code]:text-[.875rem]/compact [&_code]:font-normal [&_code]:tracking-[-.035em] [&_code]:text-muted-foreground'>
       {navigationDevices.map((link) => {
         const { art } = link
         return (

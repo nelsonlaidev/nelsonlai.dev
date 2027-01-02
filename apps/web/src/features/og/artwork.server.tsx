@@ -214,7 +214,7 @@ function brandArtwork() {
   )
 }
 
-async function designArtwork() {
+async function devicesArtwork() {
   const {
     size: [width, height],
     dial,
@@ -465,8 +465,8 @@ export async function pageArtwork(path: string) {
     case 'brand': {
       return brandArtwork()
     }
-    case 'design': {
-      return designArtwork()
+    case 'devices': {
+      return devicesArtwork()
     }
     case 'emails': {
       return emailsArtwork()

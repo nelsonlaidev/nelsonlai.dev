@@ -19,7 +19,7 @@ export const devices = {
   nl08: { ...artwork.nl08, to: '/404', label: m.receiver_title },
   nl09: { ...artwork.nl09, to: '/admin', label: m.design_admin },
   nl10: { ...artwork.nl10, to: '/emails', label: m.design_printer },
-  nl11: { ...artwork.nl11, to: '/design', hash: 'components', label: m.design_panel_panel },
+  nl11: { ...artwork.nl11, to: '/devices', hash: 'components', label: m.design_panel_panel },
   nl12: { ...artwork.nl12, href: SITE.status, label: m.design_signal_monitor },
 } as const satisfies {
   [Id in DeviceId]: (typeof artwork)[Id] & { label: () => string } & DeviceDestination

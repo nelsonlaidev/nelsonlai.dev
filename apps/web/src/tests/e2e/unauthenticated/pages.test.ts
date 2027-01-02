@@ -85,9 +85,7 @@ test.describe('brand', () => {
         expect(bytes.byteLength).toBeGreaterThan(0)
       }),
     )
-    await main.getByRole('link', { name: en.nav_design }).click()
-    await expect(page).toHaveURL('/design')
-    await expect(page.getByRole('button', { name: en.design_tokens })).toBeEnabled()
+    await expect(main.getByRole('link', { name: en.nav_design })).toHaveAttribute('href', 'https://ui.nelsonlai.dev')
   })
 })
 

@@ -1,5 +1,3 @@
-import en from '@messages/en.json' with { type: 'json' }
-
 import { COMMENT_SUBMIT_AND_VIEW_POST_SLUG } from '../fixtures/posts'
 import { expect, test } from '../fixtures/test'
 import { a11y } from '../utils/a11y'
@@ -11,6 +9,7 @@ const pages = [
   `/blog/${COMMENT_SUBMIT_AND_VIEW_POST_SLUG}`,
   '/brand',
   '/dashboard',
+  '/devices',
   '/emails',
   '/guestbook',
   '/privacy',
@@ -44,15 +43,6 @@ for (const viewport of [
           await a11y({ page })
         })
       }
-
-      test('/design', async ({ page }) => {
-        await page.goto('/design')
-        await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
-        const tokens = page.getByRole('button', { name: en.design_tokens })
-        await expect(tokens).toBeEnabled()
-        await expect(tokens).toHaveCSS('opacity', '1')
-        await a11y({ page })
-      })
     })
   }
 }

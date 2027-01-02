@@ -157,7 +157,10 @@ export function Footer() {
             <Link to='/uses'>{m.nav_uses()}</Link>
             <Link to='/dashboard'>{m.nav_dashboard()}</Link>
             <Link to='/brand'>{m.nav_brand()}</Link>
-            <Link to='/design'>{m.nav_design()}</Link>
+            <Link to='/devices'>{m.design_devices()}</Link>
+            <ExternalLink href={SITE.designSystem} className='gap-1'>
+              {m.nav_design()} <ExternalLinkArrow className='size-3.5' />
+            </ExternalLink>
           </div>
 
           <div>

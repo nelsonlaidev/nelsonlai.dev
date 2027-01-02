@@ -112,7 +112,7 @@ export function Card(props: {
           stroke='#949492'
           strokeWidth='2'
         />
-        {id !== 'brand' && id !== 'design' && id !== 'emails' && (
+        {id !== 'brand' && id !== 'devices' && id !== 'emails' && (
           <ellipse cx='922' cy='468' rx='235' ry='46' fill='url(#shadow)' />
         )}
         {Array.from({ length: 40 }, (_, i) => (

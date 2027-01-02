@@ -52,7 +52,7 @@ test('serves a sitemap with every public URL and its metadata', async ({ request
 
   for (const locale of locales) {
     expect(entries.get(getLocalizedUrl('/', locale))?.priority).toBe(1)
-    for (const path of ['/brand', '/design'] as const)
+    for (const path of ['/brand', '/devices'] as const)
       expect(entries.get(getLocalizedUrl(path, locale))).toMatchObject({ priority: 0.5, frequency: 'monthly' })
     for (const path of ['/about', '/blog', '/projects'] as const)
       expect(entries.get(getLocalizedUrl(path, locale))?.priority).toBeCloseTo(0.8, 8)

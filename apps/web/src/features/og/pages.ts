@@ -17,7 +17,12 @@ export function sharePages(locale: Locale) {
       title: m.nav_brand({}, { locale }),
       description: m.brand_description({}, { locale }),
     },
-    { id: 'design', path: '/design', title: m.nav_design({}, { locale }), description: m.design_intro({}, { locale }) },
+    {
+      id: 'devices',
+      path: '/devices',
+      title: m.design_devices({}, { locale }),
+      description: m.design_intro({}, { locale }),
+    },
     {
       id: 'emails',
       path: '/emails',

@@ -1,9 +1,10 @@
 import type { Locale } from '@/paraglide/runtime'
 
 import { cn } from '@nelsonlaidev/ui/cn'
+import { ExternalLink } from '@nelsonlaidev/ui/components/external-link'
 import { Logo } from '@nelsonlaidev/ui/components/logo'
 import { ResponsiveSelect } from '@nelsonlaidev/ui/components/select'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ExternalLinkIcon } from 'lucide-react'
 
 import { primaryActionStyle } from '@/components/action-styles'
@@ -17,6 +18,7 @@ import { createJsonLdWebPage } from '@/lib/json-ld'
 import { LOCALE_OPTIONS } from '@/lib/locales'
 import { getOgImagePath } from '@/lib/og'
 import { createSeoHead, socialTitle } from '@/lib/seo'
+import { SITE } from '@/lib/site'
 import { m } from '@/paraglide/messages'
 import { baseLocale, getLocale, isLocale, localizeHref } from '@/paraglide/runtime'
 
@@ -258,12 +260,12 @@ function BrandPage() {
       </div>
       <div className='mt-[clamp(40px,4.2vw,64px)] mb-[1.6rem] flex flex-wrap items-center justify-between gap-3 border-t pt-[2.6rem] max-[641px]:mb-[1.1rem] max-[641px]:pt-8'>
         <h2 className={cn(infoHeading, 'mr-auto max-[641px]:text-[1.5rem] max-[481px]:w-full')}>{m.common_assets()}</h2>
-        <Link
-          to='/design'
+        <ExternalLink
+          href={SITE.designSystem}
           className='flex items-center gap-1.5 text-[.92rem] font-emphasis underline-offset-4 hover:underline max-[641px]:-my-2 max-[641px]:min-h-11'
         >
           {m.nav_design()} <ExternalLinkIcon aria-hidden='true' className='size-4' />
-        </Link>
+        </ExternalLink>
       </div>
       <div className='grid gap-[1.6rem] max-[641px]:gap-6 min-[641px]:max-[1101px]:gap-4 min-[901px]:grid-cols-3'>
         {[

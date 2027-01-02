@@ -28,7 +28,7 @@ The enclosure is a Blender render. The screen is a canvas, and the controls are 
 
 I named my design system [Detent](packages/ui/) after the little click you feel as a dial settles into place. On NL–01, each step selects one project or one city, whether you drag the dial or use the arrow keys.
 
-[![Six instruments for the home page, blog, guestbook, dashboard, about page and desk](.github/images/collection.webp)](https://nelsonlai.dev/design)
+[![Six instruments for the home page, blog, guestbook, dashboard, about page and desk](.github/images/collection.webp)](https://nelsonlai.dev/devices)
 
 Each page has its own way to explore. The blog uses cartridges, the guestbook has a message display, and the About page tells my story through miniature scenes.
 

@@ -149,30 +149,6 @@
 }
 
 #components {
-  & [data-tone] {
-    --tone: var(--copy);
-    font: 540 0.875rem/1.45 var(--font-sans);
-    padding: 4px 10px;
-    min-height: auto;
-    border: none;
-    gap: 0.5em;
-    color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 9%, var(--background));
-
-    &[data-tone='info'] {
-      --tone: var(--info);
-    }
-    &[data-tone='success'] {
-      --tone: var(--positive);
-    }
-    &[data-tone='warning'] {
-      --tone: var(--warning);
-    }
-    &[data-tone='danger'] {
-      --tone: var(--destructive);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     & *,
     & *::after {
@@ -182,41 +158,11 @@
   }
 
   @media (forced-colors: active) {
-    & :is([data-slot='button'], [data-tone], button[aria-pressed='true']) {
+    & :is([data-slot='button'], button[aria-pressed='true']) {
       border: 1px solid ButtonText;
     }
     & [aria-pressed='true'] {
       outline: 2px solid Highlight;
-    }
-  }
-}
-
-#components progress {
-  appearance: none;
-  background: var(--muted);
-  border: 0;
-
-  &::-webkit-progress-bar {
-    background: var(--muted);
-  }
-
-  &::-webkit-progress-value {
-    background: var(--foreground);
-  }
-
-  &::-moz-progress-bar {
-    background: var(--foreground);
-  }
-
-  &:indeterminate {
-    background: linear-gradient(90deg, var(--muted) 30%, var(--orange) 50%, var(--muted) 70%) 0 0 / 300% 100%;
-
-    &::-webkit-progress-bar {
-      background: transparent;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      animation: metric-pending 1.4s ease-in-out reverse infinite;
     }
   }
 }

@@ -9,7 +9,7 @@ for (const viewport of [
     test.describe(`${viewport.width}px · ${theme}`, () => {
       test.use({ viewport, colorScheme: theme })
 
-      for (const route of ['blog', 'projects', 'design']) {
+      for (const route of ['blog', 'projects', 'devices']) {
         test(`/${route}`, async ({ page }) => {
           await page.addInitScript((mode) => {
             localStorage.setItem('theme', mode)

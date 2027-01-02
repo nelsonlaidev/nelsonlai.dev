@@ -20,6 +20,7 @@ import { Route as MainAboutRouteImport } from './routes/_main/about'
 import { Route as MainAccountRouteRouteImport } from './routes/_main/account/route'
 import { Route as MainBrandRouteImport } from './routes/_main/brand'
 import { Route as MainDashboardRouteImport } from './routes/_main/dashboard'
+import { Route as MainDesignRouteImport } from './routes/_main/design'
 import { Route as MainGuestbookRouteImport } from './routes/_main/guestbook'
 import { Route as MainPrivacyRouteImport } from './routes/_main/privacy'
 import { Route as MainTermsRouteImport } from './routes/_main/terms'
@@ -35,7 +36,7 @@ import { Route as MainAccountSessionsRouteImport } from './routes/_main/account/
 import { Route as MainAccountSettingsRouteImport } from './routes/_main/account/settings'
 import { Route as MainBlogIndexRouteImport } from './routes/_main/blog/index'
 import { Route as MainBlogSlugRouteImport } from './routes/_main/blog/$slug'
-import { Route as MainDesignIndexRouteImport } from './routes/_main/design/index'
+import { Route as MainDevicesIndexRouteImport } from './routes/_main/devices/index'
 import { Route as MainProjectsIndexRouteImport } from './routes/_main/projects/index'
 import { Route as MainProjectsSlugRouteImport } from './routes/_main/projects/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -94,6 +95,11 @@ const MainBrandRoute = MainBrandRouteImport.update({
 const MainDashboardRoute = MainDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => MainRouteRoute,
+} as any)
+const MainDesignRoute = MainDesignRouteImport.update({
+  id: '/design',
+  path: '/design',
   getParentRoute: () => MainRouteRoute,
 } as any)
 const MainGuestbookRoute = MainGuestbookRouteImport.update({
@@ -171,9 +177,9 @@ const MainBlogSlugRoute = MainBlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => MainRouteRoute,
 } as any)
-const MainDesignIndexRoute = MainDesignIndexRouteImport.update({
-  id: '/design/',
-  path: '/design/',
+const MainDevicesIndexRoute = MainDevicesIndexRouteImport.update({
+  id: '/devices/',
+  path: '/devices/',
   getParentRoute: () => MainRouteRoute,
 } as any)
 const MainProjectsIndexRoute = MainProjectsIndexRouteImport.update({
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof MainAboutRoute
   '/brand': typeof MainBrandRoute
   '/dashboard': typeof MainDashboardRoute
+  '/design': typeof MainDesignRoute
   '/guestbook': typeof MainGuestbookRoute
   '/privacy': typeof MainPrivacyRoute
   '/terms': typeof MainTermsRoute
@@ -233,7 +240,7 @@ export interface FileRoutesByFullPath {
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/account/': typeof MainAccountIndexRoute
   '/blog/': typeof MainBlogIndexRoute
-  '/design/': typeof MainDesignIndexRoute
+  '/devices/': typeof MainDevicesIndexRoute
   '/projects/': typeof MainProjectsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/about': typeof MainAboutRoute
   '/brand': typeof MainBrandRoute
   '/dashboard': typeof MainDashboardRoute
+  '/design': typeof MainDesignRoute
   '/guestbook': typeof MainGuestbookRoute
   '/privacy': typeof MainPrivacyRoute
   '/terms': typeof MainTermsRoute
@@ -264,7 +272,7 @@ export interface FileRoutesByTo {
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/account': typeof MainAccountIndexRoute
   '/blog': typeof MainBlogIndexRoute
-  '/design': typeof MainDesignIndexRoute
+  '/devices': typeof MainDevicesIndexRoute
   '/projects': typeof MainProjectsIndexRoute
 }
 export interface FileRoutesById {
@@ -279,6 +287,7 @@ export interface FileRoutesById {
   '/_main/about': typeof MainAboutRoute
   '/_main/brand': typeof MainBrandRoute
   '/_main/dashboard': typeof MainDashboardRoute
+  '/_main/design': typeof MainDesignRoute
   '/_main/guestbook': typeof MainGuestbookRoute
   '/_main/privacy': typeof MainPrivacyRoute
   '/_main/terms': typeof MainTermsRoute
@@ -299,7 +308,7 @@ export interface FileRoutesById {
   '/api/rpc/$': typeof ApiRpcSplatRoute
   '/_main/account/': typeof MainAccountIndexRoute
   '/_main/blog/': typeof MainBlogIndexRoute
-  '/_main/design/': typeof MainDesignIndexRoute
+  '/_main/devices/': typeof MainDevicesIndexRoute
   '/_main/projects/': typeof MainProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -315,6 +324,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/brand'
     | '/dashboard'
+    | '/design'
     | '/guestbook'
     | '/privacy'
     | '/terms'
@@ -334,7 +344,7 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
     | '/account/'
     | '/blog/'
-    | '/design/'
+    | '/devices/'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -345,6 +355,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/brand'
     | '/dashboard'
+    | '/design'
     | '/guestbook'
     | '/privacy'
     | '/terms'
@@ -365,7 +376,7 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
     | '/account'
     | '/blog'
-    | '/design'
+    | '/devices'
     | '/projects'
   id:
     | '__root__'
@@ -379,6 +390,7 @@ export interface FileRouteTypes {
     | '/_main/about'
     | '/_main/brand'
     | '/_main/dashboard'
+    | '/_main/design'
     | '/_main/guestbook'
     | '/_main/privacy'
     | '/_main/terms'
@@ -399,7 +411,7 @@ export interface FileRouteTypes {
     | '/api/rpc/$'
     | '/_main/account/'
     | '/_main/blog/'
-    | '/_main/design/'
+    | '/_main/devices/'
     | '/_main/projects/'
   fileRoutesById: FileRoutesById
 }
@@ -494,6 +506,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof MainDashboardRouteImport
+      parentRoute: typeof MainRouteRoute
+    }
+    '/_main/design': {
+      id: '/_main/design'
+      path: '/design'
+      fullPath: '/design'
+      preLoaderRoute: typeof MainDesignRouteImport
       parentRoute: typeof MainRouteRoute
     }
     '/_main/guestbook': {
@@ -601,11 +620,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MainBlogSlugRouteImport
       parentRoute: typeof MainRouteRoute
     }
-    '/_main/design/': {
-      id: '/_main/design/'
-      path: '/design'
-      fullPath: '/design/'
-      preLoaderRoute: typeof MainDesignIndexRouteImport
+    '/_main/devices/': {
+      id: '/_main/devices/'
+      path: '/devices'
+      fullPath: '/devices/'
+      preLoaderRoute: typeof MainDevicesIndexRouteImport
       parentRoute: typeof MainRouteRoute
     }
     '/_main/projects/': {
@@ -666,6 +685,7 @@ interface MainRouteRouteChildren {
   MainAboutRoute: typeof MainAboutRoute
   MainBrandRoute: typeof MainBrandRoute
   MainDashboardRoute: typeof MainDashboardRoute
+  MainDesignRoute: typeof MainDesignRoute
   MainGuestbookRoute: typeof MainGuestbookRoute
   MainPrivacyRoute: typeof MainPrivacyRoute
   MainTermsRoute: typeof MainTermsRoute
@@ -675,7 +695,7 @@ interface MainRouteRouteChildren {
   MainBlogSlugRoute: typeof MainBlogSlugRoute
   MainProjectsSlugRoute: typeof MainProjectsSlugRoute
   MainBlogIndexRoute: typeof MainBlogIndexRoute
-  MainDesignIndexRoute: typeof MainDesignIndexRoute
+  MainDevicesIndexRoute: typeof MainDevicesIndexRoute
   MainProjectsIndexRoute: typeof MainProjectsIndexRoute
 }
 
@@ -684,6 +704,7 @@ const MainRouteRouteChildren: MainRouteRouteChildren = {
   MainAboutRoute: MainAboutRoute,
   MainBrandRoute: MainBrandRoute,
   MainDashboardRoute: MainDashboardRoute,
+  MainDesignRoute: MainDesignRoute,
   MainGuestbookRoute: MainGuestbookRoute,
   MainPrivacyRoute: MainPrivacyRoute,
   MainTermsRoute: MainTermsRoute,
@@ -693,7 +714,7 @@ const MainRouteRouteChildren: MainRouteRouteChildren = {
   MainBlogSlugRoute: MainBlogSlugRoute,
   MainProjectsSlugRoute: MainProjectsSlugRoute,
   MainBlogIndexRoute: MainBlogIndexRoute,
-  MainDesignIndexRoute: MainDesignIndexRoute,
+  MainDevicesIndexRoute: MainDevicesIndexRoute,
   MainProjectsIndexRoute: MainProjectsIndexRoute,
 }
 

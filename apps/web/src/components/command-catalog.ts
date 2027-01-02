@@ -42,7 +42,7 @@ export type Command = {
   meta?: string
   pin?: number[]
 } & (
-  | { kind: 'page'; to: (typeof HEADER_LINKS)[number]['to'] | '/design' | '/brand'; hash?: string }
+  | { kind: 'page'; to: (typeof HEADER_LINKS)[number]['to'] | '/devices' | '/brand'; hash?: string }
   | { kind: 'external' | 'social'; href: string }
   | { kind: 'project'; project: ProjectSummary }
   | { kind: 'post'; post: PostSummary }
@@ -159,11 +159,19 @@ export function createCommands(options: CatalogOptions) {
     },
     {
       kind: 'page',
-      title: m.nav_design(),
-      to: '/design',
+      title: m.design_devices(),
+      to: '/devices',
       group: pages,
       icon: LayoutGridIcon,
-      aliases: `design system tokens ${locales.map((lang) => m.nav_design({}, { locale: lang })).join(' ')}`,
+      aliases: `nl devices ${locales.map((lang) => m.design_devices({}, { locale: lang })).join(' ')}`,
+    },
+    {
+      kind: 'external',
+      title: m.nav_design(),
+      href: SITE.designSystem,
+      group: pages,
+      icon: LayoutGridIcon,
+      aliases: `detent design system tokens ${locales.map((lang) => m.nav_design({}, { locale: lang })).join(' ')}`,
     },
     {
       kind: 'external',
@@ -175,12 +183,12 @@ export function createCommands(options: CatalogOptions) {
     },
     {
       kind: 'page',
-      title: `${devices.nl11.code} · ${m.nav_design()}`,
+      title: `${devices.nl11.code} · ${devices.nl11.label()}`,
       to: devices.nl11.to,
       hash: devices.nl11.hash,
       group: pages,
       icon: LayoutGridIcon,
-      aliases: `nl11 components 元件 ${m.design_components()}`,
+      aliases: 'nl11 control panel',
     },
     {
       kind: 'action',
